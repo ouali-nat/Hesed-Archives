@@ -1,3 +1,11 @@
+[auth]
+enabled = true
+site_url = "https://hesed-archives.vercel.app"
+additional_redirect_urls = [
+  "https://hesed-archives.vercel.app/**",
+  "app.vercel.aurore-section-archivescom.twa://auth",
+]
+
 # Deployed Edge Function JWT policy mirrored from the legacy production project.
 
 [functions.aurora-deepseek-general]
