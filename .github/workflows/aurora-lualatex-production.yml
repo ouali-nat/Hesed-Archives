@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - hesed/migrate-supabase-qse-2026-11-30
     paths:
       - ".github/workflows/aurora-lualatex-production.yml"
       - "infra/lualatex/render_document.py"
@@ -53,7 +54,7 @@ jobs:
   render:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: https://tdeotqfsbvouresfhkab.supabase.co
+      SUPABASE_URL: https://qseownsycfvocxenvkwp.supabase.co
       AURORA_LUALATEX_RENDER_TOKEN: ${{ secrets.AURORA_LUALATEX_RENDER_TOKEN }}
 
     steps:
@@ -903,7 +904,7 @@ jobs:
               if not entrypoint or not isinstance(files, list) or entrypoint not in [str(x) for x in files]:
                   raise SystemExit("Native LaTeX source manifest must declare an entrypoint and include it in files")
 
-              base_url = f"https://tdeotqfsbvouresfhkab.supabase.co/storage/v1/object/public/{quote(bucket, safe='')}"
+              base_url = "https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev"
               downloaded = []
               for item in files:
                   rel = str(item or "").strip()

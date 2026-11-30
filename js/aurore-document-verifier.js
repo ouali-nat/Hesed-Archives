@@ -3,7 +3,7 @@
   const params = new URLSearchParams(window.location.search);
   const generatedId = params.get("verify_document");
   if (!/^\d+$/.test(String(generatedId || ""))) return;
-  const ENDPOINT = "https://tdeotqfsbvouresfhkab.supabase.co/functions/v1/aurora-document-verify?id=" + encodeURIComponent(generatedId);
+  const ENDPOINT = "https://qseownsycfvocxenvkwp.supabase.co/functions/v1/aurora-document-verify?id=" + encodeURIComponent(generatedId);
   const style = document.createElement("style");
   style.id = "aurore-document-verifier-style";
   style.textContent = `

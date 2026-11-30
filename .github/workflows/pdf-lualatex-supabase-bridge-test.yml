@@ -23,7 +23,7 @@ jobs:
   bridge-test:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: https://tdeotqfsbvouresfhkab.supabase.co
+      SUPABASE_URL: https://qseownsycfvocxenvkwp.supabase.co
       AURORA_LUALATEX_RENDER_TOKEN: ${{ secrets.AURORA_LUALATEX_RENDER_TOKEN }}
       DOCUMENT_ID: ${{ inputs.document_id || '21' }}
 

@@ -16,7 +16,7 @@ begin
       'sb_publishable_ZAMaja5K7r9VseM5_cbkvA_PhLuhNNS'
     );
     perform net.http_post(
-      url := 'https://tdeotqfsbvouresfhkab.supabase.co/functions/v1/aurora-content-auto-wake',
+      url := 'https://qseownsycfvocxenvkwp.supabase.co/functions/v1/aurora-content-auto-wake',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'apikey', publishable_key
@@ -38,7 +38,7 @@ select cron.alter_job(
   1,
   command := $cmd$
     select net.http_post(
-      url := 'https://tdeotqfsbvouresfhkab.supabase.co/functions/v1/aurora-content-auto-wake',
+      url := 'https://qseownsycfvocxenvkwp.supabase.co/functions/v1/aurora-content-auto-wake',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'apikey', coalesce(

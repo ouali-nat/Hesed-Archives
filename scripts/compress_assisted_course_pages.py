@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-SUPABASE_URL = "https://tdeotqfsbvouresfhkab.supabase.co"
+SUPABASE_URL = "https://qseownsycfvocxenvkwp.supabase.co"
 FUNCTION_URL = f"{SUPABASE_URL}/functions/v1/aurora-assisted-pdf-optimize"
 COURSE_ID = "bc62da2b-5ed8-4e7b-80e9-982a5d79425c"
 COURSE_TITLE = "Probabilités demo"

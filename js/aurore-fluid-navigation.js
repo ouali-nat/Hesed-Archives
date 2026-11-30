@@ -17,7 +17,7 @@
   if (window.__auroreFluid || typeof window.fetch !== 'function') return;
   window.__auroreFluid = { version: '1.0' };
 
-  var SUPA = 'https://tdeotqfsbvouresfhkab.supabase.co';
+  var SUPA = 'https://qseownsycfvocxenvkwp.supabase.co';
   var REST = SUPA + '/rest/v1/';
   var FRESH_MS = 30 * 1000;          // < 30 s : aucune requête
   var STALE_MS = 5 * 60 * 1000;      // < 5 min : affichage immédiat + mise à jour en fond

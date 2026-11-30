@@ -38,7 +38,7 @@
   }
 
   function supaUrl(){
-    try{return SUPABASE_URL}catch(_){return 'https://tdeotqfsbvouresfhkab.supabase.co'}
+    try{return SUPABASE_URL}catch(_){return 'https://qseownsycfvocxenvkwp.supabase.co'}
   }
   function anonKey(){
     try{return SUPABASE_ANON_KEY}catch(_){return ''}

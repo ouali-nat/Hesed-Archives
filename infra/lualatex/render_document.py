@@ -8,7 +8,7 @@ from pathlib import Path
 from aurore_svg import render_graphics
 # Course layout decoration: relation boxes and connected section spine.
 
-AURORE_SITE_URL = "https://aurore-section-archivescom.vercel.app/"
+AURORE_SITE_URL = "https://hesed-archives.vercel.app/"
 DEFAULT_THEME_COLOR = "6D28D9"
 
 AURORE_EDITORIAL_DECORATIVE_KINDS = {
@@ -644,7 +644,7 @@ def _fetch_geogebra_assets(data, tex_dir):
 
     assets_dir = Path(tex_dir) / "assets" / "geogebra"
     assets_dir.mkdir(parents=True, exist_ok=True)
-    storage_base = "https://tdeotqfsbvouresfhkab.supabase.co/storage/v1/object/public/Pdfs"
+    storage_base = "https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev"
     count = 0
     serial = 0
     used_filenames = set()
@@ -695,7 +695,7 @@ def _fetch_geogebra_assets(data, tex_dir):
         except Exception as exc:
             raise RuntimeError(
                 f"Impossible de télécharger le graphique GeoGebra {label} "
-                f"depuis Supabase Storage: {exc}"
+                f"depuis Cloudflare R2: {exc}"
             ) from exc
 
         if not payload.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -705,7 +705,7 @@ def _fetch_geogebra_assets(data, tex_dir):
 
         local.write_bytes(payload)
         graph["graph_local_path"] = str(local.relative_to(tex_dir)).replace("\\", "/")
-        graph["geogebra_local_source"] = "supabase-storage"
+        graph["geogebra_local_source"] = "cloudflare-r2"
         count += 1
         print(f"GeoGebra asset {count}: {label} path={storage_path}")
 
