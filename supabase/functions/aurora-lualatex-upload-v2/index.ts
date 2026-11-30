@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const R2_STORAGE_WORKER_URL = "https://lsnb-pdf-worker-v2.oualikevin9.workers.dev";
+const R2_STORAGE_WORKER_URL = "https://hesed-archives-r2.oualikevin9.workers.dev";
 const R2_STORAGE_PUBLIC_URL = "https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev";
 const R2_STORAGE_SERVICE_TOKEN = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || ""; } catch { return ""; } })();
 function r2StorageKeyUrl(path: string) { return R2_STORAGE_WORKER_URL + "/" + String(path).split("/").map(encodeURIComponent).join("/"); }
@@ -29,7 +29,7 @@ const r2Storage = {
   }
 };
 const SUPA_URL=Deno.env.get("SUPABASE_URL")!,SECRET_KEYS=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}"),ADMIN_KEY=SECRET_KEYS.default,TOKEN=Deno.env.get("AURORA_LUALATEX_RENDER_TOKEN")!;
-const R2_WORKER_URL="https://lsnb-pdf-worker-v2.oualikevin9.workers.dev",R2_PUBLIC_URL="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev";
+const R2_WORKER_URL="https://hesed-archives-r2.oualikevin9.workers.dev",R2_PUBLIC_URL="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev";
 const adminClient=createClient(SUPA_URL,ADMIN_KEY,{auth:{autoRefreshToken:false,persistSession:false}});
 const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type, x-aurore-render-token, x-aurore-document-id, x-aurore-commit","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});

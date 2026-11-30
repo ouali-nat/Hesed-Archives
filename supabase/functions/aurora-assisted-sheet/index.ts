@@ -6,7 +6,7 @@ import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 // aurora-assisted-sheet — fiches de révision et scènes vectorielles pilotées par JSON.
 // Indépendante des autres renderers : aucune fonction existante n'est modifiée.
 
-const R2_STORAGE_WORKER_URL = "https://lsnb-pdf-worker-v2.oualikevin9.workers.dev";
+const R2_STORAGE_WORKER_URL = "https://hesed-archives-r2.oualikevin9.workers.dev";
 const R2_STORAGE_PUBLIC_URL = "https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev";
 const R2_STORAGE_SERVICE_TOKEN = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || ""; } catch { return ""; } })();
 function r2StorageKeyUrl(path: string) { return R2_STORAGE_WORKER_URL + "/" + String(path).split("/").map(encodeURIComponent).join("/"); }

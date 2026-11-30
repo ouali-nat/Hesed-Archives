@@ -1,8 +1,190 @@
-[functions.aurora-content-worker]
+# Deployed Edge Function JWT policy mirrored from the legacy production project.
+
+[functions.aurora-deepseek-general]
+verify_jwt = true
+
+[functions.aurora-editorial-memory]
+verify_jwt = false
+
+[functions.aurora-geogebra]
+verify_jwt = true
+
+[functions.aurora-gemini-next]
+verify_jwt = true
+
+[functions.aurora-document-processor]
+verify_jwt = true
+
+[functions.aurora-assisted-page]
+verify_jwt = true
+
+[functions.aurora-content-orchestrator]
+verify_jwt = true
+
+[functions.aurora-content-math-renderer-preview]
+verify_jwt = true
+
+[functions.aurora-content-pdf-page-orchestrator]
+verify_jwt = true
+
+[functions.eneles-sync-android-icon]
+verify_jwt = true
+
+[functions.aurora-content-pdf-merge]
+verify_jwt = true
+
+[functions.aurora-assisted-sheet]
+verify_jwt = true
+
+[functions.aurora-content-auto-wake]
+verify_jwt = false
+
+[functions.aurora-lualatex-next]
+verify_jwt = false
+
+[functions.aurora-math-render-diag]
+verify_jwt = true
+
+[functions.aurore-ia-index]
+verify_jwt = true
+
+[functions.aurora-lualatex-upload]
+verify_jwt = false
+
+[functions.aurora-assisted-pdf-optimize]
 verify_jwt = false
 
 [functions.aurora-connector-ingest]
 verify_jwt = false
 
-[functions.eneles-sync-android-icon]
+[functions.aurora-assisted-system-page-design]
+verify_jwt = true
+
+[functions.aurora-content-worker]
+verify_jwt = false
+
+[functions.aurora-deepseek-diag-temp]
+verify_jwt = true
+
+[functions.aurora-gemini-pdf-v2]
+verify_jwt = true
+
+[functions.aurora-local-router]
+verify_jwt = true
+
+[functions.aurora-deepseek-document]
+verify_jwt = true
+
+[functions.aurora-assisted-page-fast-v3]
+verify_jwt = true
+
+[functions.aurora-router]
+verify_jwt = true
+
+[functions.aurora-assisted-page-preview]
+verify_jwt = true
+
+[functions.aurora-teacher]
+verify_jwt = true
+
+[functions.aurora-assisted-page-fast]
+verify_jwt = true
+
+[functions.aurora-document-verify]
+verify_jwt = false
+
+[functions.aurora-assisted-page-fast-design]
+verify_jwt = true
+
+[functions.aurora-document-worker]
+verify_jwt = true
+
+[functions.aurora-assisted-page-fast-preview]
+verify_jwt = true
+
+[functions.aurora-assisted-system-page]
+verify_jwt = true
+
+[functions.aurora-teacher-v2]
+verify_jwt = true
+
+[functions.aurora-deepseek-live]
+verify_jwt = false
+
+[functions.aurore-ia-v3]
+verify_jwt = true
+
+[functions.aurora-assisted-page-v2]
+verify_jwt = true
+
+[functions.aurora-content-renderer-ggb]
+verify_jwt = true
+
+[functions.aurora-lualatex-auto-wake]
+verify_jwt = true
+
+[functions.aurora-gemini]
+verify_jwt = true
+
+[functions.aurora-gpt-ingest]
+verify_jwt = false
+
+[functions.aurora-gemini-pdf]
+verify_jwt = true
+
+[functions.aurora-document-vision-worker]
+verify_jwt = true
+
+[functions.aurora-pdf-production-request]
+verify_jwt = false
+
+[functions.aurore-pdf-indexer]
+verify_jwt = true
+
+[functions.aurora-lualatex-upload-v2]
+verify_jwt = false
+
+[functions.aurora-assisted-page-v3]
+verify_jwt = true
+
+[functions.aurora-content-math-renderer]
+verify_jwt = true
+
+[functions.aurora-lualatex-progress]
+verify_jwt = false
+
+[functions.aurore-ia]
+verify_jwt = true
+
+[functions.aurora-content-renderer]
+verify_jwt = true
+
+[functions.aurora-lualatex-request]
+verify_jwt = false
+
+[functions.aurora-content-pdf-v2]
+verify_jwt = true
+
+[functions.aurora-lualatex-source]
+verify_jwt = false
+
+[functions.aurora-assisted-pdf-finalize]
+verify_jwt = true
+
+[functions.aurora-editorial-ai]
+verify_jwt = true
+
+[functions.aurore-ia-v2]
+verify_jwt = true
+
+[functions.aurora-content-pdf-page]
+verify_jwt = true
+
+[functions.aurora-content-factory]
+verify_jwt = true
+
+[functions.aurora-lualatex-fail]
+verify_jwt = false
+
+[functions.aurora-reasoning]
 verify_jwt = true

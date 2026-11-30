@@ -8,6 +8,7 @@
     "allowNavigation": [
       "*.supabase.co",
       "lsnb-upload.oualikevin9.workers.dev",
+      "hesed-archives-r2.oualikevin9.workers.dev",
       "pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev",
       "cdnjs.cloudflare.com",
       "esm.sh",

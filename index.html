@@ -304,7 +304,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 <link crossorigin="" href="https://qseownsycfvocxenvkwp.supabase.co" rel="preconnect"/>
 <link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
 <link crossorigin="" href="https://unpkg.com" rel="preconnect"/>
-<link crossorigin="" href="https://lsnb-pdf-worker-v2.oualikevin9.workers.dev" rel="preconnect"/>
+<link crossorigin="" href="https://hesed-archives-r2.oualikevin9.workers.dev" rel="preconnect"/>
 <link crossorigin="" href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev" rel="preconnect"/>
 <link href="manifest.json?v=20260905-1" rel="manifest"/>
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-auraster" rel="icon" type="image/png"/>
@@ -2401,12 +2401,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
   // qu'un seul endroit à modifier en cas de nouveau changement de nom.
   const SITE_NOM = "Hesed Archives";
 
-  // ---- Stockage des PDF : Cloudflare R2 via le Worker "lsnb-pdf-worker-v2" ----
+  // ---- Stockage des PDF : Cloudflare R2 via le Worker "hesed-archives-r2" ----
   // R2_WORKER_URL : URL du Worker Cloudflare déployé (reçoit les PDF en PUT).
   // R2_PUBLIC_URL : URL publique de lecture du bucket R2 "lsnb-documents".
   // Rien d'autre à changer : Supabase reste utilisé pour tout le reste
   // (auth, rôles, profils, table Document, statistiques).
-  const R2_WORKER_URL = "https://lsnb-pdf-worker-v2.oualikevin9.workers.dev";
+  const R2_WORKER_URL = "https://hesed-archives-r2.oualikevin9.workers.dev";
   const R2_PUBLIC_URL = "https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev";
 
   // ---------- CONNEXION GOOGLE ----------

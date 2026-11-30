@@ -94,7 +94,7 @@
         const name='vitrine_'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
         // En-têtes volontairement identiques à ceux du dépôt PDF (qui fonctionne) :
         // uniquement Content-Type, sans en-tête personnalisé supplémentaire (pré-vérification
-        // CORS non satisfaite par le Worker sinon). Le Worker "lsnb-pdf-worker-v2" n'est pas modifié.
+        // CORS non satisfaite par le Worker sinon). Le Worker "hesed-archives-r2" n'est pas modifié.
         const up=await fetch(`${R2_WORKER_URL}/${name}`,{method:'PUT',headers:{'Content-Type':file.type},body:file});
         const body=await up.text().catch(()=> '');
         if(!up.ok) throw new Error('Le stockage a refusé l’image (HTTP '+up.status+'). '+body);

@@ -791,7 +791,7 @@
 
     btn.textContent = "Envoi en cours…";
 
-    // ---- 1. Upload du PDF vers Cloudflare R2 via le Worker "lsnb-pdf-worker-v2" ----
+    // ---- 1. Upload du PDF vers Cloudflare R2 via le Worker "hesed-archives-r2" ----
     afficherProgression(0);
     afficherEtatConnexion('connexion');
     afficherBoutonAnnulation(true);
