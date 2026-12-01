@@ -205,6 +205,10 @@
       css+='.theme-color-swatch[data-color-choice="'+k+'"]{background:linear-gradient(135deg,'+c[2]+','+c[1]+')!important;}\n';
     });
 
+    // Gris pur : thème neutre explicite, avec contraste adapté en clair et sombre.
+    css+='html[data-color-theme="gris-pur"]{--theme-primary:#808080;--theme-secondary:#D1D5DB;--theme-strong:#4B5563;}\\n';
+    css+='.theme-color-swatch[data-color-choice="gris-pur"]{background:#808080!important;}\\n';
+
     // 2) Palettes mixtes restantes : pastille à UNE couleur (la dominante réellement appliquée).
     //    L'anneau gris garde visibles les teintes très sombres ou très claires.
     const MIXTES={'petrole-cuivre':'#104C64','prune-rouge':'#341A2C','rose-sable':'#EFC1B5','sarcelle-creme':'#0D6B70'};
