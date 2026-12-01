@@ -664,3 +664,137 @@ html[data-theme="light"] .ad-slot[id^="ad-"] [class*="info"]{
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
+
+
+/* === Hesed Ads Carousel: actions discrètes, rapides et tactiles === */
+.ad-slot-actions{display:grid!important;grid-template-columns:1.12fr .88fr .88fr;gap:7px!important;width:100%;margin:0 0 10px!important}
+.ad-slot-action{appearance:none;display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:8px 9px;border:1px solid var(--bordure);border-radius:12px;background:var(--papier);color:var(--encre);font-family:inherit;font-size:.77rem;font-weight:700;line-height:1.2;text-decoration:none;text-align:center;cursor:pointer;box-shadow:0 3px 10px rgba(45,30,70,.045);transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.ad-slot-action:active{transform:scale(.97)}
+.ad-slot-interest{background:color-mix(in srgb,var(--theme-primary,#7c3aed) 10%,var(--papier));border-color:color-mix(in srgb,var(--theme-primary,#7c3aed) 34%,var(--bordure));color:var(--theme-primary,#6d28d9)}
+.ad-slot-skip{color:var(--encre)}
+.ad-slot-hide{color:var(--gris)}
+.ad-slot-action:disabled{opacity:.52;cursor:not-allowed}
+.ad-slot-dots{display:flex;justify-content:center;align-items:center;gap:5px;margin:10px 0 0}
+.ad-slot-dots span{display:block;width:6px;height:6px;border-radius:50%;background:var(--bordure);transition:width .2s ease,background .2s ease}
+.ad-slot-dots span.is-active{width:18px;border-radius:8px;background:var(--theme-primary,#7c3aed)}
+.ad-slot-card{gap:0!important}
+html[data-theme="light"] .ad-slot-action{background:#fff;border-color:#d8cde3;color:#332843}
+html[data-theme="light"] .ad-slot-interest{background:#f3edff;border-color:#d7c3fb;color:#6426b8}
+html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
+@media(max-width:420px){.ad-slot-actions{gap:5px!important}.ad-slot-action{min-height:36px;padding:7px 5px;font-size:.72rem}}
+/* Gestion admin par campagne, avec aperçu des diapositives. */
+.pub-admin-carousel-item{align-items:flex-start}
+.pub-admin-carousel-preview{display:flex;align-items:center;gap:5px;flex:0 0 112px;max-width:112px;overflow:hidden}
+.pub-admin-carousel-thumb{display:block;width:50px;height:66px;object-fit:cover;border-radius:9px;border:1px solid var(--bordure);background:var(--fond);flex:0 0 50px}
+.pub-admin-carousel-more{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:var(--fond);color:var(--gris);font-weight:800;font-size:.75rem}
+.pub-admin-preview-grid{display:flex;flex-wrap:wrap;gap:8px;width:100%;padding:10px}
+.pub-admin-preview-grid figure{margin:0;width:calc(25% - 6px);min-width:64px;max-width:110px;position:relative}
+.pub-admin-preview-grid img{display:block;width:100%;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--bordure)}
+.pub-admin-preview-grid figcaption{position:absolute;right:5px;bottom:5px;min-width:19px;padding:2px 5px;border-radius:7px;background:rgba(20,15,28,.72);color:#fff;text-align:center;font-size:.68rem}
+.admin-promo-hint{display:block;margin-top:7px;color:var(--gris);line-height:1.5}
+@media(max-width:620px){.pub-admin-carousel-item{flex-wrap:wrap}.pub-admin-carousel-preview{flex-basis:100%;max-width:100%}.pub-admin-carousel-thumb{width:54px;height:64px;flex-basis:54px}}
+.pub-admin-slide-remove{display:block;margin:5px auto 0;min-height:25px;padding:3px 7px;border:1px solid var(--bordure);border-radius:8px;background:var(--papier);color:var(--gris);font:inherit;font-size:.68rem;font-weight:700;cursor:pointer}
+.pub-admin-slide-remove:active{transform:scale(.97)}
+
+/* Hesed carousel controls: all user actions remain on one row. */
+.ad-slot-actions{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  margin:0 0 12px!important;
+}
+.ad-slot-actions .ad-slot-action{
+  width:100%!important;
+  min-width:0!important;
+  min-height:40px!important;
+  padding:8px 5px!important;
+  border-radius:12px!important;
+  white-space:nowrap!important;
+  font-size:clamp(.68rem,2.4vw,.78rem)!important;
+}
+.ad-slot-card{position:relative!important;touch-action:pan-y!important}
+.ad-slot-carousel-controls{
+  position:absolute!important;
+  inset:50% 9px auto!important;
+  z-index:5!important;
+  transform:translateY(-50%)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  pointer-events:none!important;
+}
+.ad-slot-carousel-controls button{
+  pointer-events:auto!important;display:grid!important;place-items:center!important;
+  width:38px!important;height:38px!important;padding:0 0 3px!important;
+  border:1px solid rgba(255,255,255,.62)!important;border-radius:50%!important;
+  background:rgba(20,13,34,.62)!important;color:#fff!important;
+  font-size:1.65rem!important;font-weight:500!important;line-height:1!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.24)!important;
+  backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important;
+  cursor:pointer!important;
+}
+.ad-slot-carousel-controls button:active{transform:scale(.94)}
+.ad-slot-carousel-controls span{
+  position:absolute!important;left:50%!important;bottom:-92px!important;
+  transform:translateX(-50%)!important;padding:4px 8px!important;
+  border-radius:999px!important;background:rgba(20,13,34,.58)!important;
+  color:#fff!important;font-size:.65rem!important;font-weight:800!important;
+  pointer-events:none!important;
+}
+.ad-slot-dots{display:flex!important;justify-content:center!important;align-items:center!important;gap:7px!important;margin:11px 0 0!important}
+.ad-slot-dots button{
+  display:block!important;width:7px!important;height:7px!important;
+  min-width:7px!important;min-height:7px!important;padding:0!important;
+  border:0!important;border-radius:99px!important;background:var(--bordure)!important;
+  cursor:pointer!important;transition:width .18s ease,background .18s ease!important;
+}
+.ad-slot-dots button.is-active{width:19px!important;background:var(--theme-primary,#7c3aed)!important}
+@media(max-width:420px){
+  .ad-slot-actions{gap:5px!important}
+  .ad-slot-actions .ad-slot-action{min-height:37px!important;padding:7px 3px!important;font-size:.66rem!important}
+  .ad-slot-carousel-controls{inset:50% 7px auto!important}
+  .ad-slot-carousel-controls button{width:34px!important;height:34px!important}
+}
+
+
+/* Les actions restent sur une seule ligne ; le carrousel conserve ses images et contrôles. */
+.ad-slot-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:7px!important;width:100%!important}
+.ad-slot-actions .ad-slot-action{min-width:0!important;width:100%!important;white-space:nowrap!important;justify-content:center!important}
+@media(max-width:420px){.ad-slot-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}.ad-slot-actions .ad-slot-action{font-size:clamp(.64rem,2.8vw,.72rem)!important;padding:7px 2px!important}}
+
+
+/* Ordre fixe des actions Hesed : intérêt / passer / masquer. */
+.ad-slot-actions{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-template-areas:"interest skip hide"!important;
+  align-items:stretch!important;
+  gap:6px!important;
+}
+.ad-slot-actions .ad-slot-interest{grid-area:interest!important}
+.ad-slot-actions .ad-slot-skip{grid-area:skip!important}
+.ad-slot-actions .ad-slot-hide{grid-area:hide!important}
+.ad-slot-actions .ad-slot-action{
+  min-width:0!important;width:100%!important;
+  padding-inline:2px!important;white-space:nowrap!important;
+  text-align:center!important;justify-content:center!important;
+  font-size:clamp(.58rem,2.55vw,.74rem)!important;
+}
+
+
+/* Correctif définitif : les trois actions sont une rangée flex, jamais des blocs empilés. */
+.ad-slot-actions{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:stretch!important;justify-content:space-between!important;
+  gap:6px!important;width:100%!important;box-sizing:border-box!important;
+}
+.ad-slot-actions>.ad-slot-action{
+  display:flex!important;flex:1 1 0!important;flex-basis:0!important;
+  width:0!important;min-width:0!important;max-width:none!important;
+  box-sizing:border-box!important;white-space:nowrap!important;
+  justify-content:center!important;text-align:center!important;
+  padding-inline:2px!important;font-size:clamp(.58rem,2.55vw,.74rem)!important;
+}
+@media(max-width:420px){.ad-slot-actions{gap:4px!important}.ad-slot-actions>.ad-slot-action{min-height:36px!important;font-size:clamp(.56rem,2.45vw,.68rem)!important}}
