@@ -33,20 +33,42 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{
   animation:aurore-spinner-rotation .9s linear infinite
 }
 
-/* Rafraîchissement Hesed : un tracé lunaire se dessine progressivement. */
-#hesedPullRefresh{position:fixed;left:50%;top:clamp(70px,15vh,130px);transform:translate(-50%,-12px) scale(.82);z-index:2147483647;width:62px;height:62px;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1);color:var(--theme-primary,#8b5cf6);filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--theme-primary,#8b5cf6) 35%,transparent))}
-#hesedPullRefresh svg{width:100%;height:100%;overflow:visible}
-#hesedPullRefresh .hesed-pull-ring{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:150;stroke-dashoffset:150;stroke-linecap:round}
-#hesedPullRefresh .hesed-pull-moon{fill:none;stroke:var(--theme-secondary,#c084fc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90}
-#hesedPullRefresh .hesed-pull-star{fill:currentColor;transform-origin:center;opacity:.15}
-@keyframes hesedMoonDraw{to{stroke-dashoffset:0}}
-@keyframes hesedStarPulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+/* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
+#hesedPullRefresh{
+  position:fixed;left:50%;top:clamp(70px,15vh,130px);
+  transform:translate(-50%,-12px) scale(.82);z-index:2147483647;
+  width:68px;height:68px;display:grid;place-items:center;opacity:0;
+  pointer-events:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1);
+  color:var(--theme-primary,#8b5cf6);
+  filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--theme-primary,#8b5cf6) 32%,transparent))
+}
+#hesedPullRefresh::before{
+  content:"";position:absolute;inset:5px;border:2px solid currentColor;
+  border-radius:28% 50% 46% 50%;opacity:.28;transform:rotate(-12deg)
+}
+#hesedPullRefresh::after{
+  content:"";position:absolute;right:2px;top:3px;width:9px;height:9px;
+  border-radius:50%;background:var(--theme-secondary,#c084fc);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--theme-secondary,#c084fc) 18%,transparent);
+  animation:hesedMascotSparkle .75s ease-in-out infinite alternate
+}
+#hesedPullRefresh .hesed-pull-mascot{
+  position:relative;z-index:1;width:56px;height:56px;object-fit:contain;
+  border-radius:50%;background:#fff;border:2px solid color-mix(in srgb,currentColor 28%,#fff);
+  box-shadow:0 5px 16px rgba(30,18,48,.16);
+  animation:hesedMascotFloat .72s ease-in-out infinite alternate
+}
+@keyframes hesedMascotFloat{
+  from{transform:rotate(-7deg) scale(.95) translateY(1px)}
+  to{transform:rotate(7deg) scale(1.03) translateY(-2px)}
+}
+@keyframes hesedMascotSparkle{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1.12)}}
 html.aurore-pull-refreshing #hesedPullRefresh{opacity:1;transform:translate(-50%,0) scale(1)}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-ring{animation:hesedMoonDraw .8s ease-out forwards}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-moon{animation:hesedMoonDraw .65s .12s ease-out forwards}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-star{animation:hesedStarPulse .8s .2s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#hesedPullRefresh{transition:none}html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-ring,html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-moon{animation-duration:.01ms}}
-
+@media(prefers-reduced-motion:reduce){
+  #hesedPullRefresh{transition:none}
+  html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-mascot,
+  #hesedPullRefresh::after{animation:none}
+}
 /* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
 #auroreBootOverlay{
   display:none;position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
@@ -102,7 +124,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(document.getElementById('hesedPullRefresh'))return;
     var el=document.createElement('div');
     el.id='hesedPullRefresh';el.setAttribute('aria-hidden','true');
-    el.innerHTML='<svg viewBox="0 0 64 64" role="presentation"><circle class="hesed-pull-ring" cx="32" cy="32" r="24" transform="rotate(-90 32 32)"/><path class="hesed-pull-moon" d="M39 14c-10 2-16 12-13 22 2 7 9 12 17 11-7 5-17 3-22-4-7-9-4-22 6-28 4-2 8-2 12-1Z"/><path class="hesed-pull-moon" d="M44 12v5M41.5 14.5h5"/><circle class="hesed-pull-star" cx="47" cy="39" r="2.5"/><circle class="hesed-pull-star" cx="17" cy="20" r="1.8"/></svg>';
+    el.innerHTML='<img class="hesed-pull-mascot" src="./icon-512-1.png" alt="" loading="eager" decoding="async">';
     (document.body||document.documentElement).appendChild(el);
   }
   function configurerMasquageHero(){
@@ -871,15 +893,32 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <div class="aurore-logout-backdrop" data-logout-close></div>
   <section aria-labelledby="logoutConfirmTitle" aria-modal="true" class="aurore-logout-card" role="dialog">
     <div aria-hidden="true" class="aurore-logout-icon">
-      <svg fill="none" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+      <svg fill="none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 8h4M21 6v4"/></svg>
     </div>
-    <div class="aurore-logout-kicker">À bientôt</div>
-    <h2 id="logoutConfirmTitle">Quitter votre espace Hesed&nbsp;?</h2>
-    <p class="aurore-logout-copy">Merci d’avoir passé un moment avec Hesed. Votre session sera fermée sur cet appareil, mais vos préférences et vos données personnelles restent associées à votre compte.</p>
-    <p class="aurore-logout-goodbye">Vous pourrez revenir quand vous le souhaitez. Hesed vous attendra.</p>
-    <div class="aurore-logout-actions">
-      <button class="aurore-logout-cancel" id="logoutConfirmCancel" type="button">Rester sur Hesed</button>
-      <button class="aurore-logout-confirm" id="logoutConfirmButton" type="button"><span>Me déconnecter</span></button>
+    <div class="aurore-logout-kicker">GESTION DU COMPTE</div>
+    <h2 id="logoutConfirmTitle">Que souhaitez-vous faire&nbsp;?</h2>
+    <p class="aurore-logout-copy">Vous êtes connecté avec <strong id="logoutAccountEmail">votre compte actuel</strong>. Vous pouvez choisir un autre compte Google ou vous déconnecter.</p>
+    <p class="aurore-logout-copy aurore-logout-flow-error" id="logoutAccountFlowError" hidden></p>
+    <div class="aurore-logout-actions aurore-logout-actions--choices">
+      <button class="aurore-logout-confirm aurore-logout-switch" id="logoutSwitchAccountButton" type="button">Changer de compte Google</button>
+      <button class="aurore-logout-confirm aurore-logout-danger" id="logoutChooseDisconnectButton" type="button">Se déconnecter</button>
+      <button class="aurore-logout-cancel" id="logoutConfirmCancel" type="button">Annuler</button>
+    </div>
+  </section>
+</div>
+<div aria-hidden="true" class="aurore-logout-modal" id="logoutFinalChoiceModal" style="display:none;">
+  <div class="aurore-logout-backdrop" data-logout-final-close></div>
+  <section aria-labelledby="logoutFinalChoiceTitle" aria-modal="true" class="aurore-logout-card" role="dialog">
+    <div aria-hidden="true" class="aurore-logout-icon">
+      <svg fill="none" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+    </div>
+    <div class="aurore-logout-kicker">DÉCONNEXION</div>
+    <h2 id="logoutFinalChoiceTitle">Que souhaitez-vous faire ensuite&nbsp;?</h2>
+    <p class="aurore-logout-copy" id="logoutFinalChoiceCopy">Votre compte sera déconnecté. Vous pourrez quitter Hesed ou continuer à consulter le site gratuitement en mode visiteur.</p>
+    <div class="aurore-logout-actions aurore-logout-actions--choices">
+      <button class="aurore-logout-confirm aurore-logout-switch" id="logoutStayGuestButton" type="button">Rester sur Hesed en visiteur</button>
+      <button class="aurore-logout-confirm aurore-logout-danger" id="logoutQuitButton" type="button">Quitter Hesed</button>
+      <button class="aurore-logout-cancel" id="logoutFinalCancel" type="button">Retour</button>
     </div>
   </section>
 </div>
@@ -2430,7 +2469,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   }
 
   let auroreConnexionGoogleEnCours = false;
-  async function demarrerConnexionGoogle() {
+  async function demarrerConnexionGoogle(options = {}) {
     // Garde anti-double-lancement : deux appels concurrents généreraient
     // chacun leur propre code_verifier PKCE et s'écraseraient mutuellement
     // en localStorage, reproduisant l'erreur "code verifier not found".
@@ -2451,9 +2490,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
       // uniquement, où le stockage est toujours vide).
       const client = await assurerClientAuthGoogle();
       if (!client) throw new Error('Impossible de joindre le service de connexion (réseau bloqué ou instable).');
+      const optionsOAuth = { redirectTo: retour };
+      if (options.forcerChoixCompte === true) {
+        optionsOAuth.queryParams = { prompt: 'select_account' };
+      }
       const { error } = await client.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: retour }
+        options: optionsOAuth
       });
       if (error) throw error;
       // signInWithOAuth déclenche lui-même la redirection du navigateur vers Google.
@@ -3360,93 +3403,176 @@ body:not(.site-locked) #accessLock{display:none!important;}
   });
 
   const logoutConfirmModal=document.getElementById('logoutConfirmModal');
-  const logoutConfirmButton=document.getElementById('logoutConfirmButton');
+  const logoutFinalChoiceModal=document.getElementById('logoutFinalChoiceModal');
   const logoutConfirmCancel=document.getElementById('logoutConfirmCancel');
+  const logoutSwitchAccountButton=document.getElementById('logoutSwitchAccountButton');
+  const logoutChooseDisconnectButton=document.getElementById('logoutChooseDisconnectButton');
+  const logoutStayGuestButton=document.getElementById('logoutStayGuestButton');
+  const logoutQuitButton=document.getElementById('logoutQuitButton');
+  const logoutFinalCancel=document.getElementById('logoutFinalCancel');
   let logoutFocusBeforeOpen=null;
+  let deconnexionEnCours=false;
 
-  function fermerConfirmationDeconnexion(){
-    if(!logoutConfirmModal)return;
-    logoutConfirmModal.style.display='none';
-    logoutConfirmModal.setAttribute('aria-hidden','true');
+  function afficherModalCompte(modal){
+    if(!modal)return;
+    modal.style.display='flex';
+    modal.setAttribute('aria-hidden','false');
+    document.body.classList.add('logout-modal-open');
+  }
+  function masquerModalCompte(modal){
+    if(!modal)return;
+    modal.style.display='none';
+    modal.setAttribute('aria-hidden','true');
+  }
+  function fermerToutesLesModalesCompte(){
+    masquerModalCompte(logoutConfirmModal);
+    masquerModalCompte(logoutFinalChoiceModal);
     document.body.classList.remove('logout-modal-open');
     logoutFocusBeforeOpen?.focus?.();
     logoutFocusBeforeOpen=null;
   }
-
   function ouvrirConfirmationDeconnexion(){
     const bouton=document.getElementById('btnDeconnexion');
-    if(!session||bouton?.disabled||!logoutConfirmModal)return;
+    if(!session||bouton?.disabled||deconnexionEnCours||!logoutConfirmModal)return;
     logoutFocusBeforeOpen=document.activeElement;
-    logoutConfirmModal.style.display='flex';
-    logoutConfirmModal.setAttribute('aria-hidden','false');
-    document.body.classList.add('logout-modal-open');
-    setTimeout(()=>logoutConfirmCancel?.focus(),30);
+    const email=document.getElementById('logoutAccountEmail');
+    const erreurCompte=document.getElementById('logoutAccountFlowError');
+    if(email)email.textContent=session.email||'votre compte actuel';
+    if(erreurCompte){erreurCompte.hidden=true;erreurCompte.textContent='';}
+    afficherModalCompte(logoutConfirmModal);
+    setTimeout(()=>logoutSwitchAccountButton?.focus(),30);
+  }
+  function ouvrirChoixApresDeconnexion(){
+    if(!session||deconnexionEnCours)return;
+    masquerModalCompte(logoutConfirmModal);
+    afficherModalCompte(logoutFinalChoiceModal);
+    setTimeout(()=>logoutStayGuestButton?.focus(),30);
+  }
+  function revenirAuChoixCompte(){
+    masquerModalCompte(logoutFinalChoiceModal);
+    afficherModalCompte(logoutConfirmModal);
+    setTimeout(()=>logoutChooseDisconnectButton?.focus(),20);
   }
 
-  async function executerDeconnexion(){
-    const bouton=document.getElementById('btnDeconnexion');
-    if(!session||bouton?.disabled)return;
-    if(logoutConfirmButton){logoutConfirmButton.disabled=true;logoutConfirmButton.setAttribute('aria-busy','true');}
-    if(logoutConfirmCancel)logoutConfirmCancel.disabled=true;
-    fermerConfirmationDeconnexion();
-    if(bouton){bouton.disabled=true;bouton.setAttribute('aria-busy','true');}
+  async function changerDeCompteGoogle(){
+    if(!session||deconnexionEnCours||auroreConnexionGoogleEnCours)return;
+    fermerToutesLesModalesCompte();
+    if(typeof window.auroreAfficherVeuillezPatienter==='function'){
+      window.auroreAfficherVeuillezPatienter('Ouverture du sélecteur de compte Google…');
+    }
+    try{
+      await demarrerConnexionGoogle({forcerChoixCompte:true});
+      // Le garde reste actif pendant la redirection. S'il est retombé,
+      // l'OAuth a échoué et on rend le choix de compte à nouveau disponible.
+      if(!auroreConnexionGoogleEnCours){
+        const erreurCompte=document.getElementById('logoutAccountFlowError');
+        if(erreurCompte){
+          erreurCompte.textContent='Google n’a pas pu ouvrir le sélecteur de compte. Vérifiez votre connexion puis réessayez.';
+          erreurCompte.hidden=false;
+        }
+        afficherModalCompte(logoutConfirmModal);
+      }
+    }catch(error){
+      console.error('[Hesed] Changement de compte Google impossible :',error);
+      const erreurCompte=document.getElementById('logoutAccountFlowError');
+      if(erreurCompte){erreurCompte.textContent='Le changement de compte a échoué. Votre session actuelle est conservée.';erreurCompte.hidden=false;}
+      afficherModalCompte(logoutConfirmModal);
+    }finally{
+      if(!auroreConnexionGoogleEnCours)window.auroreCacherVeuillezPatienter?.();
+    }
+  }
 
+  async function executerDeconnexion(mode='visitor'){
+    const bouton=document.getElementById('btnDeconnexion');
+    if(!session||bouton?.disabled||deconnexionEnCours)return;
+    deconnexionEnCours=true;
+    fermerToutesLesModalesCompte();
+    if(bouton){bouton.disabled=true;bouton.setAttribute('aria-busy','true');}
     const authWait=document.getElementById('auroreAuthWait');
     const authWaitStrong=authWait?.querySelector('.aurore-auth-wait-card strong');
     const authWaitText=document.getElementById('auroreAuthWaitText');
     const ancienStrong=authWaitStrong?.textContent||'Veuillez patienter';
     const ancienText=authWaitText?.textContent||'Hesed prépare votre espace…';
+    const copyFinal=document.getElementById('logoutFinalChoiceCopy');
 
     try{
       if(typeof window.auroreAfficherVeuillezPatienter==='function'){
-        window.auroreAfficherVeuillezPatienter('Fermeture sécurisée de votre espace…');
+        window.auroreAfficherVeuillezPatienter('Fermeture sécurisée de votre compte…');
       }
       authWait?.classList.add('logout-transition');
       if(authWaitStrong)authWaitStrong.textContent='À bientôt';
-      if(authWaitText)authWaitText.textContent='Merci d’avoir utilisé Hesed. Votre session est en train d’être fermée sur cet appareil…';
-      await new Promise(resolve=>setTimeout(resolve,520));
+      if(authWaitText)authWaitText.textContent='Nous fermons votre session en toute sécurité…';
+      await new Promise(resolve=>setTimeout(resolve,420));
 
       if(String(session?.provider||'').toLowerCase()==='google'&&typeof window.auroreDeconnecterGoogle==='function'){
         const {error}=await window.auroreDeconnecterGoogle();
         if(error)throw error;
       }
-
       await enregistrerSortieConnexion();
       session=null;
       sauvegarderSession();
-      try{localStorage.setItem('aurore_explicit_logout','1');}catch(_){}
-      try{localStorage.removeItem('aurore_visitor_mode');}catch(_){}
       window.dispatchEvent(new CustomEvent('aurore:user-disconnected'));
       afficherUtilisateurConnecte();
-      window.auroreLockAccess?.();
-      try{afficherEcran('screen-home');}catch(_){}
+
+      try{localStorage.removeItem('aurore_visitor_mode');}catch(_){}
+      if(mode==='visitor'){
+        try{
+          localStorage.removeItem('aurore_explicit_logout');
+          localStorage.setItem('aurore_visitor_mode','1');
+        }catch(_){}
+        if(typeof window.auroreDemarrerSuiviVisiteur==='function'){
+          await window.auroreDemarrerSuiviVisiteur();
+        }
+        window.auroreUnlockAccess?.();
+        if(typeof afficherEcran==='function')afficherEcran('screen-home');
+        try{window.scrollTo({top:0,behavior:'auto'});}catch(_){}
+      }else{
+        try{localStorage.setItem('aurore_explicit_logout','1');}catch(_){}
+        window.auroreLockAccess?.();
+        if(authWaitText)authWaitText.textContent='Votre compte est déconnecté. Fermeture de Hesed…';
+        // Dans l'application Android, demander la fermeture native. Dans un
+        // navigateur, window.close n'est autorisé que pour les fenêtres ouvertes par script.
+        try{
+          const App=window.Capacitor?.Plugins?.App;
+          if(App?.exitApp){await App.exitApp();return;}
+        }catch(exitError){console.warn('[Hesed] Fermeture native indisponible :',exitError);}
+        try{window.close();}catch(_){}
+        window.setTimeout(()=>{
+          if(!window.closed)window.location.replace('https://www.google.com/');
+        },350);
+      }
     }catch(error){
       console.error('[Hesed] Déconnexion impossible :',error);
-      const msg=document.getElementById('accessMessage');
-      if(msg){
-        msg.textContent='La déconnexion n’a pas pu être terminée. Vérifiez votre connexion puis réessayez.';
-        msg.className='access-message err';
-        msg.style.display='block';
-      }
+      if(copyFinal)copyFinal.textContent='La déconnexion n’a pas pu être terminée. Vérifiez votre connexion puis réessayez. Votre compte reste ouvert.';
+      afficherModalCompte(logoutFinalChoiceModal);
     }finally{
       if(authWaitStrong)authWaitStrong.textContent=ancienStrong;
       if(authWaitText)authWaitText.textContent=ancienText;
       authWait?.classList.remove('logout-transition');
       if(typeof window.auroreCacherVeuillezPatienter==='function')window.auroreCacherVeuillezPatienter();
-      if(logoutConfirmButton){logoutConfirmButton.disabled=false;logoutConfirmButton.removeAttribute('aria-busy');}
-      if(logoutConfirmCancel)logoutConfirmCancel.disabled=false;
       if(bouton){bouton.disabled=false;bouton.removeAttribute('aria-busy');}
+      deconnexionEnCours=false;
     }
   }
 
   document.getElementById('btnDeconnexion')?.addEventListener('click',ouvrirConfirmationDeconnexion);
-  logoutConfirmCancel?.addEventListener('click',fermerConfirmationDeconnexion);
-  logoutConfirmButton?.addEventListener('click',executerDeconnexion);
+  logoutConfirmCancel?.addEventListener('click',fermerToutesLesModalesCompte);
+  logoutSwitchAccountButton?.addEventListener('click',changerDeCompteGoogle);
+  logoutChooseDisconnectButton?.addEventListener('click',ouvrirChoixApresDeconnexion);
+  logoutStayGuestButton?.addEventListener('click',()=>executerDeconnexion('visitor'));
+  logoutQuitButton?.addEventListener('click',()=>executerDeconnexion('quit'));
+  logoutFinalCancel?.addEventListener('click',revenirAuChoixCompte);
   logoutConfirmModal?.addEventListener('click',event=>{
-    if(event.target===logoutConfirmModal||event.target.closest?.('[data-logout-close]'))fermerConfirmationDeconnexion();
+    if(event.target===logoutConfirmModal||event.target.closest?.('[data-logout-close]'))fermerToutesLesModalesCompte();
+  });
+  logoutFinalChoiceModal?.addEventListener('click',event=>{
+    if(event.target===logoutFinalChoiceModal||event.target.closest?.('[data-logout-final-close]'))revenirAuChoixCompte();
   });
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&logoutConfirmModal?.style.display!=='none')fermerConfirmationDeconnexion();
+    if(event.key==='Escape'){
+      if(logoutFinalChoiceModal?.style.display!=='none')revenirAuChoixCompte();
+      else if(logoutConfirmModal?.style.display!=='none')fermerToutesLesModalesCompte();
+    }
   });
 
   function auroreAfficherInvitationEspacePersonnel(){
