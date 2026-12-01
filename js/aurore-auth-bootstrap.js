@@ -205,9 +205,15 @@
     // dépendre d'un code_verifier stocké dans le WebView avant de quitter l'appli.
     // Cette différence est strictement limitée à l'application native.
     const flowType = auroreEstAppliNative() ? 'implicit' : 'pkce';
+    const supabaseUrl = window.HES_SUPABASE_URL;
+    const supabaseAnonKey = window.HES_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error('[Hesed OAuth] Configuration Supabase absente : vérifier /api/supabase-config.js et les variables Vercel.');
+      return null;
+    }
     return auroreAdapterClientNatif(window.supabase.createClient(
-      "https://qseownsycfvocxenvkwp.supabase.co",
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkZW90cWZzYnZvdXJlc2Zoa2FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5NjM4NzMsImV4cCI6MjEwMDUzOTg3M30.l_a1lI_QRy7BTq1fGjiA9n7LCdu7BwR2TTI5pkA70SU",
+      supabaseUrl,
+      supabaseAnonKey,
       { auth: { flowType, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, storage: window.localStorage } }
     ));
   }

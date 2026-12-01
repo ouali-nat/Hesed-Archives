@@ -121,6 +121,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "api/supabase-config.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "api/aurora-assisted-pdf-finalize.js",
       "use": "@vercel/node"
     }
@@ -136,6 +140,10 @@
     {
       "src": "^/api/aurora-assisted-pdf-finalize\\.js$",
       "dest": "/api/aurora-assisted-pdf-finalize.js"
+    },
+    {
+      "src": "^/api/supabase-config\\.js$",
+      "dest": "/api/supabase-config.js"
     },
     {
       "src": "^/(.*)$",
