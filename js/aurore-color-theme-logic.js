@@ -3,7 +3,7 @@
 
   // Palette finale : 13 couleurs d'origine conservées (différence nette entre elles)
   // + 5 nuances nouvelles, toutes à plus de ~28 de distance perceptuelle (ΔE Lab) des autres.
-  const VALID_COLOR_THEMES=["violet","rouge","vert","bleu","orange","rose","lime","bordeaux","azur","jaune","olive","chocolat","sauge","magenta","petrole-cuivre","prune-rouge","rose-sable","sarcelle-creme","gris-pur"];
+  const VALID_COLOR_THEMES=["violet","rouge","vert","bleu","orange","rose","lime","bordeaux","azur","jaune","olive","chocolat","sauge","magenta","petrole-cuivre","prune-rouge","rose-sable","sarcelle-creme","gris-pur","noir-pur","blanc-pur"];
 
   // Couleurs retirées car trop proches d'une autre (ΔE < 18) → équivalent conservé.
   // Un ancien choix enregistré est converti automatiquement.
@@ -16,13 +16,15 @@
     chocolat:['#8A4A1C','#D49A6A','#5C300F'],
     sauge:['#6E9A7E','#B5D3BF','#4A7A5C'],
     magenta:['#D946EF','#F0ABFC','#A21CAF'],
-    'gris-pur':['#808080','#D1D5DB','#4B5563']
+    'gris-pur':['#808080','#D1D5DB','#4B5563'],
+    'noir-pur':['#000000','#262626','#000000'],
+    'blanc-pur':['#FFFFFF','#F2F2F2','#D9D9D9']
   };
 
   // Noms courts : une seule couleur dominante par choix (celle de la pastille).
-  const NOMS={"violet":"Violet","rouge":"Rouge","vert":"Vert","bleu":"Bleu","orange":"Orange","rose":"Rose","lime":"Citron vert","bordeaux":"Bordeaux","azur":"Azur","jaune":"Jaune","olive":"Olive","chocolat":"Chocolat","sauge":"Sauge","magenta":"Magenta","petrole-cuivre":"Pétrole","prune-rouge":"Prune","rose-sable":"Rose poudré","sarcelle-creme":"Sarcelle","gris-pur":"Gris pur"};
+  const NOMS={"violet":"Violet","rouge":"Rouge","vert":"Vert","bleu":"Bleu","orange":"Orange","rose":"Rose","lime":"Citron vert","bordeaux":"Bordeaux","azur":"Azur","jaune":"Jaune","olive":"Olive","chocolat":"Chocolat","sauge":"Sauge","magenta":"Magenta","petrole-cuivre":"Pétrole","prune-rouge":"Prune","rose-sable":"Rose poudré","sarcelle-creme":"Sarcelle","gris-pur":"Gris pur","noir-pur":"Noir pur","blanc-pur":"Blanc pur"};
 
-  const META={"violet":"#6D28D9","rouge":"#B91C1C","vert":"#15803D","bleu":"#1D4ED8","orange":"#C85C0D","rose":"#BE185D","lime":"#65A30D","bordeaux":"#8B1E3F","azur":"#0369A1","jaune":"#A87B05","olive":"#4A5520","chocolat":"#5C300F","sauge":"#4A7A5C","magenta":"#A21CAF","petrole-cuivre":"#104C64","prune-rouge":"#341A2C","rose-sable":"#EFC1B5","sarcelle-creme":"#0D6B70","gris-pur":"#808080"};
+  const META={"violet":"#6D28D9","rouge":"#B91C1C","vert":"#15803D","bleu":"#1D4ED8","orange":"#C85C0D","rose":"#BE185D","lime":"#65A30D","bordeaux":"#8B1E3F","azur":"#0369A1","jaune":"#A87B05","olive":"#4A5520","chocolat":"#5C300F","sauge":"#4A7A5C","magenta":"#A21CAF","petrole-cuivre":"#104C64","prune-rouge":"#341A2C","rose-sable":"#EFC1B5","sarcelle-creme":"#0D6B70","gris-pur":"#808080","noir-pur":"#000000","blanc-pur":"#FFFFFF"};
 
   function fermerFlyoutCouleur(){
     const flyout=document.getElementById('colorThemeFlyout');
@@ -208,6 +210,11 @@
     // Gris pur : thème neutre explicite, avec contraste adapté en clair et sombre.
     css+='html[data-color-theme="gris-pur"]{--theme-primary:#808080;--theme-secondary:#D1D5DB;--theme-strong:#4B5563;}\\n';
     css+='.theme-color-swatch[data-color-choice="gris-pur"]{background:#808080!important;}\\n';
+    // Noir et blanc purs : pastilles unies, avec contour visible pour le blanc.
+    css+='html[data-color-theme="noir-pur"]{--theme-primary:#000000;--theme-secondary:#262626;--theme-strong:#000000;}\n';
+    css+='html[data-color-theme="blanc-pur"]{--theme-primary:#FFFFFF;--theme-secondary:#F2F2F2;--theme-strong:#D9D9D9;}\n';
+    css+='.theme-color-swatch[data-color-choice="noir-pur"]{background:#000000!important;}\n';
+    css+='.theme-color-swatch[data-color-choice="blanc-pur"]{background:#FFFFFF!important;box-shadow:0 0 0 1px rgba(110,110,120,.75),0 3px 8px rgba(0,0,0,.16)!important;}\n';
 
     // 2) Palettes mixtes restantes : pastille à UNE couleur (la dominante réellement appliquée).
     //    L'anneau gris garde visibles les teintes très sombres ou très claires.
@@ -229,7 +236,9 @@
       'petrole-cuivre':['#104C64','#D59D80'],
       'prune-rouge':['#7A2F63','#E4586A'],
       'rose-sable':['#B5705C','#EFC1B5'],
-      'sarcelle-creme':['#0D6B70','#3FB8BE']
+      'sarcelle-creme':['#0D6B70','#3FB8BE'],
+      'noir-pur':['#000000','#FFFFFF'],
+      'blanc-pur':['#555555','#FFFFFF']
     };
     Object.keys(MOTS).forEach(k=>{
       css+='html[data-color-theme="'+k+'"]{--hero-word-light:'+MOTS[k][0]+';--hero-word-dark:'+MOTS[k][1]+';}\n';
