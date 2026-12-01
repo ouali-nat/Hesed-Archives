@@ -274,13 +274,6 @@
     if(adminPromoTab) adminPromoTab.addEventListener('click',chargerPublicitesAdmin);
     document.getElementById('adminPromoSave')?.addEventListener('click',enregistrerPublicite);
     document.getElementById('adminPromoCancelEdit')?.addEventListener('click',annulerModificationPublicite);
-    document.getElementById('adminPromoFile')?.addEventListener('change', (e)=>{
-      const f=e.target.files?.[0];
-      if(!f) return;
-      const reader=new FileReader();
-      reader.onload=()=>{ document.getElementById('adminPromoPreview').innerHTML=`<img src="${reader.result}" alt="">`; };
-      reader.readAsDataURL(f);
-    });
   })();
 
   // ---------- LOGO DU SITE (configuration partagée entre tous les visiteurs) ----------
@@ -301,7 +294,8 @@
       const cibles = Array.from(document.querySelectorAll(
         '#brandLogo, #adminLogoPreview, #accessBrandLogo, #auroreIAMark, ' +
         '.aurore-ia-mark, .aurore-ia-welcome-mark, .aurore-ia-history-item-avatar, ' +
-        '.aurore-ia-msg-avatar, .aurore-verify-logo'
+        '.aurore-ia-msg-avatar, .aurore-verify-logo, ' +
+        '#hesedPullRefresh .hesed-pull-mascot, #auroreBootOverlay .aurore-boot-brand'
       ));
       cibles.forEach(conteneur => {
         if (!conteneur) return;
@@ -317,7 +311,12 @@
           img.style.objectPosition = 'center';
           img.style.transform = 'none';
           img.style.padding = '0';
-          conteneur.replaceChildren(img);
+          if (conteneur.tagName === 'IMG') {
+            conteneur.src = urlVersionnee;
+            conteneur.alt = 'Hesed — Archives';
+          } else {
+            conteneur.replaceChildren(img);
+          }
           conteneur.dataset.hesedLogoUrl = urlVersionnee;
         };
         img.onerror = () => console.warn('[Logo] Image inaccessible :', url);
@@ -620,6 +619,10 @@
     });
 
     chargerLogoPartage();
+    window.addEventListener('pageshow',()=>{ chargerLogoPartage(); });
+    window.addEventListener('storage',event=>{
+      if(event.key==='aurore_logo_url' || event.key==='aurore_logo_mime') chargerLogoPartage();
+    });
   })();
 
   // ---------- INITIALISATION ----------
@@ -644,27 +647,67 @@
 
   const WELCOME_TABLE='message_bienvenue';
   async function chargerMessageBienvenue(){try{const r=await fetch(`${SUPABASE_URL}/rest/v1/${WELCOME_TABLE}?select=id,title,message,active&id=eq.1`,{headers:HEADERS});if(!r.ok)throw new Error('HTTP '+r.status);return (await r.json())[0]||null;}catch(e){console.warn('[Bienvenue] configuration indisponible.',e);return null;}}
+  let derniereSessionBienvenue=null;
+  function fermerBienvenue(allerAccueil=true){
+    const modal=document.getElementById('welcomeModal');
+    if(modal){
+      modal.querySelector('.welcome-modal-card')?.classList.remove('is-opening');
+      modal.hidden=true;
+      modal.setAttribute('aria-hidden','true');
+    }
+    if(allerAccueil && typeof afficherEcran==='function') afficherEcran('screen-home',{allowIncompleteProfile:true});
+  }
+
   async function afficherBienvenueApresConnexion(sess){
     if(!sess)return;
-    const cfg=await chargerMessageBienvenue(),modal=document.getElementById('welcomeModal');
-    if(!cfg||cfg.active!==true||!cfg.message||!modal)return;
-    const key='aurore_welcome_seen_'+(sess.id||sess.email||''),first=localStorage.getItem(key)!=='1';
-    const title=document.getElementById('welcomeModalTitle'),textNode=document.getElementById('welcomeModalText');
-    if(title)title.textContent=first?(cfg.title||'Bienvenue sur Hesed'):(cfg.title||'Content de vous revoir sur Hesed');
-    if(textNode)textNode.textContent=String(cfg.message).replace(/\{nom\}/gi,sess.nom||'').replace(/\{email\}/gi,sess.email||'');
-    const card=modal.querySelector('.welcome-modal-card');
+    derniereSessionBienvenue=sess;
+    const [cfg]=await Promise.all([chargerMessageBienvenue()]);
+    const modal=document.getElementById('welcomeModal');
+    if(!modal)return;
+    const incomplete=!(typeof profilEstComplet==='function'&&profilEstComplet(sess));
+    const welcomeActive=!!(cfg&&cfg.active===true&&cfg.message);
+    // Si l'administration a désactivé le message et que le profil est déjà
+    // complet, on ne force pas une notification inutile.
+    if(!welcomeActive&&!incomplete)return;
+
+    let first=true;
+    try{first=localStorage.getItem('aurore_welcome_seen_'+(sess.id||sess.email||''))!=='1';}catch(_){}
+    const title=document.getElementById('welcomeModalTitle');
+    const textNode=document.getElementById('welcomeModalText');
+    const ok=document.getElementById('welcomeModalOk');
+    const defaultActions=document.getElementById('welcomeDefaultActions');
+    const choices=document.getElementById('welcomeProfileChoices');
+    if(title)title.textContent=welcomeActive?(first?(cfg.title||'Bienvenue sur Hesed'):(cfg.title||'Content de vous revoir sur Hesed')):'Bienvenue sur Hesed';
+    if(textNode){
+      const raw=welcomeActive?cfg.message:'Nous sommes heureux de vous accueillir dans Hesed Archives. Votre espace est prêt.';
+      textNode.textContent=String(raw).replace(/\{nom\}/gi,sess.nom||'').replace(/\{email\}/gi,sess.email||'');
+    }
+    if(choices)choices.hidden=!incomplete;
+    if(defaultActions)defaultActions.hidden=incomplete;
+    if(ok){
+      ok.hidden=incomplete;
+      ok.textContent='Continuer vers Hesed';
+    }
     modal.hidden=false;
     modal.setAttribute('aria-hidden','false');
-    if(card){
-      card.classList.remove('is-opening');
-      void card.offsetWidth;
-      card.classList.add('is-opening');
-    }
-    localStorage.setItem(key,'1');
+    const card=modal.querySelector('.welcome-modal-card');
+    if(card){card.classList.remove('is-opening');void card.offsetWidth;card.classList.add('is-opening');}
+    try{localStorage.setItem('aurore_welcome_seen_'+(sess.id||sess.email||''),'1');}catch(_){}
   }
-  function fermerBienvenue(){const m=document.getElementById('welcomeModal');if(m){m.querySelector('.welcome-modal-card')?.classList.remove('is-opening');m.hidden=true;m.setAttribute('aria-hidden','true');}}
-  function continuerDepuisBienvenue(){fermerBienvenue();const card=document.getElementById('homeRecentsCta');if(card){card.click();}else{afficherEcran('screen-recents');chargerDocumentsRecents();}}
-  document.addEventListener('click',e=>{const target=e.target.closest?.('[data-welcome-close],#welcomeModalClose,#welcomeModalOk');if(!target)return;if(target.id==='welcomeModalOk')continuerDepuisBienvenue();else fermerBienvenue();});
+
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('#welcomeProfileComplete')){
+      fermerBienvenue(false);
+      if(typeof window.ouvrirEspaceAvecCode==='function') window.ouvrirEspaceAvecCode({forceComplete:true});
+      else{
+        document.getElementById('btnOuvrirProfil')?.click();
+        setTimeout(()=>window.ouvrirProfilRole?.(String(derniereSessionBienvenue?.situation_role||'eleve')),120);
+      }
+      return;
+    }
+    const close=e.target.closest?.('[data-welcome-close],#welcomeModalClose,#welcomeModalOk,#welcomeProfileContinue');
+    if(close)fermerBienvenue(true);
+  });
   function initialiserEditeurBienvenueAdmin(){const panel=document.querySelector('.admin-tab-panel[data-panel="annonce"]');if(!panel||document.getElementById('adminWelcomeEditor'))return;const box=document.createElement('div');box.className='admin-service-editor';box.id='adminWelcomeEditor';box.innerHTML=`<div class="form-row"><label for="adminWelcomeTitle">Titre du message de bienvenue</label><input id="adminWelcomeTitle" type="text" maxlength="180" placeholder="Bienvenue sur Hesed"></div><div class="form-row"><label for="adminWelcomeMessage">Message</label><textarea id="adminWelcomeMessage" rows="7" maxlength="1200" placeholder="Bienvenue {nom} ! Nous sommes heureux de vous accueillir sur Hesed — Archives."></textarea><small>Variables disponibles : {nom} et {email}.</small></div><div class="form-row" style="display:flex;align-items:center;gap:10px;"><input type="checkbox" id="adminWelcomeActive" style="width:18px;height:18px;"><label for="adminWelcomeActive" style="margin:0;">Afficher après une connexion</label></div><div class="admin-promo-actions"><button type="button" class="admin-btn primary" id="adminWelcomeSave">Enregistrer le message de bienvenue</button></div><div class="form-msg" id="adminWelcomeMsg"></div>`;panel.appendChild(box);document.getElementById('adminWelcomeSave').onclick=saveWelcome;chargerMessageBienvenue().then(c=>{if(c){document.getElementById('adminWelcomeTitle').value=c.title||'';document.getElementById('adminWelcomeMessage').value=c.message||'';document.getElementById('adminWelcomeActive').checked=c.active===true;}});}
   async function saveWelcome(){const msg=document.getElementById('adminWelcomeMsg'),btn=document.getElementById('adminWelcomeSave');if(!session||session.role!=='admin'){msg.textContent='Cette action est réservée aux administrateurs.';msg.className='form-msg err';return;}const title=document.getElementById('adminWelcomeTitle').value.trim()||'Bienvenue sur Hesed',message=document.getElementById('adminWelcomeMessage').value.trim(),active=document.getElementById('adminWelcomeActive').checked;if(!message){msg.textContent='Veuillez renseigner le message de bienvenue avant de continuer.';msg.className='form-msg err';return;}btn.disabled=true;try{const payload={id:1,title,message,active,updated_at:new Date().toISOString()};let r=await fetch(`${SUPABASE_URL}/rest/v1/${WELCOME_TABLE}?id=eq.1`,{method:'PATCH',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload)});if(!r.ok)throw new Error('HTTP '+r.status+' — '+await r.text());let body=await r.text().catch(()=> '');if(body===''||body==='[]'){const q=await fetch(`${SUPABASE_URL}/rest/v1/${WELCOME_TABLE}`,{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(payload)});if(!q.ok)throw new Error('HTTP '+q.status+' — '+await q.text());}msg.textContent='Le message de bienvenue a été enregistré avec succès.';msg.className='form-msg ok';}catch(e){msg.textContent='Impossible d’enregistrer le message pour le moment. Veuillez réessayer.';msg.className='form-msg err';}finally{btn.disabled=false;}}
   initialiserEditeurBienvenueAdmin();document.querySelectorAll('.admin-tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.tab==='videos')chargerVideosAdmin();if(t.dataset.tab==='annonce')initialiserEditeurBienvenueAdmin();}));chargerVideosAccueil();

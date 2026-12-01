@@ -456,7 +456,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 <link rel="stylesheet" href="./css/aurora-base.css?aurore_release=20261016-depot-theme2">
 <link href="./css/aurore-home.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
 <link href="./css/aurore-theme-foundation.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
-<link href="./css/aurore-welcome.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
+<link href="./css/aurore-welcome.css?v=20261201-welcome-profile-v2" rel="stylesheet"/>
 <link href="./css/pwa.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="./css/aurore-personal-space.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="./css/aurora-history.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
@@ -930,7 +930,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <span class="aurore-network-status-copy"><strong id="auroreNetworkStatusTitle">Connexion interrompue</strong><span id="auroreNetworkStatusText"></span></span>
   <button aria-label="Fermer" class="aurore-network-status-close" id="auroreNetworkStatusClose" type="button">×</button>
 </div>
-<script src="js/aurore-access-lock.js?v=20261102-auth-recovery1&aurore_fresh=20261102-auth-recovery1"></script>
+<script src="js/aurore-access-lock.js?v=20261201-welcome-flow-v2"></script>
 <header class="hesed-organic-site-header">
 <div class="wrap header-inner">
 <div class="brand">
@@ -1596,6 +1596,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="form-row">
 <label>Images publicitaires <span id="adminPromoFileNote" style="color:var(--gris); font-weight:400;">Vous pouvez sélectionner plusieurs images pour créer un carrousel.</span></label>
 <input accept="image/png,image/jpeg,image/webp,image/gif" id="adminPromoFile" type="file" multiple/>
+<small class="admin-promo-hint">Plusieurs images sélectionnées = un carrousel. Une seule image = une publicité simple. Chaque image peut peser jusqu’à 8 Mo (10 images maximum par ajout).</small>
 </div>
 <div class="form-row">
 <label>Titre / texte alternatif</label>
@@ -5345,16 +5346,16 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-users.js?v=20261106-ui-cleanup-v1"></script>
-<script defer src="js/aurore-admin-documents.js?v=20261110-document-views1"></script>
+<script defer src="js/aurore-admin-documents.js?v=20261201-ad-carousel-v2"></script>
 <script defer src="js/aurora-content-factory-admin.js?v=20261101-server-merge-only2"></script>
 <script defer src="js/aurore-editorial-revisions.js?v=20261001-e3&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-duplicates.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-claims.js?aurore_fresh=20261101-location-remove-font-render-fix1"></script>
 <script defer src="js/aurore-publicites.js?v=20261201-hesed-ad-carousel-v1"></script>
 <script defer src="js/aurore-pdf-reader.js?v=20261110-document-views1"></script>
-<script defer src="js/aurore-navigation.js?v=20261106-ui-cleanup-v1"></script>
+<script defer src="js/aurore-navigation.js?v=20261201-incomplete-profile-v2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/site-config.js?v=20261109-logo-refresh-fix1"></script>
+<script defer src="js/site-config.js?v=20261201-welcome-profile-logo-v2"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>
@@ -5372,7 +5373,19 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <p class="welcome-modal-eyebrow">Hesed Archives</p>
 <h2 id="welcomeModalTitle">Bienvenue sur Hesed</h2>
 <p id="welcomeModalText"></p>
-<button class="admin-btn primary welcome-modal-ok" id="welcomeModalOk" type="button">Continuer vers les documents récemment publiés</button>
+<div class="welcome-modal-actions" id="welcomeDefaultActions">
+  <button class="admin-btn primary welcome-modal-ok" id="welcomeModalOk" type="button">Continuer vers Hesed</button>
+</div>
+<div class="welcome-profile-choices" id="welcomeProfileChoices" hidden>
+  <div class="welcome-profile-note">
+    <strong>Un petit plus pour votre expérience</strong>
+    <span>Quand vous aurez un moment, pensez à renseigner vos informations de profil. Elles nous aideront à mieux adapter Hesed à votre parcours et à vos besoins.</span>
+  </div>
+  <div class="welcome-profile-actions">
+    <button class="admin-btn primary" id="welcomeProfileComplete" type="button">Compléter mon profil</button>
+    <button class="admin-btn ghost" id="welcomeProfileContinue" type="button">Continuer sans remplir</button>
+  </div>
+</div>
 </div>
 </section>
 </div>

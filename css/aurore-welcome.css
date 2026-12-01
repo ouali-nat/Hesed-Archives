@@ -301,3 +301,60 @@ html[data-theme="light"][data-color-theme] .welcome-modal-backdrop{
   .welcome-modal-card.is-opening .welcome-modal-content > *{animation:none!important}
   .welcome-orb,.welcome-fusion-glow,.welcome-fusion-surface::before{opacity:0}
 }
+
+/* Hesed — notification unique bienvenue + profil facultatif. */
+.welcome-modal-close{
+  z-index:30!important;
+  display:grid!important;
+  place-items:center!important;
+  width:42px!important;
+  height:42px!important;
+  top:13px!important;
+  right:13px!important;
+  padding:0!important;
+  border:2px solid rgba(255,255,255,.94)!important;
+  background:var(--theme-primary,#6d28d9)!important;
+  color:#fff!important;
+  font-size:1.65rem!important;
+  font-weight:800!important;
+  line-height:1!important;
+  opacity:1!important;
+  box-shadow:0 5px 18px rgba(20,12,38,.36),0 0 0 2px rgba(109,40,217,.22)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.18);
+}
+.welcome-modal-close:hover{background:var(--theme-strong,#5b21b6)!important;color:#fff!important;border-color:#fff!important}
+.welcome-profile-choices{position:relative;z-index:4;display:grid;gap:14px;margin-top:18px}
+.welcome-profile-choices[hidden]{display:none!important}
+.welcome-profile-note{display:grid;gap:6px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--theme-primary,#7c3aed) 25%,var(--bordure));border-radius:16px;background:color-mix(in srgb,var(--theme-primary,#7c3aed) 7%,var(--papier));text-align:left}
+.welcome-profile-note strong{color:var(--encre);font-size:.91rem;letter-spacing:-.01em}
+.welcome-profile-note span{color:var(--gris);font-size:.82rem;line-height:1.55}
+.welcome-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.welcome-profile-actions button{min-height:46px;border-radius:13px;padding:10px 13px;font-size:.82rem;font-weight:750}
+.welcome-profile-actions .ghost{border:1px solid var(--bordure);background:var(--papier);color:var(--encre)}
+.welcome-modal-actions[hidden]{display:none!important}
+.welcome-modal-actions{position:relative;z-index:4}
+@media(max-width:520px){
+  .welcome-profile-actions{grid-template-columns:1fr}
+  .welcome-modal-close{width:40px!important;height:40px!important;top:10px!important;right:10px!important}
+}
+
+/* L'espace personnel affiche les informations enregistrées, plus le formulaire ouvert. */
+.profile-profile-launcher[hidden]{display:none!important}
+.profile-role-edit{
+  grid-column:1/-1;
+  justify-self:start;
+  margin-top:8px;
+  padding:9px 13px;
+  border:1px solid var(--bordure);
+  border-radius:11px;
+  background:var(--papier);
+  color:var(--theme-primary,var(--violet));
+  font:inherit;
+  font-size:.76rem;
+  font-weight:750;
+  cursor:pointer;
+}
+.profile-role-edit:hover{border-color:var(--theme-primary,var(--violet));background:var(--fond)}
+
+.welcome-modal-card{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
+@supports not (height:100dvh){.welcome-modal-card{max-height:calc(100vh - 28px)}}
