@@ -29,6 +29,21 @@
   const auroraEnCours={row:null,labelTimer:null};
   if(!openBtn||!form||!input||!conversation||!screen)return;
 
+  const exportBtn=document.getElementById('auroreIAExport');
+  exportBtn?.addEventListener('click',()=>{
+    const rows=messagesActuels.map(m=>{
+      const role=m.role==='assistant'?'HESED':'MOI';
+      return role+'\n'+String(m.text||'')+'\n';
+    });
+    const content='Discussion Hesed\n'+new Date().toLocaleString('fr-FR')+'\n\n'+rows.join('\n');
+    const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='hesed-discussion-'+new Date().toISOString().slice(0,10)+'.txt';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+
   // Câble le logo réel du site (même source que l'en-tête) sur les repères
   // "A" d'Hesed : le bandeau et l'écran d'accueil. N'écrase jamais un logo
   // déjà injecté, et ne bloque rien si l'image n'est pas encore disponible.
@@ -1003,6 +1018,8 @@
     t=t.replace(/(^|[^*])\*([^\n*]+)\*(?!\*)/g,'$1<em>$2</em>');
     t=t.replace(/(^|[^_])_([^\n_]+)_(?!_)/g,'$1<em>$2</em>');
     t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    // Syntaxe sûre de mise en couleur : {{color:blue|texte}} (couleurs autorisées uniquement).
+    t=t.replace(/\{\{color:(red|green|blue|orange|purple)\|([^{}]+)\}\}/g,'<span class="hesed-color-$1">$2</span>');
     return t;
   }
 
@@ -1903,7 +1920,14 @@
     const wasBottom=isNearBottom(),row=document.createElement('div');
     row.className='aurore-ia-message '+type;
     const bubble=document.createElement('div');bubble.className='aurore-ia-bubble';bubble.textContent=text;
-    row.appendChild(bubble);conversation.appendChild(row);if(wasBottom)scrollBottom(false);
+    row.appendChild(bubble);
+    const copy=document.createElement('button');
+    copy.type='button';copy.className='aurore-ia-copy-action aurore-ia-user-copy';
+    copy.setAttribute('aria-label','Copier mon message');copy.title='Copier mon message';
+    copy.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
+    copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();copierTexteAurora(text,copy);});
+    bubble.appendChild(copy);
+    conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     return row;
   }
 
