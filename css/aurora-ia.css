@@ -1031,3 +1031,43 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
 .aurore-ia-send:hover::before{filter:brightness(1.08) drop-shadow(0 7px 12px color-mix(in srgb,var(--ia-accent-2) 32%,transparent))}
 .aurore-ia-send:disabled::before{filter:none}
 @media(prefers-reduced-motion:reduce){.aurore-ia-send::before{transition:none}}
+
+
+/* Hesed — indicateur d'attente : deux sphères qui se croisent puis reviennent. */
+.aurore-ia-activity{
+  width:min(850px,100%);margin:0 auto 20px;display:flex;align-items:center;gap:10px;
+  color:#9F97AE;font-size:.73rem;min-height:28px;
+}
+.aurore-ia-activity .aurora-drop{
+  position:relative;display:inline-block;width:34px;height:14px;flex:0 0 34px;
+}
+.aurore-ia-activity .aurora-drop::before,
+.aurore-ia-activity .aurora-drop::after{
+  content:"";position:absolute;top:2px;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fff 0 7%,var(--ia-accent-pale) 25%,var(--ia-accent) 72%);
+  box-shadow:0 0 9px color-mix(in srgb,var(--ia-accent-3) 62%,transparent),0 0 17px color-mix(in srgb,var(--ia-accent) 35%,transparent);
+  will-change:transform;
+}
+.aurore-ia-activity .aurora-drop::before{left:0;animation:hesedOrbForward 1.05s cubic-bezier(.55,.05,.35,.95) infinite}
+.aurore-ia-activity .aurora-drop::after{right:0;animation:hesedOrbReverse 1.05s cubic-bezier(.55,.05,.35,.95) infinite}
+@keyframes hesedOrbForward{0%,100%{transform:translateX(0) scale(1)}50%{transform:translateX(16px) scale(.92)}}
+@keyframes hesedOrbReverse{0%,100%{transform:translateX(0) scale(1)}50%{transform:translateX(-16px) scale(.92)}}
+
+/* Révélation progressive : chaque ligne du texte apparaît séparément. */
+.hesed-response-reveal > *{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+.hesed-response-reveal .hesed-response-line{
+  display:block;opacity:0;transform:translateY(5px);
+  animation:hesedResponseLineIn .24s cubic-bezier(.2,.75,.25,1) both;
+  animation-delay:calc(var(--hesed-line-index,0) * 42ms);
+}
+@keyframes hesedResponseLineIn{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .aurore-ia-activity .aurora-drop::before,
+  .aurore-ia-activity .aurora-drop::after,
+  .hesed-response-reveal .hesed-response-line{
+    animation:none!important;opacity:1!important;transform:none!important;
+  }
+}
