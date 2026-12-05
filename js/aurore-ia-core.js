@@ -1122,7 +1122,7 @@
       }
       const buf=[line];i++;
       while(i<lines.length&&lines[i].trim()&&!/^(#{1,3}\s|>|[-*]\s|\d+[.)]\s|\|.*\|\s*$)/.test(lines[i])){buf.push(lines[i]);i++;}
-      html+='<p>'+mdInline(buf.join('<br>'))+'</p>';
+      html+='<p>'+buf.map((part,index)=>'<span class="hesed-response-line" style="--hesed-line-index:'+index+'">'+mdInline(part)+'</span>').join('')+'</p>';
     }
     html=html.replace(/\u0000CODEBLOCK(\d+)\u0000/g,(m,idx)=>codeBlocks[+idx]||'');
     return restaurerMath(html,protectedMath.maths);
@@ -2166,7 +2166,7 @@
     const bubble=document.createElement('div');
     bubble.className='aurore-ia-bubble';
     const live=document.createElement('div');
-    live.className='aurore-ia-markdown';
+    live.className='aurore-ia-markdown hesed-response-reveal';
     bubble.appendChild(live);
     row.className='aurore-ia-message assistant';
     row.innerHTML='';row.appendChild(creerAvatarAurora());row.appendChild(bubble);
