@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Server-side PDF assembly for Hesed Section Archives",
   "dependencies": {
+    "@vercel/functions": "3.12.1",
     "pdf-lib": "1.17.1"
   }
 }
