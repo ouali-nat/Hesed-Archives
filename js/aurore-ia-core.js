@@ -526,7 +526,8 @@
   });
 
   /* ---------- Historique des discussions (stocké dans Supabase, par utilisateur) ---------- */
-  let auroreHistoriqueCache=[];\n  const conversationsSelectionnees=new Set();
+  let auroreHistoriqueCache=[];
+  const conversationsSelectionnees=new Set();
   async function obtenirUtilisateurCourant(){
     try{
       const client=await getSupabaseClient();
