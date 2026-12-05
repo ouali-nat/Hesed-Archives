@@ -105,6 +105,9 @@
     }
   ],
   "proxy": {
-    "entrypoint": "middleware.js"
+    "entrypoint": "proxy.js",
+    "matcher": [
+      "/:path*"
+    ]
   }
 }
