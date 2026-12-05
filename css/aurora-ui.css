@@ -24,58 +24,26 @@
 .aurore-ia-bubble.aurora-typing-answer .aurore-ia-markdown{color:inherit;}
 
 
-/* Hesed Signal — une perle lumineuse et un halo respirant, sans rebond cartoon. */
+/* Hesed — deux sphères qui se croisent puis reviennent à leur point de départ. */
 .aurore-ia-activity .aurora-drop{
-  position:relative;
-  width:12px;
-  height:12px;
-  flex:0 0 12px;
-  border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,#fff 0 8%,color-mix(in srgb,var(--ia-accent,#A78BFA) 78%,#fff 22%) 28%,var(--ia-accent,#A78BFA) 78%);
-  box-shadow:0 0 15px color-mix(in srgb,var(--ia-accent,#A78BFA) 55%,transparent);
-  animation:hesedSignalCore 1.65s ease-in-out infinite;
+  position:relative;width:32px;height:14px;flex:0 0 32px;
+  border-radius:0;background:transparent;box-shadow:none;animation:none;
 }
-.aurore-ia-activity .aurora-drop::before{
-  content:"";
-  position:absolute;
-  inset:-5px;
-  border:1px solid color-mix(in srgb,var(--ia-accent,#A78BFA) 58%,transparent);
-  border-radius:50%;
-  opacity:0;
-  transform:scale(.62);
-  animation:hesedSignalHalo 1.65s cubic-bezier(.18,.68,.25,1) infinite;
-}
+.aurore-ia-activity .aurora-drop::before,
 .aurore-ia-activity .aurora-drop::after{
-  content:"";
-  position:absolute;
-  width:3px;
-  height:3px;
-  left:2px;
-  top:2px;
-  border-radius:50%;
-  background:rgba(255,255,255,.95);
-  box-shadow:0 0 6px rgba(255,255,255,.65);
-  animation:hesedSignalGlint 1.65s ease-in-out infinite;
+  content:"";position:absolute;top:2px;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fff 0 8%,color-mix(in srgb,var(--ia-accent,#A78BFA) 78%,#fff 22%) 30%,var(--ia-accent,#A78BFA) 82%);
+  box-shadow:0 0 12px color-mix(in srgb,var(--ia-accent,#A78BFA) 62%,transparent);
 }
+.aurore-ia-activity .aurora-drop::before{left:0;animation:hesedOrbCross 1.25s cubic-bezier(.55,0,.45,1) infinite}
+.aurore-ia-activity .aurora-drop::after{right:0;animation:hesedOrbCrossReverse 1.25s cubic-bezier(.55,0,.45,1) infinite}
 .aurore-ia-activity .aurora-activity-label{
   color:color-mix(in srgb,var(--ia-muted,#958DA6) 82%,var(--ia-accent,#A78BFA) 18%);
   letter-spacing:.015em;
 }
-@keyframes hesedSignalCore{
-  0%,100%{transform:scale(.86);filter:brightness(.92);opacity:.82}
-  48%{transform:scale(1.08);filter:brightness(1.16);opacity:1}
-}
-@keyframes hesedSignalHalo{
-  0%{opacity:.62;transform:scale(.62)}
-  78%,100%{opacity:0;transform:scale(1.48)}
-}
-@keyframes hesedSignalGlint{
-  0%,100%{opacity:.58;transform:scale(.8)}
-  48%{opacity:1;transform:scale(1.14)}
-}
+@keyframes hesedOrbCross{0%,100%{transform:translateX(0);opacity:.88}50%{transform:translateX(18px);opacity:1}}
+@keyframes hesedOrbCrossReverse{0%,100%{transform:translateX(0);opacity:.88}50%{transform:translateX(-18px);opacity:1}}
 @media(prefers-reduced-motion:reduce){
-  .aurore-ia-activity .aurora-drop,
   .aurore-ia-activity .aurora-drop::before,
   .aurore-ia-activity .aurora-drop::after{animation:none!important}
-  .aurore-ia-activity .aurora-drop::before{opacity:.35;transform:scale(1)}
 }
