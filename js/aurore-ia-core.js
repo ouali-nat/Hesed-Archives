@@ -1089,7 +1089,7 @@
       return '\u0000CODEBLOCK'+idx+'\u0000';
     });
     const lines=withoutCode.split('\n');
-    let html='',i=0;
+    let html='',i=0,ligneSequence=0;
     const isTableSep=l=>/^\s*\|?[\s:|-]+\|?\s*$/.test(l)&&/[-:]/.test(l);
     while(i<lines.length){
       const line=lines[i];
@@ -1122,7 +1122,7 @@
       }
       const buf=[line];i++;
       while(i<lines.length&&lines[i].trim()&&!/^(#{1,3}\s|>|[-*]\s|\d+[.)]\s|\|.*\|\s*$)/.test(lines[i])){buf.push(lines[i]);i++;}
-      html+='<p>'+buf.map((part,index)=>'<span class="hesed-response-line" style="--hesed-line-index:'+index+'">'+mdInline(part)+'</span>').join('')+'</p>';
+      html+='<p>'+buf.map(part=>{const indexLigne=Math.min(ligneSequence++,12);return '<span class="hesed-response-line" style="--hesed-line-index:'+indexLigne+'">'+mdInline(part)+'</span>';}).join('')+'</p>';
     }
     html=html.replace(/\u0000CODEBLOCK(\d+)\u0000/g,(m,idx)=>codeBlocks[+idx]||'');
     return restaurerMath(html,protectedMath.maths);
