@@ -143,15 +143,15 @@
   }
   function rafraichirApparence(){
     if(estDansIA()){
-      el.setAttribute('title','Aurora — options (historique, réduire)');
-      el.setAttribute('aria-label','Options Aurora');
+      el.setAttribute('title','Hesed — options (historique, réduire)');
+      el.setAttribute('aria-label','Options Hesed');
       if(subLabel)subLabel.textContent='Historique · Réduire';
     }else{
-      el.setAttribute('title','Ouvrir Aurora');
-      el.setAttribute('aria-label','Ouvrir Aurora');
+      el.setAttribute('title','Ouvrir Hesed');
+      el.setAttribute('aria-label','Ouvrir Hesed');
       if(subLabel)subLabel.textContent='Poser une question';
     }
-    if(resizeLabel)resizeLabel.textContent=estEnModeMini()?'Agrandir Aurora':'Réduire en fenêtre flottante';
+    if(resizeLabel)resizeLabel.textContent=estEnModeMini()?'Agrandir Hesed':'Réduire en fenêtre flottante';
     if(resizeIcon)resizeIcon.innerHTML=estEnModeMini()?ICON_EXPAND:ICON_SHRINK;
     el.style.setProperty('cursor',estEnModeMini()?(dragBloc?'grabbing':'grab'):'pointer','important');
   }
