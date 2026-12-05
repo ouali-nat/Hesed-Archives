@@ -2110,7 +2110,7 @@
     const bubble=document.createElement('div');
     bubble.className='aurore-ia-bubble';
     const live=document.createElement('div');
-    live.className='aurore-ia-markdown hesed-response-reveal';
+    live.className='aurore-ia-markdown';
     bubble.appendChild(live);
     row.className='aurore-ia-message assistant';
     row.innerHTML='';row.appendChild(creerAvatarAurora());row.appendChild(bubble);
@@ -2124,6 +2124,16 @@
       if(moteurLabel){const tag=document.createElement('span');tag.className='aurore-ia-engine-tag';tag.textContent=moteurLabel;bubble.appendChild(tag);}
       scrollBottom(false);
       return;
+    }
+    /* Révélation ligne par ligne en conservant le rendu Markdown final. */
+    const lignes=value.split(/(?<=\n)/);
+    let textePartiel='';
+    for(let i=0;i<lignes.length;i++){
+      if(shouldStop&&shouldStop())break;
+      textePartiel+=lignes[i];
+      live.innerHTML=mdToHtml(textePartiel)||'<p></p>';
+      scrollBottom(false);
+      if(i<lignes.length-1) await new Promise(resolve=>setTimeout(resolve,22));
     }
     live.innerHTML=mdToHtml(value)||'<p></p>';
     rendreMath(live);
