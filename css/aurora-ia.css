@@ -991,3 +991,24 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
     animation:none!important;opacity:1!important;transform:none!important;filter:none!important;
   }
 }
+
+
+/* Hesed — logo d'accueil plus discret et actions de discussion */
+#screen-aurore-ia .aurore-ia-welcome-orbit,
+#screen-aurore-ia .aurore-ia-welcome-mark{
+  width:40px!important;height:40px!important;
+}
+#screen-aurore-ia .aurore-ia-welcome-mark{border-radius:13px!important;font-size:1rem!important}
+#screen-aurore-ia .aurore-ia-welcome-orbit{margin-bottom:14px!important}
+.aurore-ia-user-copy{margin-top:8px}
+.aurore-ia-export{white-space:nowrap}
+.aurore-ia-export span:last-child{font-size:.73rem}
+.aurore-ia-markdown .hesed-color-red{color:#F87171;font-weight:650}
+.aurore-ia-markdown .hesed-color-green{color:#4ADE80;font-weight:650}
+.aurore-ia-markdown .hesed-color-blue{color:#60A5FA;font-weight:650}
+.aurore-ia-markdown .hesed-color-orange{color:#FB923C;font-weight:650}
+.aurore-ia-markdown .hesed-color-purple{color:#C084FC;font-weight:650}
+@media(max-width:560px){
+  .aurore-ia-export{width:38px;min-width:38px;padding:0!important;font-size:0!important}
+  .aurore-ia-export span:first-child{font-size:1rem}
+}
