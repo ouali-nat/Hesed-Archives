@@ -486,7 +486,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 <script id="aurore-shared-route-early">
 (function(){try{if(new URLSearchParams(location.search).has('sectionShare'))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
 </script>
-<link rel="stylesheet" href="./css/aurora-ia.css?v=20261205-hesed-chat-tools2" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurora-ia.css?v=20261205-hesed-history-octagon1" media="print" onload="this.media='all'">
 
 <link rel="stylesheet" href="./css/aurora-content-factory-create.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurora-content-factory-admin.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
@@ -5557,6 +5557,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button aria-label="Fermer l'historique" class="aurore-ia-history-close" id="auroreIAHistoryClose" type="button">✕</button>
 </div>
 <button class="aurore-ia-history-new" id="auroreIAHistoryNew" type="button"><span aria-hidden="true">＋</span> Nouvelle conversation</button>
+<div class="aurore-ia-history-bulk" id="auroreIAHistoryBulk">
+<label><input type="checkbox" id="auroreIAHistorySelectAll"/> Tout sélectionner</label>
+<button type="button" id="auroreIAHistoryDeleteSelected" disabled>Supprimer la sélection (<span id="auroreIAHistoryDeleteCount">0</span>)</button>
+</div>
 <div class="aurore-ia-history-list" id="auroreIAHistoryList">
 <p class="aurore-ia-history-empty">Aucune discussion pour le moment.</p>
 </div>
@@ -5606,7 +5610,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div aria-hidden="true" class="aurore-ia-resize-handle" id="auroreIAResizeHandle" title="Redimensionner Hesed"></div>
 </div>
 </section>
-<script defer src="js/aurore-ia-core.js?v=20261205-hesed-line-reveal1"></script>
+<script defer src="js/aurore-ia-core.js?v=20261205-hesed-history-bulk1"></script>
 <script defer src="js/aurore-ia-input.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <!-- ===== AURORA — CENTRE DE DIAGNOSTIC (admin uniquement) =====
      Ajout ciblé et réversible : ne modifie aucune fonction existante,
