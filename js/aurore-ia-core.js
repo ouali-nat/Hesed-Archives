@@ -526,7 +526,7 @@
   });
 
   /* ---------- Historique des discussions (stocké dans Supabase, par utilisateur) ---------- */
-  let auroreHistoriqueCache=[];
+  let auroreHistoriqueCache=[];\n  const conversationsSelectionnees=new Set();
   async function obtenirUtilisateurCourant(){
     try{
       const client=await getSupabaseClient();
@@ -609,20 +609,48 @@
     historyList.innerHTML='<p class="aurore-ia-history-empty">Chargement…</p>';
     const liste=await chargerHistoriqueDistant();
     auroreHistoriqueCache=liste;
+    const idsVisibles=new Set(liste.map(c=>String(c.id)));
+    [...conversationsSelectionnees].forEach(id=>{if(!idsVisibles.has(id))conversationsSelectionnees.delete(id);});
     if(!liste.length){
       historyList.innerHTML='<div class="aurore-history-empty-card"><span class="aurore-history-empty-dot"></span><strong>Vos discussions apparaîtront ici</strong><small>Commencez une conversation avec Hesed et elle restera disponible dans cet espace.</small></div>';
+      actualiserCommandesHistorique();
       return;
     }
     historyList.innerHTML=liste.map(c=>{
-      const actif=c.id===currentConversationId;
-      return '<div class="aurore-ia-history-item'+(actif?' active':'')+'" data-conv-id="'+esc(c.id)+'" role="button" tabindex="0">'+
+      const id=String(c.id), actif=c.id===currentConversationId, checked=conversationsSelectionnees.has(id);
+      return '<div class="aurore-ia-history-item'+(actif?' active':'')+(checked?' selected':'')+'" data-conv-id="'+esc(id)+'" role="button" tabindex="0">'+
+        '<input class="aurore-ia-history-select" type="checkbox" data-conv-select="'+esc(id)+'" aria-label="Sélectionner '+esc(c.titre||'Discussion')+'" '+(checked?'checked':'')+'>'+
         '<span class="aurore-ia-history-item-avatar" aria-hidden="true"><span>A</span></span>'+
         '<span class="aurore-ia-history-item-copy"><strong>'+esc(c.titre||'Discussion')+'</strong><small>'+esc(formaterDateHistorique(c.maj))+'</small></span>'+
-        '<button type="button" class="aurore-ia-history-item-menu" data-conv-menu="'+esc(c.id)+'" aria-haspopup="menu" aria-label="Options de cette discussion" title="Options"><span></span><span></span><span></span></button>'+
+        '<button type="button" class="aurore-ia-history-item-menu" data-conv-menu="'+esc(id)+'" aria-haspopup="menu" aria-label="Options de cette discussion" title="Options"><span></span><span></span><span></span></button>'+
       '</div>';
     }).join('');
+    actualiserCommandesHistorique();
     appliquerLogoAurora();
   }
+  const historySelectAll=document.getElementById('auroreIAHistorySelectAll');
+  const historyDeleteSelected=document.getElementById('auroreIAHistoryDeleteSelected');
+  const historyDeleteCount=document.getElementById('auroreIAHistoryDeleteCount');
+  function actualiserCommandesHistorique(){
+    const total=auroreHistoriqueCache.length, selected=conversationsSelectionnees.size;
+    if(historySelectAll){historySelectAll.checked=total>0&&selected===total;historySelectAll.indeterminate=selected>0&&selected<total;historySelectAll.disabled=total===0;}
+    if(historyDeleteSelected)historyDeleteSelected.disabled=selected===0;
+    if(historyDeleteCount)historyDeleteCount.textContent=String(selected);
+  }
+  historySelectAll?.addEventListener('change',()=>{
+    conversationsSelectionnees.clear();
+    if(historySelectAll.checked)auroreHistoriqueCache.forEach(c=>conversationsSelectionnees.add(String(c.id)));
+    rendreListeHistorique();
+  });
+  historyList?.addEventListener('change',e=>{
+    const checkbox=e.target.closest('[data-conv-select]');
+    if(!checkbox)return;
+    const id=String(checkbox.getAttribute('data-conv-select'));
+    if(checkbox.checked)conversationsSelectionnees.add(id);else conversationsSelectionnees.delete(id);
+    checkbox.closest('[data-conv-id]')?.classList.toggle('selected',checkbox.checked);
+    actualiserCommandesHistorique();
+  });
+  historyDeleteSelected?.addEventListener('click',()=>supprimerConversationsSelectionnees([...conversationsSelectionnees]));
   function ouvrirHistorique(){
     historyOverlay?.removeAttribute('hidden');
     requestAnimationFrame(()=>{historyOverlay?.classList.add('is-open');historyPanel?.classList.add('is-open');});
@@ -685,6 +713,31 @@
     if(id===currentConversationId)demarrerNouvelleConversation();
     rendreListeHistorique();
   }
+  async function supprimerConversationsSelectionnees(ids){
+    const selection=[...new Set((ids||[]).map(String))];
+    if(!selection.length)return;
+    if(!confirm('Supprimer définitivement '+selection.length+' discussion(s) sélectionnée(s) ?'))return;
+    const idsDistants=selection.filter(id=>!id.startsWith('local-'));
+    const ctx=await obtenirUtilisateurCourant();
+    if(idsDistants.length&&!ctx){
+      alert('Connectez-vous pour supprimer ces discussions de votre compte.');
+      return;
+    }
+    if(idsDistants.length&&ctx){
+      const {error}=await ctx.client.from('aurore_ia_conversations').delete().in('id',idsDistants).eq('user_id',ctx.userId);
+      if(error){
+        console.error('[Hesed] suppression multiple historique:',error);
+        alert('La suppression a échoué. Aucune discussion sélectionnée n’a été retirée de la liste.');
+        return;
+      }
+    }
+    const supprimes=new Set(selection);
+    ecrireHistoriqueLocal(lireHistoriqueLocal().filter(c=>!supprimes.has(String(c.id))));
+    auroreHistoriqueCache=auroreHistoriqueCache.filter(c=>!supprimes.has(String(c.id)));
+    selection.forEach(id=>conversationsSelectionnees.delete(id));
+    if(supprimes.has(String(currentConversationId)))demarrerNouvelleConversation();
+    await rendreListeHistorique();
+  }
   async function renommerConversationHistorique(id){
     const conv=auroreHistoriqueCache.find(c=>c.id===id);
     const actuel=conv?.titre||'Discussion';
@@ -723,6 +776,7 @@
     auroreHistMenuPopover.classList.add('show');
   }
   historyList?.addEventListener('click',e=>{
+    if(e.target.closest('[data-conv-select]')){e.stopPropagation();return;}
     const menuBtn2=e.target.closest('[data-conv-menu]');
     if(menuBtn2){
       e.preventDefault();
@@ -734,6 +788,7 @@
     if(item)chargerConversation(item.getAttribute('data-conv-id'));
   });
   historyList?.addEventListener('keydown',e=>{
+    if(e.target.closest('[data-conv-select]'))return;
     const item=e.target.closest('[data-conv-id]');
     if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chargerConversation(item.getAttribute('data-conv-id'));}
   });
