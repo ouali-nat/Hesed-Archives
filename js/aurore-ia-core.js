@@ -2086,7 +2086,7 @@
     const bubble=document.createElement('div');
     bubble.className='aurore-ia-bubble';
     const live=document.createElement('div');
-    live.className='aurore-ia-markdown';
+    live.className='aurore-ia-markdown hesed-response-reveal';
     bubble.appendChild(live);
     row.className='aurore-ia-message assistant';
     row.innerHTML='';row.appendChild(creerAvatarAurora());row.appendChild(bubble);
