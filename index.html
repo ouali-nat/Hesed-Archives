@@ -253,7 +253,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     // Les gestes commencés sur un élément flottant sont réservés au drag.
     // Ne jamais les interpréter comme un pull-to-refresh global.
     var cible=event.target;
-    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia.is-mini')){
+    // La conversation Hesed possède son propre conteneur défilant.
+    // Aucun geste commencé dans l'écran IA ne doit déclencher le rechargement global.
+    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia')){
       pullTracking=false;
       pullDistance=0;
       return;
@@ -484,7 +486,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 <script id="aurore-shared-route-early">
 (function(){try{if(new URLSearchParams(location.search).has('sectionShare'))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
 </script>
-<link rel="stylesheet" href="./css/aurora-ia.css?v=20261205-hesed-ai-layout1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurora-ia.css?v=20261205-hesed-chat-tools2" media="print" onload="this.media='all'">
 
 <link rel="stylesheet" href="./css/aurora-content-factory-create.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurora-content-factory-admin.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
@@ -5527,6 +5529,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 </div>
 <div class="aurore-ia-top-actions">
+<button aria-label="Exporter la discussion" class="aurore-ia-new aurore-ia-export" id="auroreIAExport" type="button"><span aria-hidden="true">↓</span><span>Exporter</span></button>
 <span class="aurore-ia-status"><i></i><span id="auroreIAStatusText">Prêt</span></span>
 <button aria-label="Nouvelle conversation" class="aurore-ia-new" id="auroreIANew" type="button">
 <span aria-hidden="true">＋</span><span>Nouvelle conversation</span>
@@ -5603,7 +5606,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div aria-hidden="true" class="aurore-ia-resize-handle" id="auroreIAResizeHandle" title="Redimensionner Hesed"></div>
 </div>
 </section>
-<script defer src="js/aurore-ia-core.js?v=20261205-hesed-ai-reveal1"></script>
+<script defer src="js/aurore-ia-core.js?v=20261205-hesed-chat-tools2"></script>
 <script defer src="js/aurore-ia-input.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <!-- ===== AURORA — CENTRE DE DIAGNOSTIC (admin uniquement) =====
      Ajout ciblé et réversible : ne modifie aucune fonction existante,
