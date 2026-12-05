@@ -88,6 +88,14 @@
   },
   "routes": [
     {
+      "src": "^/(.*)$",
+      "middlewareRawSrc": [
+        "^/(.*)$"
+      ],
+      "middlewarePath": "proxy",
+      "continue": true
+    },
+    {
       "src": "^/api/aurora-assisted-pdf-finalize$",
       "dest": "/api/aurora-assisted-pdf-finalize.js"
     },
