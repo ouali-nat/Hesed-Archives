@@ -1169,3 +1169,27 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
     font-size: .8rem !important;
   }
 }
+
+
+/* Ajustements des éléments flottants et des aperçus de fichiers sur téléphone. */
+@media (max-width: 600px) {
+  body.aurore-ia-route-active #auroreFloatingAI {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 11px !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,.2) !important;
+  }
+  body.aurore-ia-route-active #auroreFloatingAI .afh-icon {
+    border-radius: 9px !important;
+  }
+  .aurore-ia-attachment-gallery {
+    width: min(100%, 300px) !important;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 88px)) !important;
+    gap: 7px !important;
+  }
+  .aurore-ia-attachment-preview-media { height: 76px !important; }
+  .aurore-ia-attachment-preview-caption { padding: 5px 6px !important; }
+  .aurore-ia-attachment-preview-caption strong { font-size: .59rem !important; }
+}
