@@ -1071,3 +1071,125 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
     animation:none!important;opacity:1!important;transform:none!important;
   }
 }
+
+
+/* ==========================================================
+   HESED — FINITIONS MOBILES DE LA CONVERSATION
+   Correctifs ciblés : densité, clavier, pièces flottantes et lisibilité.
+   ========================================================== */
+@media (max-width: 600px) {
+  body.aurore-ia-route-active #auroreFloatingHome {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  #screen-aurore-ia.aurore-ia-screen:not(.is-mini) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.aurore-ia-kb-open #screen-aurore-ia.aurore-ia-screen:not(.is-mini) {
+    height: var(--ia-vvh, 100dvh) !important;
+  }
+  .aurore-ia-conversation {
+    min-height: 0 !important;
+    padding: 14px 12px 18px !important;
+    scroll-padding-bottom: 18px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.07) transparent;
+  }
+  .aurore-ia-message {
+    width: 100% !important;
+    margin: 0 auto 12px !important;
+    gap: 7px !important;
+  }
+  .aurore-ia-message.assistant { align-items: flex-start !important; }
+  .aurore-ia-bubble {
+    max-width: min(88%, 680px) !important;
+    padding: 10px 12px !important;
+    border-radius: 15px !important;
+    font-size: .82rem !important;
+    line-height: 1.55 !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.09) !important;
+  }
+  .aurore-ia-message.user .aurore-ia-bubble {
+    max-width: 88% !important;
+    border-bottom-right-radius: 6px !important;
+  }
+  .aurore-ia-message.assistant .aurore-ia-bubble { border-bottom-left-radius: 6px !important; }
+  .aurore-ia-msg-avatar {
+    width: 22px !important;
+    height: 22px !important;
+    flex-basis: 22px !important;
+    border-radius: 7px !important;
+    box-shadow: 0 3px 9px color-mix(in srgb, var(--ia-accent-2) 17%, transparent) !important;
+  }
+  .aurore-ia-copy-action {
+    min-height: 24px !important;
+    margin-top: 7px !important;
+    padding: 3px 7px !important;
+    border-radius: 8px !important;
+    font-size: .61rem !important;
+    opacity: .78;
+  }
+  .aurore-ia-copy-action span:last-child { display: none !important; }
+  .aurore-ia-composer-zone {
+    padding: 0 10px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    background: linear-gradient(to bottom, rgba(13,10,20,0), #0D0A14 12%) !important;
+  }
+  .aurore-ia-composer { padding-top: 6px !important; }
+  .aurore-ia-input-shell {
+    gap: 6px !important;
+    padding: 6px 7px 6px 10px !important;
+    border-radius: 18px !important;
+  }
+  .aurore-ia-input-shell textarea {
+    min-height: 24px !important;
+    max-height: 112px !important;
+    font-size: .86rem !important;
+  }
+  .aurore-ia-send, .aurore-ia-stop {
+    width: 38px !important;
+    height: 38px !important;
+    flex-basis: 38px !important;
+    border-radius: 12px !important;
+  }
+  .aurore-ia-disclaimer {
+    margin-top: 5px !important;
+    font-size: .56rem !important;
+    line-height: 1.35 !important;
+  }
+  .aurore-ia-attachment-card { max-width: min(100%, 250px) !important; }
+}
+@media (max-width: 380px) {
+  .aurore-ia-conversation { padding-left: 9px !important; padding-right: 9px !important; }
+  .aurore-ia-bubble {
+    max-width: 91% !important;
+    padding: 9px 10px !important;
+    font-size: .8rem !important;
+  }
+}
+
+
+/* Ajustements des éléments flottants et des aperçus de fichiers sur téléphone. */
+@media (max-width: 600px) {
+  body.aurore-ia-route-active #auroreFloatingAI {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border-radius: 11px !important;
+    box-shadow: 0 5px 14px rgba(0,0,0,.2) !important;
+  }
+  body.aurore-ia-route-active #auroreFloatingAI .afh-icon {
+    border-radius: 9px !important;
+  }
+  .aurore-ia-attachment-gallery {
+    width: min(100%, 300px) !important;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 88px)) !important;
+    gap: 7px !important;
+  }
+  .aurore-ia-attachment-preview-media { height: 76px !important; }
+  .aurore-ia-attachment-preview-caption { padding: 5px 6px !important; }
+  .aurore-ia-attachment-preview-caption strong { font-size: .59rem !important; }
+}
