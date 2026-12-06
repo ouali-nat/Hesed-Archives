@@ -22,6 +22,7 @@
   const historyNewBtn=document.getElementById('auroreIAHistoryNew');
   const stopBtn=document.getElementById('auroreIAStop');
   const imageInput=document.getElementById('auroreIAImageInput');
+  const cameraInput=document.getElementById('auroreIACameraInput');
   const pdfInput=document.getElementById('auroreIAPdfInput');
   const attachmentsEl=document.getElementById('auroreIAAttachments');
   let fichiersIA=[];
@@ -50,11 +51,13 @@
         if(bouton){bouton.classList.add('is-copied');bouton.innerHTML='✓ Partagé';setTimeout(()=>{bouton.classList.remove('is-copied');bouton.innerHTML=original;},1500);}
         return;
       }
-      // Secours Android pour les navigateurs intégrés qui n'exposent pas
-      // Web Share API : Android ouvre le sélecteur des applications compatibles.
+      // Secours Android : URI Intent correctement formée pour déclencher
+      // le sélecteur système des applications acceptant du texte.
       if(/Android/i.test(navigator.userAgent||'')){
-        const intent='intent://send/#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(value)+';end';
-        window.location.href=intent;
+        const subject=encodeURIComponent(titre).replace(/'/g,'%27');
+        const body=encodeURIComponent(value).replace(/'/g,'%27');
+        const intent='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.SUBJECT='+subject+';S.android.intent.extra.TEXT='+body+';end';
+        window.location.assign(intent);
         return;
       }
       throw new Error('Le navigateur ne fournit pas de partage système.');
@@ -890,6 +893,7 @@
   const MAX_PDF_BYTES=30*1024*1024;
   const MAX_PDF_PAGES=8;
   const MAX_TOTAL_ATTACHMENT_BYTES=38*1024*1024;
+  const MAX_IA_FILES=20;
 
   function formatTailleIA(n){
     if(n<1024*1024)return Math.max(1,Math.round(n/1024))+' Ko';
@@ -1034,21 +1038,32 @@
     }
     return {pages,originalName:file.name,originalBytes:file.size,totalPages:pdf.numPages};
   }
+  function nombreFichiersSourcesIA(){
+    return new Set(fichiersIA.map(f=>f.sourceId||f.sourceName||f.name)).size;
+  }
+  function nouvelIdFichierIA(){
+    return (window.crypto?.randomUUID?.()||('f-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
+  }
   async function ajouterFichiersIA(fileList,kind){
-    const files=Array.from(fileList||[]);
-    if(!files.length)return;
+    const selection=Array.from(fileList||[]);
+    if(!selection.length)return;
+    const restant=Math.max(0,MAX_IA_FILES-nombreFichiersSourcesIA());
+    if(!restant){alert('La limite est de 20 fichiers par discussion.');return;}
+    if(selection.length>restant)alert('20 fichiers maximum : seuls les '+restant+' premiers fichiers de cette sélection seront ajoutés.');
+    const files=selection.slice(0,restant);
     for(const file of files){
+      const sourceId=nouvelIdFichierIA();
       try{
         if(totalAttachmentBytes()+file.size>MAX_TOTAL_ATTACHMENT_BYTES)throw new Error(`La taille totale des pièces jointes dépasserait ${formatTailleIA(MAX_TOTAL_ATTACHMENT_BYTES)}.`);
         if(kind==='pdf'){
           const pdf=await chargerPdfIA(file);
           for(const page of pdf.pages){
             if(totalAttachmentBytes()+page.dataUrl.length*0.75>MAX_TOTAL_ATTACHMENT_BYTES)break;
-            fichiersIA.push({...page,status:`Page ${page.page}/${pdf.totalPages} prête`});
+            fichiersIA.push({...page,sourceId,sourceName:file.name,status:`Page ${page.page}/${pdf.totalPages} prête`});
           }
-          if(pdf.totalPages>MAX_PDF_PAGES)fichiersIA[fichiersIA.length-1].status=`8 premières pages sur ${pdf.totalPages} prêtes`;
+          if(pdf.totalPages>MAX_PDF_PAGES&&fichiersIA.some(x=>x.sourceId===sourceId))fichiersIA.findLast(x=>x.sourceId===sourceId).status=`8 premières pages sur ${pdf.totalPages} prêtes`;
         }else{
-          fichiersIA.push({...await chargerImageIA(file),status:'Image prête pour analyse'});
+          fichiersIA.push({...await chargerImageIA(file),sourceId,sourceName:file.name,status:'Image prête pour analyse'});
         }
       }catch(e){
         alert(e?.message||'Impossible d’ajouter ce fichier.');
@@ -1058,12 +1073,14 @@
   }
   function ouvrirSelecteurIA(kind){
     if(kind==='pdf')pdfInput?.click();
+    else if(kind==='camera')cameraInput?.click();
     else imageInput?.click();
   }
   imageInput?.addEventListener('change',async()=>{await ajouterFichiersIA(imageInput.files,'image');imageInput.value='';});
+  cameraInput?.addEventListener('change',async()=>{await ajouterFichiersIA(cameraInput.files,'image');cameraInput.value='';});
   pdfInput?.addEventListener('change',async()=>{await ajouterFichiersIA(pdfInput.files,'pdf');pdfInput.value='';});
   plusMenu?.querySelectorAll('[data-ia-file-kind]').forEach(btn=>{
-    btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const k=btn.dataset.iaFileKind;closePlusMenu();if(k==='camera'||k==='image')ouvrirSelecteurIA('image');else ouvrirSelecteurIA('pdf');});
+    btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const k=btn.dataset.iaFileKind;closePlusMenu();if(k==='camera')ouvrirSelecteurIA('camera');else if(k==='image')ouvrirSelecteurIA('image');else ouvrirSelecteurIA('pdf');});
   });
   renderAttachments();
 
