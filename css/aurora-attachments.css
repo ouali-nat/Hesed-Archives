@@ -109,3 +109,10 @@
 .aurore-ia-edit-image{margin-top:4px;padding:5px 9px;border:1px solid #5f6368;border-radius:8px;background:#303134;color:#d3e3fd;font-size:.72rem}
 .aurore-ia-image-resize{display:none!important}
 @media(max-width:520px){.aurore-ia-image-editor{padding:8px}.aurore-ia-image-editor-panel{height:90dvh}.aurore-ia-message-actions{gap:6px!important;margin-left:30px!important}}
+
+
+/* Icône de partage Hesed : trois nœuds reliés, alignés sur le texte. */
+.aurore-ia-share svg,.aurore-ia-share-action svg{display:block;flex:0 0 17px;width:17px;height:17px}
+.aurore-ia-share,.aurore-ia-share-action{align-items:center;gap:7px}
+.aurore-ia-image-frame{flex:none;max-width:none;max-height:none}
+.aurore-ia-image-frame img{max-width:none;max-height:none}
