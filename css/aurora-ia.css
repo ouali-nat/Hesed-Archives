@@ -1199,11 +1199,11 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
 .aurore-ia-message.user{flex-direction:column;align-items:flex-end;gap:0}
 .aurore-ia-message.user .aurore-ia-copy-action{align-self:flex-end;margin:6px 2px 0 0}
 .aurore-ia-message.assistant{flex-wrap:wrap;align-items:flex-start}
-.aurore-ia-message.assistant .aurore-ia-bubble{max-width:calc(100% - 38px)}
+.aurore-ia-message.assistant .aurore-ia-bubble{width:calc(100% - 38px);max-width:calc(100% - 38px);flex:0 1 calc(100% - 38px)}
 .aurore-ia-message.assistant .aurore-ia-copy-action{flex:0 0 auto;align-self:flex-start;margin:6px 0 0 35px}
 @media(max-width:600px){
   .aurore-ia-message.user{align-items:flex-end}
   .aurore-ia-message.assistant .aurore-ia-copy-action{margin-left:29px}
-  .aurore-ia-message.assistant .aurore-ia-bubble{max-width:calc(100% - 31px)}
+  .aurore-ia-message.assistant .aurore-ia-bubble{width:calc(100% - 31px);max-width:calc(100% - 31px);flex:0 1 calc(100% - 31px)}
   .aurore-ia-copy-action{min-height:25px;padding:4px 8px;font-size:.62rem}
 }
