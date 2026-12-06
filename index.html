@@ -5588,8 +5588,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button data-ia-file-kind="image" type="button"><span>Choisir une photo / image</span></button>
 <button data-ia-file-kind="pdf" type="button"><span>Ajouter un PDF</span></button>
 </div>
-<input accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden="" id="auroreIAImageInput" type="file"/>
-<input accept="application/pdf,.pdf" hidden="" id="auroreIAPdfInput" type="file"/>
+<input accept="image/jpeg,image/png,image/webp,image/gif" hidden="" id="auroreIAImageInput" multiple="" type="file"/>
+<input accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden="" id="auroreIACameraInput" type="file"/>
+<input accept="application/pdf,.pdf" hidden="" id="auroreIAPdfInput" multiple="" type="file"/>
 </div>
 <textarea aria-label="Question à Hesed" id="auroreIAInput" maxlength="12000" placeholder="Écrivez votre question…" rows="1"></textarea>
 <button aria-label="Envoyer" class="aurore-ia-send" disabled="" type="submit">
