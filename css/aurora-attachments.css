@@ -41,7 +41,7 @@
 .aurore-ia-attachment-loader{position:absolute;inset:3px;border:2px solid transparent;border-top-color:var(--ia-accent,#8b5cf6);border-radius:50%;opacity:0;animation:auroreAttachmentSpin .8s linear infinite}
 .aurore-ia-attachment-card[data-loading="true"] .aurore-ia-attachment-loader{opacity:1}
 @keyframes auroreAttachmentSpin{to{transform:rotate(360deg)}}
-.aurore-ia-input-shell textarea{padding-top:64px!important}
+/* Les aperçus étant désormais au-dessus du champ, aucun décalage artificiel du texte n'est nécessaire. */
 [data-theme="light"] .aurore-ia-attachment-card{background:#fff}
 @media(max-width:640px){.aurore-ia-attachments{width:100%!important;margin:0 auto 7px!important;gap:6px}.aurore-ia-attachment-card{width:min(235px,calc(100vw - 70px));padding:5px}.aurore-ia-attachment-thumb{width:48px;height:48px;flex-basis:48px}}
 
