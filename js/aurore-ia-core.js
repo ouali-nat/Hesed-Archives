@@ -211,17 +211,11 @@
       }
 
       if(!response.ok||!data?.ok){
-        let detail=data?.error||`Hesed a renvoyé une erreur HTTP ${response.status}.`;
-        if(data?.stage)detail=`[${data.stage}] ${detail}`;
-        if(data?.errorType)detail+=` — type: ${data.errorType}`;
-        if(data?.providerStatus)detail+=` — fournisseur HTTP ${data.providerStatus}`;
-        if(data?.authStatus)detail+=` (HTTP ${data.authStatus})`;
-        if(data?.provider&&data.provider!=='deepseek')detail+=` — moteur: ${data.provider}`;
-        if(data?.detail)detail+=` — détail fournisseur: ${String(data.detail).slice(0,1600)}`;
-        if(data?.networkProbe){
-          const np=data.networkProbe;
-          detail+=` — diagnostic fournisseur : ${np.status ? 'HTTP '+np.status : (np.detail||'aucune réponse réseau')}`;
-        }
+        const codeServeur=String(data?.stage||'')+' '+String(data?.errorType||'');
+        const erreurInterne=response.status>=500||/server_error|provider|upstream|internal/i.test(codeServeur)||!!data?.detail||!!data?.networkProbe;
+        const detail=erreurInterne
+          ? 'Hesed rencontre un problème temporaire. Réessaie dans quelques instants.'
+          : (data?.userMessage||data?.error||`Hesed n’a pas pu traiter cette demande (HTTP ${response.status}).`);
         const erreurHttp=new Error(detail);
         erreurHttp.responseReceived=true;
         erreurHttp.httpStatus=response.status;
@@ -2228,7 +2222,11 @@
       clearInterval(labelTimer);
       if(arretDemande)return;
       row.className='aurore-ia-message assistant';
-      row.innerHTML=AVATAR_AURORA_HTML+'<div class="aurore-ia-bubble"><div class="aurore-ia-source-card"><strong>Hesed</strong>'+esc(error.message||'Une erreur est survenue.')+'</div></div>';
+      const messageErreur=String(error?.message||'Une erreur est survenue.');
+      const messagePublic=/GEMINI_API_KEY|API[_ -]?KEY|secret|token|provider|supabase|server_error|stack|trace/i.test(messageErreur)
+        ? 'Hesed rencontre un problème temporaire. Réessaie dans quelques instants.'
+        : messageErreur;
+      row.innerHTML=AVATAR_AURORA_HTML+'<div class="aurore-ia-bubble"><div class="aurore-ia-source-card"><strong>Hesed</strong>'+esc(messagePublic)+'</div></div>';
       rafraichirAvatarsAurora();
       scrollBottom(false);
     }
