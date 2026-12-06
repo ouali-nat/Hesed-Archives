@@ -63,6 +63,17 @@
       throw new Error('Le navigateur ne fournit pas de partage système.');
     }catch(e){
       if(e?.name==='AbortError')return;
+      // Si l'API Web Share existe mais échoue dans une WebView Android,
+      // tenter tout de même l'intent Android natif avant d'afficher un échec.
+      if(/Android/i.test(navigator.userAgent||'')){
+        try{
+          const subject=encodeURIComponent(titre).replace(/'/g,'%27');
+          const body=encodeURIComponent(value).replace(/'/g,'%27');
+          const intent='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.SUBJECT='+subject+';S.android.intent.extra.TEXT='+body+';end';
+          window.location.assign(intent);
+          return;
+        }catch(_){}
+      }
       if(bouton){
         const originalLabel=bouton.getAttribute('aria-label')||'Partager';
         bouton.innerHTML='Réessayer';
