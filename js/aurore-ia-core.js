@@ -774,6 +774,15 @@
     if(supprimes.has(String(currentConversationId)))demarrerNouvelleConversation();
     await rendreListeHistorique();
   }
+  function partagerConversationHistorique(id){
+    const conv=auroreHistoriqueCache.find(c=>String(c.id)===String(id));
+    if(!conv)return;
+    const lignes=(Array.isArray(conv.messages)?conv.messages:[]).map(m=>(m.role==='user'?'Vous':'Hesed')+'\n'+String(m.text||'').trim()).filter(x=>!x.endsWith('\n'));
+    if(!lignes.length){alert('Cette discussion ne contient aucun message à partager.');return;}
+    const texte=(conv.titre||'Discussion Hesed')+'\n\n'+lignes.join('\n\n');
+    const bouton=auroreHistMenuPopover?.querySelector('[data-hist-share]');
+    partagerTexteAurora(texte,bouton,'Discussion Hesed');
+  }
   async function renommerConversationHistorique(id){
     const conv=auroreHistoriqueCache.find(c=>c.id===id);
     const actuel=conv?.titre||'Discussion';
@@ -796,9 +805,10 @@
       auroreHistMenuPopover=document.createElement('div');
       auroreHistMenuPopover.id='auroreIAHistoryMenuPopover';
       auroreHistMenuPopover.className='aurore-ia-history-menu-popover';
-      auroreHistMenuPopover.innerHTML='<button type="button" data-hist-rename>✎ Renommer</button><button type="button" data-hist-delete>⌫ Supprimer</button>';
+      auroreHistMenuPopover.innerHTML='<button type="button" data-hist-share>Partager la discussion</button><button type="button" data-hist-rename>Renommer</button><button type="button" data-hist-delete>Supprimer</button>';
       document.body.appendChild(auroreHistMenuPopover);
       auroreHistMenuPopover.addEventListener('click',e=>e.stopPropagation());
+      auroreHistMenuPopover.querySelector('[data-hist-share]').addEventListener('click',()=>{const cid=auroreHistMenuPopover.dataset.convId;auroreHistMenuPopover.classList.remove('show');if(cid)partagerConversationHistorique(cid);});
       auroreHistMenuPopover.querySelector('[data-hist-rename]').addEventListener('click',()=>{const cid=auroreHistMenuPopover.dataset.convId;auroreHistMenuPopover.classList.remove('show');if(cid)renommerConversationHistorique(cid);});
       auroreHistMenuPopover.querySelector('[data-hist-delete]').addEventListener('click',()=>{const cid=auroreHistMenuPopover.dataset.convId;auroreHistMenuPopover.classList.remove('show');if(cid)supprimerConversationHistorique(cid);});
       document.addEventListener('click',()=>auroreHistMenuPopover.classList.remove('show'));
@@ -2155,9 +2165,9 @@
       const share=document.createElement('button');
       share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
       share.setAttribute('aria-label','Partager la réponse d’Hesed');share.title='Partager la réponse';
-      share.innerHTML='<span aria-hidden="true">↗</span><span>Partager</span>';
+      share.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg><span>Partager</span>';
       share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('HESED\n'+String(texte||''),share,'Réponse Hesed');});
-      row.appendChild(share);
+      actions.appendChild(share);row.appendChild(actions);
     }
   }
 
