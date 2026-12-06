@@ -1224,3 +1224,11 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
 .aurore-ia-message-actions .aurore-ia-copy-action{display:inline-flex!important;flex:0 0 auto!important;align-self:center!important;margin:0!important;min-height:30px!important;padding:5px 11px!important;white-space:nowrap!important;border:1px solid #5f6368!important;border-radius:9px!important;background:#303134!important;color:#e8eaed!important;box-shadow:none!important;backdrop-filter:none!important}
 .aurore-ia-message-actions .aurore-ia-copy-action:hover{background:#3c4043!important}
 [data-theme="light"] .aurore-ia-message-actions .aurore-ia-copy-action{background:#f1f3f4!important;color:#3c4043!important;border-color:#dadce0!important}
+
+/* Menu d’historique : commandes textuelles, sobres et cohérentes. */
+.aurore-ia-history-menu-popover{width:208px;padding:6px;border-radius:12px}
+.aurore-ia-history-menu-popover button{min-height:38px;padding:10px 12px;font-size:.78rem;font-weight:600;letter-spacing:0}
+.aurore-ia-history-menu-popover [data-hist-delete]{color:#E5A29B}
+.aurore-ia-history-menu-popover [data-hist-delete]:hover{background:rgba(190,70,60,.12);color:#F0B5AD}
+[data-theme="light"] .aurore-ia-history-menu-popover [data-hist-delete]{color:#A3443D}
+[data-theme="light"] .aurore-ia-history-menu-popover [data-hist-delete]:hover{background:rgba(190,70,60,.08);color:#8E302A}
