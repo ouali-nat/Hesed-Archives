@@ -1207,3 +1207,11 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
   .aurore-ia-message.assistant .aurore-ia-bubble{width:calc(100% - 31px);max-width:calc(100% - 31px);flex:0 1 calc(100% - 31px)}
   .aurore-ia-copy-action{min-height:25px;padding:4px 8px;font-size:.62rem}
 }
+
+
+/* Actions de partage individuelles, dans la même ligne que Copier. */
+.aurore-ia-copy-action.aurore-ia-share-action{margin-left:5px}
+.aurore-ia-copy-action.aurore-ia-share-action:hover{border-color:color-mix(in srgb,var(--ia-accent) 35%,transparent)}
+.aurore-ia-top-actions .aurore-ia-share{min-width:38px}
+.aurore-ia-top-actions .aurore-ia-share.is-copied{color:#86efac;border-color:rgba(134,239,172,.3)}
+@media(max-width:430px){.aurore-ia-top-actions .aurore-ia-share{padding:0 9px}}
