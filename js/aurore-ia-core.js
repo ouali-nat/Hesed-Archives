@@ -30,6 +30,33 @@
   if(!openBtn||!form||!input||!conversation||!screen)return;
 
   const exportBtn=document.getElementById('auroreIAExport');
+  const shareConversationBtn=document.getElementById('auroreIAPartage');
+  function construireTexteDiscussion(){
+    const rows=messagesActuels.map(m=>{
+      const role=m.role==='assistant'?'HESED':'MOI';
+      return role+'\n'+String(m.text||'').trim();
+    }).filter(x=>!x.endsWith('\n'));
+    return 'Discussion Hesed\n'+new Date().toLocaleString('fr-FR')+'\n\n'+rows.join('\n\n');
+  }
+  async function partagerTexteAurora(texte,bouton,titre='Discussion Hesed'){
+    const value=String(texte||'').trim();
+    if(!value)return;
+    const original=bouton?.innerHTML;
+    try{
+      if(navigator.share){
+        await navigator.share({title:titre,text:value});
+        if(bouton){bouton.classList.add('is-copied');bouton.innerHTML='✓ Partagé';setTimeout(()=>{bouton.classList.remove('is-copied');bouton.innerHTML=original;},1500);}
+      }else{
+        await copierTexteAurora(value,bouton);
+      }
+    }catch(e){
+      if(e?.name==='AbortError')return;
+      await copierTexteAurora(value,bouton);
+    }
+  }
+  shareConversationBtn?.addEventListener('click',()=>{
+    partagerTexteAurora(construireTexteDiscussion(),shareConversationBtn,'Discussion Hesed');
+  });
   exportBtn?.addEventListener('click',()=>{
     const rows=messagesActuels.map(m=>{
       const role=m.role==='assistant'?'HESED':'MOI';
@@ -857,7 +884,8 @@
       viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.style.display='none';});
     }
     viewer.querySelector('.aurore-ia-attachment-viewer-title').textContent=name||'Aperçu';
-    const img=viewer.querySelector('img');img.src=src;img.alt=name||'Aperçu';
+    const img=viewer.querySelector('img');img.src=src;img.alt=name||'Aperçu';img.classList.remove('is-zoomed');
+    img.onclick=()=>img.classList.toggle('is-zoomed');
     viewer.style.display='flex';
   }
 
@@ -871,6 +899,7 @@
       <div class="aurore-ia-attachment-info">
         <strong>${esc(f.name)}</strong>
         <span>${esc(f.status||'Prêt pour analyse')}</span>
+        ${f.kind==='image'&&f.originalDataUrl?`<label class="aurore-ia-image-resize"><span>Résolution <b data-resize-label="${i}">${Number(f.scalePercent||100)}%</b></span><input type="range" min="25" max="100" step="5" value="${Number(f.scalePercent||100)}" data-resize-image="${i}" aria-label="Redimensionner ${esc(f.name)}"></label>`:''}
       </div>
       <button type="button" class="aurore-ia-attachment-remove" data-remove-attachment="${i}" aria-label="Retirer ${esc(f.name)}">×</button>
     </div>`).join('');
@@ -880,6 +909,30 @@
     attachmentsEl.querySelectorAll('[data-preview-attachment]').forEach(btn=>btn.addEventListener('click',()=>{
       const f=fichiersIA[Number(btn.dataset.previewAttachment)];
       if(f?.dataUrl) ouvrirVisionneusePieceJointeAurora(f.dataUrl,f.name);
+    }));
+    attachmentsEl.querySelectorAll('[data-resize-image]').forEach(slider=>slider.addEventListener('input',async()=>{
+      const index=Number(slider.dataset.resizeImage),percent=Number(slider.value),f=fichiersIA[index];
+      if(!f?.originalDataUrl)return;
+      f.scalePercent=percent;
+      const label=attachmentsEl.querySelector('[data-resize-label="'+index+'"]');
+      if(label)label.textContent=percent+'%';
+      try{
+        const img=new Image();
+        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=f.originalDataUrl;});
+        const baseScale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
+        const scale=baseScale*(percent/100);
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+        canvas.getContext('2d',{alpha:false}).drawImage(img,0,0,canvas.width,canvas.height);
+        f.dataUrl=canvas.toDataURL('image/jpeg',.82);
+        f.bytes=Math.ceil(f.dataUrl.length*.75);
+        const thumb=attachmentsEl.querySelector('[data-preview-attachment="'+index+'"] img');
+        if(thumb)thumb.src=f.dataUrl;
+        const status=attachmentsEl.querySelectorAll('.aurore-ia-attachment-info span')[index];
+        if(status)status.textContent=canvas.width+' × '+canvas.height+' px';
+      }catch(_){}
+      updateSendState();
     }));
   }
   function totalAttachmentBytes(){
@@ -905,7 +958,8 @@
           c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
           const ctx=c.getContext('2d',{alpha:false});
           ctx.drawImage(img,0,0,c.width,c.height);
-          resolve({dataUrl:c.toDataURL('image/jpeg',.78),bytes:file.size,name:file.name,kind:'image'});
+          const processed=c.toDataURL('image/jpeg',.82);
+          resolve({dataUrl:processed,originalDataUrl:dataUrl,originalWidth:img.naturalWidth,originalHeight:img.naturalHeight,scalePercent:100,bytes:Math.ceil(processed.length*.75),originalBytes:file.size,name:file.name,kind:'image'});
         }catch(e){reject(e)}
       };
       img.onerror=()=>reject(new Error('Image illisible : '+file.name));
@@ -1977,6 +2031,12 @@
     copy.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
     copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();copierTexteAurora(text,copy);});
     row.appendChild(copy);
+    const share=document.createElement('button');
+    share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
+    share.setAttribute('aria-label','Partager mon message');share.title='Partager mon message';
+    share.innerHTML='<span aria-hidden="true">↗</span><span>Partager</span>';
+    share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('MOI\n'+String(text||''),share,'Message Hesed');});
+    row.appendChild(share);
     conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     return row;
   }
@@ -2051,7 +2111,15 @@
     bouton.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
     bouton.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();copierTexteAurora(texte,bouton);});
     const row=bubble.parentElement;
-    if(row)row.appendChild(bouton);
+    if(row){
+      row.appendChild(bouton);
+      const share=document.createElement('button');
+      share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
+      share.setAttribute('aria-label','Partager la réponse d’Hesed');share.title='Partager la réponse';
+      share.innerHTML='<span aria-hidden="true">↗</span><span>Partager</span>';
+      share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('HESED\n'+String(texte||''),share,'Réponse Hesed');});
+      row.appendChild(share);
+    }
   }
 
   function addAssistantResponse(text,source='Hesed'){
