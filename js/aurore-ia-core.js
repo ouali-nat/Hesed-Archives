@@ -43,19 +43,28 @@
     if(!value)return;
     const original=bouton?.innerHTML;
     try{
-      if(navigator.share){
-        await navigator.share({title:titre,text:value});
+      if(typeof navigator.share==='function'){
+        const payload={title:titre,text:value};
+        if(navigator.canShare&&!navigator.canShare(payload))throw new Error('Contenu non accepté par le partage natif.');
+        await navigator.share(payload);
         if(bouton){bouton.classList.add('is-copied');bouton.innerHTML='✓ Partagé';setTimeout(()=>{bouton.classList.remove('is-copied');bouton.innerHTML=original;},1500);}
-      }else{
-        throw new Error('Le partage natif n’est pas disponible sur ce navigateur.');
+        return;
       }
+      // Secours Android pour les navigateurs intégrés qui n'exposent pas
+      // Web Share API : Android ouvre le sélecteur des applications compatibles.
+      if(/Android/i.test(navigator.userAgent||'')){
+        const intent='intent://send/#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(value)+';end';
+        window.location.href=intent;
+        return;
+      }
+      throw new Error('Le navigateur ne fournit pas de partage système.');
     }catch(e){
       if(e?.name==='AbortError')return;
       if(bouton){
-        const originalText=bouton.innerHTML;
-        bouton.innerHTML='Partage indisponible';
-        bouton.setAttribute('aria-label','Partage indisponible : utilisez Copier');
-        setTimeout(()=>{bouton.innerHTML=originalText;bouton.setAttribute('aria-label',titre==='Discussion Hesed'?'Partager toute la discussion':'Partager le message');},2200);
+        const originalLabel=bouton.getAttribute('aria-label')||'Partager';
+        bouton.innerHTML='Réessayer';
+        bouton.setAttribute('aria-label','Réessayer le partage');
+        setTimeout(()=>{bouton.innerHTML=original;bouton.setAttribute('aria-label',originalLabel);},2200);
       }
     }
   }
@@ -905,19 +914,44 @@
       editor.addEventListener('click',e=>{if(e.target===editor)editor.style.display='none';});
     }
     const img=editor.querySelector('img'),frame=editor.querySelector('.aurore-ia-image-frame'),stage=editor.querySelector('.aurore-ia-image-stage');
-    img.src=f.originalDataUrl;img.onload=()=>{
-      const maxW=Math.min(stage.clientWidth-44,Math.max(180,img.naturalWidth)),maxH=Math.min(stage.clientHeight-44,Math.max(150,img.naturalHeight));
+    img.onload=()=>{
+      const maxW=Math.max(120,stage.clientWidth-56),maxH=Math.max(100,stage.clientHeight-56);
       const fit=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);
-      frame.style.width=Math.round(img.naturalWidth*fit)+'px';frame.style.height=Math.round(img.naturalHeight*fit)+'px';frame.dataset.fit=fit;frame.dataset.ratio=img.naturalWidth/img.naturalHeight;
+      frame.style.maxWidth='none';frame.style.maxHeight='none';
+      frame.style.width=Math.round(img.naturalWidth*fit)+'px';frame.style.height=Math.round(img.naturalHeight*fit)+'px';
+      frame.dataset.fit=fit;frame.dataset.ratio=img.naturalWidth/img.naturalHeight;
+      frame.dataset.minScale=Math.min(120/img.naturalWidth,90/img.naturalHeight);
+      frame.dataset.maxScale=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight);
     };
+    img.src=f.originalDataUrl;
     editor.style.display='flex';
     let drag=null;
     frame.querySelectorAll('[data-handle]').forEach(handle=>{
-      handle.onpointerdown=e=>{e.preventDefault();handle.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,w:frame.offsetWidth,h:frame.offsetHeight,fit:Number(frame.dataset.fit),corner:handle.dataset.handle};};
-      handle.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const delta=Math.max(-Math.min(drag.w,drag.h)*.8,Math.min(Math.max(drag.w,drag.h)*2,(drag.corner.includes('e')?dx:-dx)+(drag.corner.includes('s')?dy:-dy)));const w=Math.max(80,drag.w+delta),h=Math.max(60,w/Number(frame.dataset.ratio));frame.style.width=w+'px';frame.style.height=h+'px';};
-      handle.onpointerup=()=>drag=null;handle.onpointercancel=()=>drag=null;
+      handle.onpointerdown=e=>{
+        e.preventDefault();e.stopPropagation();
+        handle.setPointerCapture(e.pointerId);
+        drag={x:e.clientX,y:e.clientY,scale:frame.offsetWidth/img.naturalWidth,corner:handle.dataset.handle,pointerId:e.pointerId};
+      };
+      handle.onpointermove=e=>{
+        if(!drag||e.pointerId!==drag.pointerId)return;
+        const sx=drag.corner.includes('e')?1:-1,sy=drag.corner.includes('s')?1:-1;
+        const dx=(e.clientX-drag.x)*sx,dy=(e.clientY-drag.y)*sy;
+        // Moyenne des deux axes : le déplacement diagonal ne double plus
+        // artificiellement la variation de taille.
+        const delta=(dx+dy)/Math.SQRT2;
+        const minScale=Number(frame.dataset.minScale),maxScale=Number(frame.dataset.maxScale);
+        const scale=Math.max(minScale,Math.min(maxScale,drag.scale+delta/img.naturalWidth));
+        frame.style.width=Math.round(img.naturalWidth*scale)+'px';
+        frame.style.height=Math.round(img.naturalHeight*scale)+'px';
+      };
+      const stop=()=>{drag=null;};
+      handle.onpointerup=stop;handle.onpointercancel=stop;handle.onlostpointercapture=stop;
     });
-    editor.querySelector('[data-editor-reset]').onclick=()=>{const fit=Number(frame.dataset.fit);frame.style.width=Math.round(img.naturalWidth*fit)+'px';frame.style.height=Math.round(img.naturalHeight*fit)+'px';};
+    editor.querySelector('[data-editor-reset]').onclick=()=>{
+      const fit=Number(frame.dataset.fit);
+      frame.style.width=Math.round(img.naturalWidth*fit)+'px';
+      frame.style.height=Math.round(img.naturalHeight*fit)+'px';
+    };
     editor.querySelector('[data-editor-apply]').onclick=()=>{
       const scale=frame.offsetWidth/img.naturalWidth,canvas=document.createElement('canvas');
       canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
@@ -2039,7 +2073,7 @@
     const share=document.createElement('button');
     share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
     share.setAttribute('aria-label','Partager mon message');share.title='Partager mon message';
-    share.innerHTML='<span aria-hidden="true">↗</span><span>Partager</span>';
+    share.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg><span>Partager</span>';
     share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('MOI\n'+String(text||''),share,'Message Hesed');});
     actions.appendChild(share);row.appendChild(actions);
     conversation.appendChild(row);if(wasBottom)scrollBottom(false);
