@@ -898,7 +898,7 @@
       </button>
       <div class="aurore-ia-attachment-info">
         <strong>${esc(f.name)}</strong>
-        <span>${esc(f.status||'Prêt pour analyse')}</span>
+        <span data-image-status>${esc(f.status||'Prêt pour analyse')}</span>
         ${f.kind==='image'&&f.originalDataUrl?`<label class="aurore-ia-image-resize"><span>Résolution <b data-resize-label="${i}">${Number(f.scalePercent||100)}%</b></span><input type="range" min="25" max="100" step="5" value="${Number(f.scalePercent||100)}" data-resize-image="${i}" aria-label="Redimensionner ${esc(f.name)}"></label>`:''}
       </div>
       <button type="button" class="aurore-ia-attachment-remove" data-remove-attachment="${i}" aria-label="Retirer ${esc(f.name)}">×</button>
@@ -929,7 +929,7 @@
         f.bytes=Math.ceil(f.dataUrl.length*.75);
         const thumb=attachmentsEl.querySelector('[data-preview-attachment="'+index+'"] img');
         if(thumb)thumb.src=f.dataUrl;
-        const status=attachmentsEl.querySelectorAll('.aurore-ia-attachment-info span')[index];
+        const status=slider.closest('.aurore-ia-attachment-card')?.querySelector('[data-image-status]');
         if(status)status.textContent=canvas.width+' × '+canvas.height+' px';
       }catch(_){}
       updateSendState();
@@ -2083,7 +2083,7 @@
     }
     overlay.querySelector('.aurore-ia-attachment-viewer-title').textContent=f.name||'Aperçu';
     const body=overlay.querySelector('.aurore-ia-attachment-viewer-body');body.innerHTML='';
-    if(f.dataUrl){const img=document.createElement('img');img.src=f.dataUrl;img.alt=f.name||'Aperçu';body.appendChild(img);}
+    if(f.dataUrl){const img=document.createElement('img');img.src=f.dataUrl;img.alt=f.name||'Aperçu';img.classList.remove('is-zoomed');img.addEventListener('click',()=>img.classList.toggle('is-zoomed'));body.appendChild(img);}
     overlay.style.display='flex';
   }
 
