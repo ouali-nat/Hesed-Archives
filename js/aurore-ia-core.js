@@ -47,11 +47,16 @@
         await navigator.share({title:titre,text:value});
         if(bouton){bouton.classList.add('is-copied');bouton.innerHTML='✓ Partagé';setTimeout(()=>{bouton.classList.remove('is-copied');bouton.innerHTML=original;},1500);}
       }else{
-        await copierTexteAurora(value,bouton);
+        throw new Error('Le partage natif n’est pas disponible sur ce navigateur.');
       }
     }catch(e){
       if(e?.name==='AbortError')return;
-      await copierTexteAurora(value,bouton);
+      if(bouton){
+        const originalText=bouton.innerHTML;
+        bouton.innerHTML='Partage indisponible';
+        bouton.setAttribute('aria-label','Partage indisponible : utilisez Copier');
+        setTimeout(()=>{bouton.innerHTML=originalText;bouton.setAttribute('aria-label',titre==='Discussion Hesed'?'Partager toute la discussion':'Partager le message');},2200);
+      }
     }
   }
   shareConversationBtn?.addEventListener('click',()=>{
@@ -889,51 +894,51 @@
     viewer.style.display='flex';
   }
 
+  function ouvrirEditeurImageAurora(index){
+    const f=fichiersIA[index];if(!f||!f.originalDataUrl)return;
+    let editor=document.getElementById('auroreIAImageEditor');
+    if(!editor){
+      editor=document.createElement('div');editor.id='auroreIAImageEditor';editor.className='aurore-ia-image-editor';
+      editor.innerHTML='<div class="aurore-ia-image-editor-panel" role="dialog" aria-modal="true" aria-label="Modifier la taille de l’image"><header><strong>Redimensionner l’image</strong><button type="button" data-editor-close aria-label="Fermer">×</button></header><div class="aurore-ia-image-stage"><div class="aurore-ia-image-frame"><img alt="Image à redimensionner"><i class="resize-handle nw" data-handle="nw"></i><i class="resize-handle ne" data-handle="ne"></i><i class="resize-handle sw" data-handle="sw"></i><i class="resize-handle se" data-handle="se"></i></div></div><footer><button type="button" data-editor-cancel>Annuler</button><button type="button" data-editor-reset>Réinitialiser</button><button type="button" data-editor-apply>Appliquer</button></footer></div>';
+      document.body.appendChild(editor);
+      editor.querySelectorAll('[data-editor-close],[data-editor-cancel]').forEach(b=>b.addEventListener('click',()=>editor.style.display='none'));
+      editor.addEventListener('click',e=>{if(e.target===editor)editor.style.display='none';});
+    }
+    const img=editor.querySelector('img'),frame=editor.querySelector('.aurore-ia-image-frame'),stage=editor.querySelector('.aurore-ia-image-stage');
+    img.src=f.originalDataUrl;img.onload=()=>{
+      const maxW=Math.min(stage.clientWidth-44,Math.max(180,img.naturalWidth)),maxH=Math.min(stage.clientHeight-44,Math.max(150,img.naturalHeight));
+      const fit=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);
+      frame.style.width=Math.round(img.naturalWidth*fit)+'px';frame.style.height=Math.round(img.naturalHeight*fit)+'px';frame.dataset.fit=fit;frame.dataset.ratio=img.naturalWidth/img.naturalHeight;
+    };
+    editor.style.display='flex';
+    let drag=null;
+    frame.querySelectorAll('[data-handle]').forEach(handle=>{
+      handle.onpointerdown=e=>{e.preventDefault();handle.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,w:frame.offsetWidth,h:frame.offsetHeight,fit:Number(frame.dataset.fit),corner:handle.dataset.handle};};
+      handle.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const delta=Math.max(-Math.min(drag.w,drag.h)*.8,Math.min(Math.max(drag.w,drag.h)*2,(drag.corner.includes('e')?dx:-dx)+(drag.corner.includes('s')?dy:-dy)));const w=Math.max(80,drag.w+delta),h=Math.max(60,w/Number(frame.dataset.ratio));frame.style.width=w+'px';frame.style.height=h+'px';};
+      handle.onpointerup=()=>drag=null;handle.onpointercancel=()=>drag=null;
+    });
+    editor.querySelector('[data-editor-reset]').onclick=()=>{const fit=Number(frame.dataset.fit);frame.style.width=Math.round(img.naturalWidth*fit)+'px';frame.style.height=Math.round(img.naturalHeight*fit)+'px';};
+    editor.querySelector('[data-editor-apply]').onclick=()=>{
+      const scale=frame.offsetWidth/img.naturalWidth,canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      f.dataUrl=canvas.toDataURL('image/jpeg',.88);f.bytes=Math.ceil(f.dataUrl.length*.75);f.resized=true;
+      editor.style.display='none';renderAttachments();updateSendState();
+    };
+  }
   function renderAttachments(){
     if(!attachmentsEl)return;
     attachmentsEl.innerHTML=fichiersIA.map((f,i)=>`<div class="aurore-ia-attachment-card">
       <button type="button" class="aurore-ia-attachment-thumb" data-preview-attachment="${i}" aria-label="Prévisualiser ${esc(f.name)}">
         ${f.dataUrl ? `<img src="${esc(f.dataUrl)}" alt="${esc(f.name)}">` : '<span class="aurore-ia-file-preview-icon">PDF</span>'}
-        <span class="aurore-ia-attachment-loader" aria-hidden="true"></span>
       </button>
-      <div class="aurore-ia-attachment-info">
-        <strong>${esc(f.name)}</strong>
-        <span data-image-status>${esc(f.status||'Prêt pour analyse')}</span>
-        ${f.kind==='image'&&f.originalDataUrl?`<label class="aurore-ia-image-resize"><span>Résolution <b data-resize-label="${i}">${Number(f.scalePercent||100)}%</b></span><input type="range" min="25" max="100" step="5" value="${Number(f.scalePercent||100)}" data-resize-image="${i}" aria-label="Redimensionner ${esc(f.name)}"></label>`:''}
-      </div>
+      <div class="aurore-ia-attachment-info"><strong>${esc(f.name)}</strong><span>${f.resized?'Image redimensionnée':esc(f.status||'Prête à envoyer')}</span>
+      ${f.kind==='image'&&f.originalDataUrl?`<button type="button" class="aurore-ia-edit-image" data-edit-image="${i}">Ajuster la taille</button>`:''}</div>
       <button type="button" class="aurore-ia-attachment-remove" data-remove-attachment="${i}" aria-label="Retirer ${esc(f.name)}">×</button>
     </div>`).join('');
-    attachmentsEl.querySelectorAll('[data-remove-attachment]').forEach(btn=>btn.addEventListener('click',()=>{
-      fichiersIA.splice(Number(btn.dataset.removeAttachment),1);renderAttachments();updateSendState();
-    }));
-    attachmentsEl.querySelectorAll('[data-preview-attachment]').forEach(btn=>btn.addEventListener('click',()=>{
-      const f=fichiersIA[Number(btn.dataset.previewAttachment)];
-      if(f?.dataUrl) ouvrirVisionneusePieceJointeAurora(f.dataUrl,f.name);
-    }));
-    attachmentsEl.querySelectorAll('[data-resize-image]').forEach(slider=>slider.addEventListener('input',async()=>{
-      const index=Number(slider.dataset.resizeImage),percent=Number(slider.value),f=fichiersIA[index];
-      if(!f?.originalDataUrl)return;
-      f.scalePercent=percent;
-      const label=attachmentsEl.querySelector('[data-resize-label="'+index+'"]');
-      if(label)label.textContent=percent+'%';
-      try{
-        const img=new Image();
-        await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=f.originalDataUrl;});
-        const baseScale=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight));
-        const scale=baseScale*(percent/100);
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-        canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-        canvas.getContext('2d',{alpha:false}).drawImage(img,0,0,canvas.width,canvas.height);
-        f.dataUrl=canvas.toDataURL('image/jpeg',.82);
-        f.bytes=Math.ceil(f.dataUrl.length*.75);
-        const thumb=attachmentsEl.querySelector('[data-preview-attachment="'+index+'"] img');
-        if(thumb)thumb.src=f.dataUrl;
-        const status=slider.closest('.aurore-ia-attachment-card')?.querySelector('[data-image-status]');
-        if(status)status.textContent=canvas.width+' × '+canvas.height+' px';
-      }catch(_){}
-      updateSendState();
-    }));
+    attachmentsEl.querySelectorAll('[data-remove-attachment]').forEach(btn=>btn.addEventListener('click',()=>{fichiersIA.splice(Number(btn.dataset.removeAttachment),1);renderAttachments();updateSendState();}));
+    attachmentsEl.querySelectorAll('[data-preview-attachment]').forEach(btn=>btn.addEventListener('click',()=>{const f=fichiersIA[Number(btn.dataset.previewAttachment)];if(f?.dataUrl)ouvrirVisionneusePieceJointeAurora(f.dataUrl,f.name);}));
+    attachmentsEl.querySelectorAll('[data-edit-image]').forEach(btn=>btn.addEventListener('click',()=>ouvrirEditeurImageAurora(Number(btn.dataset.editImage))));
   }
   function totalAttachmentBytes(){
     return fichiersIA.reduce((n,f)=>n+(f.bytes||0),0);
@@ -2030,13 +2035,13 @@
     copy.setAttribute('aria-label','Copier mon message');copy.title='Copier mon message';
     copy.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
     copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();copierTexteAurora(text,copy);});
-    row.appendChild(copy);
+    const actions=document.createElement('div');actions.className='aurore-ia-message-actions';actions.appendChild(copy);
     const share=document.createElement('button');
     share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
     share.setAttribute('aria-label','Partager mon message');share.title='Partager mon message';
     share.innerHTML='<span aria-hidden="true">↗</span><span>Partager</span>';
     share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('MOI\n'+String(text||''),share,'Message Hesed');});
-    row.appendChild(share);
+    actions.appendChild(share);row.appendChild(actions);
     conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     return row;
   }
@@ -2112,7 +2117,7 @@
     bouton.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();copierTexteAurora(texte,bouton);});
     const row=bubble.parentElement;
     if(row){
-      row.appendChild(bouton);
+      const actions=document.createElement('div');actions.className='aurore-ia-message-actions';actions.appendChild(bouton);
       const share=document.createElement('button');
       share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
       share.setAttribute('aria-label','Partager la réponse d’Hesed');share.title='Partager la réponse';
