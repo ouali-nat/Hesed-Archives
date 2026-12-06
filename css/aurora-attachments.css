@@ -29,7 +29,7 @@
 @media(max-width:640px){.aurore-ia-attachments{width:min(280px,calc(100vw - 24px))}}
 /* Aperçu intégré au clavier Aurora */
 .aurore-ia-composer .aurore-ia-input-shell{position:relative}
-.aurore-ia-attachments{position:absolute!important;left:10px!important;right:48px!important;bottom:8px!important;top:auto!important;width:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:7px;z-index:5;pointer-events:none!important}
+.aurore-ia-attachments{position:relative!important;inset:auto!important;width:min(100%,820px)!important;margin:0 auto 8px!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:8px;z-index:2;pointer-events:auto!important}
 .aurore-ia-attachment-card{display:flex;align-items:center;gap:7px;width:min(250px,calc(100vw - 90px));min-width:0;padding:6px;border:1px solid var(--ia-border,#ddd);border-radius:12px;background:color-mix(in srgb,var(--ia-panel,#161120) 96%,transparent);box-shadow:0 7px 20px rgba(0,0,0,.16)}
 .aurore-ia-attachment-thumb{position:relative;width:52px;height:52px;flex:0 0 52px;padding:0;border:0;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--ia-accent,#8b5cf6) 10%,transparent);cursor:zoom-in}
 .aurore-ia-attachment-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -41,6 +41,13 @@
 .aurore-ia-attachment-loader{position:absolute;inset:3px;border:2px solid transparent;border-top-color:var(--ia-accent,#8b5cf6);border-radius:50%;opacity:0;animation:auroreAttachmentSpin .8s linear infinite}
 .aurore-ia-attachment-card[data-loading="true"] .aurore-ia-attachment-loader{opacity:1}
 @keyframes auroreAttachmentSpin{to{transform:rotate(360deg)}}
-.aurore-ia-input-shell textarea{padding-top:64px!important}
+/* Les aperçus étant désormais au-dessus du champ, aucun décalage artificiel du texte n'est nécessaire. */
 [data-theme="light"] .aurore-ia-attachment-card{background:#fff}
-@media(max-width:640px){.aurore-ia-attachments{left:8px!important;right:42px!important;bottom:7px!important}.aurore-ia-attachment-card{width:min(235px,calc(100vw - 70px))}}
+@media(max-width:640px){.aurore-ia-attachments{width:100%!important;margin:0 auto 7px!important;gap:6px}.aurore-ia-attachment-card{width:min(235px,calc(100vw - 70px));padding:5px}.aurore-ia-attachment-thumb{width:48px;height:48px;flex-basis:48px}}
+
+
+/* Aperçus de pièces jointes dans le flux du compositeur : ils ne recouvrent
+   ni le champ de rédaction ni le clavier mobile. */
+.aurore-ia-composer>.aurore-ia-attachments:empty{display:none!important}
+.aurore-ia-composer>.aurore-ia-attachments:not(:empty){min-height:0}
+.aurore-ia-composer>.aurore-ia-attachments .aurore-ia-attachment-card{max-width:100%;box-shadow:0 5px 16px rgba(0,0,0,.14)}

@@ -1976,7 +1976,7 @@
     copy.setAttribute('aria-label','Copier mon message');copy.title='Copier mon message';
     copy.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
     copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();copierTexteAurora(text,copy);});
-    bubble.appendChild(copy);
+    row.appendChild(copy);
     conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     return row;
   }
@@ -2050,7 +2050,8 @@
     bouton.setAttribute('aria-label','Copier la réponse d’Hesed');bouton.title='Copier la réponse';
     bouton.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
     bouton.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();copierTexteAurora(texte,bouton);});
-    bubble.appendChild(bouton);
+    const row=bubble.parentElement;
+    if(row)row.appendChild(bouton);
   }
 
   function addAssistantResponse(text,source='Hesed'){
@@ -2062,8 +2063,9 @@
     markdown.innerHTML=mdToHtml(text||'')||'<p></p>';
      rendreMath(markdown);
     bubble.appendChild(markdown);
+    row.appendChild(bubble);
     ajouterBoutonCopieAurora(bubble,text);
-    row.appendChild(bubble);conversation.appendChild(row);if(wasBottom)scrollBottom(false);
+    conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     rafraichirAvatarsAurora();
     return row;
   }
@@ -2238,13 +2240,14 @@
     const q=input.value.trim();
     if(!q && !fichiersIA.length)return;
     closePlusMenu();
+    input.blur();
     const pieces=fichiersIA.map(f=>f.name).join(', ');
     const messagePourDiscussion=q || 'Analyse les fichiers joints.';
     const messageAffiche=q ? (pieces ? q+'\n\nFichiers joints :  '+pieces : q) : 'Fichiers joints :  '+pieces;
     const piecesAEnvoyer=fichiersIA.slice();
     const userRow=addMessage(messageAffiche,'user');
     const galeriePieces=ajouterGaleriePiecesJointesAurora(userRow,piecesAEnvoyer,'Prêt pour analyse');
-    input.value='';autoGrow();updateSendState();input.focus({preventScroll:true});
+    input.value='';autoGrow();updateSendState();
     messagesActuels.push({role:'user',text:messageAffiche});sauvegarderConversationCourante();
     const lower=q.toLowerCase(),wantsWiki=activeTool==='wikipedia'||/wikip[eé]dia/.test(lower);
     if(wantsWiki){
