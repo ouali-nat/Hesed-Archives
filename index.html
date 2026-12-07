@@ -2169,9 +2169,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </button>
 </div>
 <div class="pdf-menu-divider"></div>
-<button aria-label="Passer en lecture horizontale" aria-pressed="false" class="pdf-menu-item" id="pdfViewerModeLecture" role="menuitem" title="Lecture verticale" type="button">
+<button aria-label="Séparer les pages" aria-pressed="true" class="pdf-menu-item" id="pdfViewerModeLecture" role="menuitem" title="Pages jointes" type="button">
 <svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><rect height="18" rx="2" width="12" x="6" y="3"></rect><path d="M9 8h6"></path></svg>
-<span id="pdfViewerModeLectureLabel">Lecture verticale</span>
+<span id="pdfViewerModeLectureLabel">Pages jointes</span>
 </button>
 <div class="pdf-menu-divider"></div>
 <div class="pdf-recent-access" id="pdfRecentAccess">
@@ -2231,6 +2231,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div aria-hidden="true" class="pdf-reader-scrollbar" id="pdfViewerScrollbar" style="display:none;">
 <div class="pdf-reader-scrollbar-thumb" id="pdfViewerScrollbarThumb"></div>
+<div aria-live="polite" class="pdf-reader-scrollbar-page" id="pdfViewerScrollbarPage">1 / 1</div>
 </div>
 </div>
 <div class="pdf-reader-bottombar">
