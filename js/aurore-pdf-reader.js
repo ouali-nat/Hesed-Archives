@@ -1401,6 +1401,7 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     pages[idx].scrollIntoView({behavior:'smooth',block:PDF_MODE_LECTURE==='horizontal'?'center':'start',inline:PDF_MODE_LECTURE==='horizontal'?'center':'nearest'});
     PDF_PAGE_ACTUELLE=idx+1;
     document.getElementById('pdfViewerPage').textContent=(idx+1)+' / '+pages.length;
+    majBarreDefilementPDF();
   }
 
   let pdfPagesObserver=null;
@@ -1744,7 +1745,7 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
   let pdfPinchZoomAffiche=1, pdfPinchRaf=0;
   const pdfZoneGeste=document.getElementById('pdfViewerZone');
   if(pdfZoneGeste){
-    let pdfBalayageX=0, pdfBalayageY=0, pdfBalayageDebut=0, pdfBalayageAutorise=false;
+    let pdfBalayageX=0, pdfBalayageY=0, pdfBalayageDebut=0, pdfBalayageAutorise=false, pdfIgnorerProchainClic=false;
     pdfZoneGeste.addEventListener('touchstart',(e)=>{
       if(e.touches.length===1){
         const cible=e.target;
@@ -1810,6 +1811,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       pdfBalayageAutorise=false;
       if(duree>750 || Math.abs(dx)<75 || Math.abs(dx)<Math.abs(dy)*1.35) return;
       // Un balayage vers la gauche avance vers le document plus ancien.
+      pdfIgnorerProchainClic=true;
+      setTimeout(()=>{pdfIgnorerProchainClic=false;},400);
       if(dx<0) ouvrirDocumentRecentAdjacent(1);
       else ouvrirDocumentRecentAdjacent(-1);
     },{passive:true});
@@ -1820,6 +1823,7 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     // appui les fait réapparaître. On ignore les clics sur un élément
     // interactif (bouton, lien…) et pendant un pincement à deux doigts.
     pdfZoneGeste.addEventListener('click',(e)=>{
+      if(pdfIgnorerProchainClic){pdfIgnorerProchainClic=false;e.preventDefault();return;}
       if(pdfPinchActif)return;
       if(e.target.closest('button,a,input,select,textarea'))return;
       document.getElementById('pdfViewerOverlay')?.classList.toggle('pdf-immersive');
