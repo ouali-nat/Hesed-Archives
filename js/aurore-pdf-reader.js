@@ -179,6 +179,17 @@
   const PDF_RECENTS_MAX=8;
   function auroreLirePDFRecents(){try{const a=JSON.parse(localStorage.getItem(PDF_RECENTS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
   function auroreEcrirePDFRecents(a){try{localStorage.setItem(PDF_RECENTS_KEY,JSON.stringify(a.slice(0,PDF_RECENTS_MAX)));}catch(e){}}
+  // Balayage gauche = document plus ancien dans l'historique ; droite = plus récent.
+  function ouvrirDocumentRecentAdjacent(direction){
+    if(!DOC_EN_LECTURE) return false;
+    const recents=auroreLirePDFRecents();
+    const index=recents.findIndex(item=>String(item.id)===String(DOC_EN_LECTURE.id));
+    if(index<0) return false;
+    const cible=recents[index+direction];
+    if(!cible || !cible.Fichier_url) return false;
+    ouvrirLecteurPDF(cible);
+    return true;
+  }
   function auroreEnregistrerPDFRecent(doc){
     if(!doc||doc.id==null||!doc.Fichier_url)return;
     const id=String(doc.id);
@@ -288,6 +299,7 @@
 
   async function ouvrirLecteurPDF(doc) {
     if (!doc || !doc.Fichier_url) return;
+    const lecteurDejaOuvert = document.getElementById('pdfViewerOverlay')?.style.display === 'block';
     auroreEnregistrerPDFRecent(doc);
     DOC_EN_LECTURE = doc;
     if (PDF_EN_COURS && PDF_EN_COURS.destroy) { try { PDF_EN_COURS.destroy(); } catch(e){} }
@@ -348,7 +360,7 @@
     // Android le referme au lieu de sortir de l'écran (Documents/Matière/Série…)
     // sur lequel il a été ouvert. Voir le gestionnaire "popstate" plus bas.
     try {
-      if (!navigationParPopState) {
+      if (!navigationParPopState && !lecteurDejaOuvert) {
         const ecranActuel = document.querySelector('.screen.active')?.id || 'screen-docs';
         history.pushState({ ...creerSnapshotNavigation(ecranActuel, window.scrollY), lecteurPDF: true }, '', location.href);
       }
@@ -1404,9 +1416,11 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
         const n=Number(meilleure.target.dataset.page)||1;
         PDF_PAGE_ACTUELLE=n;
         document.getElementById('pdfViewerPage').textContent=n+' / '+pages.length;
+        majBarreDefilementPDF();
       }
     },{root:zone,threshold:[0.35,0.6,0.85]});
     pages.forEach(p=>pdfPagesObserver.observe(p));
+    requestAnimationFrame(majBarreDefilementPDF);
   }
 
   function mettreAJourModeLecturePDF() {
@@ -1418,10 +1432,10 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     zone.classList.toggle('pdf-lecture-vertical', !horizontal);
     if (bouton) {
       const label = document.getElementById('pdfViewerModeLectureLabel');
-      if (label) label.textContent = horizontal ? 'Lecture horizontale' : 'Lecture verticale';
-      bouton.setAttribute('aria-pressed', horizontal ? 'true' : 'false');
-      bouton.title = horizontal ? 'Lecture horizontale' : 'Lecture verticale';
-      bouton.setAttribute('aria-label', horizontal ? 'Passer en lecture verticale' : 'Passer en lecture horizontale');
+      if (label) label.textContent = horizontal ? 'Joindre les pages' : 'Pages jointes';
+      bouton.setAttribute('aria-pressed', horizontal ? 'false' : 'true');
+      bouton.title = horizontal ? 'Joindre les pages' : 'Pages jointes';
+      bouton.setAttribute('aria-label', horizontal ? 'Joindre les pages en défilement continu' : 'Séparer les pages');
     }
   }
 
@@ -1508,7 +1522,14 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     const maxThumbTop = Math.max(0, trackH - thumbH);
     const progression = scrollable > 0 ? (zone.scrollTop / scrollable) : 0;
     thumb.style.height = thumbH + 'px';
-    thumb.style.top = (progression * maxThumbTop) + 'px';
+    const thumbTop = progression * maxThumbTop;
+    thumb.style.top = thumbTop + 'px';
+    const indicateur = document.getElementById('pdfViewerScrollbarPage');
+    if(indicateur){
+      const total=PDF_EN_COURS?.numPages || document.querySelectorAll('#pdfViewerPages .pdf-reader-page').length || 1;
+      indicateur.textContent=PDF_PAGE_ACTUELLE+' / '+total;
+      indicateur.style.top=(thumbTop + thumbH/2)+'px';
+    }
   }
   (function initialiserBarreDefilementPDF() {
     const zone = document.getElementById('pdfViewerZone');
@@ -1723,7 +1744,15 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
   let pdfPinchZoomAffiche=1, pdfPinchRaf=0;
   const pdfZoneGeste=document.getElementById('pdfViewerZone');
   if(pdfZoneGeste){
+    let pdfBalayageX=0, pdfBalayageY=0, pdfBalayageDebut=0, pdfBalayageAutorise=false;
     pdfZoneGeste.addEventListener('touchstart',(e)=>{
+      if(e.touches.length===1){
+        const cible=e.target;
+        pdfBalayageAutorise=!cible.closest('button,a,input,select,textarea') && !document.getElementById('pdfViewerMenuPanel')?.classList.contains('open');
+        pdfBalayageX=e.touches[0].clientX;
+        pdfBalayageY=e.touches[0].clientY;
+        pdfBalayageDebut=Date.now();
+      } else { pdfBalayageAutorise=false; }
       if(e.touches.length!==2) return;
       const dx=e.touches[0].clientX-e.touches[1].clientX;
       const dy=e.touches[0].clientY-e.touches[1].clientY;
@@ -1772,8 +1801,19 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // les saccades liées au rerendu des pages à chaque mouvement du doigt.
       appliquerZoom(cible,true,{x:pdfPinchLastX,y:pdfPinchLastY});
     };
-    pdfZoneGeste.addEventListener('touchend',terminerPinch,{passive:true});
-    pdfZoneGeste.addEventListener('touchcancel',terminerPinch,{passive:true});
+    pdfZoneGeste.addEventListener('touchend',(e)=>{
+      terminerPinch();
+      if(!pdfBalayageAutorise || e.changedTouches.length!==1) return;
+      const dx=e.changedTouches[0].clientX-pdfBalayageX;
+      const dy=e.changedTouches[0].clientY-pdfBalayageY;
+      const duree=Date.now()-pdfBalayageDebut;
+      pdfBalayageAutorise=false;
+      if(duree>750 || Math.abs(dx)<75 || Math.abs(dx)<Math.abs(dy)*1.35) return;
+      // Un balayage vers la gauche avance vers le document plus ancien.
+      if(dx<0) ouvrirDocumentRecentAdjacent(1);
+      else ouvrirDocumentRecentAdjacent(-1);
+    },{passive:true});
+    pdfZoneGeste.addEventListener('touchcancel',()=>{pdfBalayageAutorise=false;terminerPinch();},{passive:true});
 
     // Lecture immersive : un appui simple sur le document masque les barres
     // du haut et du bas pour ne laisser que le PDF, plein écran. Un second
@@ -1827,6 +1867,12 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     PDF_OCTETS_COURANTS = null;
     DOC_EN_LECTURE = null;
   }
+  // Le bouton Retour Android déclenche popstate après le pushState du lecteur.
+  // On ferme uniquement l'overlay, sans naviguer hors de l'écran bibliothèque.
+  window.addEventListener('popstate', () => {
+    const overlay=document.getElementById('pdfViewerOverlay');
+    if(overlay && overlay.style.display !== 'none') fermerLecteurPDF();
+  });
   document.getElementById('pdfViewerFermer').addEventListener('click', demanderFermetureLecteur);
   document.getElementById('pdfViewerSignaler').addEventListener('click', () => {
     fermerMenuLecteurPDF();
