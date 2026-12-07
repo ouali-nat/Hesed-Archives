@@ -483,3 +483,32 @@ html[style*="zoom"] body #pdfViewerOverlay .pdf-reader-shell{
   min-width:0!important;
   min-height:0!important;
 }
+
+
+/* Ajustements ciblés du lecteur PDF : indicateur de progression supprimé
+   après le rendu initial ; pagination liée à la mini-barre de défilement. */
+#pdfViewerOverlay .pdf-load-progress-sphere{display:none!important;pointer-events:none!important;}
+#pdfViewerOverlay .pdf-reader-scrollbar{position:absolute!important;top:10px!important;right:7px!important;bottom:10px!important;z-index:12!important;}
+#pdfViewerOverlay .pdf-reader-scrollbar-page{
+  position:absolute!important;
+  right:18px!important;
+  top:14px;
+  transform:translateY(-50%)!important;
+  display:block;
+  padding:4px 7px;
+  border:1px solid var(--bordure,rgba(255,255,255,.16));
+  border-radius:7px;
+  background:var(--papier,#17131f);
+  color:var(--encre,#f5f1fa);
+  box-shadow:0 3px 12px rgba(0,0,0,.18);
+  font-size:11px;
+  font-weight:700;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  pointer-events:none;
+}
+@media(max-width:700px){
+  #pdfViewerOverlay .pdf-reader-scrollbar{right:4px!important;}
+  #pdfViewerOverlay .pdf-reader-scrollbar-page{right:15px!important;padding:3px 6px;font-size:10px;}
+}
