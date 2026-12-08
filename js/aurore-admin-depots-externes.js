@@ -205,6 +205,7 @@
       .dx-add-location>strong{display:block;font-size:.76rem}.dx-add-location p,.dx-add-location small{display:block;margin:5px 0 9px;color:var(--gris,#707080);font-size:.66rem;line-height:1.45}
       .dx-add-location-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dx-add-location-controls select{flex:1;min-width:180px;min-height:38px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:10px;background:var(--card-bg,#fff);color:inherit;padding:0 9px}
       .dx-status-tag{display:inline-block;font-size:.61rem;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:999px;padding:3px 7px;margin-top:6px;color:var(--gris,#707080)}
+      .dx-location-edit{margin-top:10px;padding:10px;border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dx-location-edit[hidden]{display:none}.dx-location-edit label,.dx-create-location label{display:grid;gap:4px;font-size:.66rem;color:var(--gris,#707080)}.dx-location-edit input,.dx-create-location input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:8px 9px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:9px;background:var(--card-bg,#fff);color:inherit;font:inherit;font-size:.75rem}.dx-location-edit .dx-edit-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.dx-create-location{margin-top:12px;padding:12px;border:1px dashed var(--bordure,rgba(100,100,120,.3));border-radius:13px}.dx-create-location-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dx-create-location .dx-create-actions{margin-top:10px}.dx-create-location .dx-create-actions button{font-size:.72rem}@media(max-width:560px){.dx-create-location-grid,.dx-location-edit{grid-template-columns:1fr}}
       [data-theme="dark"] .dx-modal,[data-theme="dark"] #externalDepositManager .dx-manager-stats>div{background:#171622;color:#f4f2fb;border-color:#3b384b}
       [data-theme="dark"] #adminList .dx-group-card .dx-menu{background:#171622;color:#f4f2fb;border-color:#3b384b}
       @media(max-width:560px){#externalDepositManager .dx-manager-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#externalDepositManager .dx-manager-head{align-items:flex-start}#externalDepositManager .dx-manager-state{display:none}.dx-modal{padding:12px;border-radius:16px}}
@@ -365,6 +366,18 @@
       }
       if (kind === 'publish') publierEmplacement(token, location);
       if (kind === 'add') ajouterEmplacement(token, action.dataset.targetLocationKey);
+      if (kind === 'create') creerNouvelEmplacement(token, host.querySelector('.dx-create-location'));
+      if (kind === 'edit') {
+        const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(action.dataset.locationKey||'')+'"]');
+        if (form) form.hidden = !form.hidden;
+      }
+      if (kind === 'save-edit') {
+        const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(location||'')+'"]');
+        if (form) modifierEmplacement(token, location, form);
+      }
+      if (kind === 'cancel-edit') {
+        const form = action.closest('[data-dx-edit-form]'); if (form) form.hidden = true;
+      }
       if (kind === 'view') voirEmplacement(action.dataset.documentId);
       if (kind === 'download') basculerTelechargement(token, location);
     });
@@ -384,12 +397,21 @@
       const ids = loc.rows.map(docId).join(',');
       const primary = loc.latest || loc.rows[0];
       const deposantLine = group.aurore ? 'Production Hesed' : loc.deposants.length > 1 ? loc.deposants.length + ' comptes déposants associés' : (typeof ligneCompteDeposant === 'function' ? ligneCompteDeposant(loc.deposants[0] || null) : 'Compte déposant non disponible');
+      const field = (name,label,value,placeholder) => '<label>'+label+'<input name="'+name+'" value="'+esc(value||'')+'" placeholder="'+placeholder+'" autocomplete="off"></label>';
       return `<article class="dx-location-row"><div class="dx-location-title">${index+1}. ${esc(loc.label)}</div><span class="dx-status-tag">${esc(stateLabel)}</span><div class="dx-location-meta">${loc.rows.length} enregistrement(s) pour cet emplacement · ID ${esc(ids)}<br>${esc(deposantLine)}</div><div class="dx-location-actions">
         ${published ? '<button type="button" class="admin-btn ghost" data-dx-location-action="view" data-document-id="'+esc(docId(primary))+'">Voir dans Hesed</button>' : ''}
         ${pending ? '<button type="button" class="admin-btn primary" data-dx-location-action="publish" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Valider cet emplacement</button>' : ''}
         ${published ? '<button type="button" class="admin-btn ghost" data-dx-location-action="download" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">'+(loc.rows.every(d=>d.Telechargement_autorise===false)?'Autoriser le téléchargement':'Passer en lecture seule')+'</button>' : ''}
+        <button type="button" class="admin-btn ghost" data-dx-location-action="edit" data-location-key="${esc(loc.key)}">Modifier l’emplacement</button>
         <button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Retirer cet emplacement</button>
-      </div></article>`;
+      </div><form class="dx-location-edit" data-dx-edit-form data-location-key="${esc(loc.key)}" hidden>
+        ${field('niveau','Niveau',primary.Niveau,'Ex. Livres')}
+        ${field('classe','Classe',primary.Classe,'Facultatif')}
+        ${field('categorie','Catégorie',primary['Catégorie'],'Ex. Livres, fiches de cours')}
+        ${field('matiere','Matière',primary['Matière'],'Ex. Développement personnel')}
+        ${field('filiere','Filière',primary.Filiere,'Facultatif')}
+        <div class="dx-edit-actions"><button type="button" class="admin-btn primary" data-dx-location-action="save-edit" data-group-token="${esc(token)}" data-location-key="${esc(loc.key)}">Enregistrer</button><button type="button" class="admin-btn ghost" data-dx-location-action="cancel-edit">Annuler</button></div>
+      </form></article>`;
     }).join('');
     const existingKeys = new Set(group.locations.map(loc => loc.key));
     const available = [];
@@ -402,13 +424,25 @@
     }));
     target.insertAdjacentHTML('beforeend', `
       <section class="dx-add-location">
-        <strong>Ajouter un emplacement</strong>
-        <p>Le PDF reste unique dans R2. Hesed crée uniquement une nouvelle entrée de catalogue pour cet emplacement.</p>
+        <strong>Ajouter un emplacement déjà utilisé</strong>
+        <p>Le PDF reste unique dans R2. Cette option crée seulement une nouvelle entrée de catalogue.</p>
         <div class="dx-add-location-controls">
           <select id="dxAddLocationSelect" aria-label="Choisir un emplacement"><option value="">Choisir un emplacement existant…</option>${available.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')}</select>
           <button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="${esc(token)}" data-target-location-key="">Ajouter</button>
         </div>
         ${available.length ? '' : '<small>Aucun autre emplacement compatible déjà présent dans le catalogue.</small>'}
+      </section>
+      <section class="dx-create-location">
+        <strong>Créer un nouvel emplacement</strong>
+        <p>Tu peux définir une nouvelle catégorie ou destination. Le fichier PDF original ne sera ni copié ni téléversé une seconde fois.</p>
+        <div class="dx-create-location-grid">
+          ${field('niveau','Niveau','', 'Ex. Livres, Université')}
+          ${field('classe','Classe','', 'Facultatif')}
+          ${field('categorie','Catégorie',group.primary?.['Catégorie']||'', 'Ex. Livres, QCM')}
+          ${field('matiere','Matière','', 'Ex. Développement personnel')}
+          ${field('filiere','Filière','', 'Facultatif')}
+        </div>
+        <div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="${esc(token)}">Créer cet emplacement</button></div>
       </section>`);
     const addButton = target.querySelector('[data-dx-location-action="add"]');
     const addSelect = target.querySelector('#dxAddLocationSelect');
@@ -489,6 +523,54 @@
       console.error('[Dépôts externes] Ajout emplacement:',error);
       alert('Impossible d’ajouter cet emplacement. '+String(error?.message||error));
     }
+  }
+
+  async function creerNouvelEmplacement(groupToken, form) {
+    const group=state.groups.get(groupToken);
+    if(!group||!form)return;
+    const value=name=>String(form.querySelector('[name="'+name+'"]')?.value||'').trim();
+    const fields={Niveau:value('niveau'),Classe:value('classe'),Catégorie:value('categorie'),Matière:value('matiere'),Filiere:value('filiere')};
+    if(!fields.Niveau||!fields['Catégorie']){alert('Renseigne au minimum le niveau et la catégorie.');return;}
+    const source=group.primary||{};
+    const key=locationKey(fields);
+    if(group.locations.some(loc=>loc.key===key)){alert('Cet emplacement existe déjà pour ce document.');return;}
+    if(!source.Fichier_url){alert('Le PDF source est introuvable.');return;}
+    const payload={
+      Titre:source.Titre,Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,
+      'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:source.Genre||null,
+      Auteur:source.Auteur||'Hesed',Fichier_url:source.Fichier_url,Publie:source.Publie===true,
+      Source:source.Source||null,Droits_confirmes:source.Droits_confirmes===true,
+      Telechargement_autorise:source.Telechargement_autorise!==false,Mis_en_avant:source.Mis_en_avant===true
+    };
+    try{
+      const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
+      const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+      const inserted=raw?JSON.parse(raw):[];const created=Array.isArray(inserted)?inserted[0]:null;
+      if(!created?.id)throw new Error('Le serveur n’a pas confirmé la création de cet emplacement.');
+      const deposant=group.deposants.find(d=>d?.user_id);
+      if(deposant?.user_id){
+        const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({document_id:created.id,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),cache:'no-store'});
+        if(!assoc.ok)console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
+      }
+      fermerModal();await charger();
+    }catch(error){console.error('[Dépôts externes] Création emplacement:',error);alert('Création impossible. '+String(error?.message||error));}
+  }
+
+  async function modifierEmplacement(groupToken, oldKey, form) {
+    const found=getLocation(groupToken,oldKey);if(!found?.location||!form)return;
+    const value=name=>String(form.querySelector('[name="'+name+'"]')?.value||'').trim();
+    const fields={Niveau:value('niveau'),Classe:value('classe'),Catégorie:value('categorie'),Matière:value('matiere'),Filiere:value('filiere')};
+    if(!fields.Niveau||!fields['Catégorie']){alert('Renseigne au minimum le niveau et la catégorie.');return;}
+    if(found.group.locations.some(loc=>loc.key!==oldKey&&loc.key===locationKey(fields))){alert('Un autre emplacement de ce document possède déjà ces valeurs.');return;}
+    const ids=found.location.rows.map(docId).filter(Boolean);
+    if(!ids.length){alert('Aucune entrée à modifier.');return;}
+    const payload={Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,'Matière':fields.Matière||null,'Catégorie':fields['Catégorie']};
+    try{
+      const res=await fetch(SUPABASE_URL+'/rest/v1/Document?id=in.('+ids.map(encodeURIComponent).join(',')+')',{method:'PATCH',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
+      const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+      const updated=raw?JSON.parse(raw):[];if(!Array.isArray(updated)||updated.length!==ids.length)throw new Error('La modification de l’emplacement n’a pas été confirmée pour toutes les entrées.');
+      fermerModal();await charger();
+    }catch(error){console.error('[Dépôts externes] Modification emplacement:',error);alert('Modification impossible. '+String(error?.message||error));}
   }
 
   async function retirerEmplacement(groupToken, locationKey, button) {
