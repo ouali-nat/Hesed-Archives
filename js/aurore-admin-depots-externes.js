@@ -24,11 +24,13 @@
   }
 
   function locationKey(d) {
-    return [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'], d?.Genre, d?.Filiere]
+    // Genre décrit le type de document (fiche de cours, QCM, genre littéraire),
+    // pas son emplacement dans le catalogue.
+    return [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'], d?.Filiere]
       .map(v => normalize(v)).join('|');
   }
   function locationLabel(d) {
-    const parts = [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'] || d?.Genre, d?.Filiere ? 'Filière ' + d.Filiere : ''].filter(v => String(v || '').trim());
+    const parts = [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'], d?.Filiere ? 'Filière ' + d.Filiere : ''].filter(v => String(v || '').trim());
     return parts.length ? parts.join(' · ') : 'Emplacement non renseigné';
   }
   function canonicalFileKey(d) {
