@@ -74,6 +74,8 @@
   function wrapCard(card){
     if(!card||card.dataset.managedBlock==='1')return;
     const key=card.dataset.tab||card.id||'bloc-'+Math.random().toString(36).slice(2,8);
+    // Rétablir une fois le bloc Dépôts externes s'il avait été masqué pendant le bug d'administration.
+    if(key==='depots-externes'&&!localStorage.getItem('aurore_admin_depots_external_restored_v1')){hiddenSet.delete(key);try{localStorage.setItem('aurore_admin_depots_external_restored_v1','1');}catch(_){}persist();}
     const wrapper=document.createElement('div');wrapper.className='admin-category-item';wrapper.dataset.blockKey=key;wrapper.setAttribute('role','presentation');
     card.parentNode.insertBefore(wrapper,card);wrapper.appendChild(card);card.dataset.managedBlock='1';
     const trigger=document.createElement('button');trigger.type='button';trigger.className='admin-block-menu-trigger';trigger.setAttribute('aria-label','Options du bloc '+labelOf(card));trigger.setAttribute('aria-expanded','false');trigger.textContent='⋯';
