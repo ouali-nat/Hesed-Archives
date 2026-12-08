@@ -849,9 +849,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div aria-hidden="true" class="signup-modal" id="signupModal" style="display:none;">
 <div aria-labelledby="signupTitle" aria-modal="true" class="signup-card" role="dialog">
 <button aria-label="Fermer" class="signup-close" id="signupClose" type="button">×</button>
-<p class="eyebrow">Créer votre espace</p>
-<h2 id="signupTitle">Bienvenue sur Hesed</h2>
-<p class="signup-intro">Créez votre compte avec votre adresse e-mail. Nous vous demanderons ensuite uniquement les informations scolaires utiles à votre espace personnel.</p>
+<h2 id="signupTitle">Créer un compte</h2>
+<p class="signup-intro">Accédez à votre espace Hesed avec votre adresse e-mail.</p>
 <form autocomplete="on" class="signup-form" id="signupForm">
 <label for="signupName">Nom complet</label>
 <input autocomplete="name" id="signupName" maxlength="120" placeholder="Votre nom et prénom" required="" type="text"/>
@@ -864,13 +863,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button class="access-btn" id="signupSubmit" type="submit">CRÉER MON COMPTE</button>
 <p class="access-message" id="signupMessage" style="display:none;"></p>
 <div class="resend-box" id="signupResendWrap" style="display:none;">
-<div class="resend-box-title">E-mail de confirmation</div>
-<div class="resend-box-help">Vous pouvez demander un nouveau message si vous ne l’avez pas reçu.</div>
-<button class="modal-secondary-link" id="signupResend" type="button">Renvoyer l’e-mail de confirmation</button>
-<div aria-live="polite" class="resend-countdown" id="signupResendCountdown">Le compte à rebours apparaîtra ici après un renvoi.</div>
+<div class="resend-box-title">Confirmation d’adresse</div>
+<div class="resend-box-help">Un message sera envoyé uniquement si l’adresse n’est pas encore confirmée.</div>
+<button class="modal-secondary-link" id="signupResend" type="button">Renvoyer le lien de confirmation</button>
+<div aria-live="polite" class="resend-countdown" id="signupResendCountdown" style="display:none;"></div>
 </div>
 </form>
-<div class="account-login-switch" id="accountLoginSwitch"><span>Vous avez déjà un compte ?</span><button id="showLoginBtn" type="button">Se connecter avec e-mail</button></div>
+<div class="account-login-switch" id="accountLoginSwitch"><span>Déjà un compte ?</span><button id="showLoginBtn" type="button">Se connecter</button></div>
 <form autocomplete="on" class="signup-form" id="loginForm" style="display:none;">
 <label for="loginEmail">Adresse e-mail</label>
 <input autocomplete="email" id="loginEmail" maxlength="180" placeholder="vous@exemple.com" required="" type="email"/>
@@ -880,7 +879,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button class="modal-secondary-link" id="backSignupBtn" type="button">Créer un compte</button>
 <p class="access-message" id="loginMessage" style="display:none;"></p>
 </form>
-<p class="signup-footnote">Vous préférez ne pas créer de compte ? Vous pouvez toujours visiter Hesed sans vous inscrire.</p>
 </div>
 </div>
 
@@ -932,7 +930,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <span class="aurore-network-status-copy"><strong id="auroreNetworkStatusTitle">Connexion interrompue</strong><span id="auroreNetworkStatusText"></span></span>
   <button aria-label="Fermer" class="aurore-network-status-close" id="auroreNetworkStatusClose" type="button">×</button>
 </div>
-<script src="js/aurore-access-lock.js?v=20261201-welcome-flow-v2"></script>
+<script src="js/aurore-access-lock.js?v=20261208-email-auth-copy-fix1"></script>
 <header class="hesed-organic-site-header">
 <div class="wrap header-inner">
 <div class="brand">

@@ -123,11 +123,11 @@
   function arreterCompteAReboursResend(){
     if(resendTimer) clearInterval(resendTimer);
     resendTimer=null; resendSecondesRestantes=0;
-    if(resend){ resend.disabled=false; resend.classList.remove('is-counting'); resend.textContent='Renvoyer l’e-mail de confirmation'; }
-    if(resendCountdown){ resendCountdown.style.display='block'; resendCountdown.textContent='Vous pouvez demander un nouvel e-mail de confirmation.'; }
+    if(resend){ resend.disabled=false; resend.classList.remove('is-counting'); resend.textContent='Renvoyer le lien de confirmation'; }
+    if(resendCountdown){ resendCountdown.style.display='none'; resendCountdown.textContent=''; }
   }
 
-  function afficherModeConnexionEmail(){ form.style.display='none'; loginForm.style.display='grid'; loginSwitch.style.display='none'; setTimeout(()=>document.getElementById('loginEmail')?.focus(),50); }
+  function afficherModeConnexionEmail(){ const email=(dernierEmailInscription||document.getElementById('signupEmail')?.value||'').trim(); if(email) document.getElementById('loginEmail').value=email; form.style.display='none'; loginForm.style.display='grid'; loginSwitch.style.display='none'; setTimeout(()=>document.getElementById('loginEmail')?.focus(),50); }
   function afficherModeInscription(){ form.style.display='grid'; loginForm.style.display='none'; loginSwitch.style.display='flex'; if(resendWrap) resendWrap.style.display=dernierEmailInscription?'grid':'none'; }
   function getVisitorId(){
     try{let id=localStorage.getItem('aurore_visitor_id');if(!id){id=(crypto?.randomUUID?crypto.randomUUID():('v-'+Date.now()+'-'+Math.random().toString(36).slice(2)));localStorage.setItem('aurore_visitor_id',id);}return id;}catch(e){return 'v-'+Date.now();}
@@ -245,7 +245,7 @@
     if(resend.disabled) return;
     dernierEmailInscription=email;
     if(resendWrap) resendWrap.style.display='grid';
-    resend.disabled=true; resend.textContent='Envoi de l’e-mail…'; msg.style.display='none';
+    resend.disabled=true; resend.textContent='Envoi en cours…'; msg.style.display='none';
     try{
       const r=await fetch(`${SUPABASE_URL}/auth/v1/resend`,{
         method:'POST',
@@ -257,10 +257,10 @@
       if(!r.ok){
         const detail=d.msg||d.error_description||d.message||raw||('HTTP '+r.status);
         if(r.status===429){ afficherMessageInscription('Trop de demandes. Pour protéger votre compte, patientez 60 secondes avant de demander un nouveau message.','err'); if(resendWrap) resendWrap.style.display='grid'; demarrerCompteAReboursResend(60); return; }
-        if(r.status===422 && /already|confirm/i.test(detail)) throw new Error('Cette adresse e-mail est peut-être déjà confirmée. Connectez-vous pour accéder à votre espace.');
+        if(r.status===422 && /already|confirm/i.test(detail)){ afficherMessageInscription('Cette adresse est déjà confirmée. Connectez-vous avec votre mot de passe.','ok'); arreterCompteAReboursResend(); return; }
         throw new Error(detail);
       }
-      afficherMessageInscription('E-mail de confirmation renvoyé. Vérifiez votre boîte de réception et les courriers indésirables.','ok');
+      afficherMessageInscription('Demande prise en compte. Si cette adresse n’est pas encore confirmée, un lien sera envoyé. Si elle est déjà confirmée, connectez-vous.','ok');
       demarrerCompteAReboursResend(60);
     }catch(e){
       afficherMessageInscription('Impossible de renvoyer l’e-mail : '+(e.message||'erreur inconnue'),'err');
@@ -305,7 +305,7 @@
       if(!r.ok) throw new Error(d.msg||d.error_description||d.message||('HTTP '+r.status));
       if(d.access_token){
         const infos=await recupererUtilisateur(d.access_token); if(infos){const role=await assurerProfilEtObtenirRole(d.access_token,infos);session={access_token:d.access_token,refresh_token:d.refresh_token||null,expires_at:Date.now()+((d.expires_in||3600)*1000),id:infos.id,email:infos.email,nom:infos.nom,avatar:infos.avatar,prenom:infos.prenom||'',lycee:infos.lycee||'',niveau:infos.niveau||'',classe:infos.classe||'',filiere:infos.filiere||'',discipline:infos.discipline||'',fonction:infos.fonction||'',enfant_informations:infos.enfant_informations||'',provider:infos.provider||'E-mail',role};sauvegarderSession();enregistrerConnexion(session).catch(()=>{});afficherUtilisateurConnecte();unlock();fermer();afficherEcran('screen-home',{allowIncompleteProfile:true});afficherBienvenueApresConnexion(session);}
-      } else {dernierEmailInscription=email;if(resendWrap) resendWrap.style.display='grid';msg.textContent='Compte créé. Consultez votre e-mail pour confirmer votre adresse avant de vous connecter. Vérifiez aussi les courriers indésirables.';msg.className='access-message ok';msg.style.display='block';}
+      } else {dernierEmailInscription=email;if(resendWrap) resendWrap.style.display='grid';msg.textContent='Si cette adresse correspond à un compte non confirmé, vous recevrez un lien. Si votre adresse est déjà confirmée, connectez-vous avec votre mot de passe.';msg.className='access-message ok';msg.style.display='block';}
     }catch(err){msg.textContent='Impossible de créer le compte : '+(err.message||'vérifiez les informations saisies.');msg.className='access-message err';msg.style.display='block';}
     finally{cacherVeuillezPatienter();btn.disabled=false;btn.textContent='CRÉER MON COMPTE';}
   });
