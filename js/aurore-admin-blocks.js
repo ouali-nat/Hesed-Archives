@@ -35,7 +35,12 @@
   }
   function labelOf(card){return card.querySelector('.admin-category-title')?.textContent?.trim()||card.dataset.tab||'Bloc';}
   function syncVisibility(){
-    grid.querySelectorAll(':scope > .admin-category-item').forEach(w=>{w.hidden=hiddenSet.has(w.dataset.blockKey)||!!w.querySelector('.admin-category-card')?.hidden;});
+    grid.querySelectorAll(':scope > .admin-category-item').forEach(w=>{
+      const shouldHide=hiddenSet.has(w.dataset.blockKey)||!!w.querySelector('.admin-category-card')?.hidden;
+      // Éviter de réécrire l'attribut hidden lorsqu'il est déjà correct.
+      // Une réécriture inutile déclenche MutationObserver et peut créer une boucle.
+      if(w.hidden!==shouldHide)w.hidden=shouldHide;
+    });
     renderHidden();
   }
   function renderHidden(){
@@ -96,7 +101,9 @@
   }
   arrange();
   const observer=new MutationObserver(()=>arrange());
-  observer.observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  // Seuls les ajouts/retraits de cartes doivent relancer l'organisation.
+  // Les changements d'attribut hidden sont produits par syncVisibility lui-même.
+  observer.observe(grid,{childList:true,subtree:true});
   document.addEventListener('click',e=>{if(!e.target.closest('.admin-category-item')){grid.querySelectorAll('.admin-block-menu').forEach(m=>m.hidden=true);grid.querySelectorAll('.admin-block-menu-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));}});
   window.addEventListener('storage',e=>{if(e.key!==KEY)return;try{const v=JSON.parse(e.newValue||'{}');state={order:Array.isArray(v.order)?v.order:[],hidden:Array.isArray(v.hidden)?v.hidden:[]};hiddenSet.clear();state.hidden.forEach(k=>hiddenSet.add(k));arrange();}catch(_){}});
 })();
