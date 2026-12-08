@@ -391,13 +391,13 @@
     host.querySelector('#dxModalTitle').textContent = group.primary?.Titre || 'Emplacements du document';
     host.querySelector('#dxModalSubtitle').textContent = group.locations.length + ' emplacement(s) distinct(s) · ' + group.docs.length + ' entrée(s) catalogue. Retirer un emplacement ne touche pas aux autres.';
     const target = host.querySelector('#dxModalLocations');
+    const field = (name,label,value,placeholder) => '<label>'+label+'<input name="'+name+'" value="'+esc(value||'')+'" placeholder="'+placeholder+'" autocomplete="off"></label>';
     target.innerHTML = group.locations.map((loc,index) => {
       const pending = loc.pending.length, published = loc.published.length;
       const stateLabel = pending && published ? pending+' en attente · '+published+' publié(s)' : pending ? 'En attente de validation' : 'Publié';
       const ids = loc.rows.map(docId).join(',');
       const primary = loc.latest || loc.rows[0];
       const deposantLine = group.aurore ? 'Production Hesed' : loc.deposants.length > 1 ? loc.deposants.length + ' comptes déposants associés' : (typeof ligneCompteDeposant === 'function' ? ligneCompteDeposant(loc.deposants[0] || null) : 'Compte déposant non disponible');
-      const field = (name,label,value,placeholder) => '<label>'+label+'<input name="'+name+'" value="'+esc(value||'')+'" placeholder="'+placeholder+'" autocomplete="off"></label>';
       return `<article class="dx-location-row"><div class="dx-location-title">${index+1}. ${esc(loc.label)}</div><span class="dx-status-tag">${esc(stateLabel)}</span><div class="dx-location-meta">${loc.rows.length} enregistrement(s) pour cet emplacement · ID ${esc(ids)}<br>${esc(deposantLine)}</div><div class="dx-location-actions">
         ${published ? '<button type="button" class="admin-btn ghost" data-dx-location-action="view" data-document-id="'+esc(docId(primary))+'">Voir dans Hesed</button>' : ''}
         ${pending ? '<button type="button" class="admin-btn primary" data-dx-location-action="publish" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Valider cet emplacement</button>' : ''}
