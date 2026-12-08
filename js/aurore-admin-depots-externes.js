@@ -174,11 +174,14 @@
       #adminList .dx-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16));padding:0 2px 9px;margin-bottom:12px}
       #adminList .dx-section-head h4{margin:0;font-size:.9rem}
       #adminList .dx-section-head span{font-size:.68rem;color:var(--gris,#707080)}
-      #adminList .dx-group-card{position:relative;overflow:visible;padding-top:14px}
-      #adminList .dx-group-card>.admin-card-body{padding-left:32px;min-width:0}
-      #adminList .dx-group-card .dx-menu-toggle{position:absolute;z-index:5;left:9px;top:10px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:10px;background:var(--card-bg,#fff);color:var(--encre,#24212f);cursor:pointer}
+      #adminList .dx-group-card{position:relative;overflow:visible;padding:12px;gap:13px;align-items:flex-start}
+      #adminList .dx-group-card>.admin-card-body{padding:2px 40px 2px 0;min-width:0;flex:1}
+      #adminList .dx-document-book-card>.admin-card-icon{width:104px!important;height:142px!important;min-width:104px!important;flex:0 0 104px!important;align-self:flex-start!important;overflow:hidden!important;border-radius:10px!important;background:#fff!important;box-shadow:0 5px 16px rgba(20,20,35,.14)!important}
+      #adminList .dx-document-book-card>.admin-card-icon.a-couverture{padding:0!important}
+      #adminList .dx-document-book-card>.admin-card-icon .doc-cover-img{display:block;width:100%;height:100%;object-fit:cover}
+      #adminList .dx-group-card .dx-menu-toggle{position:absolute;z-index:5;right:9px;left:auto;top:9px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:10px;background:var(--card-bg,#fff);color:var(--encre,#24212f);cursor:pointer}
       #adminList .dx-group-card .dx-menu-toggle svg{width:18px;height:18px}
-      #adminList .dx-group-card .dx-menu{position:absolute;z-index:25;left:9px;top:48px;min-width:205px;padding:6px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:13px;background:var(--card-bg,#fff);box-shadow:0 14px 35px rgba(20,20,35,.16);display:none}
+      #adminList .dx-group-card .dx-menu{position:absolute;z-index:25;right:9px;left:auto;top:48px;min-width:205px;padding:6px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:13px;background:var(--card-bg,#fff);box-shadow:0 14px 35px rgba(20,20,35,.16);display:none}
       #adminList .dx-group-card .dx-menu.is-open{display:grid;gap:3px}
       #adminList .dx-group-card .dx-menu button{border:0;background:transparent;color:inherit;text-align:left;border-radius:8px;padding:10px;font-size:.74rem;cursor:pointer}
       #adminList .dx-group-card .dx-menu button:hover{background:var(--fond,rgba(100,100,120,.08))}
@@ -238,7 +241,7 @@
       ? group.pendingCount + ' en attente · ' + group.publishedCount + ' publié(s)'
       : group.pendingCount ? group.pendingCount + ' en attente' : group.publishedCount + ' publié(s)';
     const card = document.createElement('article');
-    card.className = 'admin-card pending-card dx-group-card';
+    card.className = 'admin-card pending-card dx-group-card dx-document-book-card';
     card.dataset.externalGroup = group.token;
     card.dataset.adminId = docId(doc);
     card.dataset.adminTitle = String(doc.Titre || '');
@@ -253,11 +256,11 @@
     const icon = typeof iconePourCategorie === 'function' ? iconePourCategorie(doc) : '';
     card.innerHTML = `
       <button type="button" class="dx-menu-toggle" data-dx-menu-toggle aria-label="Ouvrir les options du document" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
-      <div class="admin-card-icon">${icon}</div>
+      <div class="admin-card-icon dx-document-cover">${icon}</div>
       <div class="admin-card-body">
         <span class="dx-origin ${group.aurore ? 'aurore' : 'community'}">${group.adminDeposit ? 'DÉPÔT ADMINISTRATEUR' : group.aurore ? 'DOCUMENT HESED' : 'DOCUMENT DE LA COMMUNAUTÉ'}</span>
         <div class="titre">${esc(doc.Titre || 'Document sans titre')}</div>
-        <div class="meta">${esc(doc.Niveau || 'Niveau non précisé')}${doc.Classe ? ' · ' + esc(doc.Classe) : ''} · ${esc(doc['Catégorie'] || 'Non classé')} · ${esc(doc['Matière'] || doc.Genre || 'Matière non précisée')}<br>
+        <div class="meta">${esc(doc.Niveau || 'Niveau non précisé')}${doc.Classe ? ' · ' + esc(doc.Classe) : ''} · ${esc(doc['Catégorie'] || 'Non classé')} · ${esc(doc['Matière'] || 'Matière non précisée')}${doc.Genre ? ' · Type : ' + esc(doc.Genre) : ''}<br>
           ${group.aurore ? 'Production Hesed' : 'Déposé par ' + esc(doc.Auteur || deposant?.nom || 'Anonyme')}<br>
           <span style="color:var(--gris);">${esc(infoDeposant)}</span>
         </div>
@@ -266,12 +269,14 @@
         <div class="dx-main-actions"><button type="button" class="admin-btn ghost" data-dx-open-pdf>Ouvrir le PDF dans Hesed</button><button type="button" class="admin-btn primary" data-dx-locations>Voir les emplacements (${group.locations.length})</button></div>
       </div>
       <div class="dx-menu" role="menu" aria-label="Fonctionnalités du document">
+        <button type="button" data-dx-menu-action="read">Lire dans Hesed</button>
         <button type="button" data-dx-menu-action="locations">Voir les emplacements</button>
         <button type="button" data-dx-menu-action="copy">Copier le lien du PDF</button>
         <button type="button" data-dx-menu-action="refresh">Actualiser les documents</button>
       </div>`;
 
     card.querySelector('[data-dx-open-pdf]')?.addEventListener('click', () => { fermerMenu(card); ouvrirPdf(doc); });
+    card.querySelector('[data-dx-menu-action="read"]')?.addEventListener('click', () => { fermerMenu(card); ouvrirPdf(doc); });
     card.querySelector('[data-dx-locations]')?.addEventListener('click', () => { fermerMenu(card); ouvrirEmplacements(group.token); });
     card.querySelector('[data-dx-menu-toggle]')?.addEventListener('click', e => {
       const menu = card.querySelector('.dx-menu');
@@ -283,6 +288,9 @@
     card.querySelector('[data-dx-menu-action="locations"]')?.addEventListener('click', () => { fermerMenu(card); ouvrirEmplacements(group.token); });
     card.querySelector('[data-dx-menu-action="copy"]')?.addEventListener('click', async () => { fermerMenu(card); await copierLien(doc.Fichier_url); });
     card.querySelector('[data-dx-menu-action="refresh"]')?.addEventListener('click', () => { fermerMenu(card); charger(); });
+    if (doc?.Fichier_url && typeof window.auroreAppliquerCouverturePremierePage === 'function') {
+      window.auroreAppliquerCouverturePremierePage(card, doc);
+    }
     return card;
   }
 
