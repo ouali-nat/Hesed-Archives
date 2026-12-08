@@ -1048,7 +1048,8 @@
   function estDocumentAurore(doc) {
     const source = normaliserRechercheSite(doc?.Source);
     const auteur = normaliserRechercheSite(doc?.Auteur);
-    return source === normaliserRechercheSite('Aurore — Content Factory') || auteur === 'aurore';
+    return source === normaliserRechercheSite('Aurore — Content Factory') ||
+      source.startsWith(normaliserRechercheSite('Hesed — Dépôt administrateur')) || auteur === 'aurore';
   }
 
   function typeRessourceAurore(doc) {
@@ -1069,6 +1070,7 @@
     if (/(^|[| ])exerc|exos|travaux diriges|td\b|application/.test(valeurs)) return 'exercices';
     if (/revision|synthese|resume|fiche de revision|notions essentielles|formules essentielles/.test(valeurs)) return 'revision';
     if (/cours|lecon|chapitre|lesson/.test(valeurs)) return 'cours';
+    if (/autre|divers/.test(valeurs)) return 'autres';
     return 'cours';
   }
 
@@ -1280,7 +1282,8 @@
       {key:'cours',title:'Cours',desc:'Pour apprendre et comprendre les notions.'},
       {key:'revision',title:'Fiches de révision',desc:'Pour mémoriser l’essentiel avant de réviser.'},
       {key:'exercices',title:'Exercices',desc:'Pour pratiquer et vérifier sa maîtrise.'},
-      {key:'qcm',title:'QCM',desc:'Pour se tester rapidement sur les notions.'}
+      {key:'qcm',title:'QCM',desc:'Pour se tester rapidement sur les notions.'},
+      {key:'autres',title:'Autres documents',desc:'Les autres ressources documentaires.'}
     ];
 
     types.forEach(type => {
@@ -1326,13 +1329,36 @@
       empty.innerHTML = '<div class="aurore-origin-empty-icon">' + ICONS.folder + '</div><span>Aucun document de la communauté dans cette matière pour le moment.</span>';
       commSection.appendChild(empty);
     } else {
-      const commWindow = document.createElement('div');
-      commWindow.className = 'aurore-community-window';
-      const commList = document.createElement('div');
-      commList.className = 'doc-list aurore-general-resource-list';
-      communauteDocs.forEach(doc => commList.appendChild(creerLigne(doc)));
-      commWindow.appendChild(commList);
-      commSection.appendChild(commWindow);
+      const commOverview = document.createElement('div');
+      commOverview.className = 'aurore-resource-overview';
+      const commTypes = [
+        {key:'cours',title:'Fiches de cours',desc:'Les cours et fiches pédagogiques déposés par la communauté.'},
+        {key:'revision',title:'Fiches de révision',desc:'Les synthèses et fiches de révision.'},
+        {key:'qcm',title:'QCM',desc:'Les questionnaires à choix multiples.'},
+        {key:'autres',title:'Autres documents',desc:'Les autres ressources documentaires.'}
+      ];
+      commTypes.forEach(type => {
+        const items = communauteDocs.filter(doc => typeRessourceAurore(doc) === type.key);
+        const panel = document.createElement('section');
+        panel.className = 'aurore-resource-panel';
+        panel.dataset.resourceType = 'community-' + type.key;
+        panel.innerHTML = '<div class="aurore-resource-panel-head"><div class="aurore-resource-panel-head-main"><span class="aurore-resource-panel-kicker">Communauté</span><h4>' + type.title + '</h4><p>' + type.desc + '</p></div><div style="display:flex;align-items:center;gap:8px"><span class="aurore-resource-count">' + items.length + '</span><button type="button" class="aurore-resource-more" aria-label="Voir tous les ' + type.title.toLowerCase() + ' de la communauté">Voir plus</button></div></div>';
+        panel.querySelector('.aurore-resource-more')?.addEventListener('click', () => ouvrirVueRessourceAuroreCommunaute());
+        const windowBox = document.createElement('div');
+        windowBox.className = 'aurore-resource-window';
+        const list = document.createElement('div');
+        list.className = 'doc-list aurore-general-resource-list';
+        if (!items.length) {
+          const empty = document.createElement('div');
+          empty.className = 'aurore-origin-empty';
+          empty.innerHTML = '<div class="aurore-origin-empty-icon">' + ICONS.folder + '</div><span>Aucun document dans cette rubrique.</span>';
+          list.appendChild(empty);
+        } else items.forEach(doc => list.appendChild(creerLigne(doc)));
+        windowBox.appendChild(list);
+        panel.appendChild(windowBox);
+        commOverview.appendChild(panel);
+      });
+      commSection.appendChild(commOverview);
     }
     root.appendChild(commSection);
   }
