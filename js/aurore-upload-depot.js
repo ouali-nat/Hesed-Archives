@@ -8,7 +8,7 @@
     if (!wrap || !select) return;
     const anciennesValeurs = {
       Livres: ['Roman','Nouvelle','Essai','Biographie','Poésie','Théâtre','Bande dessinée','Manuel','Autre'],
-      Documents: ['Fiches de cours','QCM','Autres documents']
+      Documents: ['Fiches de cours','Fiches de révision','QCM','Autres documents']
     };
     const choix = estLivre ? anciennesValeurs.Livres : estDocument ? anciennesValeurs.Documents : [];
     const valeur = select.value;
