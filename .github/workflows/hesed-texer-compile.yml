@@ -1,0 +1,110 @@
+name: Hesed TeXer — compilation XeLaTeX
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Identifiant du travail LaTeX privé"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hesed-texer-${{ inputs.job_id }}
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: https://qseownsycfvocxenvkwp.supabase.co
+      HESed_TEXER_TOKEN: ${{ secrets.AURORA_LUALATEX_RENDER_TOKEN }}
+      JOB_ID: ${{ inputs.job_id }}
+
+    steps:
+      - name: Validate request and secret
+        shell: bash
+        run: |
+          test -n "$HESed_TEXER_TOKEN" || { echo "Secret de compilation absent."; exit 1; }
+          [[ "$JOB_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "Identifiant de travail invalide."; exit 1; }
+
+      - name: Install XeLaTeX and common packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            texlive-xetex \
+            texlive-latex-extra \
+            texlive-lang-french \
+            texlive-fonts-recommended \
+            fonts-noto-core
+
+      - name: Retrieve private source from Hesed
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/hesed-texer/out"
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -H "x-hesed-texer-token: $HESed_TEXER_TOKEN" \
+            --data "{\"job_id\":\"$JOB_ID\"}" \
+            "$SUPABASE_URL/functions/v1/hesed-texer?action=claim" \
+            -o "$RUNNER_TEMP/hesed-texer/source.json"
+          python3 - "$RUNNER_TEMP/hesed-texer/source.json" "$RUNNER_TEMP/hesed-texer/source.tex" <<'PY'
+          import json, sys
+          from pathlib import Path
+          payload = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          source = payload.get("source")
+          if payload.get("ok") is not True or not isinstance(source, str) or not source.strip():
+              raise SystemExit("La source privée n'a pas pu être récupérée.")
+          Path(sys.argv[2]).write_text(source, encoding="utf-8")
+          PY
+
+      - name: Compile with XeLaTeX
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/hesed-texer"
+          set +e
+          timeout 240s xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1 -output-directory=out source.tex > compile.log 2>&1
+          rc=$?
+          if [ "$rc" -eq 0 ]; then
+            timeout 180s xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1 -output-directory=out source.tex >> compile.log 2>&1
+            rc=$?
+          fi
+          set -e
+          if [ "$rc" -ne 0 ] || [ ! -s out/source.pdf ]; then
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          log = Path("compile.log").read_text(encoding="utf-8", errors="replace")[-180000:]
+          Path("failure.json").write_text(json.dumps({
+              "error_summary": "La compilation XeLaTeX a échoué. Consulte le journal privé pour le détail.",
+              "log": log
+          }, ensure_ascii=False), encoding="utf-8")
+          PY
+            curl --fail --silent --show-error \
+              -X POST \
+              -H "Content-Type: application/json" \
+              -H "x-hesed-texer-token: $HESed_TEXER_TOKEN" \
+              --data-binary @failure.json \
+              "$SUPABASE_URL/functions/v1/hesed-texer?action=fail&job_id=$JOB_ID" \
+              -o /dev/null
+            echo "Compilation XeLaTeX échouée. Le journal reste privé dans Hesed."
+            exit 1
+          fi
+          if [ "$(head -c 5 out/source.pdf)" != "%PDF-" ]; then
+            echo "Le fichier produit n'a pas une signature PDF valide."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 2 --retry-delay 2 \
+            -X POST \
+            -H "Content-Type: application/pdf" \
+            -H "x-hesed-texer-token: $HESed_TEXER_TOKEN" \
+            --data-binary @out/source.pdf \
+            "$SUPABASE_URL/functions/v1/hesed-texer?action=complete&job_id=$JOB_ID" \
+            -o /dev/null
+          echo "Compilation terminée. Le PDF a été placé dans le stockage privé Hesed."
