@@ -137,7 +137,7 @@
     root.innerHTML = `
       <div class="dx-manager-head"><div><span class="dx-kicker">Administration · Contrôle des contributions</span><h3>Dépôts des utilisateurs</h3><p>Les documents soumis par la communauté restent ici jusqu’à leur validation. La gestion des emplacements intervient ensuite dans « Publiés ».</p></div><div class="dx-manager-head-actions"><span class="dx-manager-state" id="dxRefreshState">Synchronisé</span></div></div>
       <div class="dx-manager-toolbar"><label class="dx-search"><span aria-hidden="true">⌕</span><input id="dxSearch" type="search" placeholder="Rechercher un titre, déposant, niveau ou matière…" autocomplete="off"></label><select id="dxStatusFilter" aria-label="Filtrer les dépôts"><option value="all">Tous les dépôts</option><option value="multi">Plusieurs emplacements</option></select></div>
-      <div class="dx-manager-stats"><div><strong id="dxStatFiles">0</strong><span>Fichiers</span></div><div><strong id="dxStatAurore">0</strong><span>Documents Hesed</span></div><div><strong id="dxStatCommunity">0</strong><span>Documents communauté</span></div><div><strong id="dxStatLocations">0</strong><span>Emplacements</span></div><div><strong id="dxStatPending">0</strong><span>En attente</span></div></div>`;
+      <div class="dx-manager-stats"><div><strong id="dxStatFiles">0</strong><span>Fichiers</span></div><div><strong id="dxStatCommunity">0</strong><span>Dépôts utilisateurs</span></div><div><strong id="dxStatLocations">0</strong><span>Emplacements à valider</span></div><div><strong id="dxStatPending">0</strong><span>Entrées à valider</span></div></div>`;
     list.insertAdjacentElement('beforebegin', root);
     root.querySelector('#dxSearch').addEventListener('input', e => { state.query = normalize(e.target.value); render(); });
     root.querySelector('#dxStatusFilter').addEventListener('change', e => { state.status = e.target.value; render(); });
@@ -320,12 +320,10 @@
     const totalPending = groups.reduce((n,g)=>n+g.pendingCount,0);
     const totalLocations = groups.reduce((n,g)=>n+g.locations.filter(loc=>loc.pending.length>0).length,0);
     root.querySelector('#dxStatFiles').textContent = String(groups.length);
-    root.querySelector('#dxStatAurore').textContent = String(groups.filter(g=>g.aurore).length);
-    root.querySelector('#dxStatCommunity').textContent = String(groups.filter(g=>!g.aurore).length);
+    root.querySelector('#dxStatCommunity').textContent = String(groups.length);
     root.querySelector('#dxStatLocations').textContent = String(totalLocations);
     root.querySelector('#dxStatPending').textContent = String(totalPending);
     list.innerHTML = '';
-    list.appendChild(root);
     const section = (title, items, type) => {
       const wrap = document.createElement('section');
       wrap.className = 'dx-section';
