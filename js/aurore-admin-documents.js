@@ -494,6 +494,8 @@
     }
   }
 
+  window.auroreRechargerDocumentsPublies=chargerDocumentsPublies;
+
   async function basculerTelechargementDocument(doc, card) {
     const nouvelleValeur = doc.Telechargement_autorise === false ? true : false;
     try {
