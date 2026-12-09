@@ -692,11 +692,15 @@
     const grille=document.getElementById('adminCategoryGrid');
     const modele=grille&&grille.querySelector('.admin-tab[data-tab="attente"]');
     const panneau=document.querySelector('.admin-tab-panel[data-panel="attente"]');
-    if(!grille||!modele||!panneau||grille.querySelector('.admin-tab[data-tab="'+TAB+'"]'))return;
-    carte=document.createElement('button');
-    carte.type='button';carte.className='admin-tab admin-category-card';carte.dataset.tab=TAB;carte.dataset.accent='ambre';carte.setAttribute('role','tab');
-    carte.innerHTML='<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M3 7h18M5 7v13h14V7M9 7V4h6v3M9 11h6M9 15h6"></path></svg></span><span class="admin-category-title">Dépôts externes</span><span class="admin-category-desc">Documents Hesed et contributions de la communauté</span><span class="tab-count" id="'+ID_COMPTEUR+'">0</span>';
-    modele.insertAdjacentElement('afterend',carte);carte.addEventListener('click',ouvrir);
+    if(!grille||!modele||!panneau)return;
+    carte=grille.querySelector('.admin-tab[data-tab="'+TAB+'"]');
+    if(!carte){
+      carte=document.createElement('button');
+      carte.type='button';carte.className='admin-tab admin-category-card';carte.dataset.tab=TAB;carte.dataset.accent='ambre';carte.setAttribute('role','tab');
+      carte.innerHTML='<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M3 7h18M5 7v13h14V7M9 7V4h6v3M9 11h6M9 15h6"></path></svg></span><span class="admin-category-title">Dépôts externes</span><span class="admin-category-desc">Documents Hesed et contributions de la communauté</span><span class="tab-count" id="'+ID_COMPTEUR+'">0</span>';
+      modele.insertAdjacentElement('afterend',carte);
+    }
+    if(carte.dataset.externalDepositBound!=='1'){carte.dataset.externalDepositBound='1';carte.addEventListener('click',ouvrir);}
     panneau.setAttribute('aria-label','Dépôts externes · documents Hesed et communauté');
     const vue=panneau.querySelector('.admin-pending-overview');
     if(vue)vue.setAttribute('aria-label','Vue d’ensemble des documents Hesed et de la communauté');
