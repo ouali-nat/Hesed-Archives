@@ -83,7 +83,7 @@
 
   async function mettreAJourCompteur() {
     if (!estAdmin()) return;
-    try { majCompteur((await lireDepots('id')).length); } catch (_) {}
+    try { const rows=await lireDepots('id,"Catégorie"'); majCompteur(rows.filter(d=>['documents','livres'].includes(normalize(d['Catégorie']))).length); } catch (_) {}
   }
 
   function outils(donnees) {
@@ -331,6 +331,7 @@
     root.querySelector('#dxStatLocations').textContent = String(totalLocations);
     root.querySelector('#dxStatPending').textContent = String(totalPending);
     list.innerHTML = '';
+    list.appendChild(root);
     const section = (title, items, type) => {
       const wrap = document.createElement('section');
       wrap.className = 'dx-section';
@@ -371,7 +372,7 @@
         action.dataset.busy = '1';
         action.disabled = true;
         action.textContent = 'Retrait en cours…';
-        Promise.resolve(retirerEmplacement(token, location, action)).catch(error => {
+        Promise.resolve(retirerEmplacement(token, location, action, action.dataset.mode || 'published')).catch(error => {
           console.error('[Dépôts externes] Retrait:', error);
           alert('Impossible de retirer cet emplacement : ' + String(error?.message || error));
           action.disabled = false; action.dataset.busy = '0'; action.textContent = 'Retirer cet emplacement';
@@ -387,13 +388,13 @@
       }
       if (kind === 'save-edit') {
         const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(location||'')+'"]');
-        if (form) modifierEmplacement(token, location, form);
+        if (form) modifierEmplacement(token, location, form, action.dataset.mode || 'published');
       }
       if (kind === 'cancel-edit') {
         const form = action.closest('[data-dx-edit-form]'); if (form) form.hidden = true;
       }
       if (kind === 'view') voirEmplacement(action.dataset.documentId);
-      if (kind === 'download') basculerTelechargement(token, location);
+      if (kind === 'download') basculerTelechargement(token, location, action.dataset.mode || 'published');
     });
     return host;
   }
@@ -502,30 +503,34 @@
   }
 
 
-  function ouvrirEmplacements(token, mode='review') {
+  function ouvrirEmplacements(token, mode='review', selectedDocId=null) {
     const group=state.groups.get(token);
     if(!group)return;
-    const host=obtenirModal(), manage=mode==='manage';
+    const manage=mode==='manage';
+    const source=selectedDocId?(group.docs.find(d=>docId(d)===String(selectedDocId))||group.primary):group.primary;
+    if(manage)group.manageSourceId=docId(source);
+    const host=obtenirModal();
     const locations=group.locations.filter(loc=>manage?loc.published.length>0:loc.pending.length>0);
-    host.querySelector('#dxModalTitle').textContent=group.primary?.Titre||'Document';
+    host.querySelector('#dxModalTitle').textContent=source?.Titre||'Document';
     host.querySelector('#dxModalSubtitle').textContent=manage
       ? 'Publication · gérer les destinations du catalogue. Le PDF R2 reste inchangé.'
       : 'Validation · vérifie le dépôt utilisateur avant sa mise en ligne.';
     const target=host.querySelector('#dxModalLocations');
     target.innerHTML=locations.map((loc,index)=>{
-      const primary=loc.latest||loc.rows[0]||{}, ids=loc.rows.map(docId).join(',');
+      const scopedRows=manage?loc.published:loc.pending;
+      const primary=scopedRows[0]||loc.latest||loc.rows[0]||{}, ids=scopedRows.map(docId).join(',');
       const deposantLine=group.aurore?'Production Hesed':loc.deposants.length>1?loc.deposants.length+' comptes déposants associés':
         (typeof ligneCompteDeposant==='function'?ligneCompteDeposant(loc.deposants[0]||null):'Compte déposant non disponible');
       const actions=manage
         ? '<button type="button" class="admin-btn ghost" data-dx-location-action="view" data-document-id="'+esc(docId(primary))+'">Voir dans Hesed</button>'+
-          '<button type="button" class="admin-btn ghost" data-dx-location-action="download" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">'+(loc.rows.every(d=>d.Telechargement_autorise===false)?'Autoriser le téléchargement':'Passer en lecture seule')+'</button>'+
+          '<button type="button" class="admin-btn ghost" data-dx-location-action="download" data-mode="published" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">'+(loc.rows.every(d=>d.Telechargement_autorise===false)?'Autoriser le téléchargement':'Passer en lecture seule')+'</button>'+
           '<button type="button" class="admin-btn ghost" data-dx-location-action="edit" data-location-key="'+esc(loc.key)+'">Modifier la répartition</button>'+
-          '<button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Retirer cet emplacement</button>'
+          '<button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-mode="published" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Retirer cet emplacement</button>'
         : '<button type="button" class="admin-btn primary" data-dx-location-action="publish" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Valider et publier</button>'+
-          '<button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Refuser le dépôt</button>';
+          '<button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-mode="pending" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Refuser le dépôt</button>';
       const editForm=manage?'<form class="dx-location-edit" data-dx-edit-form data-location-key="'+esc(loc.key)+'" hidden>'+
         placementFormMarkup(primary)+
-        '<div class="dx-edit-actions"><button type="button" class="admin-btn primary" data-dx-location-action="save-edit" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Enregistrer</button><button type="button" class="admin-btn ghost" data-dx-location-action="cancel-edit">Annuler</button></div></form>':'';
+        '<div class="dx-edit-actions"><button type="button" class="admin-btn primary" data-dx-location-action="save-edit" data-mode="published" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Enregistrer</button><button type="button" class="admin-btn ghost" data-dx-location-action="cancel-edit">Annuler</button></div></form>':'';
       return '<article class="dx-location-row"><div class="dx-location-title">'+(index+1)+'. '+esc(loc.label)+'</div>'+
         '<span class="dx-status-tag">'+(manage?'Publié':'À valider')+'</span>'+
         '<div class="dx-location-meta">'+loc.rows.length+' entrée(s) catalogue · ID '+esc(ids)+'<br>'+esc(deposantLine)+'</div>'+
@@ -533,7 +538,7 @@
     }).join('');
     if(!locations.length)target.innerHTML='<div class="dx-empty-section">'+(manage?'Aucun emplacement publié à gérer.':'Aucun dépôt en attente de validation.')+'</div>';
     if(manage) {
-      const source=group.primary||{}, existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
+      const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{}, existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
       [...state.groups.values()].forEach(other=>other.locations.forEach(loc=>{
         const sample=loc.latest||loc.rows[0];
         if(!sample||normalize(sample['Catégorie'])!==normalize(source['Catégorie'])||normalize(sample.Genre)!==normalize(source.Genre))return;
@@ -584,14 +589,17 @@
     } catch (_) { alert('La copie du lien est indisponible sur ce navigateur.'); }
   }
 
-  function getLocation(groupToken, locationKey) {
-    const group=state.groups.get(groupToken);
-    return group ? {group,location:group.locations.find(x=>x.key===locationKey)} : null;
+  function getLocation(groupToken, locationKey, mode='all') {
+    const group=state.groups.get(groupToken), original=group?.locations.find(x=>x.key===locationKey);
+    if(!group||!original)return null;
+    if(mode==='published')return {group,location:{...original,rows:original.published,pending:[],published:original.published}};
+    if(mode==='pending')return {group,location:{...original,rows:original.pending,pending:original.pending,published:[]}};
+    return {group,location:original};
   }
   async function ajouterEmplacement(groupToken, targetLocationKey) {
     const group = state.groups.get(groupToken);
     if (!group || !targetLocationKey) { alert('Choisis un emplacement à ajouter.'); return; }
-    const source = group.primary || {};
+    const source = group.docs.find(d=>docId(d)===String(group.manageSourceId)) || group.primary || {};
     const target = [...state.groups.values()].flatMap(g=>g.locations).find(loc=>loc.key===targetLocationKey)?.latest;
     if (!target) { alert('Cet emplacement n’est plus disponible. Actualise le catalogue.'); return; }
     if (group.locations.some(loc=>loc.key===locationKey(target))) { alert('Ce document possède déjà cet emplacement.'); return; }
@@ -639,7 +647,7 @@
     const group=state.groups.get(groupToken);
     if(!group||!form)return;
     let fields;try{fields=lirePlacementFields(form.querySelector('[data-dx-placement-form]')||form);}catch(error){alert(error.message);return;}
-    const source=group.primary||{};
+    const source=group.docs.find(d=>docId(d)===String(group.manageSourceId)) || group.primary || {};
     const key=locationKey(fields);
     if(group.locations.some(loc=>loc.key===key)){alert('Cet emplacement existe déjà pour ce document.');return;}
     if(!source.Fichier_url){alert('Le PDF source est introuvable.');return;}
@@ -664,8 +672,8 @@
     }catch(error){console.error('[Dépôts externes] Création emplacement:',error);alert('Création impossible. '+String(error?.message||error));}
   }
 
-  async function modifierEmplacement(groupToken, oldKey, form) {
-    const found=getLocation(groupToken,oldKey);if(!found?.location||!form)return;
+  async function modifierEmplacement(groupToken, oldKey, form, mode='published') {
+    const found=getLocation(groupToken,oldKey,mode);if(!found?.location||!form)return;
     let fields;try{fields=lirePlacementFields(form.querySelector('[data-dx-placement-form]')||form);}catch(error){alert(error.message);return;}
     if(found.group.locations.some(loc=>loc.key!==oldKey&&loc.key===locationKey(fields))){alert('Un autre emplacement de ce document possède déjà ces valeurs.');return;}
     const ids=found.location.rows.map(docId).filter(Boolean);
@@ -679,8 +687,8 @@
     }catch(error){console.error('[Dépôts externes] Modification emplacement:',error);alert('Modification impossible. '+String(error?.message||error));}
   }
 
-  async function retirerEmplacement(groupToken, locationKey, button) {
-    const found=getLocation(groupToken,locationKey); if(!found?.location)return;
+  async function retirerEmplacement(groupToken, locationKey, button, mode='published') {
+    const found=getLocation(groupToken,locationKey,mode); if(!found?.location)return;
     const {group,location}=found;
     const count=location.rows.length;
     const extra=count>1?'\n\n'+count+' entrées identiques seront retirées pour cet emplacement.':'';
@@ -737,8 +745,8 @@
     } catch(error) { alert('Validation de cet emplacement impossible. '+String(error?.message||error)); }
   }
 
-  async function basculerTelechargement(groupToken, locationKey) {
-    const found=getLocation(groupToken,locationKey);if(!found?.location)return;
+  async function basculerTelechargement(groupToken, locationKey, mode='published') {
+    const found=getLocation(groupToken,locationKey,mode);if(!found?.location)return;
     const rows=found.location.rows;
     const allow=rows.every(d=>d.Telechargement_autorise===false);
     try {
@@ -786,7 +794,8 @@
       await chargerGroupes();
       const group=[...state.groups.values()].find(g=>g.docs.some(d=>docId(d)===String(documentId)));
       if(!group){alert('Ce document publié est introuvable dans le catalogue Documents/Livres.');return;}
-      ouvrirEmplacements(group.token,'manage');
+      group.manageSourceId=String(documentId);
+      ouvrirEmplacements(group.token,'manage',documentId);
     }catch(error){console.error('[Dépôts externes] ouverture gestion emplacements',error);alert('Impossible de charger les emplacements. '+String(error?.message||error));}
   };
 
