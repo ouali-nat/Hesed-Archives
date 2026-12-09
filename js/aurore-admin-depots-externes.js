@@ -83,7 +83,7 @@
 
   async function mettreAJourCompteur() {
     if (!estAdmin()) return;
-    try { const rows=await lireDepots('id,"Catégorie"'); majCompteur(rows.filter(d=>['documents','livres'].includes(normalize(d['Catégorie']))).length); } catch (_) {}
+    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['documents','livres'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
   }
 
   function outils(donnees) {
@@ -252,9 +252,7 @@
       group.deposants.length > 1 ? group.deposants.length + ' comptes déposants associés' :
       (typeof ligneCompteDeposant === 'function' ? ligneCompteDeposant(deposant) : 'Compte du déposant : information non disponible');
     const taille = typeof tailleBadgeMarkup === 'function' ? tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true) : '';
-    const statut = group.pendingCount && group.publishedCount
-      ? group.pendingCount + ' en attente · ' + group.publishedCount + ' publié(s)'
-      : group.pendingCount ? group.pendingCount + ' en attente' : group.publishedCount + ' publié(s)';
+    const statut = group.pendingCount + ' dépôt(s) à valider';
     const card = document.createElement('article');
     card.className = 'admin-card pending-card dx-group-card dx-document-book-card';
     card.dataset.externalGroup = group.token;
@@ -279,9 +277,9 @@
           ${group.aurore ? 'Production Hesed' : 'Déposé par ' + esc(doc.Auteur || deposant?.nom || 'Anonyme')}<br>
           <span style="color:var(--gris);">${esc(infoDeposant)}</span>
         </div>
-        <div class="dx-state-line"><span class="dx-state-pill">${group.locations.length} emplacement(s)</span><span class="dx-state-pill">${group.docs.length} entrée(s) catalogue</span><span class="dx-state-pill">${esc(statut)}</span>${group.duplicateRows ? '<span class="dx-state-pill">'+group.duplicateRows+' répétition(s) de ligne</span>' : ''}</div>
+        <div class="dx-state-line"><span class="dx-state-pill">${group.locations.filter(loc=>loc.pending.length>0).length} emplacement(s) à valider</span><span class="dx-state-pill">${group.docs.length} entrée(s) catalogue</span><span class="dx-state-pill">${esc(statut)}</span>${group.duplicateRows ? '<span class="dx-state-pill">'+group.duplicateRows+' répétition(s) de ligne</span>' : ''}</div>
         ${taille}
-        <div class="dx-main-actions"><button type="button" class="admin-btn ghost" data-dx-open-pdf>Ouvrir le PDF dans Hesed</button><button type="button" class="admin-btn primary" data-dx-locations>Voir les emplacements (${group.locations.length})</button></div>
+        <div class="dx-main-actions"><button type="button" class="admin-btn ghost" data-dx-open-pdf>Ouvrir le PDF dans Hesed</button><button type="button" class="admin-btn primary" data-dx-locations>Examiner le dépôt</button></div>
       </div>
       <div class="dx-menu" role="menu" aria-label="Fonctionnalités du document">
         <button type="button" data-dx-menu-action="read">Lire dans Hesed</button>
@@ -318,13 +316,13 @@
     const list = document.getElementById('adminList');
     if (!list) return;
     const root = ensureManager(list);
-    const groups = [...state.groups.values()].filter(g=>g.pendingCount>0);
+    const groups = [...state.groups.values()].filter(g=>g.pendingCount>0&&!g.adminDeposit&&!g.aurore);
     const visible = groups.filter(groupMatches);
     const adminDeposits = visible.filter(g => g.adminDeposit);
     const aurore = visible.filter(g => g.aurore && !g.adminDeposit);
     const community = visible.filter(g => !g.aurore);
     const totalPending = groups.reduce((n,g)=>n+g.pendingCount,0);
-    const totalLocations = groups.reduce((n,g)=>n+g.locations.length,0);
+    const totalLocations = groups.reduce((n,g)=>n+g.locations.filter(loc=>loc.pending.length>0).length,0);
     root.querySelector('#dxStatFiles').textContent = String(groups.length);
     root.querySelector('#dxStatAurore').textContent = String(groups.filter(g=>g.aurore).length);
     root.querySelector('#dxStatCommunity').textContent = String(groups.filter(g=>!g.aurore).length);
@@ -336,7 +334,7 @@
       const wrap = document.createElement('section');
       wrap.className = 'dx-section';
       const cards = items.map(creerCarte);
-      wrap.innerHTML = `<div class="dx-section-head"><h4>${title}</h4><span>${items.length} fichier(s) · ${items.reduce((n,g)=>n+g.locations.length,0)} emplacement(s)</span></div>`;
+      wrap.innerHTML = `<div class="dx-section-head"><h4>${title}</h4><span>${items.length} fichier(s) · ${items.reduce((n,g)=>n+g.locations.filter(loc=>loc.pending.length>0).length,0)} dépôt(s)</span></div>`;
       if (!cards.length) {
         const empty = document.createElement('div'); empty.className='dx-empty-section';
         empty.textContent = state.query || state.status !== 'all' ? 'Aucun document ne correspond à ces critères.' : 'Aucun document dans ce groupe.';
@@ -344,9 +342,7 @@
       } else cards.forEach(card => wrap.appendChild(card));
       list.appendChild(wrap);
     };
-    section('Dépôts administrateurs à valider', adminDeposits, 'admin');
-    section('Documents Hesed à valider', aurore, 'aurore');
-    section('Dépôts de la communauté à valider', community, 'community');
+    section('Dépôts des utilisateurs à valider', visible, 'community');
     const badge = root.querySelector('#dxRefreshState');
     if (badge) badge.textContent = 'Synchronisé · ' + new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
@@ -653,7 +649,7 @@
     if(!source.Fichier_url){alert('Le PDF source est introuvable.');return;}
     const payload={
       Titre:source.Titre,Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,
-      'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:source.Genre||null,
+      'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null,
       Auteur:source.Auteur||'Hesed',Fichier_url:source.Fichier_url,Publie:source.Publie===true,
       Source:source.Source||null,Droits_confirmes:source.Droits_confirmes===true,
       Telechargement_autorise:source.Telechargement_autorise!==false,Mis_en_avant:source.Mis_en_avant===true
