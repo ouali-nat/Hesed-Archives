@@ -560,7 +560,7 @@
     if(typeof window.auroreRechargerDocumentsPublies==='function') {
       try { await window.auroreRechargerDocumentsPublies(); } catch(error) { console.warn('[Dépôts externes] actualisation des publiés:',error); }
     }
-    await charger();
+    if(state.active) await charger();
   }
 
   function ouvrirPdf(doc) {
