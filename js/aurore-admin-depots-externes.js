@@ -561,6 +561,13 @@
     host.hidden=false;
   }
   function fermerModal() { const host=document.getElementById('dxLocationModal'); if(host)host.hidden=true; }
+  async function rafraichirVuesApresPublication() {
+    fermerModal();
+    if(typeof window.auroreRechargerDocumentsPublies==='function') {
+      try { await window.auroreRechargerDocumentsPublies(); } catch(error) { console.warn('[Dépôts externes] actualisation des publiés:',error); }
+    }
+    await charger();
+  }
 
   function ouvrirPdf(doc) {
     if (!doc?.Fichier_url) { alert('Le fichier PDF de ce document est introuvable.'); return; }
@@ -632,7 +639,7 @@
           if (!assoc.ok) console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
         } catch (error) { console.warn('[Dépôts externes] Association du déposant non copiée:',error); }
       }
-      fermerModal(); await charger();
+      await rafraichirVuesApresPublication();
     } catch (error) {
       console.error('[Dépôts externes] Ajout emplacement:',error);
       alert('Impossible d’ajouter cet emplacement. '+String(error?.message||error));
@@ -664,7 +671,7 @@
         const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({document_id:created.id,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),cache:'no-store'});
         if(!assoc.ok)console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
       }
-      fermerModal();await charger();
+      await rafraichirVuesApresPublication();
     }catch(error){console.error('[Dépôts externes] Création emplacement:',error);alert('Création impossible. '+String(error?.message||error));}
   }
 
@@ -679,7 +686,7 @@
       const res=await fetch(SUPABASE_URL+'/rest/v1/Document?id=in.('+ids.map(encodeURIComponent).join(',')+')',{method:'PATCH',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
       const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
       const updated=raw?JSON.parse(raw):[];if(!Array.isArray(updated)||updated.length!==ids.length)throw new Error('La modification de l’emplacement n’a pas été confirmée pour toutes les entrées.');
-      fermerModal();await charger();
+      await rafraichirVuesApresPublication();
     }catch(error){console.error('[Dépôts externes] Modification emplacement:',error);alert('Modification impossible. '+String(error?.message||error));}
   }
 
@@ -709,7 +716,7 @@
       if(location.pending.length===location.rows.length && group.locations.length===1 && typeof notifierDeposant==='function')for(const deposant of (location.deposants||[])){
         if(deposant?.user_id)await notifierDeposant(deposant,{titreDocument:group.primary?.Titre,statut:'refuse',message:'Votre document « '+(group.primary?.Titre||'sans titre')+' » n’a pas été retenu dans le catalogue Hesed.'});
       }
-      fermerModal(); await charger();
+      await rafraichirVuesApresPublication();
     } catch(error) {
       console.error('[Dépôts externes] Retrait emplacement:',error);
       alert('Retrait de l’emplacement impossible. '+String(error?.message||error));
@@ -737,7 +744,7 @@
       if(typeof notifierDeposant==='function')for(const deposant of depositors){
         if(deposant?.user_id)await notifierDeposant(deposant,{titreDocument:found.group.primary?.Titre,statut:'valide',message:'Votre document « '+(found.group.primary?.Titre||'sans titre')+' » a été validé et publié dans cet emplacement Hesed.'});
       }
-      fermerModal();await charger();
+      await rafraichirVuesApresPublication();
     } catch(error) { alert('Validation de cet emplacement impossible. '+String(error?.message||error)); }
   }
 
@@ -752,7 +759,7 @@
         body:JSON.stringify({Telechargement_autorise:allow}),cache:'no-store'
       });
       const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
-      fermerModal();await charger();
+      await rafraichirVuesApresPublication();
     } catch(error) { alert('Modification des droits de téléchargement impossible. '+String(error?.message||error)); }
   }
 
@@ -773,7 +780,7 @@
     const stateEl=document.getElementById('dxRefreshState');if(stateEl)stateEl.textContent='Synchronisation…';
     try {
       const groups=await chargerGroupes();
-      const pending=groups.flatMap(g=>g.docs).filter(d=>!isPublished(d));
+      const pending=groups.flatMap(g=>g.docs).filter(d=>!isPublished(d)&&!estDepotAdministrateur(d)&&!estDocumentAurore(d));
       majCompteur(pending.length);
       if(typeof actualiserResumeDepotsAttente==='function')actualiserResumeDepotsAttente(pending);
       outils({niveaux:pending.map(d=>d.Niveau),classes:pending.map(d=>d.Classe),matieres:pending.map(d=>d['Matière']||d.Genre),categories:pending.map(d=>d['Catégorie'])});
