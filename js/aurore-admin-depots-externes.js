@@ -198,6 +198,20 @@
       .dx-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.18));padding-bottom:11px;margin-bottom:12px}
       .dx-modal-head h3{font-size:1rem;margin:0 0 4px}.dx-modal-head p{font-size:.72rem;color:var(--gris,#707080);margin:0}
       .dx-modal-close{width:34px;height:34px;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:10px;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer}
+
+      #adminListPublies .published-card .dx-published-menu{display:none;position:absolute;z-index:40;right:10px;top:48px;min-width:220px;max-width:min(280px,calc(100vw - 48px));padding:6px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:13px;background:var(--card-bg,#fff);box-shadow:0 14px 35px rgba(20,20,35,.18);grid-template-columns:1fr;gap:3px}
+      #adminListPublies .published-card .dx-published-menu.is-open{display:grid}
+      #adminListPublies .published-card .dx-published-menu button{width:100%;text-align:left;justify-content:flex-start;font-size:.72rem;padding:9px 10px}
+      #adminListPublies .published-card .admin-document-more{position:absolute;z-index:41;right:10px;top:9px}
+      #adminListPublies .published-card .admin-card-body{padding-right:42px}
+      .dx-placement-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+      .dx-placement-form label{display:grid;gap:5px;font-size:.68rem;color:var(--gris,#707080);min-width:0}
+      .dx-placement-form select{width:100%;min-width:0;min-height:38px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:10px;background:var(--card-bg,#fff);color:inherit;padding:0 9px;box-sizing:border-box}
+      .dx-placement-form [data-dx-placement-cascade]{display:grid;gap:6px}
+      .dx-placement-form [data-dx-placement-cascade] select{width:100%}
+      .dx-placement-form [hidden]{display:none!important}
+      .dx-location-edit{grid-template-columns:1fr}
+      @media(max-width:560px){.dx-placement-form{grid-template-columns:1fr}}
       .dx-location-row{border:1px solid var(--bordure,rgba(100,100,120,.17));border-radius:13px;padding:11px;margin:9px 0}
       .dx-location-title{font-size:.78rem;font-weight:800;line-height:1.4}.dx-location-meta{font-size:.67rem;color:var(--gris,#707080);margin-top:4px;line-height:1.45}
       .dx-location-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.dx-location-actions .admin-btn{font-size:.68rem;padding:7px 9px}
@@ -304,7 +318,7 @@
     const list = document.getElementById('adminList');
     if (!list) return;
     const root = ensureManager(list);
-    const groups = [...state.groups.values()];
+    const groups = [...state.groups.values()].filter(g=>g.pendingCount>0);
     const visible = groups.filter(groupMatches);
     const adminDeposits = visible.filter(g => g.adminDeposit);
     const aurore = visible.filter(g => g.aurore && !g.adminDeposit);
@@ -329,9 +343,9 @@
       } else cards.forEach(card => wrap.appendChild(card));
       list.appendChild(wrap);
     };
-    section('Dépôts administrateurs · intégrés aux Documents Hesed', adminDeposits, 'admin');
-    section('Production Hesed', aurore, 'aurore');
-    section('Documents de la communauté', community, 'community');
+    section('Dépôts administrateurs à valider', adminDeposits, 'admin');
+    section('Documents Hesed à valider', aurore, 'aurore');
+    section('Dépôts de la communauté à valider', community, 'community');
     const badge = root.querySelector('#dxRefreshState');
     if (badge) badge.textContent = 'Synchronisé · ' + new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   }
@@ -384,70 +398,166 @@
     return host;
   }
 
-  function ouvrirEmplacements(token) {
-    const group = state.groups.get(token);
-    if (!group) return;
-    const host = obtenirModal();
-    host.querySelector('#dxModalTitle').textContent = group.primary?.Titre || 'Emplacements du document';
-    host.querySelector('#dxModalSubtitle').textContent = group.locations.length + ' emplacement(s) distinct(s) · ' + group.docs.length + ' entrée(s) catalogue. Retirer un emplacement ne touche pas aux autres.';
-    const target = host.querySelector('#dxModalLocations');
-    const field = (name,label,value,placeholder) => '<label>'+label+'<input name="'+name+'" value="'+esc(value||'')+'" placeholder="'+placeholder+'" autocomplete="off"></label>';
-    target.innerHTML = group.locations.map((loc,index) => {
-      const pending = loc.pending.length, published = loc.published.length;
-      const stateLabel = pending && published ? pending+' en attente · '+published+' publié(s)' : pending ? 'En attente de validation' : 'Publié';
-      const ids = loc.rows.map(docId).join(',');
-      const primary = loc.latest || loc.rows[0];
-      const deposantLine = group.aurore ? 'Production Hesed' : loc.deposants.length > 1 ? loc.deposants.length + ' comptes déposants associés' : (typeof ligneCompteDeposant === 'function' ? ligneCompteDeposant(loc.deposants[0] || null) : 'Compte déposant non disponible');
-      return `<article class="dx-location-row"><div class="dx-location-title">${index+1}. ${esc(loc.label)}</div><span class="dx-status-tag">${esc(stateLabel)}</span><div class="dx-location-meta">${loc.rows.length} enregistrement(s) pour cet emplacement · ID ${esc(ids)}<br>${esc(deposantLine)}</div><div class="dx-location-actions">
-        ${published ? '<button type="button" class="admin-btn ghost" data-dx-location-action="view" data-document-id="'+esc(docId(primary))+'">Voir dans Hesed</button>' : ''}
-        ${pending ? '<button type="button" class="admin-btn primary" data-dx-location-action="publish" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Valider cet emplacement</button>' : ''}
-        ${published ? '<button type="button" class="admin-btn ghost" data-dx-location-action="download" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">'+(loc.rows.every(d=>d.Telechargement_autorise===false)?'Autoriser le téléchargement':'Passer en lecture seule')+'</button>' : ''}
-        <button type="button" class="admin-btn ghost" data-dx-location-action="edit" data-location-key="${esc(loc.key)}">Modifier l’emplacement</button>
-        <button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Retirer cet emplacement</button>
-      </div><form class="dx-location-edit" data-dx-edit-form data-location-key="${esc(loc.key)}" hidden>
-        ${field('niveau','Niveau',primary.Niveau,'Ex. Livres')}
-        ${field('classe','Classe',primary.Classe,'Facultatif')}
-        ${field('categorie','Catégorie',primary['Catégorie'],'Ex. Livres, fiches de cours')}
-        ${field('matiere','Matière',primary['Matière'],'Ex. Développement personnel')}
-        ${field('filiere','Filière',primary.Filiere,'Facultatif')}
-        <div class="dx-edit-actions"><button type="button" class="admin-btn primary" data-dx-location-action="save-edit" data-group-token="${esc(token)}" data-location-key="${esc(loc.key)}">Enregistrer</button><button type="button" class="admin-btn ghost" data-dx-location-action="cancel-edit">Annuler</button></div>
-      </form></article>`;
+
+  function enfantsNoeudPlacement(noeud) {
+    if (!noeud) return null;
+    if (Array.isArray(noeud.sousNiveaux)) return noeud.sousNiveaux;
+    if (Array.isArray(noeud.troncCommuns)) return [...noeud.troncCommuns, ...(Array.isArray(noeud.series) ? noeud.series : [])];
+    if (Array.isArray(noeud.series)) return noeud.series;
+    if (Array.isArray(noeud.classes)) return noeud.classes;
+    if (Array.isArray(noeud.enfants)) return noeud.enfants;
+    return null;
+  }
+  function trouverCheminPlacement(nodes, niveau, filiere, prefix=[]) {
+    for (const node of (Array.isArray(nodes) ? nodes : [])) {
+      const path=[...prefix,node], children=enfantsNoeudPlacement(node);
+      if (children) {
+        const found=trouverCheminPlacement(children,niveau,filiere,path);
+        if(found)return found;
+      } else {
+        const levels=Array.isArray(node.dbNiveaux)?node.dbNiveaux:[node.nom];
+        const levelMatch=levels.some(v=>normalize(v)===normalize(niveau)) || normalize(node.nom)===normalize(niveau);
+        const series=path.filter(x=>x.type==='serie');
+        const seriesMatch=!filiere || !series.length || series.some(x=>normalize(x.serie)===normalize(filiere));
+        if(levelMatch&&seriesMatch)return path;
+      }
+    }
+    return [];
+  }
+  function placementFormMarkup(doc) {
+    const category=normalize(doc?.['Catégorie'])==='livres'?'Livres':'Documents';
+    return '<div class="dx-placement-form" data-dx-placement-form>'+
+      '<label>Catégorie<select name="categorie"><option value="Documents"'+(category==='Documents'?' selected':'')+'>Documents</option><option value="Livres"'+(category==='Livres'?' selected':'')+'>Livres</option></select></label>'+
+      '<div class="dx-placement-level-wrap"><label>Niveau<div data-dx-placement-cascade></div></label></div>'+
+      '<div class="dx-placement-matter-wrap"><label>Matière<select name="matiere"><option value="">Choisir une matière</option></select></label></div>'+
+      '<div class="dx-placement-genre-wrap"><label data-dx-placement-genre-label>Type de document<select name="genre"></select></label></div>'+
+      '<input type="hidden" name="niveau"><input type="hidden" name="filiere"></div>';
+  }
+  function initialiserPlacementForm(form, doc={}) {
+    if(!form)return;
+    const category=form.querySelector('[name="categorie"]'), cascade=form.querySelector('[data-dx-placement-cascade]');
+    const levelWrap=form.querySelector('.dx-placement-level-wrap'), matterWrap=form.querySelector('.dx-placement-matter-wrap');
+    const matter=form.querySelector('[name="matiere"]'), genreWrap=form.querySelector('.dx-placement-genre-wrap');
+    const genre=form.querySelector('[name="genre"]'), genreLabel=form.querySelector('[data-dx-placement-genre-label]');
+    const level=form.querySelector('[name="niveau"]'), filiere=form.querySelector('[name="filiere"]');
+    const tree=typeof NIVEAUX!=='undefined'&&Array.isArray(NIVEAUX)?NIVEAUX:[];
+    let path=category?.value==='Livres'?[]:trouverCheminPlacement(tree,doc.Niveau||'',doc.Filiere||'');
+    const docTypes=['Fiches de cours','Fiches de révision','QCM','Autres documents'];
+    const bookTypes=['Roman','Nouvelle','Essai','Biographie','Poésie','Théâtre','Bande dessinée','Manuel','Autre'];
+    const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function remplirMatieres(leaf) {
+      const base=Array.isArray(leaf?.matieres)?leaf.matieres:(typeof MATIERES!=='undefined'?MATIERES:[]);
+      const list=typeof matieresAvecAutres==='function'?matieresAvecAutres(base):base;
+      const selected=doc['Matière']||'';
+      matter.innerHTML='<option value="">Choisir</option>'+list.map(m=>'<option value="'+safe(m.nom)+'">'+safe(m.nom)+'</option>').join('');
+      if(list.some(m=>m.nom===selected))matter.value=selected;
+    }
+    function resoudre() {
+      const last=path[path.length-1]||null, leaf=last&&!enfantsNoeudPlacement(last)?last:null;
+      const serie=path.find(n=>n.type==='serie');
+      level.value=leaf?(leaf.dbNiveaux?.[0]||(path[0]?.id==='prescolaire'?'Préscolaire':leaf.nom)):'';
+      filiere.value=serie?.serie||'';
+      if(leaf)remplirMatieres(leaf);else matter.innerHTML='<option value="">Choisir un niveau d’abord</option>';
+    }
+    function rendreCascade() {
+      cascade.replaceChildren();
+      const root=document.createElement('select');
+      root.innerHTML='<option value="">Choisir un niveau</option>'+tree.map(n=>'<option value="'+safe(n.id)+'">'+safe(n.nom)+'</option>').join('');
+      root.value=path[0]?.id||'';
+      root.addEventListener('change',()=>{const chosen=tree.find(n=>n.id===root.value);path=chosen?[chosen]:[];rendreCascade();resoudre();});
+      cascade.appendChild(root);
+      let current=path[0]||null,depth=1;
+      while(current&&enfantsNoeudPlacement(current)) {
+        const children=enfantsNoeudPlacement(current), selected=path[depth]||null, select=document.createElement('select');
+        select.innerHTML='<option value="">Choisir</option>'+children.map(n=>'<option value="'+safe(n.id)+'">'+safe(n.nom)+'</option>').join('');
+        select.value=selected?.id||'';
+        select.addEventListener('change',()=>{const chosen=children.find(n=>n.id===select.value);path=path.slice(0,depth);if(chosen)path.push(chosen);rendreCascade();resoudre();});
+        cascade.appendChild(select);
+        if(!selected)break;
+        current=selected;depth++;
+      }
+      resoudre();
+    }
+    function remplirGenre() {
+      const isBook=category.value==='Livres', options=isBook?bookTypes:docTypes;
+      genreLabel.firstChild.textContent=isBook?'Genre':'Type de document';
+      genre.innerHTML='<option value="">Choisir</option>'+options.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');
+      genre.value=options.includes(doc.Genre)?doc.Genre:'';
+      genreWrap.hidden=false;levelWrap.hidden=isBook;matterWrap.hidden=isBook;
+      if(isBook){level.value='Livres';filiere.value='';matter.value='';}
+      else rendreCascade();
+    }
+    category.addEventListener('change',()=>{doc={...doc,'Catégorie':category.value,Genre:''};remplirGenre();});
+    remplirGenre();
+  }
+  function lirePlacementFields(form) {
+    const value=name=>String(form.querySelector('[name="'+name+'"]')?.value||'').trim();
+    const category=value('categorie'), isBook=category==='Livres';
+    const fields={Niveau:isBook?'Livres':value('niveau'),Classe:null,Filiere:isBook?'':value('filiere'),
+      'Matière':isBook?'':value('matiere'),'Catégorie':category,Genre:value('genre')};
+    if(!fields['Catégorie'])throw new Error('Choisis une catégorie.');
+    if(isBook&&!fields.Genre)throw new Error('Choisis le genre du livre.');
+    if(!isBook&&(!fields.Niveau||!fields['Matière']||!fields.Genre))throw new Error('Choisis le niveau complet, la matière et le type de document.');
+    return fields;
+  }
+
+
+  function ouvrirEmplacements(token, mode='review') {
+    const group=state.groups.get(token);
+    if(!group)return;
+    const host=obtenirModal(), manage=mode==='manage';
+    const locations=group.locations.filter(loc=>manage?loc.published.length>0:loc.pending.length>0);
+    host.querySelector('#dxModalTitle').textContent=group.primary?.Titre||'Document';
+    host.querySelector('#dxModalSubtitle').textContent=manage
+      ? 'Publication · gérer les destinations du catalogue. Le PDF R2 reste inchangé.'
+      : 'Validation · vérifie le dépôt utilisateur avant sa mise en ligne.';
+    const target=host.querySelector('#dxModalLocations');
+    target.innerHTML=locations.map((loc,index)=>{
+      const primary=loc.latest||loc.rows[0]||{}, ids=loc.rows.map(docId).join(',');
+      const deposantLine=group.aurore?'Production Hesed':loc.deposants.length>1?loc.deposants.length+' comptes déposants associés':
+        (typeof ligneCompteDeposant==='function'?ligneCompteDeposant(loc.deposants[0]||null):'Compte déposant non disponible');
+      const actions=manage
+        ? '<button type="button" class="admin-btn ghost" data-dx-location-action="view" data-document-id="'+esc(docId(primary))+'">Voir dans Hesed</button>'+
+          '<button type="button" class="admin-btn ghost" data-dx-location-action="download" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">'+(loc.rows.every(d=>d.Telechargement_autorise===false)?'Autoriser le téléchargement':'Passer en lecture seule')+'</button>'+
+          '<button type="button" class="admin-btn ghost" data-dx-location-action="edit" data-location-key="'+esc(loc.key)+'">Modifier la répartition</button>'+
+          '<button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Retirer cet emplacement</button>'
+        : '<button type="button" class="admin-btn primary" data-dx-location-action="publish" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Valider et publier</button>'+
+          '<button type="button" class="admin-btn refuser" data-dx-location-action="remove" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Refuser le dépôt</button>';
+      const editForm=manage?'<form class="dx-location-edit" data-dx-edit-form data-location-key="'+esc(loc.key)+'" hidden>'+
+        placementFormMarkup(primary)+
+        '<div class="dx-edit-actions"><button type="button" class="admin-btn primary" data-dx-location-action="save-edit" data-group-token="'+esc(token)+'" data-location-key="'+esc(loc.key)+'">Enregistrer</button><button type="button" class="admin-btn ghost" data-dx-location-action="cancel-edit">Annuler</button></div></form>':'';
+      return '<article class="dx-location-row"><div class="dx-location-title">'+(index+1)+'. '+esc(loc.label)+'</div>'+
+        '<span class="dx-status-tag">'+(manage?'Publié':'À valider')+'</span>'+
+        '<div class="dx-location-meta">'+loc.rows.length+' entrée(s) catalogue · ID '+esc(ids)+'<br>'+esc(deposantLine)+'</div>'+
+        '<div class="dx-location-actions">'+actions+'</div>'+editForm+'</article>';
     }).join('');
-    const existingKeys = new Set(group.locations.map(loc => loc.key));
-    const available = [];
-    const seen = new Set();
-    [...state.groups.values()].forEach(other => other.locations.forEach(loc => {
-      const sample = loc.latest || loc.rows[0];
-      if (!sample || normalize(sample['Catégorie']) !== normalize(group.primary?.['Catégorie'])) return;
-      if (existingKeys.has(loc.key) || seen.has(loc.key)) return;
-      seen.add(loc.key); available.push({key:loc.key,label:loc.label});
-    }));
-    target.insertAdjacentHTML('beforeend', `
-      <section class="dx-add-location">
-        <strong>Ajouter un emplacement déjà utilisé</strong>
-        <p>Le PDF reste unique dans R2. Cette option crée seulement une nouvelle entrée de catalogue.</p>
-        <div class="dx-add-location-controls">
-          <select id="dxAddLocationSelect" aria-label="Choisir un emplacement"><option value="">Choisir un emplacement existant…</option>${available.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')}</select>
-          <button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="${esc(token)}" data-target-location-key="">Ajouter</button>
-        </div>
-        ${available.length ? '' : '<small>Aucun autre emplacement compatible déjà présent dans le catalogue.</small>'}
-      </section>
-      <section class="dx-create-location">
-        <strong>Créer un nouvel emplacement</strong>
-        <p>Tu peux définir une nouvelle catégorie ou destination. Le fichier PDF original ne sera ni copié ni téléversé une seconde fois.</p>
-        <div class="dx-create-location-grid">
-          ${field('niveau','Niveau','', 'Ex. Livres, Université')}
-          ${field('classe','Classe','', 'Facultatif')}
-          ${field('categorie','Catégorie',group.primary?.['Catégorie']||'', 'Ex. Livres, QCM')}
-          ${field('matiere','Matière','', 'Ex. Développement personnel')}
-          ${field('filiere','Filière','', 'Facultatif')}
-        </div>
-        <div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="${esc(token)}">Créer cet emplacement</button></div>
-      </section>`);
-    const addButton = target.querySelector('[data-dx-location-action="add"]');
-    const addSelect = target.querySelector('#dxAddLocationSelect');
-    addButton?.addEventListener('click', () => { addButton.dataset.targetLocationKey = addSelect?.value || ''; });
-    host.hidden = false;
+    if(!locations.length)target.innerHTML='<div class="dx-empty-section">'+(manage?'Aucun emplacement publié à gérer.':'Aucun dépôt en attente de validation.')+'</div>';
+    if(manage) {
+      const source=group.primary||{}, existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
+      [...state.groups.values()].forEach(other=>other.locations.forEach(loc=>{
+        const sample=loc.latest||loc.rows[0];
+        if(!sample||normalize(sample['Catégorie'])!==normalize(source['Catégorie'])||normalize(sample.Genre)!==normalize(source.Genre))return;
+        if(existingKeys.has(loc.key)||seen.has(loc.key))return;
+        seen.add(loc.key);available.push({key:loc.key,label:loc.label});
+      }));
+      target.insertAdjacentHTML('beforeend',
+        '<section class="dx-add-location"><strong>Ajouter un emplacement existant</strong>'+
+        '<p>Le PDF reste le même fichier R2. Seule une entrée catalogue est créée.</p>'+
+        '<div class="dx-add-location-controls"><select id="dxAddLocationSelect" aria-label="Choisir un emplacement"><option value="">Choisir…</option>'+
+        available.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')+
+        '</select><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter</button></div>'+
+        (available.length?'':'<small>Aucun emplacement compatible déjà utilisé dans le catalogue.</small>')+
+        '</section><section class="dx-create-location"><strong>Créer un emplacement</strong>'+
+        '<p>Les choix reprennent le même parcours que le formulaire de dépôt public.</p>'+
+        placementFormMarkup(source)+
+        '<div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="'+esc(token)+'">Créer cet emplacement</button></div></section>');
+      target.querySelectorAll('[data-dx-placement-form]').forEach(form=>{
+        const edit=form.closest('[data-dx-edit-form]');let doc=source;
+        if(edit){const loc=group.locations.find(x=>x.key===edit.dataset.locationKey);doc=loc?.latest||source;}
+        initialiserPlacementForm(form,doc);
+      });
+    }
+    host.hidden=false;
   }
   function fermerModal() { const host=document.getElementById('dxLocationModal'); if(host)host.hidden=true; }
 
@@ -485,11 +595,11 @@
     const target = [...state.groups.values()].flatMap(g=>g.locations).find(loc=>loc.key===targetLocationKey)?.latest;
     if (!target) { alert('Cet emplacement n’est plus disponible. Actualise le catalogue.'); return; }
     if (group.locations.some(loc=>loc.key===locationKey(target))) { alert('Ce document possède déjà cet emplacement.'); return; }
-    if (normalize(source['Catégorie']) !== normalize(target['Catégorie'])) { alert('Cet emplacement appartient à une autre catégorie documentaire.'); return; }
+    if (normalize(source['Catégorie']) !== normalize(target['Catégorie']) || normalize(source.Genre) !== normalize(target.Genre)) { alert('Cet emplacement ne correspond pas à la même catégorie et au même type documentaire.'); return; }
     const payload = {
       Titre:source.Titre, Niveau:target.Niveau, Classe:target.Classe || null,
       Filiere:target.Filiere || null, 'Matière':target['Matière'] || null,
-      'Catégorie':source['Catégorie'], Genre:source.Genre || null,
+      'Catégorie':source['Catégorie'], Genre:target.Genre || source.Genre || null,
       Auteur:source.Auteur || 'Hesed', Fichier_url:source.Fichier_url,
       Publie:source.Publie === true, Source:source.Source || null,
       Droits_confirmes:source.Droits_confirmes === true,
@@ -528,9 +638,7 @@
   async function creerNouvelEmplacement(groupToken, form) {
     const group=state.groups.get(groupToken);
     if(!group||!form)return;
-    const value=name=>String(form.querySelector('[name="'+name+'"]')?.value||'').trim();
-    const fields={Niveau:value('niveau'),Classe:value('classe'),Catégorie:value('categorie'),Matière:value('matiere'),Filiere:value('filiere')};
-    if(!fields.Niveau||!fields['Catégorie']){alert('Renseigne au minimum le niveau et la catégorie.');return;}
+    let fields;try{fields=lirePlacementFields(form.querySelector('[data-dx-placement-form]')||form);}catch(error){alert(error.message);return;}
     const source=group.primary||{};
     const key=locationKey(fields);
     if(group.locations.some(loc=>loc.key===key)){alert('Cet emplacement existe déjà pour ce document.');return;}
@@ -558,13 +666,11 @@
 
   async function modifierEmplacement(groupToken, oldKey, form) {
     const found=getLocation(groupToken,oldKey);if(!found?.location||!form)return;
-    const value=name=>String(form.querySelector('[name="'+name+'"]')?.value||'').trim();
-    const fields={Niveau:value('niveau'),Classe:value('classe'),Catégorie:value('categorie'),Matière:value('matiere'),Filiere:value('filiere')};
-    if(!fields.Niveau||!fields['Catégorie']){alert('Renseigne au minimum le niveau et la catégorie.');return;}
+    let fields;try{fields=lirePlacementFields(form.querySelector('[data-dx-placement-form]')||form);}catch(error){alert(error.message);return;}
     if(found.group.locations.some(loc=>loc.key!==oldKey&&loc.key===locationKey(fields))){alert('Un autre emplacement de ce document possède déjà ces valeurs.');return;}
     const ids=found.location.rows.map(docId).filter(Boolean);
     if(!ids.length){alert('Aucune entrée à modifier.');return;}
-    const payload={Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,'Matière':fields.Matière||null,'Catégorie':fields['Catégorie']};
+    const payload={Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null};
     try{
       const res=await fetch(SUPABASE_URL+'/rest/v1/Document?id=in.('+ids.map(encodeURIComponent).join(',')+')',{method:'PATCH',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
       const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
@@ -646,30 +752,43 @@
     } catch(error) { alert('Modification des droits de téléchargement impossible. '+String(error?.message||error)); }
   }
 
+
+  async function chargerGroupes() {
+    const rows=(await lireTousLesDocuments()).filter(d=>['documents','livres'].includes(normalize(d['Catégorie'])));
+    const deposants=new Map();
+    try { if(typeof recupererDeposants==='function') { const found=await recupererDeposants(rows.map(d=>d.id)); found.forEach((v,k)=>deposants.set(k,v)); } }
+    catch(error){console.warn('[DÉPÔTS EXTERNES] informations déposants indisponibles',error);}
+    const groups=buildGroups(rows,deposants);
+    state.groups=new Map(groups.map(g=>[g.token,g]));
+    return groups;
+  }
   async function charger() {
     const list=document.getElementById('adminList'); if(!list||enCours)return;
     enCours=true;state.loading=true;
-    list.innerHTML='<p class="admin-empty">Chargement des documents Hesed et de la communauté…</p>';
+    list.innerHTML='<p class="admin-empty">Chargement des dépôts à valider…</p>';
     const stateEl=document.getElementById('dxRefreshState');if(stateEl)stateEl.textContent='Synchronisation…';
     try {
-      const rows=await lireTousLesDocuments();
-      const deposants=new Map();
-      try { if(typeof recupererDeposants==='function') { const found=await recupererDeposants(rows.map(d=>d.id)); found.forEach((v,k)=>deposants.set(k,v)); } }
-      catch(error){console.warn('[DÉPÔTS EXTERNES] informations déposants indisponibles',error);}
-      const groups=buildGroups(rows,deposants);
-      state.groups=new Map(groups.map(g=>[g.token,g]));
-      const pending=rows.filter(d=>!isPublished(d));
+      const groups=await chargerGroupes();
+      const pending=groups.flatMap(g=>g.docs).filter(d=>!isPublished(d));
       majCompteur(pending.length);
       if(typeof actualiserResumeDepotsAttente==='function')actualiserResumeDepotsAttente(pending);
       outils({niveaux:pending.map(d=>d.Niveau),classes:pending.map(d=>d.Classe),matieres:pending.map(d=>d['Matière']||d.Genre),categories:pending.map(d=>d['Catégorie'])});
       ensureManager(list);render();
-      if(!groups.length)list.innerHTML='<p class="admin-empty">Aucun document Hesed ou communautaire dans le catalogue.</p>';
+      if(!groups.some(g=>g.pendingCount>0))list.innerHTML='<p class="admin-empty">Aucun dépôt externe en attente de validation.</p>';
     } catch(error) {
       console.error('[DÉPÔTS EXTERNES] chargement',error);
-      list.innerHTML='<p class="admin-empty">Impossible de charger les documents pour le moment. '+esc(error?.message||error)+'</p>';
+      list.innerHTML='<p class="admin-empty">Impossible de charger les dépôts pour le moment. '+esc(error?.message||error)+'</p>';
       if(stateEl)stateEl.textContent='Erreur de synchronisation';
     } finally { enCours=false;state.loading=false; }
   }
+  window.hesedGererEmplacementsDocument=async function(documentId){
+    try{
+      await chargerGroupes();
+      const group=[...state.groups.values()].find(g=>g.docs.some(d=>docId(d)===String(documentId)));
+      if(!group){alert('Ce document publié est introuvable dans le catalogue Documents/Livres.');return;}
+      ouvrirEmplacements(group.token,'manage');
+    }catch(error){console.error('[Dépôts externes] ouverture gestion emplacements',error);alert('Impossible de charger les emplacements. '+String(error?.message||error));}
+  };
 
   function ouvrir() {
     const grille=document.getElementById('adminCategoryGrid');
