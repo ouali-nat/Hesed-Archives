@@ -465,6 +465,11 @@
           menuButton.setAttribute('aria-expanded',String(open));
         });
         menu?.addEventListener('click',event=>event.stopPropagation());
+        card.addEventListener('click',event=>{
+          if(!event.target.closest('.dx-published-menu')&&!event.target.closest('.admin-document-more')){
+            menu?.classList.remove('is-open');menuButton?.setAttribute('aria-expanded','false');
+          }
+        });
         card.querySelector('.js-manage-locations')?.addEventListener('click',async()=>{
           menu?.classList.remove('is-open');menuButton?.setAttribute('aria-expanded','false');
           if(typeof window.hesedGererEmplacementsDocument==='function')await window.hesedGererEmplacementsDocument(doc.id);
