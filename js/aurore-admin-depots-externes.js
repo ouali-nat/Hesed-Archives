@@ -796,6 +796,33 @@
     }catch(error){console.error('[Dépôts externes] ouverture gestion emplacements',error);alert('Impossible de charger les emplacements. '+String(error?.message||error));}
   };
 
+  let libellesPanneauAttenteOriginaux=null;
+  function definirLibellesPanneau(externe) {
+    const panneau=document.querySelector('.admin-tab-panel[data-panel="attente"]');
+    if(!panneau)return;
+    const vue=panneau.querySelector('.admin-pending-overview');
+    const titre=panneau.querySelector('.admin-pending-overview-head h3');
+    const texte=panneau.querySelector('.admin-pending-overview-head p');
+    const desc=panneau.querySelector(':scope > .admin-panel-desc');
+    if(!libellesPanneauAttenteOriginaux)libellesPanneauAttenteOriginaux={
+      aria:panneau.getAttribute('aria-label'),vueAria:vue?.getAttribute('aria-label'),
+      titre:titre?.textContent,texte:texte?.textContent,desc:desc?.textContent
+    };
+    if(externe){
+      panneau.setAttribute('aria-label','Dépôts externes · dépôts utilisateurs');
+      if(vue)vue.setAttribute('aria-label','Vue d’ensemble des dépôts utilisateurs à valider');
+      if(titre)titre.textContent='Dépôts externes';
+      if(texte)texte.textContent='Les documents déposés par les utilisateurs sont regroupés par fichier et présentés ici jusqu’à leur validation.';
+      if(desc)desc.textContent='Examine le document, puis valide-le ou refuse-le. La gestion des emplacements se fait ensuite dans « Publiés ».';
+    }else{
+      if(libellesPanneauAttenteOriginaux.aria===null)panneau.removeAttribute('aria-label');else panneau.setAttribute('aria-label',libellesPanneauAttenteOriginaux.aria);
+      if(vue){if(libellesPanneauAttenteOriginaux.vueAria===null)vue.removeAttribute('aria-label');else vue.setAttribute('aria-label',libellesPanneauAttenteOriginaux.vueAria);}
+      if(titre) titre.textContent=libellesPanneauAttenteOriginaux.titre||'Documents en attente';
+      if(texte) texte.textContent=libellesPanneauAttenteOriginaux.texte||'';
+      if(desc) desc.textContent=libellesPanneauAttenteOriginaux.desc||'';
+    }
+  }
+
   function ouvrir() {
     const grille=document.getElementById('adminCategoryGrid');
     const detail=document.getElementById('adminDetail');
@@ -804,6 +831,7 @@
     const list=document.getElementById('adminList');
     if(!grille||!detail||!panneau||!list)return;
     state.active=true;
+    definirLibellesPanneau(true);
     if(toolbar)toolbar.hidden=true;
     document.querySelectorAll('.admin-tab').forEach(t=>t.classList.toggle('active',t===carte));
     document.querySelectorAll('.admin-tab-panel').forEach(p=>p.classList.toggle('active',p===panneau));
@@ -826,12 +854,6 @@
       modele.insertAdjacentElement('afterend',carte);
     }
     if(carte.dataset.externalDepositBound!=='1'){carte.dataset.externalDepositBound='1';carte.addEventListener('click',ouvrir);}
-    panneau.setAttribute('aria-label','Dépôts externes · documents Hesed et communauté');
-    const vue=panneau.querySelector('.admin-pending-overview');
-    if(vue)vue.setAttribute('aria-label','Vue d’ensemble des documents Hesed et de la communauté');
-    const titre=panneau.querySelector('.admin-pending-overview-head h3');if(titre)titre.textContent='Dépôts externes';
-    const texte=panneau.querySelector('.admin-pending-overview-head p');if(texte)texte.textContent='Documents de la plateforme Hesed et dépôts de la communauté, regroupés par fichier et organisés par emplacement.';
-    const desc=panneau.querySelector(':scope > .admin-panel-desc');if(desc)desc.textContent='Ouvre les options de chaque document avec le menu à trois points. Consulte ses emplacements et retire une seule destination sans toucher aux autres.';
     const actualiser=document.getElementById('adminRefreshAttente');
     if(actualiser)actualiser.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();charger();},true);
     // Quand une autre catégorie reprend le panneau d'attente, rétablir ses outils standards.
@@ -839,6 +861,7 @@
       const tab=e.target?.closest?.('.admin-tab');
       if(!tab||tab===carte)return;
       state.active=false;
+      definirLibellesPanneau(false);
       const toolbar=document.getElementById('adminToolbarAttente');if(toolbar)toolbar.hidden=false;
       const manager=document.getElementById('externalDepositManager');if(manager)manager.hidden=true;
     },true);
