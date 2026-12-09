@@ -135,16 +135,12 @@
     root.id = 'externalDepositManager';
     root.className = 'external-deposit-manager';
     root.innerHTML = `
-      <div class="dx-manager-head"><div><span class="dx-kicker">Administration · Catalogue documentaire</span><h3>Documents Hesed et communauté</h3><p>Chaque fichier apparaît une seule fois. Ses différents emplacements sont gérés séparément.</p></div><div class="dx-manager-head-actions"><button type="button" class="admin-btn primary" id="dxAdminDeposit">Déposer un document Hesed</button><span class="dx-manager-state" id="dxRefreshState">Synchronisé</span></div></div>
-      <div class="dx-manager-toolbar"><label class="dx-search"><span aria-hidden="true">⌕</span><input id="dxSearch" type="search" placeholder="Rechercher un titre, déposant, niveau ou matière…" autocomplete="off"></label><select id="dxStatusFilter" aria-label="Filtrer les documents"><option value="all">Tous les statuts</option><option value="pending">En attente</option><option value="published">Publiés</option><option value="multi">Plusieurs emplacements</option></select></div>
+      <div class="dx-manager-head"><div><span class="dx-kicker">Administration · Contrôle des contributions</span><h3>Dépôts des utilisateurs</h3><p>Les documents soumis par la communauté restent ici jusqu’à leur validation. La gestion des emplacements intervient ensuite dans « Publiés ».</p></div><div class="dx-manager-head-actions"><span class="dx-manager-state" id="dxRefreshState">Synchronisé</span></div></div>
+      <div class="dx-manager-toolbar"><label class="dx-search"><span aria-hidden="true">⌕</span><input id="dxSearch" type="search" placeholder="Rechercher un titre, déposant, niveau ou matière…" autocomplete="off"></label><select id="dxStatusFilter" aria-label="Filtrer les dépôts"><option value="all">Tous les dépôts</option><option value="multi">Plusieurs emplacements</option></select></div>
       <div class="dx-manager-stats"><div><strong id="dxStatFiles">0</strong><span>Fichiers</span></div><div><strong id="dxStatAurore">0</strong><span>Documents Hesed</span></div><div><strong id="dxStatCommunity">0</strong><span>Documents communauté</span></div><div><strong id="dxStatLocations">0</strong><span>Emplacements</span></div><div><strong id="dxStatPending">0</strong><span>En attente</span></div></div>`;
     list.insertAdjacentElement('beforebegin', root);
     root.querySelector('#dxSearch').addEventListener('input', e => { state.query = normalize(e.target.value); render(); });
     root.querySelector('#dxStatusFilter').addEventListener('change', e => { state.status = e.target.value; render(); });
-    root.querySelector('#dxAdminDeposit')?.addEventListener('click', () => {
-      if (typeof afficherEcran === 'function') afficherEcran('screen-deposer');
-      else document.getElementById('screen-deposer')?.scrollIntoView({behavior:'smooth',block:'start'});
-    });
     return root;
   }
 
@@ -785,7 +781,7 @@
       if(typeof actualiserResumeDepotsAttente==='function')actualiserResumeDepotsAttente(pending);
       outils({niveaux:pending.map(d=>d.Niveau),classes:pending.map(d=>d.Classe),matieres:pending.map(d=>d['Matière']||d.Genre),categories:pending.map(d=>d['Catégorie'])});
       ensureManager(list);render();
-      if(!groups.some(g=>g.pendingCount>0))list.innerHTML='<p class="admin-empty">Aucun dépôt externe en attente de validation.</p>';
+      if(!pending.length)list.innerHTML='<p class="admin-empty">Aucun dépôt utilisateur en attente de validation.</p>';
     } catch(error) {
       console.error('[DÉPÔTS EXTERNES] chargement',error);
       list.innerHTML='<p class="admin-empty">Impossible de charger les dépôts pour le moment. '+esc(error?.message||error)+'</p>';
