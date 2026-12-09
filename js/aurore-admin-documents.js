@@ -393,6 +393,7 @@
 
   window.voirEmplacementPublicDocument = voirEmplacementPublicDocument;
 
+  document.addEventListener('click',event=>{if(!event.target.closest('.published-card'))document.querySelectorAll('#adminListPublies .dx-published-menu.is-open').forEach(el=>el.classList.remove('is-open'));});
   async function chargerDocumentsPublies() {
     const list = document.getElementById('adminListPublies');
     list.innerHTML = '<p class="admin-empty">Chargement…</p>';
@@ -442,19 +443,39 @@
               <span style="color:var(--gris);">${ligneCompteDeposant(deposant)}</span>
             </div>
             ${tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)}
-            <div class="admin-published-location-actions">
-              <button type="button" class="admin-btn ghost js-view-public-location" title="Voir où ce document apparaît sur le site public" aria-label="Voir l’emplacement public de ce document"><span aria-hidden="true">◉</span> Voir l’emplacement</button>
+            <button type="button" class="doc-more-btn admin-document-more" data-document-more="1" aria-label="Options du document" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
+            <div class="admin-actions dx-published-menu">
+              <button type="button" class="admin-btn ghost js-view-public-location">Voir l’emplacement public</button>
               <button type="button" class="admin-btn ghost js-open-pdf-in-site">Ouvrir le PDF dans Hesed</button>
-            </div>
-            <button type="button" class="doc-more-btn admin-document-more" data-document-more="1" aria-label="Options de partage" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
-            <div class="admin-actions">
-              <button class="admin-btn ghost dl-toggle">${telechargementOk ? 'Passer en lecture seule' : 'Autoriser le téléchargement'}</button>
-              <button class="admin-btn ghost avant-toggle">${misEnAvant ? 'Retirer de « Récemment publiés »' : 'Mettre dans « Récemment publiés »'}</button>
-              <button class="admin-btn refuser">Supprimer</button>
+              <button type="button" class="admin-btn primary js-manage-locations">Gérer les emplacements</button>
+              <button type="button" class="admin-btn ghost dl-toggle">${telechargementOk ? 'Passer en lecture seule' : 'Autoriser le téléchargement'}</button>
+              <button type="button" class="admin-btn ghost avant-toggle">${misEnAvant ? 'Retirer de « Récemment publiés »' : 'Mettre dans « Récemment publiés »'}</button>
+              <button type="button" class="admin-btn refuser">Supprimer</button>
             </div>
           </div>
         `;
-        const voirEmplacementPublie = card.querySelector('.js-view-public-location');
+        card.style.position='relative';
+        const menuButton=card.querySelector('.admin-document-more');
+        const menu=card.querySelector('.dx-published-menu');
+        menuButton?.addEventListener('click',event=>{
+          event.stopPropagation();
+          const open=!menu?.classList.contains('is-open');
+          document.querySelectorAll('#adminListPublies .dx-published-menu.is-open').forEach(el=>el.classList.remove('is-open'));
+          menu?.classList.toggle('is-open',open);
+          menuButton.setAttribute('aria-expanded',String(open));
+        });
+        menu?.addEventListener('click',event=>event.stopPropagation());
+        card.addEventListener('click',event=>{
+          if(!event.target.closest('.dx-published-menu')&&!event.target.closest('.admin-document-more')){
+            menu?.classList.remove('is-open');menuButton?.setAttribute('aria-expanded','false');
+          }
+        });
+        card.querySelector('.js-manage-locations')?.addEventListener('click',async()=>{
+          menu?.classList.remove('is-open');menuButton?.setAttribute('aria-expanded','false');
+          if(typeof window.hesedGererEmplacementsDocument==='function')await window.hesedGererEmplacementsDocument(doc.id);
+          else alert('La gestion des emplacements n’est pas encore chargée. Actualise la page.');
+        });
+                const voirEmplacementPublie = card.querySelector('.js-view-public-location');
         if (voirEmplacementPublie) voirEmplacementPublie.addEventListener('click', () => {
           voirEmplacementPublicDocument(doc);
         });
@@ -477,6 +498,8 @@
       list.innerHTML = `<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>`;
     }
   }
+
+  window.auroreRechargerDocumentsPublies=chargerDocumentsPublies;
 
   async function basculerTelechargementDocument(doc, card) {
     const nouvelleValeur = doc.Telechargement_autorise === false ? true : false;
