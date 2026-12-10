@@ -545,7 +545,7 @@
               <div class="titre" title="${esc(doc.Titre || 'Document sans titre')}">${esc(doc.Titre || 'Document sans titre')}</div>
               <div class="meta"><b>${esc(doc.Niveau || 'Culture générale')}</b>${doc.Classe ? ' · ' + esc(doc.Classe) : ''} · ${esc(doc['Catégorie'] || 'Non classé')} · ${esc(doc['Matière'] || doc.Genre || 'Matière non précisée')}</div>
               <div class="dx-document-owner">Déposé par ${esc(doc.Auteur || deposant && deposant.nom || 'Anonyme')} · ${esc(status)}<br>${esc(typeof ligneCompteDeposant === 'function' ? ligneCompteDeposant(deposant) : '')}</div>
-              <div class="dx-state-line"><span class="dx-state-pill">\${group.locations.length} emplacement(s)</span><span class="dx-state-pill">\${misEnAvant ? 'Mis en avant' : 'Publication active'}</span><span class="dx-state-pill">\${telechargementOk ? 'Téléchargement autorisé' : 'Lecture seule'}</span></div><div class="meta" aria-label="Emplacements du document">\${group.locations.map(esc).join('<br>')}</div>
+              <div class="dx-state-line"><span class="dx-state-pill">${group.locations.length} emplacement(s)</span><span class="dx-state-pill">${misEnAvant ? 'Mis en avant' : 'Publication active'}</span><span class="dx-state-pill">${telechargementOk ? 'Téléchargement autorisé' : 'Lecture seule'}</span></div><div class="meta" aria-label="Emplacements du document">${group.locations.map(esc).join('<br>')}</div>
               <div class="dx-published-size">${tailleBadgeMarkup(doc.Fichier_url,doc.id,true)}</div>
             </div>
           </div>
@@ -561,7 +561,7 @@
           actionHost.querySelector('#publishedActionsList').innerHTML = `
             <button type="button" data-published-action="open"><span class="dx-action-icon" aria-hidden="true">↗</span><span><strong>Lire le document</strong><small>Ouvrir le PDF dans le lecteur Hesed.</small></span></button>
             <button type="button" data-published-action="public-location"><span class="dx-action-icon" aria-hidden="true">⌖</span><span><strong>Voir l’emplacement public</strong><small>Afficher la destination du document dans le catalogue.</small></span></button>
-            <button type="button" data-published-action="locations"><span class="dx-action-icon" aria-hidden="true">▤</span><span><strong>Gérer les emplacements</strong><small>Consulter et modifier les ' + group.locations.length + ' destinations.</small></span></button>
+            <button type="button" data-published-action="locations"><span class="dx-action-icon" aria-hidden="true">▤</span><span><strong>Gérer les emplacements</strong><small>Consulter et modifier les ${group.locations.length} destinations.</small></span></button>
             <button type="button" data-published-action="download"><span class="dx-action-icon" aria-hidden="true">⇩</span><span><strong>${telechargementOk ? 'Passer en lecture seule' : 'Autoriser le téléchargement'}</strong><small>Modifier les droits d’accès au fichier.</small></span></button>
             <button type="button" data-published-action="featured"><span class="dx-action-icon" aria-hidden="true">★</span><span><strong>${misEnAvant ? 'Retirer de « Récemment publiés »' : 'Mettre dans « Récemment publiés »'}</strong><small>Contrôler la mise en avant sur la page d’accueil.</small></span></button>
             <button type="button" data-published-action="copy"><span class="dx-action-icon" aria-hidden="true">⧉</span><span><strong>Copier le lien du PDF</strong><small>Copier l’adresse du fichier déjà stocké.</small></span></button>
