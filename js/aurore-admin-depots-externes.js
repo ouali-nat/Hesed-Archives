@@ -407,7 +407,14 @@
     document.body.appendChild(host);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !host.hidden) fermerModal(); });
     host.addEventListener('click', e => {
-      if (e.target.matches('[data-dx-close]')) fermerModal();
+      if (e.target.matches('[data-dx-close]')) { fermerModal(); return; }
+      const removeStaged=e.target.closest('[data-dx-staged-remove]');
+      if(removeStaged&&host.contains(removeStaged)){
+        const container=removeStaged.closest('.dx-create-location');
+        try{container?._dxTargets?.delete(decodeURIComponent(removeStaged.dataset.dxStagedRemove||''));}catch(_){}
+        rendreCiblesEnAttente(container);
+        return;
+      }
       const action = e.target.closest('[data-dx-location-action]');
       if (!action || !host.contains(action)) return;
       const token = action.dataset.groupToken, location = action.dataset.locationKey;
@@ -429,12 +436,6 @@
       if (kind === 'add') ajouterEmplacement(token, action.dataset.targetLocationKey);
       if (kind === 'stage-create') ajouterCibleEnAttente(token, host.querySelector('.dx-create-location'));
       if (kind === 'create') creerNouvelEmplacement(token, host.querySelector('.dx-create-location'));
-      const removeStaged=action.closest('[data-dx-staged-remove]');
-      if(removeStaged){
-        const container=removeStaged.closest('.dx-create-location');
-        try{container?._dxTargets?.delete(decodeURIComponent(removeStaged.dataset.dxStagedRemove||''));}catch(_){}
-        rendreCiblesEnAttente(container);
-      }
       if (kind === 'edit') {
         const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(action.dataset.locationKey||'')+'"]');
         if (form) form.hidden = !form.hidden;
