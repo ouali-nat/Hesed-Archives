@@ -449,8 +449,8 @@
         if(panel) panel.hidden=!panel.hidden;
       }
       if (kind === 'add') {
-        const select=host.querySelector('#dxAddLocationSelect');
-        ajouterEmplacement(token, select?.value || '');
+        const form=host.querySelector('[data-dx-add-form] [data-dx-placement-form]');
+        ajouterEmplacement(token, form);
       }
       if (kind === 'edit') {
         const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(action.dataset.locationKey||'')+'"]');
@@ -495,11 +495,11 @@
     }
     return [];
   }
-  function placementFormMarkup(doc) {
+  function placementFormMarkup(doc, locked=false) {
     const category=['Devoirs','Documents','Livres'].find(value=>normalize(value)===normalize(doc?.['Catégorie']))||'Documents';
-    return '<div class="dx-placement-form" data-dx-placement-form>'+
-      '<label>Catégorie<select name="categorie"><option value="Devoirs"'+(category==='Devoirs'?' selected':'')+'>Devoirs</option><option value="Documents"'+(category==='Documents'?' selected':'')+'>Documents</option><option value="Livres"'+(category==='Livres'?' selected':'')+'>Livres</option></select></label>'+
-      '<div class="dx-placement-level-wrap"><label>Niveau<div data-dx-placement-cascade></div></label></div>'+
+    return '<div class="dx-placement-form" data-dx-placement-form'+(locked?' data-lock-category="true" data-lock-genre="true"':'')+'>'+
+      '<label>Catégorie<select name="categorie"'+(locked?' disabled':'')+'><option value="Devoirs"'+(category==='Devoirs'?' selected':'')+'>Devoirs</option><option value="Documents"'+(category==='Documents'?' selected':'')+'>Documents</option><option value="Livres"'+(category==='Livres'?' selected':'')+'>Livres</option></select></label>'+
+      '<div class="dx-placement-level-wrap"><label>Parcours scolaire et universitaire<div data-dx-placement-cascade></div></label></div>'+
       '<div class="dx-placement-matter-wrap"><label>Matière<select name="matiere"><option value="">Choisir une matière</option></select></label></div>'+
       '<div class="dx-placement-genre-wrap"><label data-dx-placement-genre-label>Type de document<select name="genre"></select></label></div>'+
       '<input type="hidden" name="niveau"><input type="hidden" name="filiere"></div>';
@@ -514,7 +514,9 @@
     const tree=typeof NIVEAUX!=='undefined'&&Array.isArray(NIVEAUX)?NIVEAUX:[];
     let path=category?.value==='Livres'?[]:trouverCheminPlacement(tree,doc.Niveau||'',doc.Filiere||'');
     const docTypes=['Fiches de cours','Fiches de révision','QCM','Autres documents'];
-    const bookTypes=['Roman','Nouvelle','Essai','Biographie','Poésie','Théâtre','Bande dessinée','Manuel','Autre'];
+    const bookTypes=(typeof GENRES!=='undefined'&&Array.isArray(GENRES)&&GENRES.length)
+      ? GENRES.map(item=>item.nom).filter(Boolean)
+      : ['Romans','Biographies','Culture générale','Ouvrages scientifiques','Développement personnel','Autres'];
     const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function remplirMatieres(leaf) {
       const base=Array.isArray(leaf?.matieres)?leaf.matieres:(typeof MATIERES!=='undefined'?MATIERES:[]);
@@ -533,7 +535,8 @@
     function rendreCascade() {
       cascade.replaceChildren();
       const root=document.createElement('select');
-      root.innerHTML='<option value="">Choisir un niveau</option>'+tree.map(n=>'<option value="'+safe(n.id)+'">'+safe(n.nom)+'</option>').join('');
+      const nomRacine=n=>n.id==='secondaire-1'?'Collège — 1er cycle':n.id==='secondaire-2'?'Lycée — 2nd cycle':n.id==='superieur'?'Université et enseignement supérieur':n.nom;
+      root.innerHTML='<option value="">Choisir un espace</option>'+tree.map(n=>'<option value="'+safe(n.id)+'">'+safe(nomRacine(n))+'</option>').join('');
       root.value=path[0]?.id||'';
       root.addEventListener('change',()=>{const chosen=tree.find(n=>n.id===root.value);path=chosen?[chosen]:[];rendreCascade();resoudre();});
       cascade.appendChild(root);
@@ -554,8 +557,10 @@
       const isDocument=category.value==='Documents';
       const options=isBook?bookTypes:(isDocument?docTypes:[]);
       genreLabel.firstChild.textContent=isBook?'Genre du livre':'Type de document';
+      if(doc.Genre&&!options.includes(doc.Genre))options.unshift(doc.Genre);
       genre.innerHTML='<option value="">'+(options.length?'Choisir':'Non applicable pour les devoirs')+'</option>'+options.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');
       genre.value=options.includes(doc.Genre)?doc.Genre:'';
+      genre.disabled=form.dataset.lockGenre==='true'&&(isBook||Boolean(doc.Genre));
       genreWrap.hidden=!options.length;levelWrap.hidden=isBook;matterWrap.hidden=isBook;
       if(isBook){level.value='Livres';filiere.value='';matter.value='';}
       else rendreCascade();
@@ -571,7 +576,6 @@
     if(!['Devoirs','Documents','Livres'].includes(category))throw new Error('Choisis une catégorie du catalogue.');
     if(isBook&&!fields.Genre)throw new Error('Choisis le genre du livre.');
     if(!isBook&&(!fields.Niveau||!fields['Matière']))throw new Error('Choisis le niveau complet et la matière.');
-    if(isDocument&&!fields.Genre)throw new Error('Choisis le type de document.');
     return fields;
   }
 
@@ -640,26 +644,18 @@
     if(!locations.length)target.innerHTML='<div class="dx-empty-section">'+(manage?'Aucun emplacement publié à gérer.':'Aucun dépôt en attente de validation.')+'</div>';
     if(manage) {
       const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{};
-      const existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
-      [...state.groups.values()].forEach(other=>other.locations.forEach(loc=>{
-        const sample=loc.latest||loc.rows[0];
-        const sourceCategory=normalize(source['Catégorie']);
-        if(!sample||normalize(sample['Catégorie'])!==sourceCategory)return;
-        if(sourceCategory==='livres'&&normalize(sample.Genre)!==normalize(source.Genre))return;
-        if(existingKeys.has(loc.key)||seen.has(loc.key))return;
-        seen.add(loc.key);available.push({key:loc.key,label:loc.label});
-      }));
       const addPanel='<section class="dx-add-location">'+
         '<div class="dx-add-location-head"><strong>Emplacements du catalogue</strong>'+
         '<button type="button" class="admin-btn primary" data-dx-location-action="toggle-add">＋ Ajouter un emplacement</button></div>'+
         '<div id="dxAddLocationPanel" class="dx-add-location-panel" hidden>'+
-        '<p>Choisis une destination déjà présente dans le catalogue. Le PDF R2 reste inchangé.</p>'+
-        '<div class="dx-add-location-controls"><select id="dxAddLocationSelect" aria-label="Choisir un emplacement"><option value="">Choisir une destination…</option>'+
-        available.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')+
-        '</select><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter au document</button></div>'+
-        (available.length?'':'<small>Aucune autre destination compatible n’existe actuellement dans le catalogue.</small>')+
-        '</div></section>';
+        '<p>Choisis une destination dans l’arborescence complète de Hesed. La catégorie du document est conservée et le PDF R2 reste inchangé.</p>'+
+        '<form class="dx-add-location-form" data-dx-add-form>'+
+        placementFormMarkup(source,true)+
+        '<div class="dx-add-location-actions"><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter au document</button></div>'+
+        '</form></div></section>';
       target.insertAdjacentHTML('beforeend',addPanel);
+      const addForm=target.querySelector('[data-dx-add-form] [data-dx-placement-form]');
+      if(addForm)initialiserPlacementForm(addForm,{...source,Niveau:'',Filiere:'','Matière':''});
     }
     host.hidden=false;
   }
@@ -702,27 +698,27 @@
     if(mode==='pending')return {group,location:{...original,rows:original.pending,pending:original.pending,published:[]}};
     return {group,location:original};
   }
-  async function ajouterEmplacement(groupToken, targetLocationKey) {
+  async function ajouterEmplacement(groupToken, form) {
     const group=state.groups.get(groupToken);
-    if(!group||!targetLocationKey){alert('Choisis une destination du catalogue.');return;}
+    if(!group||!form){alert('Le formulaire de destination est indisponible.');return;}
     const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{};
-    const target=[...state.groups.values()].flatMap(g=>g.locations).find(loc=>loc.key===targetLocationKey)?.latest;
-    if(!target){alert('Cette destination n’est plus disponible. Actualise le catalogue.');return;}
-    if(group.locations.some(loc=>loc.key===locationKey(target))){alert('Ce document possède déjà cet emplacement.');return;}
-    const category=normalize(source['Catégorie']);
-    if(category!==normalize(target['Catégorie'])||(category==='livres'&&normalize(source.Genre)!==normalize(target.Genre))){
-      alert('Cette destination ne correspond pas à la catégorie du document.');return;
+    let destination;
+    try{destination=lirePlacementFields(form);}catch(error){alert(error.message);return;}
+    if(normalize(destination['Catégorie'])!==normalize(source['Catégorie'])){
+      alert('La catégorie de destination doit rester identique à celle du document source.');return;
     }
+    if(group.locations.some(loc=>loc.key===locationKey(destination))){alert('Ce document possède déjà cet emplacement.');return;}
+    const category=normalize(source['Catégorie']);
     const payload={
-      Titre:source.Titre,Niveau:target.Niveau,Classe:target.Classe||null,
-      Filiere:target.Filiere||null,'Matière':target['Matière']||null,
+      Titre:source.Titre,Niveau:destination.Niveau,Classe:destination.Classe||null,
+      Filiere:destination.Filiere||null,'Matière':destination['Matière']||null,
       'Catégorie':source['Catégorie'],Auteur:source.Auteur||'Hesed',
       Fichier_url:source.Fichier_url,Publie:true,Source:source.Source||null,
       Droits_confirmes:source.Droits_confirmes===true,
       Telechargement_autorise:source.Telechargement_autorise!==false,
       Mis_en_avant:source.Mis_en_avant===true
     };
-    if(['livres','documents'].includes(category))payload.Genre=category==='livres'?(target.Genre||null):(source.Genre||null);
+    if(['livres','documents'].includes(category))payload.Genre=destination.Genre||source.Genre||null;
     if(!payload.Fichier_url){alert('Le PDF source est introuvable.');return;}
     const button=document.querySelector('#dxAddLocationPanel [data-dx-location-action="add"]');
     if(button){button.disabled=true;button.textContent='Ajout en cours…';}
