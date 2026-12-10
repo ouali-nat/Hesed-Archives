@@ -13,7 +13,7 @@ const state={mode:'mine',rows:[],deposits:[],locations:[],busy:false,loading:fal
 function fileKey(d){const raw=String(d?.Fichier_url||'').trim();if(!raw)return 'document:'+String(d?.id||'');try{const u=new URL(raw);return u.origin.toLowerCase()+u.pathname;}catch(_){return raw.split(/[?#]/)[0];}}
 function locationKey(d){const cat=norm(d?.['Catégorie']);return [d?.['Catégorie'],d?.Niveau,d?.Classe,d?.['Matière'],d?.Filiere,cat==='livres'?d?.Genre:''].map(norm).join('|');}
 function locationLabel(d){if(norm(d?.['Catégorie'])==='livres')return 'Livres · '+(d?.Genre||'Genre non précisé');return [d?.['Catégorie'],d?.Niveau,d?.Filiere?'Série '+d.Filiere:'',d?.Classe,d?.['Matière']].filter(Boolean).join(' · ')||'Emplacement non renseigné';}
-function isEZ(d){return norm(d?.Source).startsWith(norm('Hesed — Dépôt administrateur'));}
+function isEZ(d){return norm(d?.Source).startsWith(norm(SOURCE));}
 
 function injectStyles(){
  if($('#hesedEzAdminStyles'))return;
@@ -148,7 +148,7 @@ async function submitDeposit(event){
    const payload={Titre:title,Niveau:target.Niveau,Classe:null,Filiere:target.Filiere||null,'Matière':target['Matière']||null,'Catégorie':target['Catégorie'],Auteur:'Hesed',Fichier_url:url,Publie:true,Source:SOURCE+(source?' · Source originale : '+source:''),Droits_confirmes:true,Telechargement_autorise:true,Mis_en_avant:false};
    if(['Livres','Documents'].includes(target['Catégorie']))payload.Genre=target.Genre;
    try{created.push(await createLocation(payload));}
-   catch(e){message(page,(created.length?created.length+' emplacement(s) publié(s) sur '+state.locations.length+'. ':'Aucune destination enregistrée. ')+'Arrêt : '+e.message,'error');break;}
+   catch(e){message(page,(created.length?created.length+' emplacement(s) publié(s) sur '+state.locations.length+'. ':'Le fichier a été envoyé dans R2 ; vérifie la destination et son association administrateur. ')+'Arrêt : '+e.message,'error');break;}
   }
   if(created.length===state.locations.length){message(page,'Publication terminée : '+created.length+' emplacement(s) publié(s) immédiatement dans EZ.','success');form.reset();state.locations=[];renderCascade(page,[]);fillGenres(page);renderTargets(page);}
   await loadDocuments();progress.hidden=true;
@@ -193,7 +193,7 @@ async function updateCounter(){
  if(!isAdmin())return;try{const r=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants?select=document_id&user_id=eq.'+encodeURIComponent(session.id),{headers:headersAdmin(),cache:'no-store'});if(!r.ok)return;const rows=await r.json();const el=$('#hezAdminTabCount');if(el)el.textContent=String(new Set((rows||[]).map(x=>String(x.document_id))).size);}catch(_){}
 }
 function init(){
- if(!isAdmin())return;injectStyles();const grid=$('#adminCategoryGrid'),model=grid?.querySelector('.admin-tab[data-tab="depots-externes"]');if(!grid||!model)return;
+ injectStyles();const grid=$('#adminCategoryGrid'),model=grid?.querySelector('.admin-tab[data-tab="depots-externes"]');if(!grid||!model)return;
  let card=grid.querySelector('.admin-tab[data-tab="'+TAB+'"]');
  if(!card){card=document.createElement('button');card.type='button';card.className='admin-tab admin-category-card';card.dataset.tab=TAB;card.dataset.accent='vert';card.setAttribute('role','tab');card.innerHTML='<span aria-hidden="true" class="admin-category-icon">EZ</span><span class="admin-category-title">Dépôts EZ</span><span class="admin-category-desc">Déposer et publier les ressources Hesed</span><span class="tab-count" id="hezAdminTabCount">0</span>';model.insertAdjacentElement('afterend',card);}
  card.addEventListener('click',openPage);buildPage();updateCounter();window.addEventListener('focus',()=>{if($('#hesedEzAdminPage')?.classList.contains('is-open'))loadDocuments();});
