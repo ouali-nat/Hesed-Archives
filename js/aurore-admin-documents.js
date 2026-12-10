@@ -448,7 +448,7 @@
         actionHost.innerHTML = '<div class="dx-actions-backdrop" data-published-close><section class="dx-actions-modal" role="dialog" aria-modal="true" aria-labelledby="publishedActionsTitle"><header class="dx-actions-head"><div><h3 id="publishedActionsTitle">Actions du document</h3><p id="publishedActionsSubtitle"></p></div><button type="button" class="dx-actions-close" data-published-close aria-label="Fermer">×</button></header><div class="dx-actions-list" id="publishedActionsList"></div></section></div>';
         document.body.appendChild(actionHost);
         actionHost.addEventListener('click', async event => {
-          if (event.target.matches('[data-published-close]')) { actionHost.hidden = true; return; }
+          if (event.target.matches('[data-published-close]')) { actionHost.hidden = true; actionHost._menuButton?.setAttribute('aria-expanded','false'); return; }
           const button = event.target.closest('[data-published-action]');
           if (!button) return;
           const doc = actionHost._document;
@@ -456,6 +456,7 @@
           if (!doc || !card) return;
           const action = button.dataset.publishedAction;
           actionHost.hidden = true;
+          actionHost._menuButton?.setAttribute('aria-expanded','false');
           if (action === 'open') {
             const cible = {...doc,id:doc.id,Titre:doc.Titre||'Document',Fichier_url:doc.Fichier_url,Telechargement_autorise:doc.Telechargement_autorise!==false};
             if (!cible.Fichier_url) { alert('Le fichier PDF de ce document est introuvable.'); return; }
@@ -521,6 +522,8 @@
           event.stopPropagation();
           actionHost._document = doc;
           actionHost._card = card;
+          actionHost._menuButton = event.currentTarget;
+          actionHost._menuButton.setAttribute('aria-expanded','true');
           actionHost.querySelector('#publishedActionsTitle').textContent = doc.Titre || 'Actions du document';
           actionHost.querySelector('#publishedActionsSubtitle').textContent = 'Document publié · ' + (doc.Niveau || 'Niveau non précisé') + (doc.Classe ? ' · ' + doc.Classe : '');
           actionHost.querySelector('#publishedActionsList').innerHTML = `
