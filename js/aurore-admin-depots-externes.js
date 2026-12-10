@@ -247,6 +247,17 @@
       [data-theme="dark"] .dx-modal,[data-theme="dark"] #externalDepositManager .dx-manager-stats>div{background:#171622;color:#f4f2fb;border-color:#3b384b}
       [data-theme="dark"] #adminList .dx-group-card .dx-menu{background:#171622;color:#f4f2fb;border-color:#3b384b}
       @media(max-width:560px){#externalDepositManager .dx-manager-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#externalDepositManager .dx-manager-head{align-items:flex-start}#externalDepositManager .dx-manager-state{display:none}.dx-modal{padding:12px;border-radius:16px}}
+      .dx-add-location{margin-top:14px;padding:13px;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:14px;background:var(--papier,rgba(120,110,150,.035))}
+      .dx-add-location-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .dx-add-location-head strong{font-size:.8rem}
+      .dx-add-location-head .admin-btn{font-size:.72rem}
+      .dx-add-location-panel{padding-top:10px}
+      .dx-add-location-panel[hidden]{display:none!important}
+      .dx-add-location-panel p{margin:0 0 9px;color:var(--gris,#707080);font-size:.7rem;line-height:1.45}
+      .dx-add-location-panel .dx-add-location-controls{display:flex;gap:8px;align-items:center}
+      .dx-add-location-panel select{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--bordure);border-radius:10px;background:var(--card-bg,#fff);color:inherit;font:inherit;font-size:.75rem}
+      .dx-add-location-panel small{display:block;margin-top:8px;color:var(--gris,#707080);font-size:.67rem}
+      @media(max-width:560px){.dx-add-location-panel .dx-add-location-controls{align-items:stretch;flex-direction:column}.dx-add-location-panel .dx-add-location-controls .admin-btn{width:100%}}
     `;
     document.head.appendChild(style);
   }
@@ -433,9 +444,14 @@
         return;
       }
       if (kind === 'publish') publierEmplacement(token, location);
-      if (kind === 'add') ajouterEmplacement(token, action.dataset.targetLocationKey);
-      if (kind === 'stage-create') ajouterCibleEnAttente(token, host.querySelector('.dx-create-location'));
-      if (kind === 'create') creerNouvelEmplacement(token, host.querySelector('.dx-create-location'));
+      if (kind === 'toggle-add') {
+        const panel=host.querySelector('#dxAddLocationPanel');
+        if(panel) panel.hidden=!panel.hidden;
+      }
+      if (kind === 'add') {
+        const select=host.querySelector('#dxAddLocationSelect');
+        ajouterEmplacement(token, select?.value || '');
+      }
       if (kind === 'edit') {
         const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(action.dataset.locationKey||'')+'"]');
         if (form) form.hidden = !form.hidden;
@@ -623,7 +639,8 @@
     }).join('');
     if(!locations.length)target.innerHTML='<div class="dx-empty-section">'+(manage?'Aucun emplacement publié à gérer.':'Aucun dépôt en attente de validation.')+'</div>';
     if(manage) {
-      const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{}, existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
+      const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{};
+      const existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
       [...state.groups.values()].forEach(other=>other.locations.forEach(loc=>{
         const sample=loc.latest||loc.rows[0];
         const sourceCategory=normalize(source['Catégorie']);
@@ -632,26 +649,17 @@
         if(existingKeys.has(loc.key)||seen.has(loc.key))return;
         seen.add(loc.key);available.push({key:loc.key,label:loc.label});
       }));
-      target.insertAdjacentHTML('beforeend',
-        '<section class="dx-add-location"><strong>Ajouter un emplacement existant</strong>'+
-        '<p>Le PDF reste le même fichier R2. Seule une entrée catalogue est créée.</p>'+
-        '<div class="dx-add-location-controls"><select id="dxAddLocationSelect" aria-label="Choisir un emplacement"><option value="">Choisir…</option>'+
+      const addPanel='<section class="dx-add-location">'+
+        '<div class="dx-add-location-head"><strong>Emplacements du catalogue</strong>'+
+        '<button type="button" class="admin-btn primary" data-dx-location-action="toggle-add">＋ Ajouter un emplacement</button></div>'+
+        '<div id="dxAddLocationPanel" class="dx-add-location-panel" hidden>'+
+        '<p>Choisis une destination déjà présente dans le catalogue. Le PDF R2 reste inchangé.</p>'+
+        '<div class="dx-add-location-controls"><select id="dxAddLocationSelect" aria-label="Choisir un emplacement"><option value="">Choisir une destination…</option>'+
         available.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')+
-        '</select><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter</button></div>'+
-        (available.length?'':'<small>Aucun emplacement compatible déjà utilisé dans le catalogue.</small>')+
-        '</section><section class="dx-create-location"><strong>Créer des emplacements</strong>'+
-        '<p>Les destinations reprennent le catalogue du dépôt public : Devoirs, Documents et Livres, avec les mêmes niveaux, parcours, séries, classes et matières. Tu peux en préparer plusieurs avant validation.</p>'+
-        placementFormMarkup(source)+
-        '<div class="dx-create-stage-actions"><button type="button" class="admin-btn ghost" data-dx-location-action="stage-create" data-group-token="'+esc(token)+'">＋ Ajouter cet emplacement à la liste</button></div>'+
-        '<div class="dx-staged-targets" aria-live="polite"></div>'+
-        '<div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="'+esc(token)+'" disabled>Créer les emplacements</button></div></section>');
-      target.querySelectorAll('[data-dx-placement-form]').forEach(form=>{
-        const edit=form.closest('[data-dx-edit-form]');let doc=source;
-        if(edit){const loc=group.locations.find(x=>x.key===edit.dataset.locationKey);doc=loc?.latest||source;}
-        initialiserPlacementForm(form,doc);
-      });
-      const createSection=target.querySelector('.dx-create-location');
-      if(createSection){createSection._dxTargets=new Map();rendreCiblesEnAttente(createSection);}
+        '</select><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter au document</button></div>'+
+        (available.length?'':'<small>Aucune autre destination compatible n’existe actuellement dans le catalogue.</small>')+
+        '</div></section>';
+      target.insertAdjacentHTML('beforeend',addPanel);
     }
     host.hidden=false;
   }
@@ -695,54 +703,55 @@
     return {group,location:original};
   }
   async function ajouterEmplacement(groupToken, targetLocationKey) {
-    const group = state.groups.get(groupToken);
-    if (!group || !targetLocationKey) { alert('Choisis un emplacement à ajouter.'); return; }
-    const source = group.docs.find(d=>docId(d)===String(group.manageSourceId)) || group.primary || {};
-    const target = [...state.groups.values()].flatMap(g=>g.locations).find(loc=>loc.key===targetLocationKey)?.latest;
-    if (!target) { alert('Cet emplacement n’est plus disponible. Actualise le catalogue.'); return; }
-    if (group.locations.some(loc=>loc.key===locationKey(target))) { alert('Ce document possède déjà cet emplacement.'); return; }
-    const sourceCategory=normalize(source['Catégorie']);
-    if (sourceCategory !== normalize(target['Catégorie']) || (sourceCategory==='livres' && normalize(source.Genre)!==normalize(target.Genre))) {
-      alert('Cet emplacement ne correspond pas à la catégorie du document.');
-      return;
+    const group=state.groups.get(groupToken);
+    if(!group||!targetLocationKey){alert('Choisis une destination du catalogue.');return;}
+    const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{};
+    const target=[...state.groups.values()].flatMap(g=>g.locations).find(loc=>loc.key===targetLocationKey)?.latest;
+    if(!target){alert('Cette destination n’est plus disponible. Actualise le catalogue.');return;}
+    if(group.locations.some(loc=>loc.key===locationKey(target))){alert('Ce document possède déjà cet emplacement.');return;}
+    const category=normalize(source['Catégorie']);
+    if(category!==normalize(target['Catégorie'])||(category==='livres'&&normalize(source.Genre)!==normalize(target.Genre))){
+      alert('Cette destination ne correspond pas à la catégorie du document.');return;
     }
-    const payload = {
-      Titre:source.Titre, Niveau:target.Niveau, Classe:target.Classe || null,
-      Filiere:target.Filiere || null, 'Matière':target['Matière'] || null,
-      'Catégorie':source['Catégorie'],
-      Auteur:source.Auteur || 'Hesed', Fichier_url:source.Fichier_url,
-      Publie:source.Publie === true, Source:source.Source || null,
-      Droits_confirmes:source.Droits_confirmes === true,
-      Telechargement_autorise:source.Telechargement_autorise !== false,
-      Mis_en_avant:source.Mis_en_avant === true
+    const payload={
+      Titre:source.Titre,Niveau:target.Niveau,Classe:target.Classe||null,
+      Filiere:target.Filiere||null,'Matière':target['Matière']||null,
+      'Catégorie':source['Catégorie'],Auteur:source.Auteur||'Hesed',
+      Fichier_url:source.Fichier_url,Publie:true,Source:source.Source||null,
+      Droits_confirmes:source.Droits_confirmes===true,
+      Telechargement_autorise:source.Telechargement_autorise!==false,
+      Mis_en_avant:source.Mis_en_avant===true
     };
-    if (['livres','documents'].includes(sourceCategory)) payload.Genre=source.Genre||null;
-    if (!payload.Fichier_url) { alert('Le PDF source est introuvable.'); return; }
-    try {
-      const res = await fetch(SUPABASE_URL+'/rest/v1/Document', {
-        method:'POST', headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},
-        body:JSON.stringify(payload), cache:'no-store'
+    if(['livres','documents'].includes(category))payload.Genre=category==='livres'?(target.Genre||null):(source.Genre||null);
+    if(!payload.Fichier_url){alert('Le PDF source est introuvable.');return;}
+    const button=document.querySelector('#dxAddLocationPanel [data-dx-location-action="add"]');
+    if(button){button.disabled=true;button.textContent='Ajout en cours…';}
+    try{
+      const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/admin_ajouter_emplacement_document',{
+        method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json'},
+        body:JSON.stringify({p_payload:payload}),cache:'no-store'
       });
-      const raw = await res.text();
-      if (!res.ok) throw new Error(raw || ('HTTP '+res.status));
-      const inserted = raw ? JSON.parse(raw) : [];
-      const created = Array.isArray(inserted) ? inserted[0] : null;
-      if (!created?.id) throw new Error('Le serveur n’a pas confirmé la création du nouvel emplacement.');
-      const deposant = group.deposants.find(d=>d?.user_id);
-      if (deposant?.user_id) {
-        try {
-          const assoc = await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants', {
-            method:'POST', headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},
-            body:JSON.stringify({document_id:created.id,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),
+      const raw=await res.text();
+      if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+      const createdId=Number(raw.trim().replace(/^"|"$/g,''));
+      if(!Number.isFinite(createdId)||createdId<=0)throw new Error('La base n’a pas confirmé la création de la destination.');
+      const deposant=group.deposants.find(d=>d?.user_id);
+      if(deposant?.user_id){
+        try{
+          const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{
+            method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},
+            body:JSON.stringify({document_id:createdId,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),
             cache:'no-store'
           });
-          if (!assoc.ok) console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
-        } catch (error) { console.warn('[Dépôts externes] Association du déposant non copiée:',error); }
+          if(!assoc.ok)console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>''));
+        }catch(error){console.warn('[Dépôts externes] Association du déposant non copiée:',error);}
       }
       await rafraichirVuesApresPublication();
-    } catch (error) {
+      alert('Emplacement ajouté. Le même fichier PDF R2 est conservé.');
+    }catch(error){
       console.error('[Dépôts externes] Ajout emplacement:',error);
       alert('Impossible d’ajouter cet emplacement. '+String(error?.message||error));
+      if(button?.isConnected){button.disabled=false;button.textContent='Ajouter au document';}
     }
   }
 
