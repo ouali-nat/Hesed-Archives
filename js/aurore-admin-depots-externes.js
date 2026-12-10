@@ -170,17 +170,37 @@
       #adminList .dx-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16));padding:0 2px 9px;margin-bottom:12px}
       #adminList .dx-section-head h4{margin:0;font-size:.9rem}
       #adminList .dx-section-head span{font-size:.68rem;color:var(--gris,#707080)}
-      #adminList .dx-group-card{position:relative;overflow:visible;padding:12px;gap:13px;align-items:flex-start}
-      #adminList .dx-group-card>.admin-card-body{padding:2px 40px 2px 0;min-width:0;flex:1}
-      #adminList .dx-document-book-card>.admin-card-icon{width:104px!important;height:142px!important;min-width:104px!important;flex:0 0 104px!important;align-self:flex-start!important;overflow:hidden!important;border-radius:10px!important;background:#fff!important;box-shadow:0 5px 16px rgba(20,20,35,.14)!important}
-      #adminList .dx-document-book-card>.admin-card-icon.a-couverture{padding:0!important}
-      #adminList .dx-document-book-card>.admin-card-icon .doc-cover-img{display:block;width:100%;height:100%;object-fit:cover}
-      #adminList .dx-group-card .dx-menu-toggle{position:absolute;z-index:5;right:9px;left:auto;top:9px;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:10px;background:var(--card-bg,#fff);color:var(--encre,#24212f);cursor:pointer}
+      #adminList .dx-group-card{position:relative;overflow:hidden!important;padding:0!important;min-width:0}
+      #adminList .dx-group-card>.info{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;min-width:0}
+      #adminList .dx-group-card>.info>.icon-wrap{width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;border:1px solid var(--bordure)!important;border-radius:16px!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(145deg,#F1EDF7,#E6E0EF)!important}
+      #adminList .dx-group-card>.info>.icon-wrap img.doc-cover-img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+      #adminList .dx-group-card .doc-main-info{min-width:0!important;margin:0!important;padding:12px 13px 13px!important;border:1px solid var(--bordure)!important;border-radius:15px!important;background:linear-gradient(180deg,var(--papier),color-mix(in srgb,var(--papier) 92%,var(--violet) 8%))!important;box-shadow:0 2px 9px rgba(35,25,55,.09)!important}
+      #adminList .dx-group-card .dx-menu-toggle{position:absolute;z-index:8;right:9px;top:9px;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(17,14,28,.62);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);backdrop-filter:blur(4px)}
       #adminList .dx-group-card .dx-menu-toggle svg{width:18px;height:18px}
-      #adminList .dx-group-card .dx-menu{position:absolute;z-index:25;right:9px;left:auto;top:48px;min-width:205px;padding:6px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:13px;background:var(--card-bg,#fff);box-shadow:0 14px 35px rgba(20,20,35,.16);display:none}
-      #adminList .dx-group-card .dx-menu.is-open{display:grid;gap:3px}
-      #adminList .dx-group-card .dx-menu button{border:0;background:transparent;color:inherit;text-align:left;border-radius:8px;padding:10px;font-size:.74rem;cursor:pointer}
-      #adminList .dx-group-card .dx-menu button:hover{background:var(--fond,rgba(100,100,120,.08))}
+      #adminList .dx-group-card .dx-menu-toggle:hover{background:rgba(17,14,28,.82)}
+      #adminList .dx-group-card .dx-document-owner{margin-top:5px;font-size:.68rem;line-height:1.4;color:var(--gris,#707080)}
+      #adminList .dx-group-card .dx-state-line{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0}
+      #adminList .dx-group-card .dx-state-pill{border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:999px;padding:4px 8px;font-size:.62rem;color:var(--gris,#707080);background:var(--fond,rgba(100,100,120,.04))}
+      #adminList .dx-group-card .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.59rem;font-weight:850;letter-spacing:.04em;margin:0 0 7px}
+      #adminList .dx-group-card .dx-origin.aurore{color:#6d28d9;background:rgba(109,40,217,.07)}
+      #adminList .dx-group-card .dx-origin.community{color:#0e7490;background:rgba(14,116,144,.07)}
+      .dx-actions-backdrop{position:fixed;inset:0;z-index:10090;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(9,12,22,.62);backdrop-filter:blur(5px)}
+      .dx-actions-modal{width:min(440px,100%);max-height:min(82vh,680px);overflow:auto;padding:18px;box-sizing:border-box;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:20px;background:var(--card-bg,#fff);color:var(--encre,#24212f);box-shadow:0 26px 80px rgba(0,0,0,.3)}
+      .dx-actions-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16))}
+      .dx-actions-head h3{margin:0;font-size:1rem;line-height:1.35}
+      .dx-actions-head p{margin:5px 0 0;color:var(--gris,#707080);font-size:.7rem;line-height:1.4}
+      .dx-actions-close{flex:0 0 36px;width:36px;height:36px;border:1px solid var(--bordure);border-radius:11px;background:transparent;color:inherit;font-size:1.2rem;cursor:pointer}
+      .dx-actions-list{display:grid;gap:7px;margin-top:14px}
+      .dx-actions-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--bordure);border-radius:13px;background:var(--papier,#fff);color:var(--encre);text-align:left;font:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+      .dx-actions-list button:hover{border-color:var(--violet,#8B5CF6);background:color-mix(in srgb,var(--violet,#8B5CF6) 8%,var(--papier))}
+      .dx-actions-list .dx-action-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--violet,#8B5CF6) 12%,transparent);color:var(--violet,#8B5CF6);font-size:1rem}
+      .dx-actions-list strong{display:block;font-size:.78rem;font-weight:800}
+      .dx-actions-list small{display:block;margin-top:3px;color:var(--gris,#707080);font-size:.65rem;line-height:1.35}
+      [data-theme="dark"] .dx-actions-modal{background:#171622;color:#f4f2fb;border-color:#3b384b}
+      [data-theme="dark"] .dx-actions-list button{background:#201e2c;border-color:#3b384b;color:#f4f2fb}
+      [data-theme="dark"] .dx-actions-list button:hover{background:#292538}
+      [data-theme="light"] #adminList .dx-group-card .doc-main-info{background:linear-gradient(180deg,#fff,#FAF7FE)!important}
+      @media(max-width:560px){#adminList .dx-group-card>.info{gap:8px!important}#adminList .dx-group-card .doc-main-info{padding:10px!important}.dx-actions-backdrop{align-items:flex-end;padding:10px}.dx-actions-modal{width:100%;max-height:78vh;padding:14px;border-radius:18px 18px 14px 14px}}
       #adminList .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.62rem;font-weight:800;letter-spacing:.04em;margin:0 0 7px}
       #adminList .dx-origin.aurore{color:#6d28d9;background:rgba(109,40,217,.07)}
       #adminList .dx-origin.community{color:#0e7490;background:rgba(14,116,144,.07)}
@@ -250,7 +270,7 @@
     const taille = typeof tailleBadgeMarkup === 'function' ? tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true) : '';
     const statut = group.pendingCount + ' dépôt(s) à valider';
     const card = document.createElement('article');
-    card.className = 'admin-card pending-card dx-group-card dx-document-book-card';
+    card.className = 'doc-row dx-group-card dx-document-book-card';
     card.dataset.externalGroup = group.token;
     card.dataset.adminId = docId(doc);
     card.dataset.adminTitle = String(doc.Titre || '');
@@ -264,42 +284,22 @@
     card._auroreDocument = doc;
     const icon = typeof iconePourCategorie === 'function' ? iconePourCategorie(doc) : '';
     card.innerHTML = `
-      <button type="button" class="dx-menu-toggle" data-dx-menu-toggle aria-label="Ouvrir les options du document" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
-      <div class="admin-card-icon dx-document-cover">${icon}</div>
-      <div class="admin-card-body">
-        <span class="dx-origin ${group.aurore ? 'aurore' : 'community'}">${group.adminDeposit ? 'DÉPÔT ADMINISTRATEUR' : group.aurore ? 'DOCUMENT HESED' : 'DOCUMENT DE LA COMMUNAUTÉ'}</span>
-        <div class="titre">${esc(doc.Titre || 'Document sans titre')}</div>
-        <div class="meta">${esc(doc.Niveau || 'Niveau non précisé')}${doc.Classe ? ' · ' + esc(doc.Classe) : ''} · ${esc(doc['Catégorie'] || 'Non classé')} · ${esc(doc['Matière'] || 'Matière non précisée')}${doc.Genre ? ' · Type : ' + esc(doc.Genre) : ''}<br>
-          ${group.aurore ? 'Production Hesed' : 'Déposé par ' + esc(doc.Auteur || deposant?.nom || 'Anonyme')}<br>
-          <span style="color:var(--gris);">${esc(infoDeposant)}</span>
+      <div class="info">
+        <div class="icon-wrap">${icon}</div>
+        <div class="doc-main-info">
+          <span class="dx-origin ${group.aurore ? 'aurore' : 'community'}">${group.adminDeposit ? 'DÉPÔT ADMINISTRATEUR' : group.aurore ? 'DOCUMENT HESED' : 'DOCUMENT DE LA COMMUNAUTÉ'}</span>
+          <div class="titre" title="${esc(doc.Titre || 'Document sans titre')}">${esc(doc.Titre || 'Document sans titre')}</div>
+          <div class="meta">${esc(doc.Niveau || 'Niveau non précisé')}${doc.Classe ? ' · ' + esc(doc.Classe) : ''} · ${esc(doc['Catégorie'] || 'Non classé')} · ${esc(doc['Matière'] || 'Matière non précisée')}${doc.Genre ? ' · Type : ' + esc(doc.Genre) : ''}</div>
+          <div class="dx-document-owner">${group.aurore ? 'Production Hesed' : 'Déposé par ' + esc(doc.Auteur || deposant?.nom || 'Anonyme')} · ${esc(infoDeposant)}</div>
+          <div class="dx-state-line"><span class="dx-state-pill">${group.locations.filter(loc=>loc.pending.length>0).length} emplacement(s) à valider</span><span class="dx-state-pill">${group.docs.length} entrée(s) catalogue</span><span class="dx-state-pill">${esc(statut)}</span>${group.duplicateRows ? '<span class="dx-state-pill">'+group.duplicateRows+' répétition(s) de ligne</span>' : ''}</div>
+          ${taille}
         </div>
-        <div class="dx-state-line"><span class="dx-state-pill">${group.locations.filter(loc=>loc.pending.length>0).length} emplacement(s) à valider</span><span class="dx-state-pill">${group.docs.length} entrée(s) catalogue</span><span class="dx-state-pill">${esc(statut)}</span>${group.duplicateRows ? '<span class="dx-state-pill">'+group.duplicateRows+' répétition(s) de ligne</span>' : ''}</div>
-        ${taille}
-        <div class="dx-main-actions"><button type="button" class="admin-btn ghost" data-dx-open-pdf>Ouvrir le PDF dans Hesed</button><button type="button" class="admin-btn primary" data-dx-locations>Examiner le dépôt</button></div>
       </div>
-      <div class="dx-menu" role="menu" aria-label="Fonctionnalités du document">
-        <button type="button" data-dx-menu-action="read">Lire dans Hesed</button>
-        <button type="button" data-dx-menu-action="locations">Voir les emplacements</button>
-        <button type="button" data-dx-menu-action="copy">Copier le lien du PDF</button>
-        <button type="button" data-dx-menu-action="refresh">Actualiser les documents</button>
-      </div>`;
-
-    card.querySelector('[data-dx-open-pdf]')?.addEventListener('click', () => { fermerMenu(card); ouvrirPdf(doc); });
-    card.querySelector('[data-dx-menu-action="read"]')?.addEventListener('click', () => { fermerMenu(card); ouvrirPdf(doc); });
-    card.querySelector('[data-dx-locations]')?.addEventListener('click', () => { fermerMenu(card); ouvrirEmplacements(group.token); });
+      <button type="button" class="dx-menu-toggle" data-dx-menu-toggle aria-label="Ouvrir les actions du document" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>`;
     card.querySelector('[data-dx-menu-toggle]')?.addEventListener('click', e => {
-      const menu = card.querySelector('.dx-menu');
-      const open = !menu.classList.contains('is-open');
-      document.querySelectorAll('#adminList .dx-menu.is-open').forEach(x => x.classList.remove('is-open'));
-      menu.classList.toggle('is-open', open);
-      e.currentTarget.setAttribute('aria-expanded', String(open));
+      ouvrirActionsDocument(group.token);
+      e.currentTarget.setAttribute('aria-expanded','true');
     });
-    card.querySelector('[data-dx-menu-action="locations"]')?.addEventListener('click', () => { fermerMenu(card); ouvrirEmplacements(group.token); });
-    card.querySelector('[data-dx-menu-action="copy"]')?.addEventListener('click', async () => { fermerMenu(card); await copierLien(doc.Fichier_url); });
-    card.querySelector('[data-dx-menu-action="refresh"]')?.addEventListener('click', () => { fermerMenu(card); charger(); });
-    if (doc?.Fichier_url && typeof window.auroreAppliquerCouverturePremierePage === 'function') {
-      window.auroreAppliquerCouverturePremierePage(card, doc);
-    }
     return card;
   }
 
@@ -333,12 +333,65 @@
         const empty = document.createElement('div'); empty.className='dx-empty-section';
         empty.textContent = state.query || state.status !== 'all' ? 'Aucun document ne correspond à ces critères.' : 'Aucun document dans ce groupe.';
         wrap.appendChild(empty);
-      } else cards.forEach(card => wrap.appendChild(card));
+      } else cards.forEach(card => {
+        wrap.appendChild(card);
+        const doc = card._auroreDocument;
+        if (doc?.Fichier_url && typeof window.auroreAppliquerCouverturePremierePage === 'function') {
+          queueMicrotask(() => { if (card.isConnected) window.auroreAppliquerCouverturePremierePage(card, doc); });
+        }
+      });
       list.appendChild(wrap);
     };
     section('Dépôts des utilisateurs à valider', visible, 'community');
     const badge = root.querySelector('#dxRefreshState');
     if (badge) badge.textContent = 'Synchronisé · ' + new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  }
+
+  function obtenirModalActions() {
+    let host = document.getElementById('dxDocumentActionsModal');
+    if (host) return host;
+    host = document.createElement('div');
+    host.id = 'dxDocumentActionsModal';
+    host.hidden = true;
+    host.innerHTML = '<div class="dx-actions-backdrop" data-dx-actions-close><section class="dx-actions-modal" role="dialog" aria-modal="true" aria-labelledby="dxActionsTitle"><header class="dx-actions-head"><div><h3 id="dxActionsTitle">Actions du document</h3><p id="dxActionsSubtitle"></p></div><button type="button" class="dx-actions-close" data-dx-actions-close aria-label="Fermer">×</button></header><div class="dx-actions-list" id="dxActionsList"></div></section></div>';
+    document.body.appendChild(host);
+    host.addEventListener('click', e => {
+      if (e.target.matches('[data-dx-actions-close]')) { fermerActionsModal(); return; }
+      const action = e.target.closest('[data-dx-action]');
+      if (!action || !host.contains(action)) return;
+      const group = state.groups.get(host.dataset.groupToken);
+      if (!group) { fermerActionsModal(); return; }
+      const kind = action.dataset.dxAction;
+      fermerActionsModal();
+      if (kind === 'open') ouvrirPdf(group.primary);
+      if (kind === 'locations') ouvrirEmplacements(group.token);
+      if (kind === 'copy') copierLien(group.primary?.Fichier_url);
+      if (kind === 'refresh') charger();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !host.hidden) fermerActionsModal(); });
+    return host;
+  }
+
+  function ouvrirActionsDocument(token) {
+    const group = state.groups.get(token);
+    if (!group) return;
+    const host = obtenirModalActions();
+    host.dataset.groupToken = token;
+    host.querySelector('#dxActionsTitle').textContent = group.primary?.Titre || 'Actions du document';
+    host.querySelector('#dxActionsSubtitle').textContent = (group.adminDeposit ? 'Dépôt administrateur' : group.aurore ? 'Document Hesed' : 'Document de la communauté') + ' · ' + group.locations.length + ' emplacement(s)';
+    host.querySelector('#dxActionsList').innerHTML = `
+      <button type="button" data-dx-action="open"><span class="dx-action-icon" aria-hidden="true">↗</span><span><strong>Lire le document</strong><small>Ouvrir le PDF dans le lecteur Hesed.</small></span></button>
+      <button type="button" data-dx-action="locations"><span class="dx-action-icon" aria-hidden="true">▤</span><span><strong>Examiner les dépôts et emplacements</strong><small>Consulter, valider ou retirer une destination.</small></span></button>
+      <button type="button" data-dx-action="copy"><span class="dx-action-icon" aria-hidden="true">⧉</span><span><strong>Copier le lien du PDF</strong><small>Copier l'adresse du fichier stocké.</small></span></button>
+      <button type="button" data-dx-action="refresh"><span class="dx-action-icon" aria-hidden="true">↻</span><span><strong>Actualiser</strong><small>Recharger les informations du catalogue.</small></span></button>`;
+    host.hidden = false;
+    host.querySelector('.dx-actions-close')?.focus();
+  }
+
+  function fermerActionsModal() {
+    const host = document.getElementById('dxDocumentActionsModal');
+    if (host) host.hidden = true;
+    document.querySelectorAll('#adminList .dx-menu-toggle[aria-expanded="true"]').forEach(button => button.setAttribute('aria-expanded','false'));
   }
 
   function obtenirModal() {
