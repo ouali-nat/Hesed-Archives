@@ -788,7 +788,11 @@
           }catch(error){console.warn('[Dépôts externes] Association du déposant non copiée:',error);}
         }
       }
-      if(!createdCount){alert('Tous les emplacements sélectionnés existent déjà pour ce document.');return;}
+      if(!createdCount){
+        if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');rendreCiblesEnAttente(container);}
+        alert('Tous les emplacements sélectionnés existent déjà pour ce document.');
+        return;
+      }
       await rafraichirVuesApresPublication();
       alert(createdCount+' emplacement'+(createdCount>1?'s':'')+' créé'+(createdCount>1?'s':'')+'. Le même PDF R2 a été conservé ; seules les entrées du catalogue ont été ajoutées.');
     }catch(error){
