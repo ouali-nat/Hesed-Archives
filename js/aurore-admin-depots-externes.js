@@ -427,7 +427,14 @@
       }
       if (kind === 'publish') publierEmplacement(token, location);
       if (kind === 'add') ajouterEmplacement(token, action.dataset.targetLocationKey);
+      if (kind === 'stage-create') ajouterCibleEnAttente(token, host.querySelector('.dx-create-location'));
       if (kind === 'create') creerNouvelEmplacement(token, host.querySelector('.dx-create-location'));
+      const removeStaged=action.closest('[data-dx-staged-remove]');
+      if(removeStaged){
+        const container=removeStaged.closest('.dx-create-location');
+        try{container?._dxTargets?.delete(decodeURIComponent(removeStaged.dataset.dxStagedRemove||''));}catch(_){}
+        rendreCiblesEnAttente(container);
+      }
       if (kind === 'edit') {
         const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(action.dataset.locationKey||'')+'"]');
         if (form) form.hidden = !form.hidden;
@@ -551,6 +558,34 @@
     return fields;
   }
 
+  function rendreCiblesEnAttente(container) {
+    const targets=container?._dxTargets||new Map();
+    const list=container?.querySelector('.dx-staged-targets');
+    const submit=container?.querySelector('[data-dx-location-action="create"]');
+    if(!list||!submit)return;
+    const entries=[...targets.entries()];
+    list.innerHTML=entries.length?entries.map(([key,fields],index)=>
+      '<article class="dx-staged-target"><div><strong>'+esc(index+1+'. '+locationLabel(fields))+'</strong><small>'+esc(fields['Catégorie']+(fields.Genre?' · '+fields.Genre:''))+'</small></div>'+
+      '<button type="button" data-dx-staged-remove="'+esc(encodeURIComponent(key))+'" aria-label="Retirer cet emplacement">×</button></article>'
+    ).join(''):'<p class="dx-staged-empty">Aucun emplacement ajouté. Construis une destination puis ajoute-la à cette liste.</p>';
+    submit.disabled=!entries.length;
+    submit.textContent=entries.length?'Créer '+entries.length+' emplacement'+(entries.length>1?'s':''):'Créer les emplacements';
+  }
+
+  function ajouterCibleEnAttente(groupToken,container) {
+    const group=state.groups.get(groupToken);
+    const form=container?.querySelector('[data-dx-placement-form]');
+    if(!group||!form)return;
+    try{
+      const fields=lirePlacementFields(form),key=locationKey(fields);
+      if(group.locations.some(loc=>loc.key===key)){alert('Ce document possède déjà cet emplacement.');return;}
+      if(!container._dxTargets)container._dxTargets=new Map();
+      if(container._dxTargets.has(key)){alert('Cet emplacement figure déjà dans la liste à créer.');return;}
+      container._dxTargets.set(key,fields);
+      rendreCiblesEnAttente(container);
+    }catch(error){alert(error.message);}
+  }
+
 
   function ouvrirEmplacements(token, mode='review', selectedDocId=null) {
     const group=state.groups.get(token);
@@ -590,7 +625,9 @@
       const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{}, existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
       [...state.groups.values()].forEach(other=>other.locations.forEach(loc=>{
         const sample=loc.latest||loc.rows[0];
-        if(!sample||normalize(sample['Catégorie'])!==normalize(source['Catégorie'])||normalize(sample.Genre)!==normalize(source.Genre))return;
+        const sourceCategory=normalize(source['Catégorie']);
+        if(!sample||normalize(sample['Catégorie'])!==sourceCategory)return;
+        if(sourceCategory==='livres'&&normalize(sample.Genre)!==normalize(source.Genre))return;
         if(existingKeys.has(loc.key)||seen.has(loc.key))return;
         seen.add(loc.key);available.push({key:loc.key,label:loc.label});
       }));
@@ -601,15 +638,19 @@
         available.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')+
         '</select><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter</button></div>'+
         (available.length?'':'<small>Aucun emplacement compatible déjà utilisé dans le catalogue.</small>')+
-        '</section><section class="dx-create-location"><strong>Créer un emplacement</strong>'+
-        '<p>Les choix reprennent le même parcours que le formulaire de dépôt public.</p>'+
+        '</section><section class="dx-create-location"><strong>Créer des emplacements</strong>'+
+        '<p>Les destinations reprennent le catalogue du dépôt public : Devoirs, Documents et Livres, avec les mêmes niveaux, parcours, séries, classes et matières. Tu peux en préparer plusieurs avant validation.</p>'+
         placementFormMarkup(source)+
-        '<div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="'+esc(token)+'">Créer cet emplacement</button></div></section>');
+        '<div class="dx-create-stage-actions"><button type="button" class="admin-btn ghost" data-dx-location-action="stage-create" data-group-token="'+esc(token)+'">＋ Ajouter cet emplacement à la liste</button></div>'+
+        '<div class="dx-staged-targets" aria-live="polite"></div>'+
+        '<div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="'+esc(token)+'" disabled>Créer les emplacements</button></div></section>');
       target.querySelectorAll('[data-dx-placement-form]').forEach(form=>{
         const edit=form.closest('[data-dx-edit-form]');let doc=source;
         if(edit){const loc=group.locations.find(x=>x.key===edit.dataset.locationKey);doc=loc?.latest||source;}
         initialiserPlacementForm(form,doc);
       });
+      const createSection=target.querySelector('.dx-create-location');
+      if(createSection){createSection._dxTargets=new Map();rendreCiblesEnAttente(createSection);}
     }
     host.hidden=false;
   }
