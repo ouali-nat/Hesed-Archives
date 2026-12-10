@@ -24,13 +24,20 @@
   }
 
   function locationKey(d) {
-    // Genre décrit le type de document (fiche de cours, QCM, genre littéraire),
-    // pas son emplacement dans le catalogue.
-    return [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'], d?.Filiere]
+    // Le genre littéraire définit une destination pour les livres.
+    // Pour Devoirs/Documents, Genre décrit le type de ressource, pas le lieu.
+    const category = normalize(d?.['Catégorie']);
+    const bookGenre = category === 'livres' ? normalize(d?.Genre) : '';
+    return [d?.['Catégorie'], d?.Niveau, d?.Classe, d?.['Matière'], d?.Filiere, bookGenre]
       .map(v => normalize(v)).join('|');
   }
   function locationLabel(d) {
-    const parts = [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'], d?.Filiere ? 'Filière ' + d.Filiere : ''].filter(v => String(v || '').trim());
+    const category = String(d?.['Catégorie'] || '').trim();
+    if (normalize(category) === 'livres') {
+      return ['Livres', d?.Genre || 'Genre non précisé'].filter(Boolean).join(' · ');
+    }
+    const parts = [category,d?.Niveau,d?.Filiere ? 'Série ' + d.Filiere : '',d?.Classe,d?.['Matière']]
+      .filter(v => String(v || '').trim());
     return parts.length ? parts.join(' · ') : 'Emplacement non renseigné';
   }
   function canonicalFileKey(d) {
@@ -83,7 +90,7 @@
 
   async function mettreAJourCompteur() {
     if (!estAdmin()) return;
-    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['documents','livres'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
+    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
   }
 
   function outils(donnees) {
@@ -211,7 +218,7 @@
       #adminList .dx-main-actions .admin-btn{font-size:.73rem}
       #adminList .dx-empty-section{font-size:.77rem;color:var(--gris,#707080);padding:13px;border:1px dashed var(--bordure,rgba(100,100,120,.23));border-radius:12px}
       .dx-modal-backdrop{position:fixed;inset:0;background:rgba(9,12,22,.58);backdrop-filter:blur(3px);z-index:10080;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
-      .dx-modal{width:min(680px,100%);max-height:min(86vh,850px);overflow:auto;background:var(--card-bg,#fff);color:var(--encre,#24212f);border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:20px;box-shadow:0 25px 80px rgba(0,0,0,.28);padding:16px;box-sizing:border-box}
+      .dx-modal{width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:var(--card-bg,#fff);color:var(--encre,#24212f);border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:22px;box-shadow:0 25px 80px rgba(0,0,0,.28);padding:20px;box-sizing:border-box}
       .dx-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.18));padding-bottom:11px;margin-bottom:12px}
       .dx-modal-head h3{font-size:1rem;margin:0 0 4px}.dx-modal-head p{font-size:.72rem;color:var(--gris,#707080);margin:0}
       .dx-modal-close{width:34px;height:34px;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:10px;background:transparent;color:inherit;font-size:1.1rem;cursor:pointer}
@@ -236,7 +243,7 @@
       .dx-add-location>strong{display:block;font-size:.76rem}.dx-add-location p,.dx-add-location small{display:block;margin:5px 0 9px;color:var(--gris,#707080);font-size:.66rem;line-height:1.45}
       .dx-add-location-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dx-add-location-controls select{flex:1;min-width:180px;min-height:38px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:10px;background:var(--card-bg,#fff);color:inherit;padding:0 9px}
       .dx-status-tag{display:inline-block;font-size:.61rem;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:999px;padding:3px 7px;margin-top:6px;color:var(--gris,#707080)}
-      .dx-location-edit{margin-top:10px;padding:10px;border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dx-location-edit[hidden]{display:none}.dx-location-edit label,.dx-create-location label{display:grid;gap:4px;font-size:.66rem;color:var(--gris,#707080)}.dx-location-edit input,.dx-create-location input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:8px 9px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:9px;background:var(--card-bg,#fff);color:inherit;font:inherit;font-size:.75rem}.dx-location-edit .dx-edit-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.dx-create-location{margin-top:12px;padding:12px;border:1px dashed var(--bordure,rgba(100,100,120,.3));border-radius:13px}.dx-create-location-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dx-create-location .dx-create-actions{margin-top:10px}.dx-create-location .dx-create-actions button{font-size:.72rem}@media(max-width:560px){.dx-create-location-grid,.dx-location-edit{grid-template-columns:1fr}}
+      .dx-location-edit{margin-top:10px;padding:10px;border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dx-location-edit[hidden]{display:none}.dx-location-edit label,.dx-create-location label{display:grid;gap:4px;font-size:.66rem;color:var(--gris,#707080)}.dx-location-edit input,.dx-create-location input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:8px 9px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:9px;background:var(--card-bg,#fff);color:inherit;font:inherit;font-size:.75rem}.dx-location-edit .dx-edit-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.dx-create-location{margin-top:16px;padding:16px;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:17px;background:linear-gradient(180deg,var(--papier,#fff),color-mix(in srgb,var(--papier,#fff) 94%,var(--violet,#7654d6) 6%))}.dx-create-location>strong{display:block;font-size:.9rem;font-weight:850}.dx-create-location>p{margin:5px 0 14px;color:var(--gris,#707080);font-size:.7rem;line-height:1.5}.dx-create-location .dx-placement-form{margin:0;padding:13px;border:1px solid var(--bordure,rgba(100,100,120,.15));border-radius:13px;background:var(--card-bg,#fff)}.dx-create-location .dx-placement-form label{font-size:.72rem;font-weight:750;color:var(--encre,#24212f)}.dx-create-location .dx-placement-form select{min-height:42px;border-radius:11px;padding:0 11px;font-size:.76rem}.dx-create-stage-actions{display:flex;justify-content:flex-end;margin-top:10px}.dx-create-stage-actions button{font-size:.72rem}.dx-staged-targets{display:grid;gap:7px;margin-top:12px}.dx-staged-target{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--bordure,rgba(100,100,120,.17));border-radius:12px;background:var(--card-bg,#fff)}.dx-staged-target>div{min-width:0}.dx-staged-target strong{display:block;font-size:.73rem;line-height:1.4;overflow-wrap:anywhere}.dx-staged-target small{display:block;margin-top:3px;font-size:.64rem;color:var(--gris,#707080)}.dx-staged-target button{flex:0 0 30px;width:30px;height:30px;border:1px solid var(--bordure);border-radius:9px;background:transparent;color:inherit;font-size:1rem;cursor:pointer}.dx-staged-empty{margin:0;padding:12px;border:1px dashed var(--bordure);border-radius:12px;color:var(--gris);font-size:.68rem;text-align:center}.dx-create-location .dx-create-actions{margin-top:13px;padding-top:12px;border-top:1px solid var(--bordure,rgba(100,100,120,.15));display:flex;justify-content:flex-end}.dx-create-location .dx-create-actions button{font-size:.75rem;min-height:40px}.dx-create-location .dx-create-actions button:disabled{opacity:.45;cursor:not-allowed}[data-theme="dark"] .dx-create-location{background:#171622;border-color:#3b384b}[data-theme="dark"] .dx-create-location .dx-placement-form,[data-theme="dark"] .dx-staged-target{background:#201e2c;border-color:#3b384b}[data-theme="dark"] .dx-create-location .dx-placement-form label{color:#f4f2fb}@media(max-width:560px){.dx-create-location-grid,.dx-location-edit{grid-template-columns:1fr}.dx-modal{padding:14px;border-radius:17px}.dx-create-location{padding:12px}.dx-create-stage-actions button,.dx-create-location .dx-create-actions button{width:100%}.dx-create-stage-actions{display:block}}
       [data-theme="dark"] .dx-modal,[data-theme="dark"] #externalDepositManager .dx-manager-stats>div{background:#171622;color:#f4f2fb;border-color:#3b384b}
       [data-theme="dark"] #adminList .dx-group-card .dx-menu{background:#171622;color:#f4f2fb;border-color:#3b384b}
       @media(max-width:560px){#externalDepositManager .dx-manager-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#externalDepositManager .dx-manager-head{align-items:flex-start}#externalDepositManager .dx-manager-state{display:none}.dx-modal{padding:12px;border-radius:16px}}
@@ -400,7 +407,14 @@
     document.body.appendChild(host);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !host.hidden) fermerModal(); });
     host.addEventListener('click', e => {
-      if (e.target.matches('[data-dx-close]')) fermerModal();
+      if (e.target.matches('[data-dx-close]')) { fermerModal(); return; }
+      const removeStaged=e.target.closest('[data-dx-staged-remove]');
+      if(removeStaged&&host.contains(removeStaged)){
+        const container=removeStaged.closest('.dx-create-location');
+        try{container?._dxTargets?.delete(decodeURIComponent(removeStaged.dataset.dxStagedRemove||''));}catch(_){}
+        rendreCiblesEnAttente(container);
+        return;
+      }
       const action = e.target.closest('[data-dx-location-action]');
       if (!action || !host.contains(action)) return;
       const token = action.dataset.groupToken, location = action.dataset.locationKey;
@@ -420,6 +434,7 @@
       }
       if (kind === 'publish') publierEmplacement(token, location);
       if (kind === 'add') ajouterEmplacement(token, action.dataset.targetLocationKey);
+      if (kind === 'stage-create') ajouterCibleEnAttente(token, host.querySelector('.dx-create-location'));
       if (kind === 'create') creerNouvelEmplacement(token, host.querySelector('.dx-create-location'));
       if (kind === 'edit') {
         const form = host.querySelector('[data-dx-edit-form][data-location-key="'+CSS.escape(action.dataset.locationKey||'')+'"]');
@@ -465,9 +480,9 @@
     return [];
   }
   function placementFormMarkup(doc) {
-    const category=normalize(doc?.['Catégorie'])==='livres'?'Livres':'Documents';
+    const category=['Devoirs','Documents','Livres'].find(value=>normalize(value)===normalize(doc?.['Catégorie']))||'Documents';
     return '<div class="dx-placement-form" data-dx-placement-form>'+
-      '<label>Catégorie<select name="categorie"><option value="Documents"'+(category==='Documents'?' selected':'')+'>Documents</option><option value="Livres"'+(category==='Livres'?' selected':'')+'>Livres</option></select></label>'+
+      '<label>Catégorie<select name="categorie"><option value="Devoirs"'+(category==='Devoirs'?' selected':'')+'>Devoirs</option><option value="Documents"'+(category==='Documents'?' selected':'')+'>Documents</option><option value="Livres"'+(category==='Livres'?' selected':'')+'>Livres</option></select></label>'+
       '<div class="dx-placement-level-wrap"><label>Niveau<div data-dx-placement-cascade></div></label></div>'+
       '<div class="dx-placement-matter-wrap"><label>Matière<select name="matiere"><option value="">Choisir une matière</option></select></label></div>'+
       '<div class="dx-placement-genre-wrap"><label data-dx-placement-genre-label>Type de document<select name="genre"></select></label></div>'+
@@ -519,11 +534,13 @@
       resoudre();
     }
     function remplirGenre() {
-      const isBook=category.value==='Livres', options=isBook?bookTypes:docTypes;
-      genreLabel.firstChild.textContent=isBook?'Genre':'Type de document';
-      genre.innerHTML='<option value="">Choisir</option>'+options.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');
+      const isBook=category.value==='Livres';
+      const isDocument=category.value==='Documents';
+      const options=isBook?bookTypes:(isDocument?docTypes:[]);
+      genreLabel.firstChild.textContent=isBook?'Genre du livre':'Type de document';
+      genre.innerHTML='<option value="">'+(options.length?'Choisir':'Non applicable pour les devoirs')+'</option>'+options.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');
       genre.value=options.includes(doc.Genre)?doc.Genre:'';
-      genreWrap.hidden=false;levelWrap.hidden=isBook;matterWrap.hidden=isBook;
+      genreWrap.hidden=!options.length;levelWrap.hidden=isBook;matterWrap.hidden=isBook;
       if(isBook){level.value='Livres';filiere.value='';matter.value='';}
       else rendreCascade();
     }
@@ -532,13 +549,42 @@
   }
   function lirePlacementFields(form) {
     const value=name=>String(form.querySelector('[name="'+name+'"]')?.value||'').trim();
-    const category=value('categorie'), isBook=category==='Livres';
+    const category=value('categorie'), isBook=category==='Livres', isDocument=category==='Documents';
     const fields={Niveau:isBook?'Livres':value('niveau'),Classe:null,Filiere:isBook?'':value('filiere'),
-      'Matière':isBook?'':value('matiere'),'Catégorie':category,Genre:value('genre')};
-    if(!fields['Catégorie'])throw new Error('Choisis une catégorie.');
+      'Matière':isBook?'':value('matiere'),'Catégorie':category,Genre:(isBook||isDocument)?value('genre'):null};
+    if(!['Devoirs','Documents','Livres'].includes(category))throw new Error('Choisis une catégorie du catalogue.');
     if(isBook&&!fields.Genre)throw new Error('Choisis le genre du livre.');
-    if(!isBook&&(!fields.Niveau||!fields['Matière']||!fields.Genre))throw new Error('Choisis le niveau complet, la matière et le type de document.');
+    if(!isBook&&(!fields.Niveau||!fields['Matière']))throw new Error('Choisis le niveau complet et la matière.');
+    if(isDocument&&!fields.Genre)throw new Error('Choisis le type de document.');
     return fields;
+  }
+
+  function rendreCiblesEnAttente(container) {
+    const targets=container?._dxTargets||new Map();
+    const list=container?.querySelector('.dx-staged-targets');
+    const submit=container?.querySelector('[data-dx-location-action="create"]');
+    if(!list||!submit)return;
+    const entries=[...targets.entries()];
+    list.innerHTML=entries.length?entries.map(([key,fields],index)=>
+      '<article class="dx-staged-target"><div><strong>'+esc(index+1+'. '+locationLabel(fields))+'</strong><small>'+esc(fields['Catégorie']+(fields.Genre?' · '+fields.Genre:''))+'</small></div>'+
+      '<button type="button" data-dx-staged-remove="'+esc(encodeURIComponent(key))+'" aria-label="Retirer cet emplacement">×</button></article>'
+    ).join(''):'<p class="dx-staged-empty">Aucun emplacement ajouté. Construis une destination puis ajoute-la à cette liste.</p>';
+    submit.disabled=!entries.length;
+    submit.textContent=entries.length?'Créer '+entries.length+' emplacement'+(entries.length>1?'s':''):'Créer les emplacements';
+  }
+
+  function ajouterCibleEnAttente(groupToken,container) {
+    const group=state.groups.get(groupToken);
+    const form=container?.querySelector('[data-dx-placement-form]');
+    if(!group||!form)return;
+    try{
+      const fields=lirePlacementFields(form),key=locationKey(fields);
+      if(group.locations.some(loc=>loc.key===key)){alert('Ce document possède déjà cet emplacement.');return;}
+      if(!container._dxTargets)container._dxTargets=new Map();
+      if(container._dxTargets.has(key)){alert('Cet emplacement figure déjà dans la liste à créer.');return;}
+      container._dxTargets.set(key,fields);
+      rendreCiblesEnAttente(container);
+    }catch(error){alert(error.message);}
   }
 
 
@@ -580,7 +626,9 @@
       const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{}, existingKeys=new Set(group.locations.map(loc=>loc.key)), available=[], seen=new Set();
       [...state.groups.values()].forEach(other=>other.locations.forEach(loc=>{
         const sample=loc.latest||loc.rows[0];
-        if(!sample||normalize(sample['Catégorie'])!==normalize(source['Catégorie'])||normalize(sample.Genre)!==normalize(source.Genre))return;
+        const sourceCategory=normalize(source['Catégorie']);
+        if(!sample||normalize(sample['Catégorie'])!==sourceCategory)return;
+        if(sourceCategory==='livres'&&normalize(sample.Genre)!==normalize(source.Genre))return;
         if(existingKeys.has(loc.key)||seen.has(loc.key))return;
         seen.add(loc.key);available.push({key:loc.key,label:loc.label});
       }));
@@ -591,15 +639,19 @@
         available.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.label)+'</option>').join('')+
         '</select><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter</button></div>'+
         (available.length?'':'<small>Aucun emplacement compatible déjà utilisé dans le catalogue.</small>')+
-        '</section><section class="dx-create-location"><strong>Créer un emplacement</strong>'+
-        '<p>Les choix reprennent le même parcours que le formulaire de dépôt public.</p>'+
+        '</section><section class="dx-create-location"><strong>Créer des emplacements</strong>'+
+        '<p>Les destinations reprennent le catalogue du dépôt public : Devoirs, Documents et Livres, avec les mêmes niveaux, parcours, séries, classes et matières. Tu peux en préparer plusieurs avant validation.</p>'+
         placementFormMarkup(source)+
-        '<div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="'+esc(token)+'">Créer cet emplacement</button></div></section>');
+        '<div class="dx-create-stage-actions"><button type="button" class="admin-btn ghost" data-dx-location-action="stage-create" data-group-token="'+esc(token)+'">＋ Ajouter cet emplacement à la liste</button></div>'+
+        '<div class="dx-staged-targets" aria-live="polite"></div>'+
+        '<div class="dx-create-actions"><button type="button" class="admin-btn primary" data-dx-location-action="create" data-group-token="'+esc(token)+'" disabled>Créer les emplacements</button></div></section>');
       target.querySelectorAll('[data-dx-placement-form]').forEach(form=>{
         const edit=form.closest('[data-dx-edit-form]');let doc=source;
         if(edit){const loc=group.locations.find(x=>x.key===edit.dataset.locationKey);doc=loc?.latest||source;}
         initialiserPlacementForm(form,doc);
       });
+      const createSection=target.querySelector('.dx-create-location');
+      if(createSection){createSection._dxTargets=new Map();rendreCiblesEnAttente(createSection);}
     }
     host.hidden=false;
   }
@@ -649,17 +701,22 @@
     const target = [...state.groups.values()].flatMap(g=>g.locations).find(loc=>loc.key===targetLocationKey)?.latest;
     if (!target) { alert('Cet emplacement n’est plus disponible. Actualise le catalogue.'); return; }
     if (group.locations.some(loc=>loc.key===locationKey(target))) { alert('Ce document possède déjà cet emplacement.'); return; }
-    if (normalize(source['Catégorie']) !== normalize(target['Catégorie']) || normalize(source.Genre) !== normalize(target.Genre)) { alert('Cet emplacement ne correspond pas à la même catégorie et au même type documentaire.'); return; }
+    const sourceCategory=normalize(source['Catégorie']);
+    if (sourceCategory !== normalize(target['Catégorie']) || (sourceCategory==='livres' && normalize(source.Genre)!==normalize(target.Genre))) {
+      alert('Cet emplacement ne correspond pas à la catégorie du document.');
+      return;
+    }
     const payload = {
       Titre:source.Titre, Niveau:target.Niveau, Classe:target.Classe || null,
       Filiere:target.Filiere || null, 'Matière':target['Matière'] || null,
-      'Catégorie':source['Catégorie'], Genre:target.Genre || source.Genre || null,
+      'Catégorie':source['Catégorie'],
       Auteur:source.Auteur || 'Hesed', Fichier_url:source.Fichier_url,
       Publie:source.Publie === true, Source:source.Source || null,
       Droits_confirmes:source.Droits_confirmes === true,
       Telechargement_autorise:source.Telechargement_autorise !== false,
       Mis_en_avant:source.Mis_en_avant === true
     };
+    if (['livres','documents'].includes(sourceCategory)) payload.Genre=source.Genre||null;
     if (!payload.Fichier_url) { alert('Le PDF source est introuvable.'); return; }
     try {
       const res = await fetch(SUPABASE_URL+'/rest/v1/Document', {
@@ -689,33 +746,63 @@
     }
   }
 
-  async function creerNouvelEmplacement(groupToken, form) {
+  async function creerNouvelEmplacement(groupToken, container) {
     const group=state.groups.get(groupToken);
-    if(!group||!form)return;
-    let fields;try{fields=lirePlacementFields(form.querySelector('[data-dx-placement-form]')||form);}catch(error){alert(error.message);return;}
+    if(!group||!container)return;
+    const targets=[...(container._dxTargets||new Map()).values()];
+    if(!targets.length){alert('Ajoute au moins un emplacement à la liste.');return;}
     const source=group.docs.find(d=>docId(d)===String(group.manageSourceId)) || group.primary || {};
-    const key=locationKey(fields);
-    if(group.locations.some(loc=>loc.key===key)){alert('Cet emplacement existe déjà pour ce document.');return;}
     if(!source.Fichier_url){alert('Le PDF source est introuvable.');return;}
-    const payload={
-      Titre:source.Titre,Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,
-      'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null,
-      Auteur:source.Auteur||'Hesed',Fichier_url:source.Fichier_url,Publie:source.Publie===true,
-      Source:source.Source||null,Droits_confirmes:source.Droits_confirmes===true,
-      Telechargement_autorise:source.Telechargement_autorise!==false,Mis_en_avant:source.Mis_en_avant===true
-    };
+    const button=container.querySelector('[data-dx-location-action="create"]');
+    let createdCount=0;
+    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Création en cours…';}
     try{
-      const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
-      const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
-      const inserted=raw?JSON.parse(raw):[];const created=Array.isArray(inserted)?inserted[0]:null;
-      if(!created?.id)throw new Error('Le serveur n’a pas confirmé la création de cet emplacement.');
-      const deposant=group.deposants.find(d=>d?.user_id);
-      if(deposant?.user_id){
-        const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({document_id:created.id,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),cache:'no-store'});
-        if(!assoc.ok)console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
+      for(const fields of targets){
+        const key=locationKey(fields);
+        if(group.locations.some(loc=>loc.key===key))continue;
+        const payload={
+          Titre:source.Titre,Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,
+          'Matière':fields['Matière']||null,'Catégorie':fields['Catégorie'],
+          Auteur:source.Auteur||'Hesed',Fichier_url:source.Fichier_url,Publie:source.Publie===true,
+          Source:source.Source||null,Droits_confirmes:source.Droits_confirmes===true,
+          Telechargement_autorise:source.Telechargement_autorise!==false,Mis_en_avant:source.Mis_en_avant===true
+        };
+        if(['livres','documents'].includes(normalize(fields['Catégorie'])))payload.Genre=fields.Genre||null;
+        const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{
+          method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},
+          body:JSON.stringify(payload),cache:'no-store'
+        });
+        const raw=await res.text();
+        if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+        const inserted=raw?JSON.parse(raw):[];
+        const created=Array.isArray(inserted)?inserted[0]:null;
+        if(!created?.id)throw new Error('Le serveur n’a pas confirmé la création de '+locationLabel(fields)+'.');
+        createdCount++;
+        const deposant=group.deposants.find(d=>d?.user_id);
+        if(deposant?.user_id){
+          try{
+            const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{
+              method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},
+              body:JSON.stringify({document_id:created.id,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),
+              cache:'no-store'
+            });
+            if(!assoc.ok)console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
+          }catch(error){console.warn('[Dépôts externes] Association du déposant non copiée:',error);}
+        }
+      }
+      if(!createdCount){
+        if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');rendreCiblesEnAttente(container);}
+        alert('Tous les emplacements sélectionnés existent déjà pour ce document.');
+        return;
       }
       await rafraichirVuesApresPublication();
-    }catch(error){console.error('[Dépôts externes] Création emplacement:',error);alert('Création impossible. '+String(error?.message||error));}
+      alert(createdCount+' emplacement'+(createdCount>1?'s':'')+' créé'+(createdCount>1?'s':'')+'. Le même PDF R2 a été conservé ; seules les entrées du catalogue ont été ajoutées.');
+    }catch(error){
+      console.error('[Dépôts externes] Création des emplacements:',error);
+      if(createdCount)await rafraichirVuesApresPublication();
+      alert((createdCount?createdCount+' emplacement(s) créé(s), puis une erreur est survenue. ':'Création impossible. ')+String(error?.message||error));
+      if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');rendreCiblesEnAttente(container);}
+    }
   }
 
   async function modifierEmplacement(groupToken, oldKey, form, mode='published') {
@@ -724,7 +811,8 @@
     if(found.group.locations.some(loc=>loc.key!==oldKey&&loc.key===locationKey(fields))){alert('Un autre emplacement de ce document possède déjà ces valeurs.');return;}
     const ids=found.location.rows.map(docId).filter(Boolean);
     if(!ids.length){alert('Aucune entrée à modifier.');return;}
-    const payload={Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null};
+    const payload={Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,'Matière':fields.Matière||null,'Catégorie':fields['Catégorie']};
+    if(['livres','documents'].includes(normalize(fields['Catégorie'])))payload.Genre=fields.Genre||null;
     try{
       const res=await fetch(SUPABASE_URL+'/rest/v1/Document?id=in.('+ids.map(encodeURIComponent).join(',')+')',{method:'PATCH',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
       const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
@@ -808,7 +896,7 @@
 
 
   async function chargerGroupes() {
-    const rows=(await lireTousLesDocuments()).filter(d=>['documents','livres'].includes(normalize(d['Catégorie'])));
+    const rows=(await lireTousLesDocuments()).filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie'])));
     const deposants=new Map();
     try { if(typeof recupererDeposants==='function') { const found=await recupererDeposants(rows.map(d=>d.id)); found.forEach((v,k)=>deposants.set(k,v)); } }
     catch(error){console.warn('[DÉPÔTS EXTERNES] informations déposants indisponibles',error);}
