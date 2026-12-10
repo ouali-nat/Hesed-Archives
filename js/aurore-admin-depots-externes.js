@@ -24,13 +24,20 @@
   }
 
   function locationKey(d) {
-    // Genre décrit le type de document (fiche de cours, QCM, genre littéraire),
-    // pas son emplacement dans le catalogue.
-    return [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'], d?.Filiere]
+    // Le genre littéraire définit une destination pour les livres.
+    // Pour Devoirs/Documents, Genre décrit le type de ressource, pas le lieu.
+    const category = normalize(d?.['Catégorie']);
+    const bookGenre = category === 'livres' ? normalize(d?.Genre) : '';
+    return [d?.['Catégorie'], d?.Niveau, d?.Classe, d?.['Matière'], d?.Filiere, bookGenre]
       .map(v => normalize(v)).join('|');
   }
   function locationLabel(d) {
-    const parts = [d?.Niveau, d?.Classe, d?.['Catégorie'], d?.['Matière'], d?.Filiere ? 'Filière ' + d.Filiere : ''].filter(v => String(v || '').trim());
+    const category = String(d?.['Catégorie'] || '').trim();
+    if (normalize(category) === 'livres') {
+      return ['Livres', d?.Genre || 'Genre non précisé'].filter(Boolean).join(' · ');
+    }
+    const parts = [category,d?.Niveau,d?.Filiere ? 'Série ' + d.Filiere : '',d?.Classe,d?.['Matière']]
+      .filter(v => String(v || '').trim());
     return parts.length ? parts.join(' · ') : 'Emplacement non renseigné';
   }
   function canonicalFileKey(d) {
@@ -83,7 +90,7 @@
 
   async function mettreAJourCompteur() {
     if (!estAdmin()) return;
-    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['documents','livres'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
+    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
   }
 
   function outils(donnees) {
@@ -465,9 +472,9 @@
     return [];
   }
   function placementFormMarkup(doc) {
-    const category=normalize(doc?.['Catégorie'])==='livres'?'Livres':'Documents';
+    const category=['Devoirs','Documents','Livres'].find(value=>normalize(value)===normalize(doc?.['Catégorie']))||'Documents';
     return '<div class="dx-placement-form" data-dx-placement-form>'+
-      '<label>Catégorie<select name="categorie"><option value="Documents"'+(category==='Documents'?' selected':'')+'>Documents</option><option value="Livres"'+(category==='Livres'?' selected':'')+'>Livres</option></select></label>'+
+      '<label>Catégorie<select name="categorie"><option value="Devoirs"'+(category==='Devoirs'?' selected':'')+'>Devoirs</option><option value="Documents"'+(category==='Documents'?' selected':'')+'>Documents</option><option value="Livres"'+(category==='Livres'?' selected':'')+'>Livres</option></select></label>'+
       '<div class="dx-placement-level-wrap"><label>Niveau<div data-dx-placement-cascade></div></label></div>'+
       '<div class="dx-placement-matter-wrap"><label>Matière<select name="matiere"><option value="">Choisir une matière</option></select></label></div>'+
       '<div class="dx-placement-genre-wrap"><label data-dx-placement-genre-label>Type de document<select name="genre"></select></label></div>'+
@@ -519,11 +526,13 @@
       resoudre();
     }
     function remplirGenre() {
-      const isBook=category.value==='Livres', options=isBook?bookTypes:docTypes;
-      genreLabel.firstChild.textContent=isBook?'Genre':'Type de document';
-      genre.innerHTML='<option value="">Choisir</option>'+options.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');
+      const isBook=category.value==='Livres';
+      const isDocument=category.value==='Documents';
+      const options=isBook?bookTypes:(isDocument?docTypes:[]);
+      genreLabel.firstChild.textContent=isBook?'Genre du livre':'Type de document';
+      genre.innerHTML='<option value="">'+(options.length?'Choisir':'Non applicable pour les devoirs')+'</option>'+options.map(v=>'<option value="'+safe(v)+'">'+safe(v)+'</option>').join('');
       genre.value=options.includes(doc.Genre)?doc.Genre:'';
-      genreWrap.hidden=false;levelWrap.hidden=isBook;matterWrap.hidden=isBook;
+      genreWrap.hidden=!options.length;levelWrap.hidden=isBook;matterWrap.hidden=isBook;
       if(isBook){level.value='Livres';filiere.value='';matter.value='';}
       else rendreCascade();
     }
@@ -532,12 +541,13 @@
   }
   function lirePlacementFields(form) {
     const value=name=>String(form.querySelector('[name="'+name+'"]')?.value||'').trim();
-    const category=value('categorie'), isBook=category==='Livres';
+    const category=value('categorie'), isBook=category==='Livres', isDocument=category==='Documents';
     const fields={Niveau:isBook?'Livres':value('niveau'),Classe:null,Filiere:isBook?'':value('filiere'),
-      'Matière':isBook?'':value('matiere'),'Catégorie':category,Genre:value('genre')};
-    if(!fields['Catégorie'])throw new Error('Choisis une catégorie.');
+      'Matière':isBook?'':value('matiere'),'Catégorie':category,Genre:(isBook||isDocument)?value('genre'):null};
+    if(!['Devoirs','Documents','Livres'].includes(category))throw new Error('Choisis une catégorie du catalogue.');
     if(isBook&&!fields.Genre)throw new Error('Choisis le genre du livre.');
-    if(!isBook&&(!fields.Niveau||!fields['Matière']||!fields.Genre))throw new Error('Choisis le niveau complet, la matière et le type de document.');
+    if(!isBook&&(!fields.Niveau||!fields['Matière']))throw new Error('Choisis le niveau complet et la matière.');
+    if(isDocument&&!fields.Genre)throw new Error('Choisis le type de document.');
     return fields;
   }
 
@@ -808,7 +818,7 @@
 
 
   async function chargerGroupes() {
-    const rows=(await lireTousLesDocuments()).filter(d=>['documents','livres'].includes(normalize(d['Catégorie'])));
+    const rows=(await lireTousLesDocuments()).filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie'])));
     const deposants=new Map();
     try { if(typeof recupererDeposants==='function') { const found=await recupererDeposants(rows.map(d=>d.id)); found.forEach((v,k)=>deposants.set(k,v)); } }
     catch(error){console.warn('[DÉPÔTS EXTERNES] informations déposants indisponibles',error);}
