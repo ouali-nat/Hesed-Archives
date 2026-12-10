@@ -247,6 +247,17 @@
       [data-theme="dark"] .dx-modal,[data-theme="dark"] #externalDepositManager .dx-manager-stats>div{background:#171622;color:#f4f2fb;border-color:#3b384b}
       [data-theme="dark"] #adminList .dx-group-card .dx-menu{background:#171622;color:#f4f2fb;border-color:#3b384b}
       @media(max-width:560px){#externalDepositManager .dx-manager-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#externalDepositManager .dx-manager-head{align-items:flex-start}#externalDepositManager .dx-manager-state{display:none}.dx-modal{padding:12px;border-radius:16px}}
+      .dx-add-location{margin-top:14px;padding:13px;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:14px;background:var(--papier,rgba(120,110,150,.035))}
+      .dx-add-location-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .dx-add-location-head strong{font-size:.8rem}
+      .dx-add-location-head .admin-btn{font-size:.72rem}
+      .dx-add-location-panel{padding-top:10px}
+      .dx-add-location-panel[hidden]{display:none!important}
+      .dx-add-location-panel p{margin:0 0 9px;color:var(--gris,#707080);font-size:.7rem;line-height:1.45}
+      .dx-add-location-panel .dx-add-location-controls{display:flex;gap:8px;align-items:center}
+      .dx-add-location-panel select{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--bordure);border-radius:10px;background:var(--card-bg,#fff);color:inherit;font:inherit;font-size:.75rem}
+      .dx-add-location-panel small{display:block;margin-top:8px;color:var(--gris,#707080);font-size:.67rem}
+      @media(max-width:560px){.dx-add-location-panel .dx-add-location-controls{align-items:stretch;flex-direction:column}.dx-add-location-panel .dx-add-location-controls .admin-btn{width:100%}}
     `;
     document.head.appendChild(style);
   }
