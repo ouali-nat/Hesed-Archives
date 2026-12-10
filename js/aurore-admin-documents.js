@@ -402,7 +402,7 @@
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&Publie=eq.true&order=id.desc`, { headers: HEADERS, cache: 'no-store' });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
       const data = await res.json();
-      majCompteurOnglet('tabCountPublies', data ? data.length : 0);
+      majCompteurOnglet('tabCountPublies', data ? new Set(data.map(d => publishedFileKey(d))).size : 0);
       actualiserResumeDepotsPublies(data);
 
       if (!data || data.length === 0) {
@@ -412,6 +412,37 @@
       }
 
       const deposants = await recupererDeposants(data.map(d => d.id));
+      // Une carte par fichier PDF ; chaque ligne catalogue reste disponible dans la gestion des emplacements.
+      const publishedGroupsByFile = new Map();
+      const publishedFileKey = doc => {
+        const raw = String(doc?.Fichier_url || '').trim();
+        if (!raw) return 'document:' + String(doc?.id ?? '');
+        try { const url = new URL(raw); return url.origin.toLowerCase() + url.pathname; }
+        catch (_) { return raw.split(/[?#]/)[0]; }
+      };
+      const publishedLocationLabel = doc => {
+        const category = String(doc?.['Catégorie'] || '').trim();
+        const normalized = category.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        if (normalized === 'livres') return ['Livres',doc?.Genre].filter(Boolean).join(' · ');
+        return [category,doc?.Niveau,doc?.Filiere ? 'Série '+doc.Filiere : '',doc?.Classe,doc?.['Matière']]
+          .filter(v=>String(v||'').trim()).join(' · ') || 'Emplacement non précisé';
+      };
+      data.forEach(doc => {
+        const key = publishedFileKey(doc);
+        if (!publishedGroupsByFile.has(key)) publishedGroupsByFile.set(key,{docs:[],locations:new Map()});
+        const group = publishedGroupsByFile.get(key);
+        group.docs.push(doc);
+        const isBook = String(doc?.['Catégorie']||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()==='livres';
+        const locationKey = [doc?.['Catégorie'],doc?.Niveau,doc?.Filiere,doc?.Classe,doc?.['Matière'],isBook ? doc?.Genre : '']
+          .map(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()).join('|');
+        if (!group.locations.has(locationKey)) group.locations.set(locationKey,publishedLocationLabel(doc));
+      });
+      const publishedGroups = [...publishedGroupsByFile.values()].map(group => {
+        group.docs.sort((a,b)=>Number(b.id)-Number(a.id));
+        group.primary = group.docs[0];
+        group.locations = [...group.locations.values()];
+        return group;
+      }).sort((a,b)=>Number(b.primary?.id||0)-Number(a.primary?.id||0));
       const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       let style = document.getElementById('hesedPublishedLibraryCardsStyles');
       if (!style) {
@@ -486,7 +517,8 @@
       }
 
       list.innerHTML = '';
-      data.forEach((doc, i) => {
+      publishedGroups.forEach((group, i) => {
+        const doc = group.primary;
         const deposant = deposants.get(doc.id) || null;
         const telechargementOk = doc.Telechargement_autorise !== false;
         const misEnAvant = doc.Mis_en_avant === true;
@@ -513,7 +545,7 @@
               <div class="titre" title="${esc(doc.Titre || 'Document sans titre')}">${esc(doc.Titre || 'Document sans titre')}</div>
               <div class="meta"><b>${esc(doc.Niveau || 'Culture générale')}</b>${doc.Classe ? ' · ' + esc(doc.Classe) : ''} · ${esc(doc['Catégorie'] || 'Non classé')} · ${esc(doc['Matière'] || doc.Genre || 'Matière non précisée')}</div>
               <div class="dx-document-owner">Déposé par ${esc(doc.Auteur || deposant && deposant.nom || 'Anonyme')} · ${esc(status)}<br>${esc(typeof ligneCompteDeposant === 'function' ? ligneCompteDeposant(deposant) : '')}</div>
-              <div class="dx-state-line"><span class="dx-state-pill">${misEnAvant ? 'Mis en avant' : 'Publication active'}</span><span class="dx-state-pill">${telechargementOk ? 'Téléchargement autorisé' : 'Lecture seule'}</span></div>
+              <div class="dx-state-line"><span class="dx-state-pill">\${group.locations.length} emplacement(s)</span><span class="dx-state-pill">\${misEnAvant ? 'Mis en avant' : 'Publication active'}</span><span class="dx-state-pill">\${telechargementOk ? 'Téléchargement autorisé' : 'Lecture seule'}</span></div><div class="meta" aria-label="Emplacements du document">\${group.locations.map(esc).join('<br>')}</div>
               <div class="dx-published-size">${tailleBadgeMarkup(doc.Fichier_url,doc.id,true)}</div>
             </div>
           </div>
@@ -525,11 +557,11 @@
           actionHost._menuButton = event.currentTarget;
           actionHost._menuButton.setAttribute('aria-expanded','true');
           actionHost.querySelector('#publishedActionsTitle').textContent = doc.Titre || 'Actions du document';
-          actionHost.querySelector('#publishedActionsSubtitle').textContent = 'Document publié · ' + (doc.Niveau || 'Niveau non précisé') + (doc.Classe ? ' · ' + doc.Classe : '');
+          actionHost.querySelector('#publishedActionsSubtitle').textContent = 'Document publié · ' + group.locations.length + ' emplacement(s)';
           actionHost.querySelector('#publishedActionsList').innerHTML = `
             <button type="button" data-published-action="open"><span class="dx-action-icon" aria-hidden="true">↗</span><span><strong>Lire le document</strong><small>Ouvrir le PDF dans le lecteur Hesed.</small></span></button>
             <button type="button" data-published-action="public-location"><span class="dx-action-icon" aria-hidden="true">⌖</span><span><strong>Voir l’emplacement public</strong><small>Afficher la destination du document dans le catalogue.</small></span></button>
-            <button type="button" data-published-action="locations"><span class="dx-action-icon" aria-hidden="true">▤</span><span><strong>Gérer les emplacements</strong><small>Consulter ou modifier les destinations de publication.</small></span></button>
+            <button type="button" data-published-action="locations"><span class="dx-action-icon" aria-hidden="true">▤</span><span><strong>Gérer les emplacements</strong><small>Consulter et modifier les ' + group.locations.length + ' destinations.</small></span></button>
             <button type="button" data-published-action="download"><span class="dx-action-icon" aria-hidden="true">⇩</span><span><strong>${telechargementOk ? 'Passer en lecture seule' : 'Autoriser le téléchargement'}</strong><small>Modifier les droits d’accès au fichier.</small></span></button>
             <button type="button" data-published-action="featured"><span class="dx-action-icon" aria-hidden="true">★</span><span><strong>${misEnAvant ? 'Retirer de « Récemment publiés »' : 'Mettre dans « Récemment publiés »'}</strong><small>Contrôler la mise en avant sur la page d’accueil.</small></span></button>
             <button type="button" data-published-action="copy"><span class="dx-action-icon" aria-hidden="true">⧉</span><span><strong>Copier le lien du PDF</strong><small>Copier l’adresse du fichier déjà stocké.</small></span></button>
