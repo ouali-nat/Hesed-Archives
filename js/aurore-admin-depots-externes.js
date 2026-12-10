@@ -709,13 +709,14 @@
     const payload = {
       Titre:source.Titre, Niveau:target.Niveau, Classe:target.Classe || null,
       Filiere:target.Filiere || null, 'Matière':target['Matière'] || null,
-      'Catégorie':source['Catégorie'], Genre:source.Genre || null,
+      'Catégorie':source['Catégorie'],
       Auteur:source.Auteur || 'Hesed', Fichier_url:source.Fichier_url,
       Publie:source.Publie === true, Source:source.Source || null,
       Droits_confirmes:source.Droits_confirmes === true,
       Telechargement_autorise:source.Telechargement_autorise !== false,
       Mis_en_avant:source.Mis_en_avant === true
     };
+    if (['livres','documents'].includes(sourceCategory)) payload.Genre=source.Genre||null;
     if (!payload.Fichier_url) { alert('Le PDF source est introuvable.'); return; }
     try {
       const res = await fetch(SUPABASE_URL+'/rest/v1/Document', {
@@ -761,11 +762,12 @@
         if(group.locations.some(loc=>loc.key===key))continue;
         const payload={
           Titre:source.Titre,Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,
-          'Matière':fields['Matière']||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null,
+          'Matière':fields['Matière']||null,'Catégorie':fields['Catégorie'],
           Auteur:source.Auteur||'Hesed',Fichier_url:source.Fichier_url,Publie:source.Publie===true,
           Source:source.Source||null,Droits_confirmes:source.Droits_confirmes===true,
           Telechargement_autorise:source.Telechargement_autorise!==false,Mis_en_avant:source.Mis_en_avant===true
         };
+        if(['livres','documents'].includes(normalize(fields['Catégorie'])))payload.Genre=fields.Genre||null;
         const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{
           method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},
           body:JSON.stringify(payload),cache:'no-store'
@@ -809,7 +811,8 @@
     if(found.group.locations.some(loc=>loc.key!==oldKey&&loc.key===locationKey(fields))){alert('Un autre emplacement de ce document possède déjà ces valeurs.');return;}
     const ids=found.location.rows.map(docId).filter(Boolean);
     if(!ids.length){alert('Aucune entrée à modifier.');return;}
-    const payload={Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null};
+    const payload={Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,'Matière':fields.Matière||null,'Catégorie':fields['Catégorie']};
+    if(['livres','documents'].includes(normalize(fields['Catégorie'])))payload.Genre=fields.Genre||null;
     try{
       const res=await fetch(SUPABASE_URL+'/rest/v1/Document?id=in.('+ids.map(encodeURIComponent).join(',')+')',{method:'PATCH',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
       const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
