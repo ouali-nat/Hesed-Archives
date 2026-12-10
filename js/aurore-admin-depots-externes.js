@@ -650,7 +650,7 @@
         '<div id="dxAddLocationPanel" class="dx-add-location-panel" hidden>'+
         '<p>Choisis une destination dans l’arborescence complète de Hesed. La catégorie du document est conservée et le PDF R2 reste inchangé.</p>'+
         '<form class="dx-add-location-form" data-dx-add-form>'+
-        placementFormMarkup(source,true)+
+        placementFormMarkup(source,false)+
         '<div class="dx-add-location-actions"><button type="button" class="admin-btn primary" data-dx-location-action="add" data-group-token="'+esc(token)+'">Ajouter au document</button></div>'+
         '</form></div></section>';
       target.insertAdjacentHTML('beforeend',addPanel);
@@ -704,15 +704,12 @@
     const source=group.docs.find(d=>docId(d)===String(group.manageSourceId))||group.primary||{};
     let destination;
     try{destination=lirePlacementFields(form);}catch(error){alert(error.message);return;}
-    if(normalize(destination['Catégorie'])!==normalize(source['Catégorie'])){
-      alert('La catégorie de destination doit rester identique à celle du document source.');return;
-    }
     if(group.locations.some(loc=>loc.key===locationKey(destination))){alert('Ce document possède déjà cet emplacement.');return;}
-    const category=normalize(source['Catégorie']);
+    const category=normalize(destination['Catégorie']);
     const payload={
       Titre:source.Titre,Niveau:destination.Niveau,Classe:destination.Classe||null,
       Filiere:destination.Filiere||null,'Matière':destination['Matière']||null,
-      'Catégorie':source['Catégorie'],Auteur:source.Auteur||'Hesed',
+      'Catégorie':destination['Catégorie'],Auteur:source.Auteur||'Hesed',
       Fichier_url:source.Fichier_url,Publie:true,Source:source.Source||null,
       Droits_confirmes:source.Droits_confirmes===true,
       Telechargement_autorise:source.Telechargement_autorise!==false,
