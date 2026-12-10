@@ -700,11 +700,15 @@
     const target = [...state.groups.values()].flatMap(g=>g.locations).find(loc=>loc.key===targetLocationKey)?.latest;
     if (!target) { alert('Cet emplacement n’est plus disponible. Actualise le catalogue.'); return; }
     if (group.locations.some(loc=>loc.key===locationKey(target))) { alert('Ce document possède déjà cet emplacement.'); return; }
-    if (normalize(source['Catégorie']) !== normalize(target['Catégorie']) || normalize(source.Genre) !== normalize(target.Genre)) { alert('Cet emplacement ne correspond pas à la même catégorie et au même type documentaire.'); return; }
+    const sourceCategory=normalize(source['Catégorie']);
+    if (sourceCategory !== normalize(target['Catégorie']) || (sourceCategory==='livres' && normalize(source.Genre)!==normalize(target.Genre))) {
+      alert('Cet emplacement ne correspond pas à la catégorie du document.');
+      return;
+    }
     const payload = {
       Titre:source.Titre, Niveau:target.Niveau, Classe:target.Classe || null,
       Filiere:target.Filiere || null, 'Matière':target['Matière'] || null,
-      'Catégorie':source['Catégorie'], Genre:target.Genre || source.Genre || null,
+      'Catégorie':source['Catégorie'], Genre:source.Genre || null,
       Auteur:source.Auteur || 'Hesed', Fichier_url:source.Fichier_url,
       Publie:source.Publie === true, Source:source.Source || null,
       Droits_confirmes:source.Droits_confirmes === true,
@@ -740,33 +744,58 @@
     }
   }
 
-  async function creerNouvelEmplacement(groupToken, form) {
+  async function creerNouvelEmplacement(groupToken, container) {
     const group=state.groups.get(groupToken);
-    if(!group||!form)return;
-    let fields;try{fields=lirePlacementFields(form.querySelector('[data-dx-placement-form]')||form);}catch(error){alert(error.message);return;}
+    if(!group||!container)return;
+    const targets=[...(container._dxTargets||new Map()).values()];
+    if(!targets.length){alert('Ajoute au moins un emplacement à la liste.');return;}
     const source=group.docs.find(d=>docId(d)===String(group.manageSourceId)) || group.primary || {};
-    const key=locationKey(fields);
-    if(group.locations.some(loc=>loc.key===key)){alert('Cet emplacement existe déjà pour ce document.');return;}
     if(!source.Fichier_url){alert('Le PDF source est introuvable.');return;}
-    const payload={
-      Titre:source.Titre,Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,
-      'Matière':fields.Matière||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null,
-      Auteur:source.Auteur||'Hesed',Fichier_url:source.Fichier_url,Publie:source.Publie===true,
-      Source:source.Source||null,Droits_confirmes:source.Droits_confirmes===true,
-      Telechargement_autorise:source.Telechargement_autorise!==false,Mis_en_avant:source.Mis_en_avant===true
-    };
+    const button=container.querySelector('[data-dx-location-action="create"]');
+    let createdCount=0;
+    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Création en cours…';}
     try{
-      const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
-      const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
-      const inserted=raw?JSON.parse(raw):[];const created=Array.isArray(inserted)?inserted[0]:null;
-      if(!created?.id)throw new Error('Le serveur n’a pas confirmé la création de cet emplacement.');
-      const deposant=group.deposants.find(d=>d?.user_id);
-      if(deposant?.user_id){
-        const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({document_id:created.id,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),cache:'no-store'});
-        if(!assoc.ok)console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
+      for(const fields of targets){
+        const key=locationKey(fields);
+        if(group.locations.some(loc=>loc.key===key))continue;
+        const payload={
+          Titre:source.Titre,Niveau:fields.Niveau,Classe:fields.Classe||null,Filiere:fields.Filiere||null,
+          'Matière':fields['Matière']||null,'Catégorie':fields['Catégorie'],Genre:fields.Genre||null,
+          Auteur:source.Auteur||'Hesed',Fichier_url:source.Fichier_url,Publie:source.Publie===true,
+          Source:source.Source||null,Droits_confirmes:source.Droits_confirmes===true,
+          Telechargement_autorise:source.Telechargement_autorise!==false,Mis_en_avant:source.Mis_en_avant===true
+        };
+        const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{
+          method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},
+          body:JSON.stringify(payload),cache:'no-store'
+        });
+        const raw=await res.text();
+        if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+        const inserted=raw?JSON.parse(raw):[];
+        const created=Array.isArray(inserted)?inserted[0]:null;
+        if(!created?.id)throw new Error('Le serveur n’a pas confirmé la création de '+locationLabel(fields)+'.');
+        createdCount++;
+        const deposant=group.deposants.find(d=>d?.user_id);
+        if(deposant?.user_id){
+          try{
+            const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{
+              method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=minimal'},
+              body:JSON.stringify({document_id:created.id,user_id:deposant.user_id,nom:deposant.nom||null,email:deposant.email||null}),
+              cache:'no-store'
+            });
+            if(!assoc.ok)console.warn('[Dépôts externes] Association du déposant non copiée:',await assoc.text().catch(()=>'')); 
+          }catch(error){console.warn('[Dépôts externes] Association du déposant non copiée:',error);}
+        }
       }
+      if(!createdCount){alert('Tous les emplacements sélectionnés existent déjà pour ce document.');return;}
       await rafraichirVuesApresPublication();
-    }catch(error){console.error('[Dépôts externes] Création emplacement:',error);alert('Création impossible. '+String(error?.message||error));}
+      alert(createdCount+' emplacement'+(createdCount>1?'s':'')+' créé'+(createdCount>1?'s':'')+'. Le même PDF R2 a été conservé ; seules les entrées du catalogue ont été ajoutées.');
+    }catch(error){
+      console.error('[Dépôts externes] Création des emplacements:',error);
+      if(createdCount)await rafraichirVuesApresPublication();
+      alert((createdCount?createdCount+' emplacement(s) créé(s), puis une erreur est survenue. ':'Création impossible. ')+String(error?.message||error));
+      if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');rendreCiblesEnAttente(container);}
+    }
   }
 
   async function modifierEmplacement(groupToken, oldKey, form, mode='published') {
