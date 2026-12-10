@@ -402,7 +402,7 @@
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&Publie=eq.true&order=id.desc`, { headers: HEADERS, cache: 'no-store' });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
       const data = await res.json();
-      majCompteurOnglet('tabCountPublies', data ? new Set(data.map(d => publishedFileKey(d))).size : 0);
+      majCompteurOnglet('tabCountPublies', data ? data.length : 0);
       actualiserResumeDepotsPublies(data);
 
       if (!data || data.length === 0) {
@@ -443,6 +443,7 @@
         group.locations = [...group.locations.values()];
         return group;
       }).sort((a,b)=>Number(b.primary?.id||0)-Number(a.primary?.id||0));
+      majCompteurOnglet('tabCountPublies', publishedGroups.length);
       const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       let style = document.getElementById('hesedPublishedLibraryCardsStyles');
       if (!style) {
@@ -631,7 +632,7 @@
   }
 
   async function supprimerDocumentPublie(id, card) {
-    if (!confirm("Retirer définitivement ce document du site ?")) return;
+    if (!confirm("Retirer cet emplacement du catalogue publié ?\n\nLes autres emplacements du même document resteront publiés. Le fichier stocké dans R2 ne sera pas supprimé.")) return;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?id=eq.${id}`, {
         method: 'DELETE',
@@ -647,10 +648,7 @@
         throw new Error("La requête a réussi mais aucune ligne n'a été supprimée. Vérifie la policy DELETE (RLS) sur la table Document.");
       }
 
-      card.remove();
-      const list = document.getElementById('adminListPublies');
-      if (!list.querySelector('.admin-card')) list.innerHTML = '<p class="admin-empty">Aucun document publié pour l\'instant.</p>';
-      majCompteurOnglet('tabCountPublies', list.querySelectorAll('.admin-card').length);
+      await chargerDocumentsPublies();
     } catch (err) {
       alert("La suppression n’a pas pu être effectuée pour le moment. Veuillez réessayer.");
     }
