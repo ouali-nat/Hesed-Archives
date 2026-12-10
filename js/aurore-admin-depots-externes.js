@@ -166,8 +166,9 @@
       #externalDepositManager .dx-manager-stats>div{border:1px solid var(--bordure,rgba(100,100,120,.16));border-radius:13px;background:var(--card-bg,rgba(255,255,255,.55));padding:10px 8px;min-width:0}
       #externalDepositManager .dx-manager-stats strong{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}
       #externalDepositManager .dx-manager-stats span{display:block;font-size:.62rem;color:var(--gris,#707080);line-height:1.3;margin-top:3px}
-      #adminList .dx-section{margin:18px 0 22px}
-      #adminList .dx-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16));padding:0 2px 9px;margin-bottom:12px}
+      #adminList .dx-section{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px;margin:18px 0 22px;min-width:0}
+      #adminList .dx-section-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16));padding:0 2px 9px;margin-bottom:0}
+      #adminList .dx-empty-section{grid-column:1/-1}
       #adminList .dx-section-head h4{margin:0;font-size:.9rem}
       #adminList .dx-section-head span{font-size:.68rem;color:var(--gris,#707080)}
       #adminList .dx-group-card{position:relative;overflow:hidden!important;padding:0!important;min-width:0}
@@ -200,7 +201,7 @@
       [data-theme="dark"] .dx-actions-list button{background:#201e2c;border-color:#3b384b;color:#f4f2fb}
       [data-theme="dark"] .dx-actions-list button:hover{background:#292538}
       [data-theme="light"] #adminList .dx-group-card .doc-main-info{background:linear-gradient(180deg,#fff,#FAF7FE)!important}
-      @media(max-width:560px){#adminList .dx-group-card>.info{gap:8px!important}#adminList .dx-group-card .doc-main-info{padding:10px!important}.dx-actions-backdrop{align-items:flex-end;padding:10px}.dx-actions-modal{width:100%;max-height:78vh;padding:14px;border-radius:18px 18px 14px 14px}}
+      @media(max-width:560px){#adminList .dx-section{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#adminList .dx-group-card>.info{gap:8px!important}#adminList .dx-group-card .doc-main-info{padding:10px!important}.dx-actions-backdrop{align-items:flex-end;padding:10px}.dx-actions-modal{width:100%;max-height:78vh;padding:14px;border-radius:18px 18px 14px 14px}}
       #adminList .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.62rem;font-weight:800;letter-spacing:.04em;margin:0 0 7px}
       #adminList .dx-origin.aurore{color:#6d28d9;background:rgba(109,40,217,.07)}
       #adminList .dx-origin.community{color:#0e7490;background:rgba(14,116,144,.07)}
@@ -301,11 +302,6 @@
       e.currentTarget.setAttribute('aria-expanded','true');
     });
     return card;
-  }
-
-  function fermerMenu(card) {
-    card?.querySelector('.dx-menu')?.classList.remove('is-open');
-    card?.querySelector('[data-dx-menu-toggle]')?.setAttribute('aria-expanded','false');
   }
 
   function render() {
@@ -920,7 +916,6 @@
     },true);
     document.getElementById('btnAdmin')?.addEventListener('click',()=>setTimeout(mettreAJourCompteur,400));
     window.addEventListener('focus',()=>{if(state.active)charger();});
-    document.addEventListener('click',e=>{const target=e.target instanceof Element?e.target:e.target?.parentElement;if(!target?.closest('.dx-group-card'))document.querySelectorAll('#adminList .dx-menu.is-open').forEach(x=>x.classList.remove('is-open'));});
     setInterval(()=>{if(estAdmin()&&document.getElementById('screen-admin')?.classList.contains('active'))mettreAJourCompteur();},20000);
     mettreAJourCompteur();
   }
