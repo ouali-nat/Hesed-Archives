@@ -37,6 +37,9 @@
   }
   #pdfViewerZone.pdf-lecture-vertical{
     scroll-snap-type:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    touch-action:pan-y!important;
   }
   #pdfViewerModeLecture{
     min-width:112px!important;
