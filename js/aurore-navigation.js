@@ -10,7 +10,8 @@
         navigationId:Number(snapshot.navigationId)||0,
         ecranAuraster:snapshot.ecranAuraster,
         etatAuraster:snapshot.etatAuraster||etatNavigationVide(),
-        scrollY:Number(snapshot.scrollY)||0
+        scrollY:Number(snapshot.scrollY)||0,
+        workspaceScrollTop:Number(snapshot.workspaceScrollTop)||0
       }));
     } catch(e) {}
   }
@@ -38,13 +39,56 @@
     try { return JSON.parse(JSON.stringify(etat)); }
     catch(e) { return etatNavigationVide(); }
   }
+  const ECRANS_ESPACE_INDEPENDANT = new Set([
+    'screen-level','screen-serie','screen-matieres','screen-docs','screen-livres',
+    'screen-recents','screen-shared-section'
+  ]);
+  function estEcranEspaceIndependant(id){
+    return ECRANS_ESPACE_INDEPENDANT.has(String(id||''));
+  }
+  function installerBarreRetourEspace(ecran){
+    if(!ecran || !estEcranEspaceIndependant(ecran.id))return;
+    let bar=ecran.querySelector(':scope > .hesed-workspace-toolbar');
+    if(!bar){
+      bar=document.createElement('div');
+      bar.className='hesed-workspace-toolbar';
+      const back=document.createElement('button');
+      back.type='button';back.className='hesed-workspace-back';
+      back.setAttribute('aria-label','Retour à l’écran précédent');
+      back.textContent='← Retour';
+      back.addEventListener('click',()=>{
+        if(history.state?.aurasterNavigation){history.back();return;}
+        const original=ecran.querySelector('.back-btn');
+        if(original)original.click();
+      });
+      const brand=document.createElement('span');
+      brand.className='hesed-workspace-brand';
+      brand.textContent='Hesed Archives';
+      bar.append(back,brand);
+      ecran.insertBefore(bar,ecran.firstChild);
+    }
+    if(!ecran.dataset.hesedWorkspaceScrollBound){
+      ecran.dataset.hesedWorkspaceScrollBound='1';
+      let saveTimer=0;
+      ecran.addEventListener('scroll',()=>{
+        clearTimeout(saveTimer);
+        saveTimer=setTimeout(()=>{
+          const current=history.state;
+          if(!current?.aurasterNavigation||current.ecranAuraster!==ecran.id)return;
+          const snapshot={...current,scrollY:window.scrollY,workspaceScrollTop:ecran.scrollTop};
+          try{history.replaceState(snapshot,'',location.href);sauvegarderSnapshotNavigation(snapshot);}catch(_){}
+        },120);
+      },{passive:true});
+    }
+  }
   function creerSnapshotNavigation(ecran, scrollY, navigationId = navigationCompteur) {
     return {
       aurasterNavigation:true,
       navigationId:Number.isFinite(Number(navigationId)) ? Number(navigationId) : 0,
       ecranAuraster:ecran,
       etatAuraster:clonerEtatNavigation(),
-      scrollY:Number.isFinite(Number(scrollY)) ? Number(scrollY) : 0
+      scrollY:Number.isFinite(Number(scrollY)) ? Number(scrollY) : 0,
+      workspaceScrollTop:0
     };
   }
 
@@ -62,7 +106,9 @@
     try {
       const courant=history.state;
       if(courant && courant.aurasterNavigation) {
-        history.replaceState({...courant,scrollY:window.scrollY},'',location.href);
+        const active=document.getElementById(courant.ecranAuraster);
+        const workspaceScrollTop=estEcranEspaceIndependant(courant.ecranAuraster)?Number(active?.scrollTop)||0:0;
+        history.replaceState({...courant,scrollY:window.scrollY,workspaceScrollTop},'',location.href);
       }
     } catch(e) {}
   }
@@ -85,8 +131,14 @@
     const cible=document.getElementById(id);
     if(!cible) return;
     if(!navigationParPopState) enregistrerPositionNavigation();
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    const espaceIndependant=estEcranEspaceIndependant(id);
+    document.querySelectorAll('.screen').forEach(s=>{
+      s.classList.remove('active');
+      if(s!==cible)s.classList.remove('hesed-workspace-screen');
+    });
     cible.classList.add('active');
+    cible.classList.toggle('hesed-workspace-screen',espaceIndependant);
+    if(espaceIndependant)installerBarreRetourEspace(cible);
     // La section de résultats Wikipédia n'a de sens que pendant une recherche
     // (voir auroreRechercherWikipedia plus bas) : toute autre arrivée sur
     // screen-docs (navigation par catégorie, lien partagé, etc.) la réinitialise
@@ -100,12 +152,18 @@
     if(typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
       requestAnimationFrame(() => peuplerEmplacementsPublicitaires());
     }
-    const scrollY = Number.isFinite(Number(options.scrollY)) ? Number(options.scrollY) : 0;
-    window.scrollTo({top:scrollY,behavior:'auto'});
+    const ancienEcran=history.state?.ecranAuraster;
+    const retourAccueilDepuisEspace=id==='screen-home'&&estEcranEspaceIndependant(ancienEcran);
+    const scrollY = Number.isFinite(Number(options.scrollY)) ? Number(options.scrollY) : (retourAccueilDepuisEspace?window.scrollY:0);
+    if(espaceIndependant){
+      cible.scrollTop=Number.isFinite(Number(options.workspaceScrollTop))?Number(options.workspaceScrollTop):0;
+    }else{
+      window.scrollTo({top:scrollY,behavior:'auto'});
+    }
     if(!navigationParPopState) {
       try {
         const navigationId = ++navigationCompteur;
-        const snapshot=creerSnapshotNavigation(id,0,navigationId);
+        const snapshot=creerSnapshotNavigation(id,espaceIndependant?window.scrollY:scrollY,navigationId);
         history.pushState(snapshot,'',urlEntreeNavigation(navigationId));
         sauvegarderSnapshotNavigation(snapshot);
       } catch(e) {}
@@ -467,24 +525,37 @@
       // données doit attendre une requête réseau lente ou impossible.
       const ecranCibleImmediat=document.getElementById(state.ecranAuraster);
       if(ecranCibleImmediat){
-        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+        document.querySelectorAll('.screen').forEach(s=>{
+          s.classList.remove('active');
+          s.classList.remove('hesed-workspace-screen');
+        });
         ecranCibleImmediat.classList.add('active');
-        window.scrollTo({top:Number(state.scrollY)||0,behavior:'auto'});
+        const espaceIndependant=estEcranEspaceIndependant(state.ecranAuraster);
+        ecranCibleImmediat.classList.toggle('hesed-workspace-screen',espaceIndependant);
+        if(espaceIndependant)installerBarreRetourEspace(ecranCibleImmediat);
+        else window.scrollTo({top:Number(state.scrollY)||0,behavior:'auto'});
       }
       await restaurerVueHistorique(state.ecranAuraster);
       majFilAriane();
 
       const scrollY=Number(state.scrollY)||0;
+      const espaceIndependant=estEcranEspaceIndependant(state.ecranAuraster);
+      const workspaceScrollTop=Number(state.workspaceScrollTop)||0;
       await new Promise(resolve => requestAnimationFrame(() =>
         requestAnimationFrame(resolve)
       ));
-      window.scrollTo({top:scrollY,behavior:'auto'});
+      if(espaceIndependant){
+        const active=document.getElementById(state.ecranAuraster);
+        if(active)active.scrollTop=workspaceScrollTop;
+      }else{
+        window.scrollTo({top:scrollY,behavior:'auto'});
+      }
       try{
         const etatActuel=history.state;
         if(etatActuel&&etatActuel.aurasterNavigation){
-          sauvegarderSnapshotNavigation({...etatActuel,scrollY});
+          sauvegarderSnapshotNavigation({...etatActuel,scrollY,workspaceScrollTop});
         }else{
-          sauvegarderSnapshotNavigation({...state,scrollY});
+          sauvegarderSnapshotNavigation({...state,scrollY,workspaceScrollTop});
         }
       }catch(e){}
       return true;
