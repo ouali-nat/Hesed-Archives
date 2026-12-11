@@ -386,7 +386,12 @@
       await chargerPdfJs();
     } catch (e) {
       diagLog('→ échec chargement pdf.js : ' + (e?.message || e));
-      afficherErreurLecteur("La visionneuse n'a pas pu se charger. Réessayez dans quelques instants.", telechargementOk, doc.Fichier_url);
+      const messageConnexion = !navigator.onLine
+        ? "Votre connexion internet semble indisponible. Vérifiez le réseau puis appuyez sur « Réessayer »."
+        : /network|fetch|connexion|timeout|timed out/i.test(String(e?.message || e))
+          ? "La connexion à la visionneuse est lente ou interrompue. Vérifiez votre réseau puis réessayez."
+          : "La visionneuse n'a pas pu se charger. Réessayez dans quelques instants.";
+      afficherErreurLecteur(messageConnexion, telechargementOk, doc.Fichier_url);
       return;
     }
     if (jeton !== PDF_JETON_OUVERTURE) return; // le lecteur a été refermé pendant le chargement de pdf.js
