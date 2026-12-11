@@ -1832,7 +1832,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // En défilement horizontal, le geste latéral sert exclusivement à
       // parcourir les pages du document : il ne change jamais de PDF.
       if(PDF_MODE_LECTURE === 'horizontal') return;
-      // En défilement vertical, un balayage latéral marqué peut changer de PDF.
+      // En défilement vertical, les deux sens parcourent l'historique des PDF :
+      // gauche = document plus ancien/précédent ; droite = document plus récent/suivant.
       pdfIgnorerProchainClic=true;
       setTimeout(()=>{pdfIgnorerProchainClic=false;},400);
       if(dx<0) ouvrirDocumentRecentAdjacent(1);
@@ -1893,6 +1894,21 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     PDF_OCTETS_COURANTS = null;
     DOC_EN_LECTURE = null;
   }
+
+  // La barre latérale peut déclencher une vraie navigation pendant la lecture.
+  // On ferme alors le lecteur et on dépile son entrée d'historique sans laisser
+  // l'overlay PDF masquer l'écran demandé.
+  window.fermerLecteurPDFPourNavigation = function(){
+    const overlay=document.getElementById('pdfViewerOverlay');
+    if(!overlay || overlay.style.display==='none') return false;
+    const entreeLecteur=!!(history.state && history.state.lecteurPDF);
+    fermerLecteurPDF();
+    if(entreeLecteur){
+      try{ history.back(); }catch(e){}
+    }
+    return true;
+  };
+
   // Le bouton Retour Android déclenche popstate après le pushState du lecteur.
   // On ferme uniquement l'overlay, sans naviguer hors de l'écran bibliothèque.
   window.addEventListener('popstate', () => {

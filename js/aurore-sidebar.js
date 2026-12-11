@@ -80,7 +80,17 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   /* ---------- actions déléguées ---------- */
+  function fermerPDFAvantNavigation() {
+    try {
+      if (typeof window.fermerLecteurPDFPourNavigation === 'function') {
+        window.fermerLecteurPDFPourNavigation();
+      }
+    } catch (e) {
+      if (window.console) console.warn('[sidebar] fermeture du lecteur PDF', e);
+    }
+  }
   function goHome() {
+    fermerPDFAvantNavigation();
     var f = $('auroreFloatingHome');
     if (f) { f.click(); return; }
     if (typeof afficherEcran === 'function') afficherEcran('screen-home');
@@ -125,6 +135,7 @@
     b.setAttribute('aria-label', it.label);
     b.innerHTML = '<span class="asb-ico">' + svg(it.icon) + '</span><span class="asb-label">' + it.label + '</span><span class="asb-arrow">' + svg('chevron', 16) + '</span>';
     b.addEventListener('click', function () {
+      fermerPDFAvantNavigation();
       if (it.run) it.run();
       else if (it.target) { var t = $(it.target); if (t) t.click(); }
       markActive(it.id);
@@ -207,6 +218,7 @@
       button.dataset.adminTab = tab.dataset.tab;
       button.innerHTML = '<span class="asb-sub-dot" aria-hidden="true"></span><span class="asb-label">' + esc(label) + '</span>';
       button.addEventListener('click', function () {
+        fermerPDFAvantNavigation();
         ouvrirCategorieAdmin(button.dataset.adminTab);
         markActive('admin');
         closeOnMobile();
@@ -276,6 +288,7 @@
       setCollapsed(!document.documentElement.classList.contains('asb-collapsed'));
     });
     nav.querySelector('#asbUser').addEventListener('click', function () {
+      fermerPDFAvantNavigation();
       var p = $('btnOuvrirProfil'); if (p) p.click();
     });
   }
@@ -438,6 +451,7 @@
         var i = parseInt(b.dataset.i, 10);
         var n = nodes[i];
         if (!n || n.cur) return;
+        fermerPDFAvantNavigation();
         if (n.run) n.run();
         else if (n.el && n.el.isConnected) n.el.click();
         else if (live[i] && live[i].tagName === 'BUTTON') live[i].click();
@@ -467,6 +481,7 @@
     body.innerHTML = html;
     body.querySelectorAll('.asb-sub').forEach(function (b) {
       b.addEventListener('click', function () {
+        fermerPDFAvantNavigation();
         if (b.dataset.create) { var c = $('personalFolderCreate'); if (c) c.click(); }
         else {
           var live = grid ? grid.querySelectorAll('.personal-folder') : [];
