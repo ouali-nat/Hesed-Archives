@@ -481,6 +481,7 @@
     body.innerHTML = html;
     body.querySelectorAll('.asb-sub').forEach(function (b) {
       b.addEventListener('click', function () {
+        fermerPDFAvantNavigation();
         if (b.dataset.create) { var c = $('personalFolderCreate'); if (c) c.click(); }
         else {
           var live = grid ? grid.querySelectorAll('.personal-folder') : [];
