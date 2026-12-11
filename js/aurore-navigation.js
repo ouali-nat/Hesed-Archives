@@ -101,7 +101,7 @@
     if(typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
       requestAnimationFrame(() => peuplerEmplacementsPublicitaires());
     }
-    const scrollY = Number.isFinite(Number(options.scrollY)) ? Number(options.scrollY) : 0;
+    const scrollY = Number.isFinite(Number(options.scrollY)) ? Number(options.scrollY) : window.scrollY;
     window.scrollTo({top:scrollY,behavior:'auto'});
     if(!navigationParPopState) {
       try {
