@@ -1473,7 +1473,7 @@
       if(previous)window.setTimeout(()=>previous.remove(),440);
       // Appliquer la rangée directement sur les éléments nouvellement injectés :
       // cela neutralise aussi les anciennes règles globales qui forçaient les boutons à 100%.
-      const rangeeActions=container.querySelector('.ad-slot-actions');
+      const rangeeActions=layer.querySelector('.ad-slot-actions');
       if(rangeeActions){
         rangeeActions.style.setProperty('display','flex','important');
         rangeeActions.style.setProperty('flex-direction','row','important');
