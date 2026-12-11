@@ -1014,6 +1014,35 @@
     console.error('[Aurore] initialisation de la navigation impossible:', err);
   }
 
+  // Expose le contexte exact de la feuille actuellement explorée.
+  // Le node_key reprend le chemin legacy complet utilisé lors de l'import initial.
+  window.HesedGetCurrentSubjectContext = function(){
+    const target = etat.classe || etat.feuilleArbre || etat.sousNiveau || etat.niveau;
+    if(!target || !Array.isArray(NIVEAUX)) return null;
+    const buckets = ['sousNiveaux','troncCommuns','series','classes','enfants'];
+    function findPath(items,wanted,path){
+      for(const item of (Array.isArray(items)?items:[])){
+        if(!item || typeof item!=='object') continue;
+        const id = String(item.id || item.nom || '').trim();
+        const next = path.concat(id);
+        if(item===wanted) return next;
+        for(const bucket of buckets){
+          const found = findPath(item[bucket],wanted,next);
+          if(found) return found;
+        }
+      }
+      return null;
+    }
+    // Les branches ajoutées depuis l'administration portent déjà leur node_key.
+    // Les branches historiques utilisent le chemin legacy complet.
+    const targetId=String(target.id||'');
+    if(targetId.startsWith('admin:')) return {nodeKey:targetId,target,nodeName:String(target.nom||'')};
+    const ids=findPath(NIVEAUX,target,[]);
+    if(!ids || !ids.length) return null;
+    return {nodeKey:'legacy:'+ids.join('/'),target,nodeName:String(target.nom||'')};
+  };
+  window.HesedRefreshCurrentSubjects = function(){ return allerMatieres(); };
+
   async function allerMatieres() {
     const niveauLabel = (etat.classe?.dbNiveaux?.[0]) || (etat.feuilleArbre?.dbNiveaux?.[0]) || (etat.sousNiveau?.dbNiveaux?.[0]) || '';
     const matieresListe = matieresAvecAutres(etat.classe?.matieres || etat.feuilleArbre?.matieres || etat.sousNiveau?.matieres || MATIERES);

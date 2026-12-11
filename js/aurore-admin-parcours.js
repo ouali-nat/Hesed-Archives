@@ -386,7 +386,13 @@
         label.append(input,document.createTextNode(subject.name));checkWrap.appendChild(label);
       });
     if(!checkWrap.children.length)checkWrap.innerHTML='<div class="parcours-empty">Aucune matière correspondante.</div>';
-    document.getElementById('parcoursAssignSearch').addEventListener('input',e=>{state.subjectSearch=e.target.value;renderInspector();});
+    document.getElementById('parcoursAssignSearch').addEventListener('input',e=>{
+      const value=e.target.value, caret=e.target.selectionStart;
+      state.subjectSearch=value;
+      renderInspector();
+      const next=document.getElementById('parcoursAssignSearch');
+      if(next){next.focus();try{next.setSelectionRange(caret,caret);}catch(_){}}
+    });
   }
 
   async function setSubjectLink(nodeId,subjectId,checked){
@@ -544,7 +550,7 @@
     if(!subjects.length){list.innerHTML='<div class="parcours-empty">Aucune matière trouvée.</div>';return;}
     subjects.forEach(subject=>{
       const row=document.createElement('div');row.className='parcours-subject-row'+(!subject.active?' is-inactive':'');
-      row.innerHTML='<div><strong>'+esc(subject.name)+'</strong><small>'+esc(subject.code||'Sans code')+' · '+(subject.active?'active':'inactive')+'</small></div><div class="parcours-subject-row-actions"><button type="button" class="admin-btn ghost" data-edit>Modifier</button><button type="button" class="admin-btn ghost" data-toggle>'+(subject.active?'Désactiver':'Réactiver')+'</button></div>';
+      row.innerHTML='<div><strong>'+esc(subject.name)+'</strong><small>'+esc(subject.code||'Sans code')+' · '+(subject.active?'active':'inactive')+(subject.source==='community'?' · proposée par la communauté':'')+'</small></div><div class="parcours-subject-row-actions"><button type="button" class="admin-btn ghost" data-edit>Modifier</button><button type="button" class="admin-btn ghost" data-toggle>'+(subject.active?'Désactiver':'Réactiver')+'</button></div>';
       row.querySelector('[data-edit]').onclick=()=>openSubjectModal(subject);row.querySelector('[data-toggle]').onclick=()=>toggleSubject(subject);list.appendChild(row);
     });
   }
@@ -706,6 +712,7 @@
     const parcoursTab=document.querySelector('.admin-tab[data-tab="parcours"]');
     parcoursTab?.addEventListener('click',()=>{setTimeout(()=>{if(isAdmin())loadData();},0);});
   }
+  window.HesedRefreshAdminParcours = loadData;
   function init(){initUI();loadData();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
