@@ -798,3 +798,35 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
   padding-inline:2px!important;font-size:clamp(.58rem,2.55vw,.74rem)!important;
 }
 @media(max-width:420px){.ad-slot-actions{gap:4px!important}.ad-slot-actions>.ad-slot-action{min-height:36px!important;font-size:clamp(.56rem,2.45vw,.68rem)!important}}
+
+/* Hesed — transitions douces lors du changement d'une publicité ou d'une diapositive. */
+.ad-slot[id^="ad-"]{position:relative;}
+.ad-slot[id^="ad-"] .ad-slot-transition-layer{
+  position:relative;
+  width:100%;
+  opacity:0;
+  transform:translate3d(0,7px,0);
+  transition:opacity 420ms ease,transform 420ms cubic-bezier(.22,.61,.36,1);
+  will-change:opacity,transform;
+}
+.ad-slot[id^="ad-"] .ad-slot-transition-layer.is-visible{
+  opacity:1;
+  transform:translate3d(0,0,0);
+}
+.ad-slot[id^="ad-"] .ad-slot-transition-layer.is-leaving{
+  position:absolute;
+  inset:0 auto auto 0;
+  width:100%;
+  z-index:0;
+  opacity:0;
+  transform:translate3d(0,-5px,0);
+  pointer-events:none;
+}
+.ad-slot[id^="ad-"] .ad-slot-transition-layer.is-visible{z-index:1;}
+@media(prefers-reduced-motion:reduce){
+  .ad-slot[id^="ad-"] .ad-slot-transition-layer{
+    transition:none;
+    transform:none;
+    will-change:auto;
+  }
+}

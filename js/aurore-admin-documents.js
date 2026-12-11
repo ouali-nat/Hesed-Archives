@@ -1444,7 +1444,7 @@
           </div>
           <div class="ad-slot-dots" role="group" aria-label="Choisir une image">${campagne.slides.map((_,i)=>`<button type="button" data-ad-carousel-index="${i}" class="${i===diapoIndex?'is-active':''}" aria-label="Afficher l’image ${i+1}" aria-current="${i===diapoIndex?'true':'false'}"></button>`).join('')}</div>`
         : '';
-      container.innerHTML=`
+      const html=`
         <div class="ad-slot-label">Publicité</div>
         <div class="ad-slot-actions" role="group" aria-label="Actions publicitaires">
           ${interesse}
@@ -1459,9 +1459,21 @@
           ${titre?`<div class="ad-slot-title">${echapperHtmlPub(titre)}</div>`:''}
           ${diapo.description?`<div class="ad-slot-desc">${echapperHtmlPub(diapo.description)}</div>`:''}
         </div>`;
+      const previous=container.querySelector('.ad-slot-transition-layer.is-visible')||container.querySelector('.ad-slot-transition-layer');
+      container.querySelectorAll('.ad-slot-transition-layer').forEach(node=>{if(node!==previous)node.remove();});
+      const layer=document.createElement('div');
+      layer.className='ad-slot-transition-layer';
+      layer.innerHTML=html;
+      if(previous){
+        previous.classList.remove('is-visible');
+        previous.classList.add('is-leaving');
+      }
+      container.appendChild(layer);
+      requestAnimationFrame(()=>layer.classList.add('is-visible'));
+      if(previous)window.setTimeout(()=>previous.remove(),440);
       // Appliquer la rangée directement sur les éléments nouvellement injectés :
       // cela neutralise aussi les anciennes règles globales qui forçaient les boutons à 100%.
-      const rangeeActions=container.querySelector('.ad-slot-actions');
+      const rangeeActions=layer.querySelector('.ad-slot-actions');
       if(rangeeActions){
         rangeeActions.style.setProperty('display','flex','important');
         rangeeActions.style.setProperty('flex-direction','row','important');
@@ -1487,12 +1499,12 @@
         diapoIndex=(index+campagne.slides.length)%campagne.slides.length;
         afficherDiapo();
       };
-      container.querySelector('[data-ad-carousel-prev]')?.addEventListener('click',()=>allerAImage(diapoIndex-1));
-      container.querySelector('[data-ad-carousel-next]')?.addEventListener('click',()=>allerAImage(diapoIndex+1));
-      container.querySelectorAll('[data-ad-carousel-index]').forEach(button=>{
+      layer.querySelector('[data-ad-carousel-prev]')?.addEventListener('click',()=>allerAImage(diapoIndex-1));
+      layer.querySelector('[data-ad-carousel-next]')?.addEventListener('click',()=>allerAImage(diapoIndex+1));
+      layer.querySelectorAll('[data-ad-carousel-index]').forEach(button=>{
         button.addEventListener('click',()=>allerAImage(Number(button.dataset.adCarouselIndex)||0));
       });
-      const media=container.querySelector('.ad-slot-card');
+      const media=layer.querySelector('.ad-slot-card');
       let swipeStartX=null;
       media?.addEventListener('pointerdown',event=>{
         if(event.pointerType==='mouse'&&event.button!==0)return;
@@ -1505,7 +1517,7 @@
         if(Math.abs(dx)>=38)allerAImage(dx<0?diapoIndex+1:diapoIndex-1);
       },{passive:true});
       media?.addEventListener('pointercancel',()=>{swipeStartX=null;},{passive:true});
-      container.querySelector('[data-ad-action="skip"]')?.addEventListener('click',()=>{
+      layer.querySelector('[data-ad-action="skip"]')?.addEventListener('click',()=>{
         if(diapoIndex<campagne.slides.length-1){diapoIndex++;afficherDiapo();return;}
         campagnesIgnorees.add(campagne.id);
         const suivantes=campagnesPublicitesVisibles().filter(c=>!campagnesIgnorees.has(c.id));
@@ -1514,7 +1526,7 @@
         diapoIndex=0;
         afficherDiapo();
       });
-      container.querySelector('[data-ad-action="hide"]')?.addEventListener('click',()=>{
+      layer.querySelector('[data-ad-action="hide"]')?.addEventListener('click',()=>{
         try{
           const store=stockagePreferencesPublicites();
           store?.setItem(cleMasquagePublicite(campagne),campagne.version);
