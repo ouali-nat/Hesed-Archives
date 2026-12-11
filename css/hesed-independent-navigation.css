@@ -2,7 +2,7 @@
 .screen.hesed-workspace-screen{
   position:fixed!important;
   inset:0!important;
-  z-index:180!important;
+  z-index:1000000!important;
   display:block!important;
   width:100vw!important;
   max-width:none!important;
