@@ -386,7 +386,12 @@
       await chargerPdfJs();
     } catch (e) {
       diagLog('→ échec chargement pdf.js : ' + (e?.message || e));
-      afficherErreurLecteur("La visionneuse n'a pas pu se charger. Réessayez dans quelques instants.", telechargementOk, doc.Fichier_url);
+      const messageConnexion = !navigator.onLine
+        ? "Votre connexion internet semble indisponible. Vérifiez le réseau puis appuyez sur « Réessayer »."
+        : /network|fetch|connexion|timeout|timed out/i.test(String(e?.message || e))
+          ? "La connexion à la visionneuse est lente ou interrompue. Vérifiez votre réseau puis réessayez."
+          : "La visionneuse n'a pas pu se charger. Réessayez dans quelques instants.";
+      afficherErreurLecteur(messageConnexion, telechargementOk, doc.Fichier_url);
       return;
     }
     if (jeton !== PDF_JETON_OUVERTURE) return; // le lecteur a été refermé pendant le chargement de pdf.js
@@ -509,19 +514,24 @@
       diagLog('→ ÉCHEC FINAL : ' + (err && err.name ? err.name + ' — ' : '') + ((err && err.message) ? err.message : String(err)));
       const messageTechnique = (err && err.message) ? err.message : '';
       let message;
-      if (/HTTP 4\d\d/.test(messageTechnique)) {
+      const erreurReseau = !navigator.onLine || /network|fetch|connexion|timeout|timed out|failed to load/i.test(messageTechnique);
+      if (!navigator.onLine) {
+        message = "Votre connexion internet semble indisponible. Vérifiez le réseau puis appuyez sur « Réessayer ».";
+      } else if (erreurReseau) {
+        message = "La connexion au document est lente ou a été interrompue. Vérifiez votre réseau puis réessayez.";
+      } else if (/HTTP 4\d\d/.test(messageTechnique)) {
         message = "Ce document est introuvable ou n'est plus disponible à cet emplacement.";
       } else if (/HTTP 5\d\d/.test(messageTechnique)) {
         message = "Le serveur de stockage rencontre un problème temporaire. Merci de réessayer dans un instant.";
       } else if (/invalid|corrupt/i.test(messageTechnique)) {
         message = "Ce fichier semble endommagé ou n'est pas un PDF valide.";
       } else {
-        message = "La visionneuse intégrée n'a pas pu afficher ce document (connexion réseau ou format non pris en charge).";
+        message = "La visionneuse intégrée n'a pas pu afficher ce document. Vous pouvez réessayer.";
       }
       // Dernier secours : si CORS/Range empêche PDF.js de lire les octets,
       // le lecteur natif du navigateur peut souvent afficher directement l’URL R2
       // sans exposer les octets au JavaScript. Cela évite de bloquer les gros PDF.
-      if (afficherVisionneuseNativePDF(doc.Fichier_url)) {
+      if (!erreurReseau && afficherVisionneuseNativePDF(doc.Fichier_url)) {
         enregistrerVueDocument(doc);
         diagLog('→ Secours visionneuse PDF native activé : affichage direct du fichier.');
       } else {
@@ -555,7 +565,9 @@
     document.getElementById('pdfViewerCanvas').style.display = 'none';
     const native=document.getElementById('pdfViewerNative');
     if(native){native.style.display='none';native.removeAttribute('src');}
-    document.getElementById('pdfViewerStatut').textContent = 'Chargement du document…';
+    document.getElementById('pdfViewerStatut').textContent = navigator.onLine
+      ? 'Connexion au document…'
+      : 'Connexion internet indisponible. Vérification de l’accès au document…';
     mettreAJourProgressionLecteurPDF(0,'Préparation');
   }
 
