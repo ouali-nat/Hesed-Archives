@@ -74,7 +74,9 @@
     state.loading=true;syncActions();status(action==='keep'?'Conservation en cours…':'Suppression des associations en cours…');
     try{
       const result=await api('/rest/v1/rpc/hesed_review_pedagogical_subject_requests',{method:'POST',body:JSON.stringify({p_request_ids:ids,p_action:action,p_note:''})});
-      state.selected.clear();await load();
+      state.selected.clear();
+      state.loading=false;
+      await load();
       status((result?.processed??ids.length)+' proposition(s) '+(action==='keep'?'conservée(s).':'retirée(s) du parcours.'),'success');
       if(typeof window.HesedRefreshAdminParcours==='function')await window.HesedRefreshAdminParcours();
     }catch(error){status('Opération impossible : '+(error?.message||error),'error');}
