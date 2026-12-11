@@ -56,25 +56,55 @@
     };
     modal.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
   }
+  function buildBanner(id){
+    let banner=document.getElementById(id);
+    if(!banner){
+      banner=document.createElement('section');
+      banner.id=id;
+      banner.className='hesed-subject-proposal-banner';
+      banner.innerHTML='<div class="hesed-subject-proposal-copy"><strong>Une matière ou une section manque dans ce parcours ?</strong><span>Proposez-la directement ici. Elle sera ajoutée au parcours puis examinée par l’équipe Hesed.</span></div><button type="button" class="hesed-subject-proposal-btn">＋ Proposer une matière</button>';
+    }
+    banner.querySelector('button').onclick=()=>{
+      const context=typeof window.HesedGetCurrentSubjectContext==='function'?window.HesedGetCurrentSubjectContext():null;
+      if(!context?.nodeKey){
+        window.alert('Le parcours actuel n’a pas pu être identifié. Revenez à la liste du parcours puis réessayez.');
+        return;
+      }
+      openModal(context);
+    };
+    return banner;
+  }
   function ensureBanner(){
-    const grid=document.getElementById('matiereGrid');if(!grid||!grid.parentNode)return;
     const context=typeof window.HesedGetCurrentSubjectContext==='function'?window.HesedGetCurrentSubjectContext():null;
     if(!context?.nodeKey)return;
-    let banner=document.getElementById('hesedSubjectProposalBanner');
-    if(!banner){
-      banner=document.createElement('section');banner.id='hesedSubjectProposalBanner';banner.className='hesed-subject-proposal-banner';
-      banner.innerHTML='<div class="hesed-subject-proposal-copy"><strong>Une matière manque dans cette liste ?</strong><span>Proposez-la ici : elle sera ajoutée à ce parcours et pourra être examinée ensuite par l’équipe Hesed.</span></div><button type="button" class="hesed-subject-proposal-btn">＋ Ajouter une matière</button>';
-      banner.querySelector('button').addEventListener('click',()=>openModal(context));
-      grid.parentNode.insertBefore(banner,grid);
+    const level=document.getElementById('screen-level');
+    const catGrid=document.getElementById('catGrid');
+    const levelNote=document.getElementById('levelNote');
+    if(level&&catGrid&&levelNote&&catGrid.style.display!=='none'){
+      const banner=buildBanner('hesedSubjectProposalBannerLevel');
+      if(banner.parentNode!==level)levelNote.insertAdjacentElement('afterend',banner);
+      else if(banner.previousElementSibling!==levelNote)levelNote.insertAdjacentElement('afterend',banner);
+      banner.hidden=false;
     }else{
-      banner.querySelector('button').onclick=()=>openModal(context);
-      if(banner.nextElementSibling!==grid)grid.parentNode.insertBefore(banner,grid);
+      document.getElementById('hesedSubjectProposalBannerLevel')?.remove();
+    }
+    const matieres=document.getElementById('screen-matieres');
+    const title=document.getElementById('matieresTitle');
+    if(matieres&&title){
+      const banner=buildBanner('hesedSubjectProposalBanner');
+      if(banner.parentNode!==matieres)title.insertAdjacentElement('afterend',banner);
+      else if(banner.previousElementSibling!==title)title.insertAdjacentElement('afterend',banner);
+      banner.hidden=false;
     }
   }
   function init(){
-    const grid=document.getElementById('matiereGrid');
-    if(grid){new MutationObserver(()=>ensureBanner()).observe(grid,{childList:true,subtree:true});ensureBanner();}
-    document.addEventListener('click',e=>{if(e.target.closest('#matieresBack'))setTimeout(ensureBanner,0);});
+    const watchTargets=['screen-level','screen-matieres'].map(id=>document.getElementById(id)).filter(Boolean);
+    const observer=new MutationObserver(()=>ensureBanner());
+    watchTargets.forEach(target=>observer.observe(target,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']}));
+    ensureBanner();
+    document.addEventListener('click',e=>{
+      if(e.target.closest('#matieresBack'))setTimeout(ensureBanner,0);
+    });
+    window.addEventListener('popstate',()=>setTimeout(ensureBanner,0));
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
