@@ -42,7 +42,10 @@
   border-radius:12px;
   background:var(--papier,#15111f);
   color:var(--encre,#f7f5ff);
-  font:600 .86rem/1.2 inherit;
+  font-family:inherit;
+  font-size:.86rem;
+  font-weight:600;
+  line-height:1.2;
   cursor:pointer;
   touch-action:manipulation;
 }
