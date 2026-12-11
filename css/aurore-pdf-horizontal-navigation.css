@@ -87,7 +87,7 @@
   }
   #pdfViewerOverlay.pdf-switching-forward.pdf-switching-out #pdfViewerZone{transform:translateX(-10px);}
   #pdfViewerOverlay.pdf-switching-backward.pdf-switching-out #pdfViewerZone{transform:translateX(10px);}
-  #pdfViewerOverlay.pdf-switching-in #pdfViewerZone{
+  #pdfViewerOverlay.pdf-switching-in #pdfViewerPages{
     animation:hesedPdfDocumentAppear .42s cubic-bezier(.2,.72,.25,1) both;
   }
   @keyframes hesedPdfDocumentAppear{
@@ -96,5 +96,5 @@
   }
   @media(prefers-reduced-motion:reduce){
     #pdfViewerOverlay.pdf-switching-out #pdfViewerZone{transition:none;}
-    #pdfViewerOverlay.pdf-switching-in #pdfViewerZone{animation:none;}
+    #pdfViewerOverlay.pdf-switching-in #pdfViewerPages{animation:none;}
   }
