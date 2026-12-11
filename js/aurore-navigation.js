@@ -106,7 +106,7 @@
     if(!navigationParPopState) {
       try {
         const navigationId = ++navigationCompteur;
-        const snapshot=creerSnapshotNavigation(id,espaceIndependant?window.scrollY:scrollY,navigationId);
+        const snapshot=creerSnapshotNavigation(id,scrollY,navigationId);
         history.pushState(snapshot,'',urlEntreeNavigation(navigationId));
         sauvegarderSnapshotNavigation(snapshot);
       } catch(e) {}
