@@ -67,6 +67,19 @@
       bar.append(back,brand);
       ecran.insertBefore(bar,ecran.firstChild);
     }
+    if(!ecran.dataset.hesedWorkspaceScrollBound){
+      ecran.dataset.hesedWorkspaceScrollBound='1';
+      let saveTimer=0;
+      ecran.addEventListener('scroll',()=>{
+        clearTimeout(saveTimer);
+        saveTimer=setTimeout(()=>{
+          const current=history.state;
+          if(!current?.aurasterNavigation||current.ecranAuraster!==ecran.id)return;
+          const snapshot={...current,scrollY:window.scrollY,workspaceScrollTop:ecran.scrollTop};
+          try{history.replaceState(snapshot,'',location.href);sauvegarderSnapshotNavigation(snapshot);}catch(_){}
+        },120);
+      },{passive:true});
+    }
   }
   function creerSnapshotNavigation(ecran, scrollY, navigationId = navigationCompteur) {
     return {
