@@ -196,10 +196,8 @@
     ouvrirLecteurPDF(cible);
     if(overlay){
       overlay.classList.remove('pdf-switching-out');
-      overlay.classList.add('pdf-switching-in');
-      requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
-        overlay.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
-      },420)));
+      // La transition d'arrivée attend le rendu réel de la première page.
+      overlay.classList.add('pdf-switch-transition-pending');
     }
     return true;
   }
@@ -523,6 +521,7 @@
       diagLog('→ Page 1 rendue avec succès ; chargement des autres pages en arrière-plan.');
     } catch (err) {
       if (jeton !== PDF_JETON_OUVERTURE) return;
+      document.getElementById('pdfViewerOverlay')?.classList.remove('pdf-switch-transition-pending','pdf-switching-out','pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
       console.error('[Lecteur PDF] échec de chargement :', err);
       diagLog('→ ÉCHEC FINAL : ' + (err && err.name ? err.name + ' — ' : '') + ((err && err.message) ? err.message : String(err)));
       const messageTechnique = (err && err.message) ? err.message : '';
@@ -1378,6 +1377,12 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // que cette page est prête, sans attendre le rendu du reste.
       mettreAJourProgressionLecteurPDF(88,'Rendu de la première page',{speedText:'Préparation de l’affichage…'});
       await rendreUnePagePDF(1,true);
+      const overlayTransition=document.getElementById('pdfViewerOverlay');
+      if(overlayTransition?.classList.contains('pdf-switch-transition-pending')){
+        overlayTransition.classList.remove('pdf-switch-transition-pending');
+        overlayTransition.classList.add('pdf-switching-in');
+        setTimeout(()=>overlayTransition.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward'),460);
+      }
       document.getElementById('pdfViewerLoading').style.display='none';
       document.getElementById('pdfViewerErreurBox').style.display='none';
       // Les premières pages sont visibles : la barre pleine largeur laisse la
