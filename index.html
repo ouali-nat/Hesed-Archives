@@ -728,7 +728,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/aurore-wikipedia.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-pdf-menu.css?v=20261102-download-range6">
 <link rel="stylesheet" href="./css/aurore-visual-refonte.css?aurore_release=20261010-temporary-no-cache1">
-<link rel="stylesheet" href="./css/aurore-pdf-horizontal-navigation.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurore-pdf-horizontal-navigation.css?v=20261211-reading-modes-transition2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-personal-space-refonte.css?v=20260923-unifiedcards1&aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link href="./css/aurora-activity.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-personal-actions.css?v=20261102-access-compact1" media="print" onload="this.media='all'">
@@ -2173,10 +2173,16 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </button>
 </div>
 <div class="pdf-menu-divider"></div>
-<button aria-label="Séparer les pages" aria-pressed="true" class="pdf-menu-item" id="pdfViewerModeLecture" role="menuitem" title="Pages jointes" type="button">
-<svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><rect height="18" rx="2" width="12" x="6" y="3"></rect><path d="M9 8h6"></path></svg>
-<span id="pdfViewerModeLectureLabel">Pages jointes</span>
+<div class="pdf-reading-mode-group" role="group" aria-label="Mode de défilement">
+<button aria-pressed="true" class="pdf-menu-item pdf-reading-mode-option" id="pdfViewerModeVertical" type="button">
+<svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M12 3v18m-5-5 5 5 5-5M7 7l5-5 5 5"></path></svg>
+<span>Défilement vertical</span>
 </button>
+<button aria-pressed="false" class="pdf-menu-item pdf-reading-mode-option" id="pdfViewerModeHorizontal" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17" height="17"><path d="M3 12h18m-5-5 5 5-5 5M7 7l-5 5 5 5"></path></svg>
+<span>Défilement horizontal</span>
+</button>
+</div>
 <div class="pdf-menu-divider"></div>
 <div class="pdf-recent-access" id="pdfRecentAccess">
 <button aria-expanded="false" class="pdf-menu-item pdf-recent-toggle" id="pdfRecentToggle" role="menuitem" type="button">
@@ -5359,7 +5365,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-admin-duplicates.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-claims.js?aurore_fresh=20261101-location-remove-font-render-fix1"></script>
 <script defer src="js/aurore-publicites.js?v=20261201-hesed-ad-carousel-v1"></script>
-<script defer src="js/aurore-pdf-reader.js?v=20261211-no-native-error"></script>
+<script defer src="js/aurore-pdf-reader.js?v=20261211-reading-modes-fade2"></script>
 <script defer src="js/aurore-navigation.js?v=20261201-incomplete-profile-v2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/site-config.js?v=20261201-welcome-profile-logo-v2"></script>

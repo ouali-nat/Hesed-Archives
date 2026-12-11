@@ -180,14 +180,25 @@
   function auroreLirePDFRecents(){try{const a=JSON.parse(localStorage.getItem(PDF_RECENTS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
   function auroreEcrirePDFRecents(a){try{localStorage.setItem(PDF_RECENTS_KEY,JSON.stringify(a.slice(0,PDF_RECENTS_MAX)));}catch(e){}}
   // Balayage gauche = document plus ancien dans l'historique ; droite = plus récent.
-  function ouvrirDocumentRecentAdjacent(direction){
+  async function ouvrirDocumentRecentAdjacent(direction){
     if(!DOC_EN_LECTURE) return false;
     const recents=auroreLirePDFRecents();
     const index=recents.findIndex(item=>String(item.id)===String(DOC_EN_LECTURE.id));
     if(index<0) return false;
     const cible=recents[index+direction];
     if(!cible || !cible.Fichier_url) return false;
+    const overlay=document.getElementById('pdfViewerOverlay');
+    if(overlay){
+      overlay.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
+      overlay.classList.add('pdf-switching-out',direction>0?'pdf-switching-forward':'pdf-switching-backward');
+      await new Promise(resolve=>setTimeout(resolve,150));
+    }
     ouvrirLecteurPDF(cible);
+    if(overlay){
+      overlay.classList.remove('pdf-switching-out');
+      // La transition d'arrivée attend le rendu réel de la première page.
+      overlay.classList.add('pdf-switch-transition-pending');
+    }
     return true;
   }
   function auroreEnregistrerPDFRecent(doc){
@@ -510,6 +521,7 @@
       diagLog('→ Page 1 rendue avec succès ; chargement des autres pages en arrière-plan.');
     } catch (err) {
       if (jeton !== PDF_JETON_OUVERTURE) return;
+      document.getElementById('pdfViewerOverlay')?.classList.remove('pdf-switch-transition-pending','pdf-switching-out','pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
       console.error('[Lecteur PDF] échec de chargement :', err);
       diagLog('→ ÉCHEC FINAL : ' + (err && err.name ? err.name + ' — ' : '') + ((err && err.message) ? err.message : String(err)));
       const messageTechnique = (err && err.message) ? err.message : '';
@@ -1365,6 +1377,12 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // que cette page est prête, sans attendre le rendu du reste.
       mettreAJourProgressionLecteurPDF(88,'Rendu de la première page',{speedText:'Préparation de l’affichage…'});
       await rendreUnePagePDF(1,true);
+      const overlayTransition=document.getElementById('pdfViewerOverlay');
+      if(overlayTransition?.classList.contains('pdf-switch-transition-pending')){
+        overlayTransition.classList.remove('pdf-switch-transition-pending');
+        overlayTransition.classList.add('pdf-switching-in');
+        setTimeout(()=>overlayTransition.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward'),460);
+      }
       document.getElementById('pdfViewerLoading').style.display='none';
       document.getElementById('pdfViewerErreurBox').style.display='none';
       // Les premières pages sont visibles : la barre pleine largeur laisse la
@@ -1430,25 +1448,21 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
 
   function mettreAJourModeLecturePDF() {
     const zone = document.getElementById('pdfViewerZone');
-    const bouton = document.getElementById('pdfViewerModeLecture');
     if (!zone) return;
     const horizontal = PDF_MODE_LECTURE === 'horizontal';
     zone.classList.toggle('pdf-lecture-horizontal', horizontal);
     zone.classList.toggle('pdf-lecture-vertical', !horizontal);
-    if (bouton) {
-      const label = document.getElementById('pdfViewerModeLectureLabel');
-      if (label) label.textContent = horizontal ? 'Joindre les pages' : 'Pages jointes';
-      bouton.setAttribute('aria-pressed', horizontal ? 'false' : 'true');
-      bouton.title = horizontal ? 'Joindre les pages' : 'Pages jointes';
-      bouton.setAttribute('aria-label', horizontal ? 'Joindre les pages en défilement continu' : 'Séparer les pages');
-    }
+    const verticalBtn = document.getElementById('pdfViewerModeVertical');
+    const horizontalBtn = document.getElementById('pdfViewerModeHorizontal');
+    if (verticalBtn) verticalBtn.setAttribute('aria-pressed', String(!horizontal));
+    if (horizontalBtn) horizontalBtn.setAttribute('aria-pressed', String(horizontal));
   }
 
-  function changerModeLecturePDF() {
+  function changerModeLecturePDF(mode) {
     const zone = document.getElementById('pdfViewerZone');
-    if (!zone) return;
+    if (!zone || !['vertical','horizontal'].includes(mode) || PDF_MODE_LECTURE === mode) return;
     const page = document.querySelector('#pdfViewerPages .pdf-reader-page[data-page="'+PDF_PAGE_ACTUELLE+'"]');
-    PDF_MODE_LECTURE = PDF_MODE_LECTURE === 'vertical' ? 'horizontal' : 'vertical';
+    PDF_MODE_LECTURE = mode;
     mettreAJourModeLecturePDF();
     requestAnimationFrame(() => {
       if (page) page.scrollIntoView({behavior:'auto', block:'center', inline:'center'});
@@ -1457,7 +1471,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     });
   }
 
-  document.getElementById('pdfViewerModeLecture')?.addEventListener('click', changerModeLecturePDF);
+  document.getElementById('pdfViewerModeVertical')?.addEventListener('click', () => changerModeLecturePDF('vertical'));
+  document.getElementById('pdfViewerModeHorizontal')?.addEventListener('click', () => changerModeLecturePDF('horizontal'));
 
   // ---------- MENU "3 POINTS" (regroupe zoom / ajuster / mode / récents / téléchargement / signalement) ----------
   // Un unique bouton en haut à gauche ouvre un panneau qui rassemble tous les
@@ -1814,7 +1829,10 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       const duree=Date.now()-pdfBalayageDebut;
       pdfBalayageAutorise=false;
       if(duree>750 || Math.abs(dx)<75 || Math.abs(dx)<Math.abs(dy)*1.35) return;
-      // Un balayage vers la gauche avance vers le document plus ancien.
+      // En défilement horizontal, le geste latéral sert exclusivement à
+      // parcourir les pages du document : il ne change jamais de PDF.
+      if(PDF_MODE_LECTURE === 'horizontal') return;
+      // En défilement vertical, un balayage latéral marqué peut changer de PDF.
       pdfIgnorerProchainClic=true;
       setTimeout(()=>{pdfIgnorerProchainClic=false;},400);
       if(dx<0) ouvrirDocumentRecentAdjacent(1);
