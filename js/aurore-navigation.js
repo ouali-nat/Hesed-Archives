@@ -1033,6 +1033,10 @@
       }
       return null;
     }
+    // Les branches ajoutées depuis l'administration portent déjà leur node_key.
+    // Les branches historiques utilisent le chemin legacy complet.
+    const targetId=String(target.id||'');
+    if(targetId.startsWith('admin:')) return {nodeKey:targetId,target,nodeName:String(target.nom||'')};
     const ids=findPath(NIVEAUX,target,[]);
     if(!ids || !ids.length) return null;
     return {nodeKey:'legacy:'+ids.join('/'),target,nodeName:String(target.nom||'')};
