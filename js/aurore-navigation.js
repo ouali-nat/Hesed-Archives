@@ -57,9 +57,9 @@
       back.setAttribute('aria-label','Retour à l’écran précédent');
       back.textContent='← Retour';
       back.addEventListener('click',()=>{
+        if(history.state?.aurasterNavigation){history.back();return;}
         const original=ecran.querySelector('.back-btn');
         if(original)original.click();
-        else if(history.state?.aurasterNavigation)history.back();
       });
       const brand=document.createElement('span');
       brand.className='hesed-workspace-brand';
