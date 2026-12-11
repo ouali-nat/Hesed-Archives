@@ -180,14 +180,27 @@
   function auroreLirePDFRecents(){try{const a=JSON.parse(localStorage.getItem(PDF_RECENTS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
   function auroreEcrirePDFRecents(a){try{localStorage.setItem(PDF_RECENTS_KEY,JSON.stringify(a.slice(0,PDF_RECENTS_MAX)));}catch(e){}}
   // Balayage gauche = document plus ancien dans l'historique ; droite = plus récent.
-  function ouvrirDocumentRecentAdjacent(direction){
+  async function ouvrirDocumentRecentAdjacent(direction){
     if(!DOC_EN_LECTURE) return false;
     const recents=auroreLirePDFRecents();
     const index=recents.findIndex(item=>String(item.id)===String(DOC_EN_LECTURE.id));
     if(index<0) return false;
     const cible=recents[index+direction];
     if(!cible || !cible.Fichier_url) return false;
+    const overlay=document.getElementById('pdfViewerOverlay');
+    if(overlay){
+      overlay.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
+      overlay.classList.add('pdf-switching-out',direction>0?'pdf-switching-forward':'pdf-switching-backward');
+      await new Promise(resolve=>setTimeout(resolve,150));
+    }
     ouvrirLecteurPDF(cible);
+    if(overlay){
+      overlay.classList.remove('pdf-switching-out');
+      overlay.classList.add('pdf-switching-in');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+        overlay.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
+      },420)));
+    }
     return true;
   }
   function auroreEnregistrerPDFRecent(doc){
@@ -1430,25 +1443,21 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
 
   function mettreAJourModeLecturePDF() {
     const zone = document.getElementById('pdfViewerZone');
-    const bouton = document.getElementById('pdfViewerModeLecture');
     if (!zone) return;
     const horizontal = PDF_MODE_LECTURE === 'horizontal';
     zone.classList.toggle('pdf-lecture-horizontal', horizontal);
     zone.classList.toggle('pdf-lecture-vertical', !horizontal);
-    if (bouton) {
-      const label = document.getElementById('pdfViewerModeLectureLabel');
-      if (label) label.textContent = horizontal ? 'Joindre les pages' : 'Pages jointes';
-      bouton.setAttribute('aria-pressed', horizontal ? 'false' : 'true');
-      bouton.title = horizontal ? 'Joindre les pages' : 'Pages jointes';
-      bouton.setAttribute('aria-label', horizontal ? 'Joindre les pages en défilement continu' : 'Séparer les pages');
-    }
+    const verticalBtn = document.getElementById('pdfViewerModeVertical');
+    const horizontalBtn = document.getElementById('pdfViewerModeHorizontal');
+    if (verticalBtn) verticalBtn.setAttribute('aria-pressed', String(!horizontal));
+    if (horizontalBtn) horizontalBtn.setAttribute('aria-pressed', String(horizontal));
   }
 
-  function changerModeLecturePDF() {
+  function changerModeLecturePDF(mode) {
     const zone = document.getElementById('pdfViewerZone');
-    if (!zone) return;
+    if (!zone || !['vertical','horizontal'].includes(mode) || PDF_MODE_LECTURE === mode) return;
     const page = document.querySelector('#pdfViewerPages .pdf-reader-page[data-page="'+PDF_PAGE_ACTUELLE+'"]');
-    PDF_MODE_LECTURE = PDF_MODE_LECTURE === 'vertical' ? 'horizontal' : 'vertical';
+    PDF_MODE_LECTURE = mode;
     mettreAJourModeLecturePDF();
     requestAnimationFrame(() => {
       if (page) page.scrollIntoView({behavior:'auto', block:'center', inline:'center'});
@@ -1457,7 +1466,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     });
   }
 
-  document.getElementById('pdfViewerModeLecture')?.addEventListener('click', changerModeLecturePDF);
+  document.getElementById('pdfViewerModeVertical')?.addEventListener('click', () => changerModeLecturePDF('vertical'));
+  document.getElementById('pdfViewerModeHorizontal')?.addEventListener('click', () => changerModeLecturePDF('horizontal'));
 
   // ---------- MENU "3 POINTS" (regroupe zoom / ajuster / mode / récents / téléchargement / signalement) ----------
   // Un unique bouton en haut à gauche ouvre un panneau qui rassemble tous les
@@ -1814,7 +1824,10 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       const duree=Date.now()-pdfBalayageDebut;
       pdfBalayageAutorise=false;
       if(duree>750 || Math.abs(dx)<75 || Math.abs(dx)<Math.abs(dy)*1.35) return;
-      // Un balayage vers la gauche avance vers le document plus ancien.
+      // En défilement horizontal, le geste latéral sert exclusivement à
+      // parcourir les pages du document : il ne change jamais de PDF.
+      if(PDF_MODE_LECTURE === 'horizontal') return;
+      // En défilement vertical, un balayage latéral marqué peut changer de PDF.
       pdfIgnorerProchainClic=true;
       setTimeout(()=>{pdfIgnorerProchainClic=false;},400);
       if(dx<0) ouvrirDocumentRecentAdjacent(1);
