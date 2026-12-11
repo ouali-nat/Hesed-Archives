@@ -1037,7 +1037,25 @@
     // Les branches historiques utilisent le chemin legacy complet.
     const targetId=String(target.id||'');
     if(targetId.startsWith('admin:')) return {nodeKey:targetId,target,nodeName:String(target.nom||'')};
-    const ids=findPath(NIVEAUX,target,[]);
+    let ids=findPath(NIVEAUX,target,[]);
+    // Repli sur l'état de navigation : certains parcours reconstruits depuis
+    // l'administration ne conservent pas la même identité d'objet que NIVEAUX.
+    if(!ids || !ids.length){
+      const nodes=[];
+      if(etat.niveau) nodes.push(etat.niveau);
+      if(etat.sousNiveau && etat.sousNiveau!==etat.niveau) nodes.push(etat.sousNiveau);
+      if(etat.classe){
+        if(etat.serieChoisie) nodes.push(etat.serieChoisie);
+        nodes.push(etat.classe);
+      }else if(etat.feuilleArbre){
+        (Array.isArray(etat.cheminArbre)?etat.cheminArbre:[]).forEach(node=>{
+          if(node && nodes[nodes.length-1]!==node) nodes.push(node);
+        });
+        if(nodes[nodes.length-1]!==etat.feuilleArbre) nodes.push(etat.feuilleArbre);
+      }
+      ids=nodes.map(node=>String(node?.id||node?.nom||'').trim()).filter(Boolean);
+      if(ids.length && String(ids[ids.length-1])!==String(target.id||target.nom||'')) ids=[];
+    }
     if(!ids || !ids.length) return null;
     return {nodeKey:'legacy:'+ids.join('/'),target,nodeName:String(target.nom||'')};
   };

@@ -75,8 +75,8 @@
     return banner;
   }
   function ensureBanner(){
-    const context=typeof window.HesedGetCurrentSubjectContext==='function'?window.HesedGetCurrentSubjectContext():null;
-    if(!context?.nodeKey)return;
+    // Le point d'entrée reste visible même si le contexte n'est pas encore
+    // résolu ; le contexte est recalculé au clic pour éviter un faux blocage UI.
     const level=document.getElementById('screen-level');
     const catGrid=document.getElementById('catGrid');
     const levelNote=document.getElementById('levelNote');
