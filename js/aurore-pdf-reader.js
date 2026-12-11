@@ -476,10 +476,10 @@
       }
 
       if(!pdf) {
-        // Secours : la visionneuse native peut afficher directement le fichier
-        // sans recopier tout le document dans la mémoire JavaScript.
-        diagLog('→ PDF.js/Range indisponible : ouverture native directe du PDF.');
-        if (!doc.privateDocumentId && afficherVisionneuseNativePDF(doc.Fichier_url)) { enregistrerVueDocument(doc); return; }
+        // Ne jamais quitter le lecteur intégré pour ouvrir l'URL R2 dans
+        // la visionneuse native : sur Android, une panne réseau afficherait
+        // une page technique WebView (ERR_ADDRESS_UNREACHABLE) hors de Hesed.
+        diagLog('→ PDF.js/Range indisponible : maintien dans le lecteur intégré.');
         throw derniereErreur || new Error('Impossible d’ouvrir le flux PDF.');
       }
 
@@ -528,15 +528,10 @@
       } else {
         message = "La visionneuse intégrée n'a pas pu afficher ce document. Vous pouvez réessayer.";
       }
-      // Dernier secours : si CORS/Range empêche PDF.js de lire les octets,
-      // le lecteur natif du navigateur peut souvent afficher directement l’URL R2
-      // sans exposer les octets au JavaScript. Cela évite de bloquer les gros PDF.
-      if (!erreurReseau && afficherVisionneuseNativePDF(doc.Fichier_url)) {
-        enregistrerVueDocument(doc);
-        diagLog('→ Secours visionneuse PDF native activé : affichage direct du fichier.');
-      } else {
-        afficherErreurLecteur(message, telechargementOk, doc.Fichier_url);
-      }
+      // Toute erreur reste dans l'interface Hesed. Ne pas affecter l'URL
+      // R2 à une visionneuse native ou ouvrir un nouvel onglet : Android
+      // afficherait alors sa page technique d'erreur réseau.
+      afficherErreurLecteur(message, telechargementOk, null);
     }
   }
 
@@ -586,11 +581,8 @@
     const actions=document.createElement('div'); actions.className='pdf-reader-error-actions';
     const retry=document.createElement('button'); retry.type='button'; retry.className='deposer-btn'; retry.textContent='Réessayer'; retry.addEventListener('click',()=>{ if(DOC_EN_LECTURE) ouvrirLecteurPDF(DOC_EN_LECTURE); });
     actions.appendChild(retry);
-    if(telechargementOk && url){
-      const lien=document.createElement('a'); lien.href=url; lien.target='_blank'; lien.rel='noopener'; lien.textContent='Ouvrir le PDF';
-      lien.style.background='var(--fond)'; lien.style.color='var(--encre)'; lien.style.border='1px solid var(--bordure)';
-      actions.appendChild(lien);
-    }
+    // Pas de lien direct vers R2 ici : il ferait sortir du lecteur et
+    // réafficherait la page native d'erreur réseau sur Android.
     box.append(icon,title,detail,actions);
   }
 
