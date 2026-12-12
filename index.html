@@ -5493,5 +5493,58 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-assisted-sheet-ui.js?v=20261011-course-sheet-order4"></script>
 <script defer src="js/aurore-admin-blocks.js?v=20261102-dashboard-blocks1"></script>
 
+<!-- HESED_PUBLICITES_DIAG_INSERT_DELETE_V2 -->
+<script>
+(function(){
+  const button=document.getElementById('diagReseauBtn');
+  if(!button || button.dataset.insertDeleteV2==='1') return;
+  button.dataset.insertDeleteV2='1';
+  button.addEventListener('click',async function(){
+    const out=document.getElementById('diagReseauTest3');
+    if(!out) return;
+    button.disabled=true;
+    const initial=out.textContent;
+    out.textContent='Test 3 (INSERT + DELETE de test) : en cours…';
+    let insertedId=null;
+    try{
+      if(typeof session==='undefined' || !session || !session.access_token) {
+        throw new Error('Session administrateur absente : reconnectez-vous avant le diagnostic.');
+      }
+      if(typeof headersAdmin!=='function' || typeof SUPABASE_URL!=='string') {
+        throw new Error('Configuration Supabase indisponible dans cette page.');
+      }
+      const marker='__hesed_diag_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
+      const headers={...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'};
+      const response=await fetch(SUPABASE_URL+'/rest/v1/Publicites?select=id',{
+        method:'POST',
+        headers,
+        body:JSON.stringify({
+          image_url:'https://example.com/hesed-diagnostic-test.png',
+          alt_text:marker,
+          active:false
+        })
+      });
+      const body=await response.text();
+      if(!response.ok) throw new Error('INSERT HTTP '+response.status+' : '+body);
+      let rows=[];
+      try{rows=body?JSON.parse(body):[]}catch(_){}
+      insertedId=rows[0]&&rows[0].id;
+      if(!insertedId) throw new Error('INSERT accepté mais aucun identifiant retourné : suppression de sécurité impossible. Réponse : '+body);
+      const deletion=await fetch(SUPABASE_URL+'/rest/v1/Publicites?id=eq.'+encodeURIComponent(insertedId),{
+        method:'DELETE',
+        headers:headersAdmin()
+      });
+      const deletionBody=await deletion.text();
+      if(!deletion.ok) throw new Error('INSERT réussi (id '+insertedId+'), mais DELETE HTTP '+deletion.status+' : '+deletionBody);
+      out.textContent='Test 3 (INSERT + DELETE de test) : ✅ OK — image_url fournie, ligne de test supprimée.';
+    }catch(error){
+      out.textContent='Test 3 (INSERT + DELETE de test) : ⚠️ '+String(error&&error.message||error);
+      console.error('[Hesed][Diagnostic publicités]',error);
+    }finally{
+      button.disabled=false;
+    }
+  });
+})();
+</script>
 </body>
 </html>
