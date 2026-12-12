@@ -97,6 +97,9 @@
       banner.hidden=false;
     }
   }
+  // Point d'entrée explicite appelé par la navigation après chaque changement d'écran.
+  window.HesedEnsureSubjectProposalBanner=ensureBanner;
+
   function init(){
     const watchTargets=['screen-level','screen-matieres'].map(id=>document.getElementById(id)).filter(Boolean);
     const observer=new MutationObserver(()=>ensureBanner());
