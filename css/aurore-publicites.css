@@ -975,3 +975,19 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
     animation:none!important;
   }
 }
+
+/* Correctif ciblé : les images précédente et suivante partagent exactement le même cadre. */
+.ad-slot[id^="ad-"] .hesed-ad-image-stage{position:relative!important;overflow:hidden!important;isolation:isolate!important;}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-old,
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current{
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:none!important;margin:0!important;object-fit:contain!important;object-position:center!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-old{z-index:2!important;opacity:1;animation:none!important;}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current{z-index:1!important;opacity:0;animation:none!important;}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current-in{animation:hesedAdCrossfadeIn 900ms cubic-bezier(.4,0,.2,1) both!important;}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-old.hesed-ad-image-fade-out{animation:hesedAdCrossfadeOut 900ms cubic-bezier(.4,0,.2,1) both!important;}
+@media(prefers-reduced-motion:reduce){
+ .ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current-in,
+ .ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-old.hesed-ad-image-fade-out{animation:none!important;}
+}
