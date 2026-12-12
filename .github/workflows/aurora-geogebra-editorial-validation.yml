@@ -20,7 +20,7 @@ jobs:
   validate-editorial-geogebra:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: https://tdeotqfsbvouresfhkab.supabase.co
+      SUPABASE_URL: https://qseownsycfvocxenvkwp.supabase.co
       AURORA_LUALATEX_RENDER_TOKEN: ${{ secrets.AURORA_LUALATEX_RENDER_TOKEN }}
 
     steps:

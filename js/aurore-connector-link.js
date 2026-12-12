@@ -71,7 +71,7 @@
 
     const apiUrl = typeof SUPABASE_URL !== "undefined"
       ? SUPABASE_URL
-      : "https://tdeotqfsbvouresfhkab.supabase.co";
+      : "https://qseownsycfvocxenvkwp.supabase.co";
     const apiKey = typeof SUPABASE_ANON_KEY !== "undefined" ? SUPABASE_ANON_KEY : "";
     if (!apiKey) return null;
 

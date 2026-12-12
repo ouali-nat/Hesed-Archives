@@ -1,7 +1,7 @@
 const { PDFDocument } = require("pdf-lib");
 const { createHash } = require("node:crypto");
 
-const SUPABASE_URL = "https://tdeotqfsbvouresfhkab.supabase.co";
+const SUPABASE_URL = "https://qseownsycfvocxenvkwp.supabase.co";
 const EDGE_FUNCTION_URL = SUPABASE_URL + "/functions/v1/aurora-assisted-pdf-finalize";
 const MAX_FRAGMENTS = 200;
 const MAX_SOURCE_BYTES = 180 * 1024 * 1024;
