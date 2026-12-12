@@ -1029,3 +1029,10 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
  .ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current{transition:none!important;}
  .ad-slot[id^="ad-"] .hesed-ad-image-stage.hesed-ad-image-animating::after{animation:none!important;display:none!important;}
 }
+
+/* Le fondu est piloté par opacity uniquement : aucune keyframe héritée
+   ne doit faire réapparaître ou superposer une ancienne image. */
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current,
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current-in{
+  animation:none!important;
+}
