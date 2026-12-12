@@ -195,13 +195,18 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
     // DOMContentLoaded est émis après l'exécution de tous les scripts defer
     // et le chargement des feuilles de style bloquantes.
     try{
+      // Laisser finir les autres gestionnaires DOMContentLoaded, notamment
+      // la restauration de session et la préparation du profil utilisateur.
+      await new Promise(function(resolve){setTimeout(resolve,0);});
       var authPromise=window.__AURORE_AUTH_GOOGLE_READY_PROMISE;
-      if(!authPromise){
+      var authInitPromise=window.__AURORE_AUTH_INIT_PROMISE;
+      if(!authPromise||!authInitPromise){
         afficherEchecPreparation();
         return;
       }
-      var authClient=await authPromise;
-      if(!authClient||window.__AURORE_AUTH_GOOGLE_READY!==true){
+      var authResults=await Promise.all([authPromise,authInitPromise]);
+      var authClient=authResults[0],authInitOk=authResults[1];
+      if(!authClient||window.__AURORE_AUTH_GOOGLE_READY!==true||authInitOk!==true){
         afficherEchecPreparation();
         return;
       }
@@ -3857,10 +3862,20 @@ body:not(.site-locked) #accessLock{display:none!important;}
     }
     if (typeof window.auroreCacherVeuillezPatienter === 'function') window.auroreCacherVeuillezPatienter();
   }
+  function lancerInitialisationAuth(){
+    window.__AURORE_AUTH_INIT_PROMISE=Promise.resolve()
+      .then(auroreInitAuth)
+      .then(()=>true)
+      .catch(error=>{
+        window.__AURORE_AUTH_INIT_FAILED=true;
+        console.error('[Hesed Auth] Initialisation de session impossible:',error);
+        return false;
+      });
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', auroreInitAuth);
+    document.addEventListener('DOMContentLoaded', lancerInitialisationAuth, {once:true});
   } else {
-    auroreInitAuth();
+    lancerInitialisationAuth();
   }
 
   // ---------- ICÔNES SOBRES (SVG en ligne, pas d'emoji) ----------
