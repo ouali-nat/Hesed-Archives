@@ -991,3 +991,41 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
  .ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current-in,
  .ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-old.hesed-ad-image-fade-out{animation:none!important;}
 }
+/* Correctif ciblé : une seule image publicitaire à l'écran.
+   L'ancienne source n'est jamais clonée ; le cadre anime son fond puis révèle
+   la nouvelle image décodée. */
+.ad-slot[id^="ad-"] .hesed-ad-image-stage{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  background:var(--pub-bg,var(--papier,#f7f5fb))!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current{
+  position:relative!important;
+  z-index:2!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  opacity:0!important;
+  transition:opacity 420ms ease!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current-in{
+  opacity:1!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage.hesed-ad-image-animating::after{
+  content:"";
+  position:absolute;
+  z-index:3;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.62) 48%,transparent 76%);
+  transform:translateX(-110%);
+  animation:hesedAdSingleFrameSweep 760ms cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes hesedAdSingleFrameSweep{
+  to{transform:translateX(110%);opacity:0;}
+}
+@media(prefers-reduced-motion:reduce){
+ .ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current{transition:none!important;}
+ .ad-slot[id^="ad-"] .hesed-ad-image-stage.hesed-ad-image-animating::after{animation:none!important;display:none!important;}
+}
