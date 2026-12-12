@@ -800,24 +800,42 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
 @media(max-width:420px){.ad-slot-actions{gap:4px!important}.ad-slot-actions>.ad-slot-action{min-height:36px!important;font-size:clamp(.56rem,2.45vw,.68rem)!important}}
 
 
-/* Hesed — transitions publicitaires progressives lors du renouvellement des diapositives.
-   Le contenu publicitaire est remplacé par le moteur existant : chaque nouveau contenu
-   apparaît avec une transition courte, sans modifier le rythme ni le ciblage des campagnes. */
-@keyframes hesedAdSlideEnter{
-  from{opacity:0;transform:translateY(9px);filter:blur(1.5px)}
+/* Hesed — fondu croisé entre deux publicités : l'ancienne reste visible
+   pendant que la nouvelle apparaît. Le moteur de campagnes et son intervalle restent inchangés. */
+@keyframes hesedAdCrossfadeIn{
+  from{opacity:0;transform:translateY(5px);filter:blur(1px)}
   to{opacity:1;transform:translateY(0);filter:blur(0)}
 }
-.ad-slot[id^="ad-"] > *{
-  animation:hesedAdSlideEnter 1600ms cubic-bezier(.16,1,.3,1) both;
-  will-change:opacity,transform;
+@keyframes hesedAdCrossfadeOut{
+  from{opacity:1;transform:translateY(0);filter:blur(0)}
+  to{opacity:0;transform:translateY(-3px);filter:blur(1px)}
+}
+.ad-slot[id^="ad-"]{position:relative;isolation:isolate;overflow:hidden}
+.ad-slot[id^="ad-"]>.hesed-ad-transition-layer{
+  position:absolute!important;inset:0!important;z-index:4!important;
+  display:block!important;width:100%!important;height:100%!important;
+  margin:0!important;pointer-events:none!important;overflow:hidden!important;
+  animation:hesedAdCrossfadeOut 1500ms cubic-bezier(.22,.61,.36,1) both!important;
+}
+.ad-slot[id^="ad-"]>.hesed-ad-crossfade-in{
+  position:relative;z-index:1;
+  animation:hesedAdCrossfadeIn 1500ms cubic-bezier(.22,.61,.36,1) both!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-image-stage{position:relative!important;isolation:isolate!important}
+.ad-slot[id^="ad-"] .hesed-ad-image-old{
+  position:absolute!important;inset:0!important;z-index:3!important;
+  display:block!important;width:100%!important;height:100%!important;
+  margin:0!important;pointer-events:none!important;
+  object-fit:inherit!important;
+  animation:hesedAdCrossfadeOut 1500ms cubic-bezier(.22,.61,.36,1) both!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-image-current{
+  position:relative;z-index:1;
+  animation:hesedAdCrossfadeIn 1500ms cubic-bezier(.22,.61,.36,1) both!important;
 }
 @media(prefers-reduced-motion:reduce){
-  .ad-slot[id^="ad-"] > *{animation:none!important;will-change:auto}
+  .ad-slot[id^="ad-"]>.hesed-ad-transition-layer,
+  .ad-slot[id^="ad-"]>.hesed-ad-crossfade-in,
+  .ad-slot[id^="ad-"] .hesed-ad-image-old,
+  .ad-slot[id^="ad-"] .hesed-ad-image-current{animation:none!important}
 }
-
-/* Long cross-fade for less abrupt ad changes on mobile and desktop. */
-.ad-slot[id^="ad-"] > *{
-  animation-duration:1600ms!important;
-  animation-timing-function:cubic-bezier(.16,1,.3,1)!important;
-}
-@media(prefers-reduced-motion:reduce){.ad-slot[id^="ad-"] > *{animation:none!important}}
