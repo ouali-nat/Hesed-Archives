@@ -24,6 +24,9 @@
 
     function keepOldContent(node) {
       if (!node || node.nodeType !== 1 || node.classList.contains("hesed-ad-transition-layer")) return;
+      // Ne conserver que l'ancienne image : jamais le titre, la description
+      // ou les commandes, qui doivent rester sous la nouvelle publicité.
+      if (!node.classList.contains("ad-slot-card")) return;
       removeLayer(slot, state);
       var rect = slot.getBoundingClientRect();
       state.savedMinHeight = slot.style.minHeight;
