@@ -97,10 +97,11 @@
     if (id === 'screen-docs' && typeof window.auroreReinitialiserSectionWikipedia === 'function') {
       window.auroreReinitialiserSectionWikipedia();
     }
-    // Les publicités sont chargées une seule fois, mais chaque écran peut être
-    // reconstruit après la navigation. On réaffiche donc immédiatement les
-    // emplacements avec les données déjà reçues, sans nouvelle requête réseau.
-    if(typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+    // Les emplacements publicitaires sont peuplés une seule fois par page.
+    // Les éléments restent dans le DOM pendant les changements d'écran : les
+    // recréer à chaque navigation relance inutilement les téléchargements.
+    if(!window.__hesedAdsPopulationStarted && typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+      window.__hesedAdsPopulationStarted = true;
       requestAnimationFrame(() => peuplerEmplacementsPublicitaires());
     }
     const scrollY = Number.isFinite(Number(options.scrollY)) ? Number(options.scrollY) : window.scrollY;
@@ -712,7 +713,8 @@
       grid.appendChild(card);
     });
     chargerStatsNiveaux();
-    if(typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+    if(!window.__hesedAdsPopulationStarted && typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+      window.__hesedAdsPopulationStarted = true;
       requestAnimationFrame(() => peuplerEmplacementsPublicitaires());
     }
   }
