@@ -206,8 +206,13 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   // Aucun masquage automatique avant document.readyState === 'complete'.
   // Le bouton de secours reste disponible si le chargement est vraiment bloqué.
 
-  // Actualisation mobile par glissement vers le bas, avec indicateur visible.
+  // Actualisation mobile protégée : évite les rechargements involontaires ou répétés.
+  // Une seule actualisation par geste volontaire, avec délai de sécurité entre deux.
   var pullStartY=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
+  var pullRefreshAllowedAt=Date.now()+8000;
+  var pullRefreshCooldown=false;
+  var PULL_REFRESH_KEY='hesed-pull-refresh-last';
+  try{pullRefreshCooldown=Date.now()-(Number(sessionStorage.getItem(PULL_REFRESH_KEY))||0)<60000;}catch(_){} 
   function scrollTopActuel(){
     return Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
   }
@@ -236,7 +241,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       pullDistance=0;
       return;
     }
-    if(!event.touches||event.touches.length!==1||scrollTopActuel()>1||pullRefreshing){
+    if(!event.touches||event.touches.length!==1||scrollTopActuel()>1||pullRefreshing||pullRefreshCooldown||Date.now()<pullRefreshAllowedAt){
       pullTracking=false;
       return;
     }
@@ -266,8 +271,10 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   function terminerGlissement(){
     if(!pullTracking)return;
     pullTracking=false;
-    if(pullDistance>=76&&!pullRefreshing){
+    if(pullDistance>=120&&!pullRefreshing){
       pullRefreshing=true;
+      pullRefreshCooldown=true;
+      try{sessionStorage.setItem(PULL_REFRESH_KEY,String(Date.now()));}catch(_){}
       actualiserAffichageChargement();
       // Laisser le navigateur peindre la roue avant de lancer la navigation.
       window.requestAnimationFrame(function(){
