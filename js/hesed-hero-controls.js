@@ -229,6 +229,10 @@
     hero.hidden = hidden;
     hero.setAttribute("aria-hidden", String(hidden));
     shell.classList.toggle("is-hidden", hidden);
+    trigger.textContent = hidden ? "Afficher le héros" : "⋯";
+    trigger.setAttribute("aria-label", hidden ? "Afficher le héros" : "Réglages de l’accueil");
+    trigger.setAttribute("title", hidden ? "Afficher le héros" : "Réglages de l’accueil");
+    trigger.classList.toggle("is-hero-restore", hidden);
     var visibility = menu.querySelector('[data-hero-action="visibility"] .hesed-hero-option-title');
     if (visibility) visibility.textContent = hidden ? "Afficher l’accueil" : "Masquer l’accueil";
     var resizeOption = menu.querySelector('[data-hero-action="resize"]');

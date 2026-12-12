@@ -79,3 +79,11 @@ body > header #brandLogo > img {
   object-fit: cover !important;
   object-position: center !important;
 }
+
+
+/* Hesed header: show the complete logo artwork without cropping. */
+body > header #brandLogo > img{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;object-fit:contain!important;
+  object-position:center!important;padding:3px!important;box-sizing:border-box!important;
+}
