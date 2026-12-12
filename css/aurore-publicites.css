@@ -800,42 +800,31 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
 @media(max-width:420px){.ad-slot-actions{gap:4px!important}.ad-slot-actions>.ad-slot-action{min-height:36px!important;font-size:clamp(.56rem,2.45vw,.68rem)!important}}
 
 
-/* Hesed — fondu croisé entre deux publicités : l'ancienne reste visible
-   pendant que la nouvelle apparaît. Le moteur de campagnes et son intervalle restent inchangés. */
-@keyframes hesedAdCrossfadeIn{
-  from{opacity:0;transform:translateY(5px);filter:blur(1px)}
-  to{opacity:1;transform:translateY(0);filter:blur(0)}
+/* Hesed — animation de chargement publicitaire, minimum 1 seconde. */
+@keyframes hesedAdFourDotsRotate{to{transform:rotate(360deg)}}
+@keyframes hesedAdFourDotsPulse{0%,100%{opacity:.5;transform:scale(.72)}50%{opacity:1;transform:scale(1)}}
+@keyframes hesedAdContentIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hesedAdOldOut{to{opacity:0;filter:blur(2px)}}
+.ad-slot[id^="ad-"]{position:relative!important;isolation:isolate!important;overflow:hidden}
+.ad-slot[id^="ad-"].hesed-ad-transition-active{min-height:80px}
+.ad-slot[id^="ad-"]>.hesed-ad-transition-layer{position:absolute!important;inset:0!important;z-index:4!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;pointer-events:none!important;overflow:hidden!important}
+.ad-slot[id^="ad-"]>.hesed-ad-transition-layer.is-leaving{animation:hesedAdOldOut 360ms ease forwards!important}
+.ad-slot[id^="ad-"]>.hesed-ad-loading-indicator,.ad-slot[id^="ad-"] .hesed-ad-image-stage>.hesed-ad-loading-indicator{
+  position:absolute!important;inset:0!important;z-index:8!important;display:grid!important;place-items:center!important;min-height:70px!important;
+  background:color-mix(in srgb,var(--papier,#fff) 34%,transparent)!important;pointer-events:none!important;opacity:1;transition:opacity .2s ease!important
 }
-@keyframes hesedAdCrossfadeOut{
-  from{opacity:1;transform:translateY(0);filter:blur(0)}
-  to{opacity:0;transform:translateY(-3px);filter:blur(1px)}
-}
-.ad-slot[id^="ad-"]{position:relative;isolation:isolate;overflow:hidden}
-.ad-slot[id^="ad-"]>.hesed-ad-transition-layer{
-  position:absolute!important;inset:0!important;z-index:4!important;
-  display:block!important;width:100%!important;height:100%!important;
-  margin:0!important;pointer-events:none!important;overflow:hidden!important;
-  animation:hesedAdCrossfadeOut 1500ms cubic-bezier(.22,.61,.36,1) both!important;
-}
-.ad-slot[id^="ad-"]>.hesed-ad-crossfade-in{
-  position:relative;z-index:1;
-  animation:hesedAdCrossfadeIn 1500ms cubic-bezier(.22,.61,.36,1) both!important;
-}
+.ad-slot[id^="ad-"] .hesed-ad-loading-indicator.is-leaving{opacity:0!important}
+.hesed-ad-loading-orbit{position:relative!important;display:block!important;width:38px!important;height:38px!important;animation:hesedAdFourDotsRotate .8s linear infinite!important}
+.hesed-ad-loading-orbit i{position:absolute!important;display:block!important;width:8px!important;height:8px!important;border-radius:50%!important;background:var(--theme-primary,#7c3aed)!important;animation:hesedAdFourDotsPulse .7s ease-in-out infinite!important}
+.hesed-ad-loading-orbit i:nth-child(1){top:0;left:15px}
+.hesed-ad-loading-orbit i:nth-child(2){top:15px;right:0;animation-delay:.12s!important}
+.hesed-ad-loading-orbit i:nth-child(3){bottom:0;left:15px;animation-delay:.24s!important}
+.hesed-ad-loading-orbit i:nth-child(4){top:15px;left:0;animation-delay:.36s!important}
+.ad-slot[id^="ad-"] .hesed-ad-content-pending{opacity:0!important;visibility:hidden!important}
+.ad-slot[id^="ad-"] .hesed-ad-crossfade-in{animation:hesedAdContentIn .36s ease both!important}
 .ad-slot[id^="ad-"] .hesed-ad-image-stage{position:relative!important;isolation:isolate!important}
-.ad-slot[id^="ad-"] .hesed-ad-image-old{
-  position:absolute!important;inset:0!important;z-index:3!important;
-  display:block!important;width:100%!important;height:100%!important;
-  margin:0!important;pointer-events:none!important;
-  object-fit:inherit!important;
-  animation:hesedAdCrossfadeOut 1500ms cubic-bezier(.22,.61,.36,1) both!important;
-}
-.ad-slot[id^="ad-"] .hesed-ad-image-current{
-  position:relative;z-index:1;
-  animation:hesedAdCrossfadeIn 1500ms cubic-bezier(.22,.61,.36,1) both!important;
-}
-@media(prefers-reduced-motion:reduce){
-  .ad-slot[id^="ad-"]>.hesed-ad-transition-layer,
-  .ad-slot[id^="ad-"]>.hesed-ad-crossfade-in,
-  .ad-slot[id^="ad-"] .hesed-ad-image-old,
-  .ad-slot[id^="ad-"] .hesed-ad-image-current{animation:none!important}
-}
+.ad-slot[id^="ad-"] .hesed-ad-image-old{position:absolute!important;inset:0!important;z-index:3!important;display:block!important;width:100%!important;height:100%!important;margin:0!important;pointer-events:none!important;object-fit:inherit!important}
+.ad-slot[id^="ad-"] .hesed-ad-image-old.is-leaving{animation:hesedAdOldOut .36s ease forwards!important}
+.ad-slot[id^="ad-"] .hesed-ad-image-pending{opacity:0!important}
+.ad-slot[id^="ad-"] .hesed-ad-image-current{animation:hesedAdContentIn .36s ease both!important}
+@media(prefers-reduced-motion:reduce){.hesed-ad-loading-orbit,.hesed-ad-loading-orbit i{animation:none!important}.ad-slot[id^="ad-"] .hesed-ad-crossfade-in,.ad-slot[id^="ad-"] .hesed-ad-image-current{animation:none!important}}
