@@ -177,8 +177,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     // Ne pas attendre DOMContentLoaded : il attend l'exécution de tous les
     // scripts defer, y compris ceux ralentis par un CDN. Le document est prêt
     // à présenter l'interface dès l'état interactive si l'écran initial existe.
-    if(document.readyState==='complete'){
-      dismiss('window-load');
+    if(document.readyState==='interactive'||document.readyState==='complete'){
+      dismiss(document.readyState==='complete'?'window-load':'dom-interactive');
       return;
     }
     pollHandle=window.setTimeout(checkReady,100);
@@ -203,8 +203,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
     if(btn)btn.hidden=false;
   },5000);
-  // Aucun masquage automatique avant document.readyState === 'complete'.
-  // Le bouton de secours reste disponible si le chargement est vraiment bloqué.
+  // Filet de sécurité : l'écran de démarrage ne doit jamais bloquer l'accès.
+  // Les ressources lentes poursuivent leur chargement après l'ouverture de l'interface.
+  hardHandle=window.setTimeout(function(){dismiss('boot-timeout');},8000);
 
   // Actualisation mobile protégée : évite les rechargements involontaires ou répétés.
   // Une seule actualisation par geste volontaire, avec délai de sécurité entre deux.
