@@ -88,6 +88,8 @@
     // Navigation classique entre écrans : aucun écran fixé au-dessus des autres.
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     cible.classList.add('active');
+    // Le bandeau de proposition doit être présent dès l'ouverture du parcours ou de la liste des matières.
+    if(id === 'screen-level' || id === 'screen-matieres') requestAnimationFrame(() => window.HesedEnsureSubjectProposalBanner?.());
     // La section de résultats Wikipédia n'a de sens que pendant une recherche
     // (voir auroreRechercherWikipedia plus bas) : toute autre arrivée sur
     // screen-docs (navigation par catégorie, lien partagé, etc.) la réinitialise
