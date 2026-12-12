@@ -213,6 +213,18 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   var pullRefreshCooldown=false;
   var PULL_REFRESH_KEY='hesed-pull-refresh-last';
   try{pullRefreshCooldown=Date.now()-(Number(sessionStorage.getItem(PULL_REFRESH_KEY))||0)<60000;}catch(_){} 
+  var pullRefreshFallbackHandle=null;
+  function reinitialiserEtatPullRefresh(){
+    pullTracking=false;
+    pullDistance=0;
+    pullRefreshing=false;
+    if(pullRefreshFallbackHandle)clearTimeout(pullRefreshFallbackHandle);
+    pullRefreshFallbackHandle=null;
+    root.classList.remove('aurore-pull-refreshing');
+  }
+  // Nettoyer immédiatement tout état visuel restauré par le cache du navigateur.
+  reinitialiserEtatPullRefresh();
+  window.addEventListener('pageshow',reinitialiserEtatPullRefresh);
   function scrollTopActuel(){
     return Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
   }
@@ -231,6 +243,15 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       overlay.style.display='none';
     }
     root.classList.add('aurore-pull-refreshing');
+    // Si la navigation est bloquée, ne jamais laisser l'indicateur tourner indéfiniment.
+    if(pullRefreshFallbackHandle)clearTimeout(pullRefreshFallbackHandle);
+    pullRefreshFallbackHandle=window.setTimeout(function(){
+      if(document.visibilityState!=='hidden'){
+        pullRefreshing=false;
+        root.classList.remove('aurore-pull-refreshing');
+      }
+      pullRefreshFallbackHandle=null;
+    },1800);
   }
   window.addEventListener('touchstart',function(event){
     // Les gestes commencés sur un élément flottant sont réservés au drag.
@@ -285,11 +306,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     }
   }
   window.addEventListener('touchend',terminerGlissement,{passive:true});
-  window.addEventListener('touchcancel',function(){
-    pullTracking=false;
-    pullDistance=0;
-    root.classList.remove('aurore-pull-refreshing');
-  },{passive:true});
+  window.addEventListener('touchcancel',reinitialiserEtatPullRefresh,{passive:true});
   window.addEventListener('load',function(){checkReady();},{once:true});
 
   window.addEventListener('pagehide',function(){
