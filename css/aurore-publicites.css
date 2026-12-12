@@ -885,3 +885,93 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
   display:grid!important;
   place-items:center!important;
 }
+
+
+/* Hesed — stabilisation des commandes et fondu sans effet de défilement. */
+.ad-slot[id^="ad-"] .ad-slot-actions{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:6px!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:8px 0 0!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-actions>.ad-slot-action{
+  display:flex!important;
+  flex:initial!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  height:34px!important;
+  min-height:34px!important;
+  max-height:34px!important;
+  align-self:center!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0 5px!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+  line-height:1!important;
+  font-size:clamp(.62rem,2.4vw,.72rem)!important;
+  transform:none!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-actions>.ad-slot-action>*{
+  min-width:0!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+@media(max-width:420px){
+  .ad-slot[id^="ad-"] .ad-slot-actions{gap:4px!important}
+  .ad-slot[id^="ad-"] .ad-slot-actions>.ad-slot-action{
+    height:32px!important;min-height:32px!important;max-height:32px!important;
+    padding-inline:3px!important;font-size:.60rem!important;
+  }
+}
+
+/* Le changement d'annonce se fait par opacité uniquement :
+   pas de translation ni de flou qui donnent l'impression de deux cartes qui défilent. */
+@keyframes hesedAdCrossfadeIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes hesedAdCrossfadeOut{
+  from{opacity:1}
+  to{opacity:0}
+}
+.ad-slot[id^="ad-"]>.hesed-ad-transition-layer,
+.ad-slot[id^="ad-"]>.hesed-ad-crossfade-in,
+.ad-slot[id^="ad-"] .hesed-ad-image-old,
+.ad-slot[id^="ad-"] .hesed-ad-image-current{
+  filter:none!important;
+  transform:none!important;
+  animation-timing-function:cubic-bezier(.4,0,.2,1)!important;
+}
+.ad-slot[id^="ad-"]>.hesed-ad-transition-layer{
+  animation-duration:900ms!important;
+}
+.ad-slot[id^="ad-"]>.hesed-ad-crossfade-in{
+  animation-duration:900ms!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-image-old,
+.ad-slot[id^="ad-"] .hesed-ad-image-current{
+  animation-duration:900ms!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .ad-slot[id^="ad-"]>.hesed-ad-transition-layer,
+  .ad-slot[id^="ad-"]>.hesed-ad-crossfade-in,
+  .ad-slot[id^="ad-"] .hesed-ad-image-old,
+  .ad-slot[id^="ad-"] .hesed-ad-image-current{
+    animation:none!important;
+  }
+}
