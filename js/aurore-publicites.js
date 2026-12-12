@@ -107,6 +107,14 @@
       // et désormais "description" (colonne déjà créée précédemment en base).
       const payload={ alt_text:altText, link_url:link, description:description };
       if(imageUrl) payload.image_url=imageUrl;
+
+      // La table public.Publicites impose image_url NOT NULL. Pour une création,
+      // ne jamais envoyer un INSERT incomplet, même si le flux d'upload change.
+      // En modification sans nouveau fichier, PATCH omet image_url et conserve
+      // ainsi l'image déjà enregistrée en base.
+      if(!editId && (typeof payload.image_url !== 'string' || !payload.image_url.trim())){
+        throw new Error('Impossible de créer la publicité : son image n’a pas été téléversée correctement. Réessayez avec une image valide.');
+      }
       console.log('[Publicité][ADMIN] Payload envoyé à Supabase :', payload);
 
       if(editId){
