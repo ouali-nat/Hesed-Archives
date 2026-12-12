@@ -206,8 +206,8 @@
     // Cette différence est strictement limitée à l'application native.
     const flowType = auroreEstAppliNative() ? 'implicit' : 'pkce';
     return auroreAdapterClientNatif(window.supabase.createClient(
-      "https://tdeotqfsbvouresfhkab.supabase.co",
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkZW90cWZzYnZvdXJlc2Zoa2FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5NjM4NzMsImV4cCI6MjEwMDUzOTg3M30.l_a1lI_QRy7BTq1fGjiA9n7LCdu7BwR2TTI5pkA70SU",
+      "https://qseownsycfvocxenvkwp.supabase.co",
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzZW93bnN5Y2Z2b2N4ZW52a3dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzg2ODMsImV4cCI6MjExMTYxNDY4M30.3W2oO7EhSeDsPKk0dToFPkUiabkl7GKnN97a-qYv6jY",
       { auth: { flowType, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, storage: window.localStorage } }
     ));
   }

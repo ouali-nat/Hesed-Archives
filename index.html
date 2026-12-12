@@ -354,7 +354,7 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
 <meta content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" name="robots"/>
 <meta content="index, follow" name="googlebot"/>
 <link href="https://hesed-archives.vercel.app/" rel="canonical"/>
-<link crossorigin="" href="https://tdeotqfsbvouresfhkab.supabase.co" rel="preconnect"/>
+<link crossorigin="" href="https://qseownsycfvocxenvkwp.supabase.co" rel="preconnect"/>
 <link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
 <link crossorigin="" href="https://unpkg.com" rel="preconnect"/>
 <link crossorigin="" href="https://lsnb-pdf-worker-v2.oualikevin9.workers.dev" rel="preconnect"/>
@@ -2443,8 +2443,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script>
 
   // ---------- CONFIGURATION SUPABASE ----------
-  const SUPABASE_URL = "https://tdeotqfsbvouresfhkab.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRkZW90cWZzYnZvdXJlc2Zoa2FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5NjM4NzMsImV4cCI6MjEwMDUzOTg3M30.l_a1lI_QRy7BTq1fGjiA9n7LCdu7BwR2TTI5pkA70SU";
+  const SUPABASE_URL = "https://qseownsycfvocxenvkwp.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzZW93bnN5Y2Z2b2N4ZW52a3dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzg2ODMsImV4cCI6MjExMTYxNDY4M30.3W2oO7EhSeDsPKk0dToFPkUiabkl7GKnN97a-qYv6jY";
   const HEADERS = { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY };
   // AURORE_BUILD_2026_09_06_LECTEUR_PROGRESSIF_ADMIN_CATEGORIES_V3
 
@@ -2491,7 +2491,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
       const retour = window.location.origin + window.location.pathname;
       // Nettoyage ciblé d'un ancien verifier PKCE avant une nouvelle tentative.
       // La session et les autres données Hesed restent intactes.
-      try { window.localStorage.removeItem('sb-tdeotqfsbvouresfhkab-auth-token-code-verifier'); } catch (_) {}
+      try { window.localStorage.removeItem('sb-qseownsycfvocxenvkwp-auth-token-code-verifier'); } catch (_) {}
       // Important : on passe obligatoirement par le client Supabase (signInWithOAuth)
       // et non par une redirection manuelle vers /auth/v1/authorize. C'est ce client
       // qui génère et enregistre le "code_verifier" PKCE dans localStorage avant de
@@ -2539,7 +2539,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
     auroreConnexionGoogleEnCours = true;
     try {
       const retour = window.location.origin + window.location.pathname;
-      try { window.localStorage.removeItem('sb-tdeotqfsbvouresfhkab-auth-token-code-verifier'); } catch (_) {}
+      try { window.localStorage.removeItem('sb-qseownsycfvocxenvkwp-auth-token-code-verifier'); } catch (_) {}
       const client = await assurerClientAuthGoogle();
       if (!client) throw new Error('Impossible de joindre le service de connexion (réseau bloqué ou instable).');
       const { error } = await client.auth.signInWithOAuth({
