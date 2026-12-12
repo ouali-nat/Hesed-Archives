@@ -878,3 +878,10 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
 @media(prefers-reduced-motion:reduce){
   .ad-slot[id^="ad-"] .hesed-ad-loader-dots{animation-duration:2.4s}
 }
+
+/* Réserve une zone visible au loader avant que l'image ait ses dimensions natives. */
+.ad-slot[id^="ad-"] .ad-slot-card.is-loading{
+  min-height:160px!important;
+  display:grid!important;
+  place-items:center!important;
+}
