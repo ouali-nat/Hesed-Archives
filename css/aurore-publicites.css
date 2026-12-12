@@ -839,3 +839,42 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
   .ad-slot[id^="ad-"] .hesed-ad-image-old,
   .ad-slot[id^="ad-"] .hesed-ad-image-current{animation:none!important}
 }
+
+
+/* Hesed — ordre stable : image, titre/description, puis actions. */
+.ad-slot[id^="ad-"]{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-card{order:1!important;position:relative!important;}
+.ad-slot[id^="ad-"] .ad-slot-body{order:2!important;display:block!important;width:100%!important;margin:8px 0 0!important;}
+.ad-slot[id^="ad-"] .ad-slot-title{display:block!important;margin:0!important;}
+.ad-slot[id^="ad-"] .ad-slot-desc{display:block!important;margin:5px 0 0!important;}
+.ad-slot[id^="ad-"] .ad-slot-label{order:3!important;margin:8px 0 0!important;}
+.ad-slot[id^="ad-"] .ad-slot-actions{order:4!important;margin:8px 0 0!important;}
+
+/* Indicateur à quatre points pendant le chargement de chaque nouvelle image. */
+.ad-slot[id^="ad-"] .ad-slot-card.is-loading .ad-slot-img{opacity:0!important;}
+.ad-slot[id^="ad-"] .hesed-ad-loader{
+  position:absolute!important;inset:0!important;z-index:4!important;
+  display:grid!important;place-items:center!important;
+  border-radius:inherit!important;
+  background:color-mix(in srgb,var(--papier,#fff) 88%,transparent)!important;
+  pointer-events:none!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots{
+  position:relative;display:block;width:42px;height:42px;
+  animation:hesedAdFourDots 1s linear infinite;
+}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots i{
+  position:absolute;left:17px;top:0;width:8px;height:8px;
+  border-radius:50%;background:var(--theme-primary,#7c3aed);
+}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots i:nth-child(2){left:auto;top:17px;right:0;opacity:.78}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots i:nth-child(3){left:17px;top:auto;bottom:0;opacity:.58}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots i:nth-child(4){left:0;top:17px;opacity:.38}
+@keyframes hesedAdFourDots{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .ad-slot[id^="ad-"] .hesed-ad-loader-dots{animation-duration:2.4s}
+}
