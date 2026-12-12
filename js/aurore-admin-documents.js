@@ -1444,21 +1444,42 @@
           </div>
           <div class="ad-slot-dots" role="group" aria-label="Choisir une image">${campagne.slides.map((_,i)=>`<button type="button" data-ad-carousel-index="${i}" class="${i===diapoIndex?'is-active':''}" aria-label="Afficher l’image ${i+1}" aria-current="${i===diapoIndex?'true':'false'}"></button>`).join('')}</div>`
         : '';
+      const debutChargement=Date.now();
       container.innerHTML=`
-        <div class="ad-slot-label">Publicité</div>
-        <div class="ad-slot-actions" role="group" aria-label="Actions publicitaires">
-          ${interesse}
-          <button class="ad-slot-action ad-slot-skip" type="button" data-ad-action="skip" title="Passer cette publicité">Ignorer</button>
-          <button class="ad-slot-action ad-slot-hide" type="button" data-ad-action="hide">Masquer</button>
-        </div>
-        <div class="ad-slot-card">
+        <div class="ad-slot-card is-loading">
+          <div class="hesed-ad-loader" role="status" aria-label="Chargement de la publicité">
+            <span class="hesed-ad-loader-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
           <img class="ad-slot-img" src="${echapperHtmlPub(diapo.image_url)}" alt="${echapperHtmlPub(titre||'Publicité Hesed')}" loading="lazy" decoding="async">
           ${controlesCarrousel}
         </div>
         <div class="ad-slot-body">
           ${titre?`<div class="ad-slot-title">${echapperHtmlPub(titre)}</div>`:''}
           ${diapo.description?`<div class="ad-slot-desc">${echapperHtmlPub(diapo.description)}</div>`:''}
+        </div>
+        <div class="ad-slot-label">Publicité</div>
+        <div class="ad-slot-actions" role="group" aria-label="Actions publicitaires">
+          ${interesse}
+          <button class="ad-slot-action ad-slot-skip" type="button" data-ad-action="skip" title="Passer cette publicité">Ignorer</button>
+          <button class="ad-slot-action ad-slot-hide" type="button" data-ad-action="hide">Masquer</button>
         </div>`;
+      const mediaInitial=container.querySelector('.ad-slot-card');
+      const imageInitial=container.querySelector('.ad-slot-img');
+      const loaderInitial=container.querySelector('.hesed-ad-loader');
+      const terminerChargement=()=>{
+        const attente=Math.max(0,1000-(Date.now()-debutChargement));
+        window.setTimeout(()=>{
+          mediaInitial?.classList.remove('is-loading');
+          loaderInitial?.remove();
+        },attente);
+      };
+      if(imageInitial){
+        if(imageInitial.complete && imageInitial.naturalWidth>0) terminerChargement();
+        else {
+          imageInitial.addEventListener('load',terminerChargement,{once:true});
+          imageInitial.addEventListener('error',terminerChargement,{once:true});
+        }
+      }
       // Appliquer la rangée directement sur les éléments nouvellement injectés :
       // cela neutralise aussi les anciennes règles globales qui forçaient les boutons à 100%.
       const rangeeActions=container.querySelector('.ad-slot-actions');
