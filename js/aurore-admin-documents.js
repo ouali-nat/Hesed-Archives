@@ -1164,7 +1164,8 @@
           console.log('[Publicité][PUBLIC] Première publicité reçue :', {
             id: p.id, image_url: p.image_url, alt_text: p.alt_text, active: p.active
           });
-          PUBS_ACTIVES.forEach(ad => diagnostiquerImageUrl(ad, 'requête publique'));
+          // Le test new Image() est réservé au diagnostic manuel :
+          // le lancer ici téléchargeait chaque publicité une seconde fois.
         } else {
           console.warn('[Publicité][PUBLIC] 0 ligne reçue malgré un statut HTTP OK. Cause probable : policy RLS Supabase sur public."Publicites" qui n\'autorise pas le rôle "anon" en SELECT (ou n\'autorise que active=true pour un rôle authentifié). Vérifier dans Supabase → Authentication → Policies sur la table Publicites.');
         }
@@ -1253,19 +1254,46 @@
 
   function remplirEmplacementPub(container, ad){
     if(!container) return false;
-    if(!ad || !ad.image_url){ container.style.display='none'; container.innerHTML=''; return false; }
+    if(!ad || !ad.image_url){
+      container.style.display='none';
+      container.innerHTML='';
+      delete container.dataset.hesedAdSignature;
+      return false;
+    }
+
+    // Une navigation reconstruit parfois les écrans, mais pas les annonces.
+    // Garder le DOM si le contenu est identique évite de relancer le téléchargement
+    // de l'image à chaque entrée dans une rubrique.
+    const signature = JSON.stringify([
+      ad.id ?? null,
+      ad.image_url,
+      ad.alt_text || '',
+      ad.description || '',
+      ad.link_url || ''
+    ]);
+    if(container.dataset.hesedAdSignature === signature &&
+       container.querySelector('.ad-slot-img')){
+      container.removeAttribute('hidden');
+      container.style.removeProperty('visibility');
+      container.style.removeProperty('opacity');
+      container.style.setProperty('display','block','important');
+      return true;
+    }
+
     const titre = ad.alt_text || '';
     const cta = ad.link_url ? `<a class="ad-slot-cta" href="${echapperHtmlPub(ad.link_url)}" rel="noopener">En savoir plus</a>` : '';
     container.innerHTML = `
       <div class="ad-slot-label">Publicité</div>
       <div class="ad-slot-card">
-        <img class="ad-slot-img" src="${echapperHtmlPub(ad.image_url)}" alt="${echapperHtmlPub(titre||'Publicité')}" loading="eager" decoding="async" fetchpriority="high">
+        <img class="ad-slot-img" src="${echapperHtmlPub(ad.image_url)}" alt="${echapperHtmlPub(titre||'Publicité')}" loading="lazy" decoding="async" fetchpriority="low">
       </div>
       <div class="ad-slot-body">
         ${titre ? `<div class="ad-slot-title">${echapperHtmlPub(titre)}</div>` : ''}
         ${ad.description ? `<div class="ad-slot-desc">${echapperHtmlPub(ad.description)}</div>` : ''}
         ${cta}
       </div>`;
+    container.dataset.hesedAdSignature = signature;
+
     // Un emplacement rempli doit être visible, même si un ancien état HTML/CSS
     // (display:none ou hidden) subsiste. On ne modifie jamais la donnée de publicité.
     container.removeAttribute('hidden');
