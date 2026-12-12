@@ -64,6 +64,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 #auroreBootOverlay .aurore-boot-progress-track,
 #auroreBootOverlay .aurore-boot-status,
 #auroreBootOverlay .aurore-boot-continue{display:none!important}
+html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-message,
+html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-status{display:block!important;max-width:min(88vw,420px);margin:14px auto 0;line-height:1.5}
+html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inline-flex!important;align-items:center;justify-content:center;margin:18px auto 0;padding:12px 18px;border:0;border-radius:10px;background:var(--theme-primary,#8b5cf6);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 #auroreBootOverlay .aurore-boot-card{
   position:relative;width:100%;height:100%;box-sizing:border-box;margin:0;padding:0;
   border:0;border-radius:0;background:var(--fond,#090812);box-shadow:none;backdrop-filter:none
@@ -165,47 +168,67 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       overlay.setAttribute('aria-hidden','true');
     }
     window.setTimeout(function(){
-      root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready');
+      root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready','aurore-boot-degraded');
       if(overlay){overlay.hidden=true;overlay.style.display='none';}
       window.dispatchEvent(new CustomEvent('aurore:boot-ready',{detail:{reason:reason||'ready'}}));
     },420);
   }
 
-  function checkReady(){
+  var readinessStarted=false;
+  function afficherEchecPreparation(){
     if(dismissed)return;
-    bindOverlay();
-    // Ne pas attendre DOMContentLoaded : il attend l'exécution de tous les
-    // scripts defer, y compris ceux ralentis par un CDN. Le document est prêt
-    // à présenter l'interface dès l'état interactive si l'écran initial existe.
-    if(document.readyState==='interactive'||document.readyState==='complete'){
-      dismiss(document.readyState==='complete'?'window-load':'dom-interactive');
-      return;
-    }
-    pollHandle=window.setTimeout(checkReady,100);
-  }
-
-  function ouvrirAuDOMInteractif(){
-    if(document.readyState==='loading')return;
-    document.removeEventListener('readystatechange',ouvrirAuDOMInteractif);
-    checkReady();
-  }
-  if(document.readyState==='loading'){
-    document.addEventListener('readystatechange',ouvrirAuDOMInteractif);
-  }
-  checkReady();
-
-  slowHandle=window.setTimeout(function(){
-    if(dismissed)return;
+    root.classList.add('aurore-boot-degraded');
     var status=document.getElementById('auroreBootStatus');
     var message=document.getElementById('auroreBootMessage');
     var btn=document.getElementById('auroreBootContinue');
-    if(status)status.textContent='La préparation prend plus de temps que prévu.';
-    if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
-    if(btn)btn.hidden=false;
+    if(status)status.textContent='Un service essentiel ne répond pas.';
+    if(message)message.textContent='Hesed n’a pas terminé de préparer le service de connexion. Vérifie ta connexion puis recharge la page. Tu peux aussi ouvrir l’accès public sans connexion.';
+    if(btn){btn.textContent='Ouvrir en mode public';btn.hidden=false;}
+  }
+
+  async function checkReady(){
+    if(dismissed||readinessStarted)return;
+    bindOverlay();
+    if(document.readyState==='loading')return;
+    readinessStarted=true;
+
+    // DOMContentLoaded est émis après l'exécution de tous les scripts defer
+    // et le chargement des feuilles de style bloquantes.
+    try{
+      var authPromise=window.__AURORE_AUTH_GOOGLE_READY_PROMISE;
+      if(!authPromise){
+        afficherEchecPreparation();
+        return;
+      }
+      var authClient=await authPromise;
+      if(!authClient||window.__AURORE_AUTH_GOOGLE_READY!==true){
+        afficherEchecPreparation();
+        return;
+      }
+      // Laisser le navigateur appliquer le CSS et peindre l'interface initialisée.
+      await new Promise(function(resolve){
+        requestAnimationFrame(function(){requestAnimationFrame(resolve);});
+      });
+      dismiss('core-ready');
+    }catch(error){
+      console.error('[Hesed Boot] Préparation des services essentiels impossible:',error);
+      afficherEchecPreparation();
+    }
+  }
+
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',checkReady,{once:true});
+  }else{
+    checkReady();
+  }
+
+  slowHandle=window.setTimeout(function(){
+    if(dismissed||readinessStarted&&root.classList.contains('aurore-boot-degraded'))return;
+    var status=document.getElementById('auroreBootStatus');
+    var message=document.getElementById('auroreBootMessage');
+    if(status)status.textContent='Préparation des éléments essentiels…';
+    if(message)message.textContent='Hesed attend la fin des scripts de la plateforme et la disponibilité du service de connexion avant de s’ouvrir.';
   },5000);
-  // Filet de sécurité : l'écran de démarrage ne doit jamais bloquer l'accès.
-  // Les ressources lentes poursuivent leur chargement après l'ouverture de l'interface.
-  hardHandle=window.setTimeout(function(){dismiss('boot-timeout');},8000);
 
   // Actualisation mobile protégée : évite les rechargements involontaires ou répétés.
   // Une seule actualisation par geste volontaire, avec délai de sécurité entre deux.
