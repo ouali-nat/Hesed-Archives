@@ -107,6 +107,13 @@
       // et désormais "description" (colonne déjà créée précédemment en base).
       const payload={ alt_text:altText, link_url:link, description:description };
       if(imageUrl) payload.image_url=imageUrl;
+
+      // La colonne image_url est NOT NULL : un INSERT sans URL est bloqué
+      // localement avant tout appel REST. Un PATCH sans nouveau fichier garde
+      // l'image existante en base.
+      if(!editId && (typeof payload.image_url !== 'string' || !payload.image_url.trim())){
+        throw new Error('Image publicitaire indisponible : le téléversement R2 doit réussir avant la création.');
+      }
       console.log('[Publicité][ADMIN] Payload envoyé à Supabase :', payload);
 
       if(editId){
