@@ -1242,13 +1242,11 @@
 
     if(btn){ btn.disabled = false; btn.textContent = 'Relancer la vérification'; }
   }
-  // les deux emplacements d'un même secteur reçoivent systématiquement des index
-  // consécutifs (donc différents) ; avec une seule annonce active, les deux
-  // emplacements affichent forcément la même (il n'y a rien d'autre à montrer).
-  function choisirAnnoncePour(pageIndex, slotIndex){
+  // Une seule publicité par secteur : cela évite l'effet de coupure
+  // produit par deux annonces concurrentes dans le même écran.
+  function choisirAnnoncePour(pageIndex){
     if(!PUBS_ACTIVES.length) return null;
-    if(PUBS_ACTIVES.length===1) return PUBS_ACTIVES[0];
-    const idx = (PUB_OFFSET + pageIndex*2 + slotIndex) % PUBS_ACTIVES.length;
+    const idx = (PUB_OFFSET + pageIndex) % PUBS_ACTIVES.length;
     return PUBS_ACTIVES[idx];
   }
 
@@ -1310,14 +1308,24 @@
     let trouves=0, remplis=0;
     const manquants=[];
     AD_PAGES.forEach((page, pageIndex)=>{
-      [0,1].forEach(slotIndex=>{
-        const id = `ad-${page}-${slotIndex+1}`;
-        const el=document.getElementById(id);
-        if(!el){ manquants.push(id); return; }
+      const premier=document.getElementById(`ad-${page}-1`);
+      if(!premier){ manquants.push(`ad-${page}-1`); }
+      else{
         trouves++;
-        const ok = remplirEmplacementPub(el, choisirAnnoncePour(pageIndex, slotIndex));
-        if(ok) remplis++;
-      });
+        if(remplirEmplacementPub(premier, choisirAnnoncePour(pageIndex))) remplis++;
+      }
+
+      // Le second emplacement reste vide et masqué : un seul panneau publicitaire
+      // est présenté par écran, sans juxtaposition ni impression de publicité coupée.
+      const second=document.getElementById(`ad-${page}-2`);
+      if(second){
+        trouves++;
+        second.innerHTML='';
+        second.removeAttribute('hidden');
+        second.style.removeProperty('display');
+      }else{
+        manquants.push(`ad-${page}-2`);
+      }
     });
     AD_SLOTS_TROUVES = trouves; AD_SLOTS_REMPLIS = remplis;
     // Recalage de rendu après insertion : utile lorsque l'écran vient juste de
