@@ -196,7 +196,18 @@ function init(){
  injectStyles();const grid=$('#adminCategoryGrid'),model=grid?.querySelector('.admin-tab[data-tab="depots-externes"]');if(!grid||!model)return;
  let card=grid.querySelector('.admin-tab[data-tab="'+TAB+'"]');
  if(!card){card=document.createElement('button');card.type='button';card.className='admin-tab admin-category-card';card.dataset.tab=TAB;card.dataset.accent='vert';card.setAttribute('role','tab');card.innerHTML='<span aria-hidden="true" class="admin-category-icon">EZ</span><span class="admin-category-title">Dépôts EZ</span><span class="admin-category-desc">Déposer et publier les ressources Hesed</span><span class="tab-count" id="hezAdminTabCount">0</span>';const anchor=model.closest('.admin-category-item')||model;anchor.insertAdjacentElement('afterend',card);}
- card.addEventListener('click',openPage);buildPage();updateCounter();window.addEventListener('focus',()=>{if($('#hesedEzAdminPage')?.classList.contains('is-open'))loadDocuments();});
+ card.addEventListener('click',openPage);
+ // Le panneau EZ partage #adminDetail avec les autres espaces. Le fermer
+ // avant toute navigation vers une autre catégorie évite que son formulaire
+ // reste visible au-dessus du panneau demandé.
+ document.addEventListener('click',e=>{
+  const tab=e.target?.closest?.('.admin-tab[data-tab]');
+  const adminButton=e.target?.closest?.('#btnAdmin');
+  if(!tab&&!adminButton)return;
+  if(tab?.dataset.tab===TAB)return;
+  if($('#hesedEzAdminPage')?.classList.contains('is-open'))closePage();
+ },true);
+ buildPage();updateCounter();window.addEventListener('focus',()=>{if($('#hesedEzAdminPage')?.classList.contains('is-open'))loadDocuments();});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
