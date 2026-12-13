@@ -710,7 +710,7 @@
         {id:'administratifs',label:'Administratifs et fonction publique',desc:'Concours directs, professionnels et recrutements publics',kicker:'Services publics',symbole:'§'},
         {id:'academiques',label:'Académiques et universitaires',desc:'Universités, grandes écoles et instituts spécialisés',kicker:'Études & formations',symbole:'⌘'},
         {id:'sanitaires',label:'Sanitaires et sociaux',desc:'Écoles de santé, formations médicales et paramédicales',kicker:'Santé & social',symbole:'✚'},
-        {id:'securite',label:'Militaires et de sécurité',desc:'Concours de sécurité civile, protection et secours',kicker:'Défense & sécurité',symbole:'⬡'},
+        {id:'securite',label:'Sécurité civile et protection',desc:'Concours de sécurité civile, protection et secours',kicker:'Défense & sécurité',symbole:'⬡'},
         {id:'professionnels',label:'Professionnels et internationaux',desc:'Métiers techniques, entreprises, bourses et sélections internationales',kicker:'Métiers & mobilité',symbole:'◎'}
       ];
       contestDoors.forEach(porte => {
