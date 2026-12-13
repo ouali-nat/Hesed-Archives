@@ -68,6 +68,13 @@
   }
 
   function afficherEcran(id, options={}) {
+    // Un contexte de dépôt n'est conservé que pendant l'écran du formulaire.
+    if (id !== 'screen-deposer' && window.__hesedDepositContext) {
+      window.__hesedDepositContext = null;
+      window.HesedResetDepositContext?.();
+    } else if (id === 'screen-deposer' && !window.__hesedDepositContext) {
+      window.HesedResetDepositContext?.();
+    }
     // Une URL de section partagée est une route publique autonome : aucune autre
     // navigation interne (accueil, recherche, publicité, profil, etc.) ne doit
     // pouvoir remplacer son écran pendant son chargement.
