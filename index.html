@@ -5332,12 +5332,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
   ];
 
   const GENRES = [
-    { nom:'Romans',                    mono:'Ro' },
-    { nom:'Biographies',               mono:'Bi' },
-    { nom:'Culture générale',          mono:'CG' },
-    { nom:'Ouvrages scientifiques',    mono:'Sc' },
-    { nom:'Développement personnel',   mono:'DP' },
-    { nom:'Autres',                    mono:'Au' },
+    { nom:'Romans',                    slug:'romans', mono:'Ro' },
+    { nom:'Biographies',               slug:'biographies', mono:'Bi' },
+    { nom:'Culture générale',          slug:'culture-generale', mono:'CG' },
+    { nom:'Ouvrages scientifiques',    slug:'ouvrages-scientifiques', mono:'Sc' },
+    { nom:'Développement personnel',   slug:'developpement-personnel', mono:'DP' },
+    { nom:'Autres',                    slug:'autres', mono:'Au' },
+    { nom:'Encyclopédie',              slug:'encyclopedie', mono:'En' },
   ];
 
   const SERVICE_CLIENT_CONFIG = {
