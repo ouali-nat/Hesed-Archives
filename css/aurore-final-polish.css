@@ -2521,3 +2521,35 @@ html[data-theme="light"][data-color-theme] .aurore-home-menu{
   #homeContestsSection .home-five-level:nth-child(5),
   #homeContestsSection .home-five-level:nth-child(6){grid-column:1!important;min-height:92px!important;}
 }
+
+
+/* Hesed — contextual deposits and contest pages */
+.hesed-contextual-deposit{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:12px 0 18px;padding:15px 16px;border:1px solid color-mix(in srgb,var(--theme-primary,#5b45a6) 24%,var(--bordure,#ddd));
+  border-radius:14px;background:var(--papier,#fff);box-shadow:0 4px 14px rgba(0,0,0,.045);
+}
+.hesed-contextual-deposit[hidden],.hesed-deposit-context-summary[hidden]{display:none!important}
+.hesed-contextual-deposit-copy{min-width:0}
+.hesed-contextual-deposit-copy strong,.hesed-deposit-context-summary strong{display:block;font-size:.94rem;font-weight:800}
+.hesed-contextual-deposit-copy p,.hesed-deposit-context-summary p{margin:4px 0 0;color:var(--gris,#666);font-size:.82rem;line-height:1.45}
+.hesed-contextual-deposit-btn{
+  flex:0 0 auto;border:0;border-radius:10px;padding:10px 14px;
+  background:var(--theme-primary,#5b45a6);color:#fff;font-weight:750;cursor:pointer;
+}
+.hesed-deposit-context-summary{
+  margin:0 0 15px;padding:12px 14px;border-radius:11px;
+  background:color-mix(in srgb,var(--theme-primary,#5b45a6) 8%,var(--papier,#fff));
+  border:1px solid color-mix(in srgb,var(--theme-primary,#5b45a6) 20%,var(--bordure,#ddd));
+}
+.hesed-contest-resource-actions{display:flex;justify-content:flex-end;margin:8px 0 14px}
+#screen-contest-resources #hesedContestResourcesList .doc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+#screen-contest-resources #hesedContestResourcesList .doc-row{display:flex;flex-direction:column;gap:10px;padding:13px;border:1px solid var(--bordure,#ddd);border-radius:13px;background:var(--papier,#fff)}
+#screen-contest-resources #hesedContestResourcesList .doc-main-info{min-width:0}
+#screen-contest-resources #hesedContestResourcesList .doc-open-btn{display:flex;justify-content:center;align-items:center;padding:9px 11px;border-radius:9px;background:var(--theme-primary,#5b45a6);color:#fff;text-decoration:none;font-weight:700}
+#screen-contest-resources #hesedContestResourcesList .meta{font-size:.78rem;color:var(--gris,#666);margin:5px 0 0}
+@media(max-width:560px){
+  .hesed-contextual-deposit{align-items:stretch;flex-direction:column}
+  .hesed-contextual-deposit-btn{width:100%}
+  #screen-contest-resources #hesedContestResourcesList .doc-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
