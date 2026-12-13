@@ -1511,7 +1511,7 @@
           GENRES.splice(0, GENRES.length, ...rows.map(row => ({
             nom: String(row.name || '').trim(),
             slug: String(row.slug || '').trim(),
-            mono: String(row.name || '').trim().split(/\\s+/).map(part => part[0] || '').join('').slice(0,2).toUpperCase() || 'Li'
+            mono: String(row.name || '').trim().split(/\s+/).map(part => part[0] || '').join('').slice(0,2).toUpperCase() || 'Li'
           })).filter(row => row.nom));
           const genreSelect = document.getElementById('f_genre');
           if (genreSelect) {
