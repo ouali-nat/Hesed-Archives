@@ -186,9 +186,13 @@ function openPage(){
 }
 function closePage(){
  const grid=$('#adminCategoryGrid'),detail=$('#adminDetail'),page=$('#hesedEzAdminPage');if(!grid||!detail||!page)return;
- page.classList.remove('is-open');grid.style.display='';detail.style.display='none';detail.querySelectorAll('.admin-tab-panel').forEach(p=>{p.hidden=false;});
+ page.classList.remove('is-open');grid.style.display='';detail.style.display='none';
+ detail.querySelectorAll('.admin-tab-panel').forEach(p=>{p.classList.remove('active');p.hidden=false;});
+ grid.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
  const back=$('#adminDetailBack');if(back)back.hidden=false;
 }
+// Exposé au routeur principal pour fermer proprement cette page lors d'un changement de rubrique.
+window.hesedFermerEspaceEZ=closePage;
 async function updateCounter(){
  if(!isAdmin())return;try{const r=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants?select=document_id&user_id=eq.'+encodeURIComponent(session.id),{headers:headersAdmin(),cache:'no-store'});if(!r.ok)return;const rows=await r.json();const el=$('#hezAdminTabCount');if(el)el.textContent=String(new Set((rows||[]).map(x=>String(x.document_id))).size);}catch(_){}
 }
