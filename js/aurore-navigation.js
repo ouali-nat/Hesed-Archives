@@ -631,17 +631,17 @@
   // ---------- ACCUEIL ----------
   function rendreAccueil() {
     const overview = document.getElementById('homeFiveLevels');
-    const secondaryChoices = document.getElementById('homeSecondaryChoices');
 
     if (overview) {
       overview.innerHTML = '';
 
       const portesAccueil = [
-        {id:'prescolaire',label:'Préscolaire',desc:'Petite, moyenne et grande section',kicker:'Premiers apprentissages'},
-        {id:'primaire',label:'Primaire',desc:'CP1 à CM2',kicker:'Du CP au CM2'},
-        {id:'secondaire',label:'Secondaire',desc:'1er et 2nd cycle',kicker:'De la 6e au lycée',secondaire:true},
-        {id:'cpge',label:'CPGE',desc:'MPSI, BCPST et PCSI',kicker:'Classes préparatoires'},
-        {id:'superieur',label:'Supérieur',desc:'Licence, Master, Doctorat et MPCI',kicker:'Enseignement supérieur'}
+        {id:'scientifiques',label:'Scientifiques et intellectuels',desc:'Olympiades, sciences, informatique, éloquence et culture générale',kicker:'Olympiades & savoirs',symbole:'✦'},
+        {id:'administratifs',label:'Administratifs et fonction publique',desc:'Concours directs, professionnels et recrutements publics',kicker:'Services publics',symbole:'§'},
+        {id:'academiques',label:'Académiques et universitaires',desc:'Universités, grandes écoles et instituts spécialisés',kicker:'Études & formations',symbole:'⌘'},
+        {id:'sanitaires',label:'Sanitaires et sociaux',desc:'Écoles de santé, formations médicales et paramédicales',kicker:'Santé & social',symbole:'✚'},
+        {id:'securite',label:'Militaires et de sécurité',desc:'Armée, police, gendarmerie et protection civile',kicker:'Défense & sécurité',symbole:'⬡'},
+        {id:'professionnels',label:'Professionnels et internationaux',desc:'Métiers techniques, entreprises, bourses et sélections internationales',kicker:'Métiers & mobilité',symbole:'◎'}
       ];
 
       portesAccueil.forEach(porte => {
@@ -650,51 +650,24 @@
         b.className = 'home-five-level';
         b.dataset.homeDoorId = porte.id;
 
-        const niveauReference = porte.id === 'secondaire'
-          ? NIVEAUX.find(n => n.id === 'secondaire-2')
-          : NIVEAUX.find(n => n.id === porte.id);
-
-        if (niveauReference?.accent) b.style.setProperty('--accent', niveauReference.accent);
-
         b.innerHTML = `
           <span class="home-door-copy">
             <span class="home-door-kicker">${porte.kicker}</span>
             <strong>${porte.label}</strong>
             <span>${porte.desc}</span>
           </span>
-          <span class="home-door-cover-stack" hidden aria-hidden="true">
-            <span class="home-door-cover home-door-cover-back" data-cover-slot="1" hidden><span class="icon-wrap"></span></span>
-            <span class="home-door-cover home-door-cover-front" data-cover-slot="0" hidden><span class="icon-wrap"></span></span>
+          <span class="home-door-cover-stack" aria-hidden="true">
+            <span class="home-door-cover home-door-cover-back"><span class="icon-wrap"><span>${porte.symbole}</span></span></span>
+            <span class="home-door-cover home-door-cover-front"><span class="icon-wrap"><span>${porte.symbole}</span></span></span>
           </span>
         `;
 
-        b.onclick = () => {
-          if (porte.secondaire) {
-            if (secondaryChoices) {
-              secondaryChoices.hidden = !secondaryChoices.hidden;
-              if (!secondaryChoices.hidden) {
-                secondaryChoices.scrollIntoView({behavior:'smooth', block:'nearest'});
-              }
-            }
-            return;
-          }
-          allerNiveau(porte.id);
-        };
+        b.setAttribute('aria-label', porte.label + ' — catégorie de concours');
 
         overview.appendChild(b);
       });
-      chargerCouverturesPortesAccueil(portesAccueil, overview);
     }
 
-    if (secondaryChoices) {
-      secondaryChoices.hidden = true;
-      secondaryChoices.querySelectorAll('[data-secondary-id]').forEach(btn => {
-        btn.onclick = () => {
-          secondaryChoices.hidden = true;
-          allerNiveau(btn.dataset.secondaryId);
-        };
-      });
-    }
     const grid = document.getElementById('levelGrid');
     grid.innerHTML = '';
     NIVEAUX.forEach(n => {
