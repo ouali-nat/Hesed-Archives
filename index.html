@@ -154,6 +154,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   root.classList.add('aurore-boot-pending');
   var dismissed=false;
   var overlay=null,pollHandle=null,slowHandle=null,hardHandle=null,buttonBound=false;
+  var domContentReady=document.readyState==='interactive'||document.readyState==='complete';
 
   function getOverlay(){return document.getElementById('auroreBootOverlay');}
 
@@ -199,12 +200,14 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     // Ne pas attendre DOMContentLoaded : il attend l'exécution de tous les
     // scripts defer, y compris ceux ralentis par un CDN. Le document est prêt
     // à présenter l'interface dès l'état interactive si l'écran initial existe.
-    if(document.readyState==='complete'){
-      dismiss('window-load');
+    if(domContentReady||document.readyState==='complete'){
+      dismiss('dom-content-loaded');
       return;
     }
     pollHandle=window.setTimeout(checkReady,100);
   }
+
+  document.addEventListener('DOMContentLoaded',function(){domContentReady=true;checkReady();},{once:true});
 
   function ouvrirAuDOMInteractif(){
     if(document.readyState==='loading')return;
