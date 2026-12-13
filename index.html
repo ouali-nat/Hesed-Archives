@@ -482,11 +482,12 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 
 
 
-<link href="./css/aurora-ui.css?v=20261205-hesed-two-orbs-line1" rel="stylesheet"/>
+<link href="./css/aurora-ui.css?v=20261213-hesed-two-orbs1" rel="stylesheet"/>
 <script id="aurore-shared-route-early">
 (function(){try{if(new URLSearchParams(location.search).has('sectionShare'))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
 </script>
-<link rel="stylesheet" href="./css/aurora-ia.css?v=20261206-image-editor-actions-fix1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurora-ia.css?v=20261213-hesed-line-reveal-share1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurora-attachments.css?v=20261213-hesed-attachments-editor1" media="print" onload="this.media='all'">
 
 <link rel="stylesheet" href="./css/aurora-content-factory-create.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurora-content-factory-admin.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
@@ -1479,6 +1480,15 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <select aria-label="Filtrer par catégorie" id="adminFilterCategorieAttente"><option value="">Toutes les catégories</option></select>
 </div>
 <div id="adminList"></div>
+</div>
+<div class="admin-tab-panel" data-panel="depots-externes">
+<section class="admin-pending-overview" aria-label="Espace dédié aux dépôts externes">
+<div class="admin-pending-overview-head">
+<div><span class="admin-overview-kicker">Administration · Communauté</span><h3>Dépôts externes</h3><p>Examine les contributions de la communauté, leurs validations et leurs emplacements sans mélanger cet espace avec les dépôts en attente internes.</p></div>
+<button class="admin-btn ghost" id="externalDepositRefresh" type="button">↻ Actualiser</button>
+</div>
+</section>
+<div id="externalDepositList"></div>
 </div>
 <div class="admin-tab-panel" data-panel="publies">
 <section aria-label="Vue d'ensemble des documents publiés" class="admin-pending-overview">
@@ -5347,7 +5357,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-documents.js?v=20261110-document-views1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/aurore-admin-users.js?v=20261106-ui-cleanup-v1"></script>
+<script defer src="js/aurore-admin-users.js?v=20261213-admin-route-isolation1"></script>
 <script defer src="js/aurore-admin-documents.js?v=20261210-published-grouped-by-file1"></script>
 <script defer src="js/aurora-content-factory-admin.js?v=20261101-server-merge-only2"></script>
 <script defer src="js/aurore-editorial-revisions.js?v=20261001-e3&aurore_fresh=20261010-temporary-no-cache1"></script>
@@ -5613,8 +5623,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div aria-hidden="true" class="aurore-ia-resize-handle" id="auroreIAResizeHandle" title="Redimensionner Hesed"></div>
 </div>
 </section>
-<script defer src="js/aurore-ia-core.js?v=20261206-history-copy-share2"></script>
-<script defer src="js/aurore-ia-input.js?aurore_fresh=20261010-temporary-no-cache1"></script>
+<script defer src="js/aurore-ia-core.js?v=20261213-hesed-ai-history-share1"></script>
+<script defer src="js/aurore-ia-input.js?v=20261213-attachment-submit1"></script>
 <!-- ===== AURORA — CENTRE DE DIAGNOSTIC (admin uniquement) =====
      Ajout ciblé et réversible : ne modifie aucune fonction existante,
      ne change pas le comportement normal d'Hesed. Visible uniquement dans
@@ -5644,7 +5654,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-edition-assistee.js?v=20261101-font-render-fix1"></script>
 <script defer src="js/aurore-assisted-sheet-ui.js?v=20261011-course-sheet-order4"></script>
 <script defer src="js/aurore-admin-blocks.js?v=20261102-dashboard-blocks1"></script>
-<script defer src="js/aurore-admin-depots-externes.js?v=20261210-placement-category-switch1"></script>
+<script defer src="js/aurore-admin-depots-externes.js?v=20261213-dedicated-external-panel1"></script>
 <script defer src="js/hesed-admin-ez-deposits.js?v=20261210-ez-admin-deposits1"></script>
 
 </body>

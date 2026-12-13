@@ -22,3 +22,28 @@
 @keyframes auroraDropWarm{0%,100%{transform:translateY(0) scale(.82,1);border-radius:62% 38% 55% 45%;opacity:.72}35%{transform:translateY(-5px) scale(1.08,.9);border-radius:48% 52% 42% 58%;opacity:1}60%{transform:translateY(1px) scale(.92,1.08);border-radius:45% 55% 60% 40%;opacity:.9}}
 .aurore-ia-bubble.aurora-typing-answer{background:transparent!important;border-color:transparent!important;box-shadow:none!important;padding:0!important;max-width:850px;}
 .aurore-ia-bubble.aurora-typing-answer .aurore-ia-markdown{color:inherit;}
+
+
+/* Hesed — deux sphères qui se croisent puis reviennent à leur point de départ. */
+.aurore-ia-activity .aurora-drop{
+  position:relative;width:32px;height:14px;flex:0 0 32px;
+  border-radius:0;background:transparent;box-shadow:none;animation:none;
+}
+.aurore-ia-activity .aurora-drop::before,
+.aurore-ia-activity .aurora-drop::after{
+  content:"";position:absolute;top:2px;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#fff 0 8%,color-mix(in srgb,var(--ia-accent,#A78BFA) 78%,#fff 22%) 30%,var(--ia-accent,#A78BFA) 82%);
+  box-shadow:0 0 12px color-mix(in srgb,var(--ia-accent,#A78BFA) 62%,transparent);
+}
+.aurore-ia-activity .aurora-drop::before{left:0;animation:hesedOrbCross 1.25s cubic-bezier(.55,0,.45,1) infinite}
+.aurore-ia-activity .aurora-drop::after{right:0;animation:hesedOrbCrossReverse 1.25s cubic-bezier(.55,0,.45,1) infinite}
+.aurore-ia-activity .aurora-activity-label{
+  color:color-mix(in srgb,var(--ia-muted,#958DA6) 82%,var(--ia-accent,#A78BFA) 18%);
+  letter-spacing:.015em;
+}
+@keyframes hesedOrbCross{0%,100%{transform:translateX(0);opacity:.88}50%{transform:translateX(18px);opacity:1}}
+@keyframes hesedOrbCrossReverse{0%,100%{transform:translateX(0);opacity:.88}50%{transform:translateX(-18px);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .aurore-ia-activity .aurora-drop::before,
+  .aurore-ia-activity .aurora-drop::after{animation:none!important}
+}

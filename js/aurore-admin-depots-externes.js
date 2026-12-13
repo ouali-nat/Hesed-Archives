@@ -173,25 +173,25 @@
       #externalDepositManager .dx-manager-stats>div{border:1px solid var(--bordure,rgba(100,100,120,.16));border-radius:13px;background:var(--card-bg,rgba(255,255,255,.55));padding:10px 8px;min-width:0}
       #externalDepositManager .dx-manager-stats strong{display:block;font-size:1.1rem;font-variant-numeric:tabular-nums}
       #externalDepositManager .dx-manager-stats span{display:block;font-size:.62rem;color:var(--gris,#707080);line-height:1.3;margin-top:3px}
-      #adminList .dx-section{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px;margin:18px 0 22px;min-width:0}
-      #adminList .dx-section-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16));padding:0 2px 9px;margin-bottom:0}
-      #adminList .dx-empty-section{grid-column:1/-1}
-      #adminList .dx-section-head h4{margin:0;font-size:.9rem}
-      #adminList .dx-section-head span{font-size:.68rem;color:var(--gris,#707080)}
-      #adminList .dx-group-card{position:relative;overflow:hidden!important;padding:0!important;min-width:0}
-      #adminList .dx-group-card>.info{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;min-width:0}
-      #adminList .dx-group-card>.info>.icon-wrap{width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;border:1px solid var(--bordure)!important;border-radius:16px!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(145deg,#F1EDF7,#E6E0EF)!important}
-      #adminList .dx-group-card>.info>.icon-wrap img.doc-cover-img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
-      #adminList .dx-group-card .doc-main-info{min-width:0!important;margin:0!important;padding:12px 13px 13px!important;border:1px solid var(--bordure)!important;border-radius:15px!important;background:linear-gradient(180deg,var(--papier),color-mix(in srgb,var(--papier) 92%,var(--violet) 8%))!important;box-shadow:0 2px 9px rgba(35,25,55,.09)!important}
-      #adminList .dx-group-card .dx-menu-toggle{position:absolute;z-index:8;right:9px;top:9px;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(17,14,28,.62);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);backdrop-filter:blur(4px)}
-      #adminList .dx-group-card .dx-menu-toggle svg{width:18px;height:18px}
-      #adminList .dx-group-card .dx-menu-toggle:hover{background:rgba(17,14,28,.82)}
-      #adminList .dx-group-card .dx-document-owner{margin-top:5px;font-size:.68rem;line-height:1.4;color:var(--gris,#707080)}
-      #adminList .dx-group-card .dx-state-line{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0}
-      #adminList .dx-group-card .dx-state-pill{border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:999px;padding:4px 8px;font-size:.62rem;color:var(--gris,#707080);background:var(--fond,rgba(100,100,120,.04))}
-      #adminList .dx-group-card .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.59rem;font-weight:850;letter-spacing:.04em;margin:0 0 7px}
-      #adminList .dx-group-card .dx-origin.aurore{color:#6d28d9;background:rgba(109,40,217,.07)}
-      #adminList .dx-group-card .dx-origin.community{color:#0e7490;background:rgba(14,116,144,.07)}
+      #externalDepositList .dx-section{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px;margin:18px 0 22px;min-width:0}
+      #externalDepositList .dx-section-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16));padding:0 2px 9px;margin-bottom:0}
+      #externalDepositList .dx-empty-section{grid-column:1/-1}
+      #externalDepositList .dx-section-head h4{margin:0;font-size:.9rem}
+      #externalDepositList .dx-section-head span{font-size:.68rem;color:var(--gris,#707080)}
+      #externalDepositList .dx-group-card{position:relative;overflow:hidden!important;padding:0!important;min-width:0}
+      #externalDepositList .dx-group-card>.info{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;min-width:0}
+      #externalDepositList .dx-group-card>.info>.icon-wrap{width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;border:1px solid var(--bordure)!important;border-radius:16px!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(145deg,#F1EDF7,#E6E0EF)!important}
+      #externalDepositList .dx-group-card>.info>.icon-wrap img.doc-cover-img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+      #externalDepositList .dx-group-card .doc-main-info{min-width:0!important;margin:0!important;padding:12px 13px 13px!important;border:1px solid var(--bordure)!important;border-radius:15px!important;background:linear-gradient(180deg,var(--papier),color-mix(in srgb,var(--papier) 92%,var(--violet) 8%))!important;box-shadow:0 2px 9px rgba(35,25,55,.09)!important}
+      #externalDepositList .dx-group-card .dx-menu-toggle{position:absolute;z-index:8;right:9px;top:9px;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(17,14,28,.62);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);backdrop-filter:blur(4px)}
+      #externalDepositList .dx-group-card .dx-menu-toggle svg{width:18px;height:18px}
+      #externalDepositList .dx-group-card .dx-menu-toggle:hover{background:rgba(17,14,28,.82)}
+      #externalDepositList .dx-group-card .dx-document-owner{margin-top:5px;font-size:.68rem;line-height:1.4;color:var(--gris,#707080)}
+      #externalDepositList .dx-group-card .dx-state-line{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0}
+      #externalDepositList .dx-group-card .dx-state-pill{border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:999px;padding:4px 8px;font-size:.62rem;color:var(--gris,#707080);background:var(--fond,rgba(100,100,120,.04))}
+      #externalDepositList .dx-group-card .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.59rem;font-weight:850;letter-spacing:.04em;margin:0 0 7px}
+      #externalDepositList .dx-group-card .dx-origin.aurore{color:#6d28d9;background:rgba(109,40,217,.07)}
+      #externalDepositList .dx-group-card .dx-origin.community{color:#0e7490;background:rgba(14,116,144,.07)}
       .dx-actions-backdrop{position:fixed;inset:0;z-index:10090;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;background:rgba(9,12,22,.62);backdrop-filter:blur(5px)}
       .dx-actions-modal{width:min(440px,100%);max-height:min(82vh,680px);overflow:auto;padding:18px;box-sizing:border-box;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:20px;background:var(--card-bg,#fff);color:var(--encre,#24212f);box-shadow:0 26px 80px rgba(0,0,0,.3)}
       .dx-actions-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.16))}
@@ -207,16 +207,16 @@
       [data-theme="dark"] .dx-actions-modal{background:#171622;color:#f4f2fb;border-color:#3b384b}
       [data-theme="dark"] .dx-actions-list button{background:#201e2c;border-color:#3b384b;color:#f4f2fb}
       [data-theme="dark"] .dx-actions-list button:hover{background:#292538}
-      [data-theme="light"] #adminList .dx-group-card .doc-main-info{background:linear-gradient(180deg,#fff,#FAF7FE)!important}
-      @media(max-width:560px){#adminList .dx-section{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#adminList .dx-group-card>.info{gap:8px!important}#adminList .dx-group-card .doc-main-info{padding:10px!important}.dx-actions-backdrop{align-items:flex-end;padding:10px}.dx-actions-modal{width:100%;max-height:78vh;padding:14px;border-radius:18px 18px 14px 14px}}
-      #adminList .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.62rem;font-weight:800;letter-spacing:.04em;margin:0 0 7px}
-      #adminList .dx-origin.aurore{color:#6d28d9;background:rgba(109,40,217,.07)}
-      #adminList .dx-origin.community{color:#0e7490;background:rgba(14,116,144,.07)}
-      #adminList .dx-state-line{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
-      #adminList .dx-state-pill{border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:999px;padding:4px 8px;font-size:.64rem;color:var(--gris,#707080)}
-      #adminList .dx-main-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-      #adminList .dx-main-actions .admin-btn{font-size:.73rem}
-      #adminList .dx-empty-section{font-size:.77rem;color:var(--gris,#707080);padding:13px;border:1px dashed var(--bordure,rgba(100,100,120,.23));border-radius:12px}
+      [data-theme="light"] #externalDepositList .dx-group-card .doc-main-info{background:linear-gradient(180deg,#fff,#FAF7FE)!important}
+      @media(max-width:560px){#externalDepositList .dx-section{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}#externalDepositList .dx-group-card>.info{gap:8px!important}#externalDepositList .dx-group-card .doc-main-info{padding:10px!important}.dx-actions-backdrop{align-items:flex-end;padding:10px}.dx-actions-modal{width:100%;max-height:78vh;padding:14px;border-radius:18px 18px 14px 14px}}
+      #externalDepositList .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.62rem;font-weight:800;letter-spacing:.04em;margin:0 0 7px}
+      #externalDepositList .dx-origin.aurore{color:#6d28d9;background:rgba(109,40,217,.07)}
+      #externalDepositList .dx-origin.community{color:#0e7490;background:rgba(14,116,144,.07)}
+      #externalDepositList .dx-state-line{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+      #externalDepositList .dx-state-pill{border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:999px;padding:4px 8px;font-size:.64rem;color:var(--gris,#707080)}
+      #externalDepositList .dx-main-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+      #externalDepositList .dx-main-actions .admin-btn{font-size:.73rem}
+      #externalDepositList .dx-empty-section{font-size:.77rem;color:var(--gris,#707080);padding:13px;border:1px dashed var(--bordure,rgba(100,100,120,.23));border-radius:12px}
       .dx-modal-backdrop{position:fixed;inset:0;background:rgba(9,12,22,.58);backdrop-filter:blur(3px);z-index:10080;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
       .dx-modal{width:min(760px,100%);max-height:min(90vh,900px);overflow:auto;background:var(--card-bg,#fff);color:var(--encre,#24212f);border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:22px;box-shadow:0 25px 80px rgba(0,0,0,.28);padding:20px;box-sizing:border-box}
       .dx-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--bordure,rgba(100,100,120,.18));padding-bottom:11px;margin-bottom:12px}
@@ -245,7 +245,7 @@
       .dx-status-tag{display:inline-block;font-size:.61rem;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:999px;padding:3px 7px;margin-top:6px;color:var(--gris,#707080)}
       .dx-location-edit{margin-top:10px;padding:10px;border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:11px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dx-location-edit[hidden]{display:none}.dx-location-edit label,.dx-create-location label{display:grid;gap:4px;font-size:.66rem;color:var(--gris,#707080)}.dx-location-edit input,.dx-create-location input{width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:8px 9px;border:1px solid var(--bordure,rgba(100,100,120,.22));border-radius:9px;background:var(--card-bg,#fff);color:inherit;font:inherit;font-size:.75rem}.dx-location-edit .dx-edit-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}.dx-create-location{margin-top:16px;padding:16px;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:17px;background:linear-gradient(180deg,var(--papier,#fff),color-mix(in srgb,var(--papier,#fff) 94%,var(--violet,#7654d6) 6%))}.dx-create-location>strong{display:block;font-size:.9rem;font-weight:850}.dx-create-location>p{margin:5px 0 14px;color:var(--gris,#707080);font-size:.7rem;line-height:1.5}.dx-create-location .dx-placement-form{margin:0;padding:13px;border:1px solid var(--bordure,rgba(100,100,120,.15));border-radius:13px;background:var(--card-bg,#fff)}.dx-create-location .dx-placement-form label{font-size:.72rem;font-weight:750;color:var(--encre,#24212f)}.dx-create-location .dx-placement-form select{min-height:42px;border-radius:11px;padding:0 11px;font-size:.76rem}.dx-create-stage-actions{display:flex;justify-content:flex-end;margin-top:10px}.dx-create-stage-actions button{font-size:.72rem}.dx-staged-targets{display:grid;gap:7px;margin-top:12px}.dx-staged-target{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--bordure,rgba(100,100,120,.17));border-radius:12px;background:var(--card-bg,#fff)}.dx-staged-target>div{min-width:0}.dx-staged-target strong{display:block;font-size:.73rem;line-height:1.4;overflow-wrap:anywhere}.dx-staged-target small{display:block;margin-top:3px;font-size:.64rem;color:var(--gris,#707080)}.dx-staged-target button{flex:0 0 30px;width:30px;height:30px;border:1px solid var(--bordure);border-radius:9px;background:transparent;color:inherit;font-size:1rem;cursor:pointer}.dx-staged-empty{margin:0;padding:12px;border:1px dashed var(--bordure);border-radius:12px;color:var(--gris);font-size:.68rem;text-align:center}.dx-create-location .dx-create-actions{margin-top:13px;padding-top:12px;border-top:1px solid var(--bordure,rgba(100,100,120,.15));display:flex;justify-content:flex-end}.dx-create-location .dx-create-actions button{font-size:.75rem;min-height:40px}.dx-create-location .dx-create-actions button:disabled{opacity:.45;cursor:not-allowed}[data-theme="dark"] .dx-create-location{background:#171622;border-color:#3b384b}[data-theme="dark"] .dx-create-location .dx-placement-form,[data-theme="dark"] .dx-staged-target{background:#201e2c;border-color:#3b384b}[data-theme="dark"] .dx-create-location .dx-placement-form label{color:#f4f2fb}@media(max-width:560px){.dx-create-location-grid,.dx-location-edit{grid-template-columns:1fr}.dx-modal{padding:14px;border-radius:17px}.dx-create-location{padding:12px}.dx-create-stage-actions button,.dx-create-location .dx-create-actions button{width:100%}.dx-create-stage-actions{display:block}}
       [data-theme="dark"] .dx-modal,[data-theme="dark"] #externalDepositManager .dx-manager-stats>div{background:#171622;color:#f4f2fb;border-color:#3b384b}
-      [data-theme="dark"] #adminList .dx-group-card .dx-menu{background:#171622;color:#f4f2fb;border-color:#3b384b}
+      [data-theme="dark"] #externalDepositList .dx-group-card .dx-menu{background:#171622;color:#f4f2fb;border-color:#3b384b}
       @media(max-width:560px){#externalDepositManager .dx-manager-stats{grid-template-columns:repeat(3,minmax(0,1fr))}#externalDepositManager .dx-manager-head{align-items:flex-start}#externalDepositManager .dx-manager-state{display:none}.dx-modal{padding:12px;border-radius:16px}}
       .dx-add-location{margin-top:14px;padding:13px;border:1px solid var(--bordure,rgba(100,100,120,.2));border-radius:14px;background:var(--papier,rgba(120,110,150,.035))}
       .dx-add-location-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -323,7 +323,7 @@
   }
 
   function render() {
-    const list = document.getElementById('adminList');
+    const list = document.getElementById('externalDepositList');
     if (!list) return;
     const root = ensureManager(list);
     const groups = [...state.groups.values()].filter(g=>g.pendingCount>0&&!g.adminDeposit&&!g.aurore);
@@ -405,7 +405,7 @@
   function fermerActionsModal() {
     const host = document.getElementById('dxDocumentActionsModal');
     if (host) host.hidden = true;
-    document.querySelectorAll('#adminList .dx-menu-toggle[aria-expanded="true"]').forEach(button => button.setAttribute('aria-expanded','false'));
+    document.querySelectorAll('#externalDepositList .dx-menu-toggle[aria-expanded="true"]').forEach(button => button.setAttribute('aria-expanded','false'));
   }
 
   function obtenirModal() {
@@ -907,7 +907,7 @@
     return groups;
   }
   async function charger() {
-    const list=document.getElementById('adminList'); if(!list||enCours)return;
+    const list=document.getElementById('externalDepositList'); if(!list||enCours)return;
     enCours=true;state.loading=true;
     list.innerHTML='<p class="admin-empty">Chargement des dépôts à valider…</p>';
     const stateEl=document.getElementById('dxRefreshState');if(stateEl)stateEl.textContent='Synchronisation…';
@@ -935,43 +935,13 @@
     }catch(error){console.error('[Dépôts externes] ouverture gestion emplacements',error);alert('Impossible de charger les emplacements. '+String(error?.message||error));}
   };
 
-  let libellesPanneauAttenteOriginaux=null;
-  function definirLibellesPanneau(externe) {
-    const panneau=document.querySelector('.admin-tab-panel[data-panel="attente"]');
-    if(!panneau)return;
-    const vue=panneau.querySelector('.admin-pending-overview');
-    const titre=panneau.querySelector('.admin-pending-overview-head h3');
-    const texte=panneau.querySelector('.admin-pending-overview-head p');
-    const desc=panneau.querySelector(':scope > .admin-panel-desc');
-    if(!libellesPanneauAttenteOriginaux)libellesPanneauAttenteOriginaux={
-      aria:panneau.getAttribute('aria-label'),vueAria:vue?.getAttribute('aria-label'),
-      titre:titre?.textContent,texte:texte?.textContent,desc:desc?.textContent
-    };
-    if(externe){
-      panneau.setAttribute('aria-label','Dépôts externes · dépôts utilisateurs');
-      if(vue)vue.setAttribute('aria-label','Vue d’ensemble des dépôts utilisateurs à valider');
-      if(titre)titre.textContent='Dépôts externes';
-      if(texte)texte.textContent='Les documents déposés par les utilisateurs sont regroupés par fichier et présentés ici jusqu’à leur validation.';
-      if(desc)desc.textContent='Examine le document, puis valide-le ou refuse-le. La gestion des emplacements se fait ensuite dans « Publiés ».';
-    }else{
-      if(libellesPanneauAttenteOriginaux.aria===null)panneau.removeAttribute('aria-label');else panneau.setAttribute('aria-label',libellesPanneauAttenteOriginaux.aria);
-      if(vue){if(libellesPanneauAttenteOriginaux.vueAria===null)vue.removeAttribute('aria-label');else vue.setAttribute('aria-label',libellesPanneauAttenteOriginaux.vueAria);}
-      if(titre) titre.textContent=libellesPanneauAttenteOriginaux.titre||'Documents en attente';
-      if(texte) texte.textContent=libellesPanneauAttenteOriginaux.texte||'';
-      if(desc) desc.textContent=libellesPanneauAttenteOriginaux.desc||'';
-    }
-  }
-
   function ouvrir() {
     const grille=document.getElementById('adminCategoryGrid');
     const detail=document.getElementById('adminDetail');
-    const panneau=document.querySelector('.admin-tab-panel[data-panel="attente"]');
-    const toolbar=document.getElementById('adminToolbarAttente');
-    const list=document.getElementById('adminList');
+    const panneau=document.querySelector('.admin-tab-panel[data-panel="depots-externes"]');
+    const list=document.getElementById('externalDepositList');
     if(!grille||!detail||!panneau||!list)return;
     state.active=true;
-    definirLibellesPanneau(true);
-    if(toolbar)toolbar.hidden=true;
     document.querySelectorAll('.admin-tab').forEach(t=>t.classList.toggle('active',t===carte));
     document.querySelectorAll('.admin-tab-panel').forEach(p=>p.classList.toggle('active',p===panneau));
     grille.style.display='none';detail.style.display='block';
@@ -983,8 +953,9 @@
     injectStyles();
     const grille=document.getElementById('adminCategoryGrid');
     const modele=grille&&grille.querySelector('.admin-tab[data-tab="attente"]');
-    const panneau=document.querySelector('.admin-tab-panel[data-panel="attente"]');
-    if(!grille||!modele||!panneau)return;
+    const panneau=document.querySelector('.admin-tab-panel[data-panel="depots-externes"]');
+    const list=panneau&&panneau.querySelector('#externalDepositList');
+    if(!grille||!modele||!panneau||!list)return;
     carte=grille.querySelector('.admin-tab[data-tab="'+TAB+'"]');
     if(!carte){
       carte=document.createElement('button');
@@ -993,15 +964,13 @@
       modele.insertAdjacentElement('afterend',carte);
     }
     if(carte.dataset.externalDepositBound!=='1'){carte.dataset.externalDepositBound='1';carte.addEventListener('click',ouvrir);}
-    const actualiser=document.getElementById('adminRefreshAttente');
-    if(actualiser)actualiser.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();charger();},true);
+    const actualiser=document.getElementById('externalDepositRefresh');
+    if(actualiser)actualiser.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();charger();});
     // Quand une autre catégorie reprend le panneau d'attente, rétablir ses outils standards.
     document.addEventListener('click',e=>{
       const tab=e.target?.closest?.('.admin-tab');
       if(!tab||tab===carte)return;
       state.active=false;
-      definirLibellesPanneau(false);
-      const toolbar=document.getElementById('adminToolbarAttente');if(toolbar)toolbar.hidden=false;
       const manager=document.getElementById('externalDepositManager');if(manager)manager.hidden=true;
     },true);
     document.getElementById('btnAdmin')?.addEventListener('click',()=>setTimeout(mettreAJourCompteur,400));

@@ -184,11 +184,11 @@
   // à aucune donnée, se contente d'afficher/masquer les panneaux déjà chargés).
   document.querySelectorAll('.admin-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      // L’édition assistée peut avoir laissé une ancienne valeur inline
-      // display:block/none. La navigation canonique doit rester pilotée par
-      // les classes active afin qu’aucun panneau ne déborde sur les autres.
-      document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.removeProperty('display'));
       const cible = tab.getAttribute('data-tab');
+      // Ces espaces disposent de leur propre routeur et de leur propre panneau.
+      if (cible === 'depots-externes' || cible === 'depots-ez') return;
+      // L’édition assistée peut avoir laissé une ancienne valeur inline.
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.style.removeProperty('display'));
 
       // « Documents en attente » est désormais une vraie page dédiée.
       // Le tableau de bord reste un centre de pilotage : aucune liste de

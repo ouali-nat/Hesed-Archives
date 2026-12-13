@@ -29,6 +29,62 @@
   const auroraEnCours={row:null,labelTimer:null};
   if(!openBtn||!form||!input||!conversation||!screen)return;
 
+  const exportBtn=document.getElementById('auroreIAExport');
+  const shareConversationBtn=document.getElementById('auroreIAPartage');
+  function construireTexteDiscussion(){
+    const rows=messagesActuels.map(m=>{
+      const role=m.role==='assistant'?'HESED':'MOI';
+      return role+'\n'+String(m.text||'').trim();
+    }).filter(x=>!x.endsWith('\n'));
+    return 'Discussion Hesed\n'+new Date().toLocaleString('fr-FR')+'\n\n'+rows.join('\n\n');
+  }
+  async function partagerTexteAurora(texte,bouton,titre='Discussion Hesed'){
+    const value=String(texte||'').trim();
+    if(!value)return;
+    const original=bouton?.innerHTML;
+    try{
+      if(typeof navigator.share==='function'){
+        const payload={title:titre,text:value};
+        if(navigator.canShare&&!navigator.canShare(payload))throw new Error('Contenu non accepté par le partage natif.');
+        await navigator.share(payload);
+        if(bouton){bouton.classList.add('is-copied');bouton.innerHTML='✓ Partagé';setTimeout(()=>{bouton.classList.remove('is-copied');bouton.innerHTML=original;},1500);}
+        return;
+      }
+      // Secours Android pour les navigateurs intégrés qui n'exposent pas
+      // Web Share API : Android ouvre le sélecteur des applications compatibles.
+      if(/Android/i.test(navigator.userAgent||'')){
+        const intent='intent://send/#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(value)+';end';
+        window.location.href=intent;
+        return;
+      }
+      throw new Error('Le navigateur ne fournit pas de partage système.');
+    }catch(e){
+      if(e?.name==='AbortError')return;
+      if(bouton){
+        const originalLabel=bouton.getAttribute('aria-label')||'Partager';
+        bouton.innerHTML='Réessayer';
+        bouton.setAttribute('aria-label','Réessayer le partage');
+        setTimeout(()=>{bouton.innerHTML=original;bouton.setAttribute('aria-label',originalLabel);},2200);
+      }
+    }
+  }
+  shareConversationBtn?.addEventListener('click',()=>{
+    partagerTexteAurora(construireTexteDiscussion(),shareConversationBtn,'Discussion Hesed');
+  });
+  exportBtn?.addEventListener('click',()=>{
+    const rows=messagesActuels.map(m=>{
+      const role=m.role==='assistant'?'HESED':'MOI';
+      return role+'\n'+String(m.text||'')+'\n';
+    });
+    const content='Discussion Hesed\n'+new Date().toLocaleString('fr-FR')+'\n\n'+rows.join('\n');
+    const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download='hesed-discussion-'+new Date().toISOString().slice(0,10)+'.txt';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+
   // Câble le logo réel du site (même source que l'en-tête) sur les repères
   // "A" d'Hesed : le bandeau et l'écran d'accueil. N'écrase jamais un logo
   // déjà injecté, et ne bloque rien si l'image n'est pas encore disponible.
@@ -128,7 +184,7 @@
       catalogSnapshot:Array.isArray(iaCatalogSnapshot)?iaCatalogSnapshot:null,
       focusDocumentId:iaFocusDocumentId,
       conversationContext:contexteRecent,
-      attachments:Array.isArray(attachments)?attachments:[],
+      attachments:Array.isArray(attachments)?attachments.map(f=>({dataUrl:f.dataUrl,name:f.name,kind:f.kind,page:f.page})):[],
       skillHint:'FORMAT MATHÉMATIQUE OBLIGATOIRE : si ta réponse contient des mathématiques, écris directement les formules en LaTeX standard avec \\( ... \\) pour une formule dans une phrase et \\[ ... \\] pour une formule isolée. N’utilise JAMAIS de marqueurs ou placeholders tels que @@AURORAMATH0@@, @@AURORA_MATH_0@@, [MATH], <math>, ou des jetons similaires. Les formules doivent contenir leur véritable expression mathématique. Si tu ne peux pas produire une formule, écris-la en texte mathématique lisible plutôt que d’émettre un placeholder. AURORA DISPOSE D’UNE CAPACITÉ GRAPHIQUE NATIVE RÉELLE DANS SON INTERFACE : lorsque l’utilisateur demande explicitement de tracer, construire, dessiner ou représenter graphiquement une fonction/courbe, réponds normalement et ne prétends JAMAIS être incapable de tracer. Le navigateur Hesed possède déjà son moteur graphique interactif ; laisse la demande de graphique être traitée par ce moteur. Les demandes de type « Trace la courbe de x² », « Construis la courbe de la fonction x carré », « Représente graphiquement y=sin(x) » ou « Trace x² et 2x+1 sur le même repère » sont des demandes GRAPH_MATH. N’invente aucun format d’API, aucun outil ou aucun marqueur graphique : le frontend Hesed utilise son moteur natif existant. Pour une simple explication ou une dérivée sans demande de tracé, réponds normalement sans forcer un graphique.'
     };
     async function tenterAppelAurora(){
@@ -196,17 +252,11 @@
       }
 
       if(!response.ok||!data?.ok){
-        let detail=data?.error||`Hesed a renvoyé une erreur HTTP ${response.status}.`;
-        if(data?.stage)detail=`[${data.stage}] ${detail}`;
-        if(data?.errorType)detail+=` — type: ${data.errorType}`;
-        if(data?.providerStatus)detail+=` — fournisseur HTTP ${data.providerStatus}`;
-        if(data?.authStatus)detail+=` (HTTP ${data.authStatus})`;
-        if(data?.provider&&data.provider!=='deepseek')detail+=` — moteur: ${data.provider}`;
-        if(data?.detail)detail+=` — détail fournisseur: ${String(data.detail).slice(0,1600)}`;
-        if(data?.networkProbe){
-          const np=data.networkProbe;
-          detail+=` — diagnostic fournisseur : ${np.status ? 'HTTP '+np.status : (np.detail||'aucune réponse réseau')}`;
-        }
+        const codeServeur=String(data?.stage||'')+' '+String(data?.errorType||'');
+        const erreurInterne=response.status>=500||/server_error|provider|upstream|internal/i.test(codeServeur)||!!data?.detail||!!data?.networkProbe;
+        const detail=erreurInterne
+          ? 'Hesed rencontre un problème temporaire. Réessaie dans quelques instants.'
+          : (data?.userMessage||data?.error||`Hesed n’a pas pu traiter cette demande (HTTP ${response.status}).`);
         const erreurHttp=new Error(detail);
         erreurHttp.responseReceived=true;
         erreurHttp.httpStatus=response.status;
@@ -512,6 +562,7 @@
 
   /* ---------- Historique des discussions (stocké dans Supabase, par utilisateur) ---------- */
   let auroreHistoriqueCache=[];
+  const conversationsSelectionnees=new Set();
   async function obtenirUtilisateurCourant(){
     try{
       const client=await getSupabaseClient();
@@ -594,20 +645,48 @@
     historyList.innerHTML='<p class="aurore-ia-history-empty">Chargement…</p>';
     const liste=await chargerHistoriqueDistant();
     auroreHistoriqueCache=liste;
+    const idsVisibles=new Set(liste.map(c=>String(c.id)));
+    [...conversationsSelectionnees].forEach(id=>{if(!idsVisibles.has(id))conversationsSelectionnees.delete(id);});
     if(!liste.length){
       historyList.innerHTML='<div class="aurore-history-empty-card"><span class="aurore-history-empty-dot"></span><strong>Vos discussions apparaîtront ici</strong><small>Commencez une conversation avec Hesed et elle restera disponible dans cet espace.</small></div>';
+      actualiserCommandesHistorique();
       return;
     }
     historyList.innerHTML=liste.map(c=>{
-      const actif=c.id===currentConversationId;
-      return '<div class="aurore-ia-history-item'+(actif?' active':'')+'" data-conv-id="'+esc(c.id)+'" role="button" tabindex="0">'+
+      const id=String(c.id), actif=c.id===currentConversationId, checked=conversationsSelectionnees.has(id);
+      return '<div class="aurore-ia-history-item'+(actif?' active':'')+(checked?' selected':'')+'" data-conv-id="'+esc(id)+'" role="button" tabindex="0">'+
+        '<input class="aurore-ia-history-select" type="checkbox" data-conv-select="'+esc(id)+'" aria-label="Sélectionner '+esc(c.titre||'Discussion')+'" '+(checked?'checked':'')+'>'+
         '<span class="aurore-ia-history-item-avatar" aria-hidden="true"><span>A</span></span>'+
         '<span class="aurore-ia-history-item-copy"><strong>'+esc(c.titre||'Discussion')+'</strong><small>'+esc(formaterDateHistorique(c.maj))+'</small></span>'+
-        '<button type="button" class="aurore-ia-history-item-menu" data-conv-menu="'+esc(c.id)+'" aria-haspopup="menu" aria-label="Options de cette discussion" title="Options"><span></span><span></span><span></span></button>'+
+        '<button type="button" class="aurore-ia-history-item-menu" data-conv-menu="'+esc(id)+'" aria-haspopup="menu" aria-label="Options de cette discussion" title="Options"><span></span><span></span><span></span></button>'+
       '</div>';
     }).join('');
+    actualiserCommandesHistorique();
     appliquerLogoAurora();
   }
+  const historySelectAll=document.getElementById('auroreIAHistorySelectAll');
+  const historyDeleteSelected=document.getElementById('auroreIAHistoryDeleteSelected');
+  const historyDeleteCount=document.getElementById('auroreIAHistoryDeleteCount');
+  function actualiserCommandesHistorique(){
+    const total=auroreHistoriqueCache.length, selected=conversationsSelectionnees.size;
+    if(historySelectAll){historySelectAll.checked=total>0&&selected===total;historySelectAll.indeterminate=selected>0&&selected<total;historySelectAll.disabled=total===0;}
+    if(historyDeleteSelected)historyDeleteSelected.disabled=selected===0;
+    if(historyDeleteCount)historyDeleteCount.textContent=String(selected);
+  }
+  historySelectAll?.addEventListener('change',()=>{
+    conversationsSelectionnees.clear();
+    if(historySelectAll.checked)auroreHistoriqueCache.forEach(c=>conversationsSelectionnees.add(String(c.id)));
+    rendreListeHistorique();
+  });
+  historyList?.addEventListener('change',e=>{
+    const checkbox=e.target.closest('[data-conv-select]');
+    if(!checkbox)return;
+    const id=String(checkbox.getAttribute('data-conv-select'));
+    if(checkbox.checked)conversationsSelectionnees.add(id);else conversationsSelectionnees.delete(id);
+    checkbox.closest('[data-conv-id]')?.classList.toggle('selected',checkbox.checked);
+    actualiserCommandesHistorique();
+  });
+  historyDeleteSelected?.addEventListener('click',()=>supprimerConversationsSelectionnees([...conversationsSelectionnees]));
   function ouvrirHistorique(){
     historyOverlay?.removeAttribute('hidden');
     requestAnimationFrame(()=>{historyOverlay?.classList.add('is-open');historyPanel?.classList.add('is-open');});
@@ -670,6 +749,40 @@
     if(id===currentConversationId)demarrerNouvelleConversation();
     rendreListeHistorique();
   }
+  async function supprimerConversationsSelectionnees(ids){
+    const selection=[...new Set((ids||[]).map(String))];
+    if(!selection.length)return;
+    if(!confirm('Supprimer définitivement '+selection.length+' discussion(s) sélectionnée(s) ?'))return;
+    const idsDistants=selection.filter(id=>!id.startsWith('local-'));
+    const ctx=await obtenirUtilisateurCourant();
+    if(idsDistants.length&&!ctx){
+      alert('Connectez-vous pour supprimer ces discussions de votre compte.');
+      return;
+    }
+    if(idsDistants.length&&ctx){
+      const {error}=await ctx.client.from('aurore_ia_conversations').delete().in('id',idsDistants).eq('user_id',ctx.userId);
+      if(error){
+        console.error('[Hesed] suppression multiple historique:',error);
+        alert('La suppression a échoué. Aucune discussion sélectionnée n’a été retirée de la liste.');
+        return;
+      }
+    }
+    const supprimes=new Set(selection);
+    ecrireHistoriqueLocal(lireHistoriqueLocal().filter(c=>!supprimes.has(String(c.id))));
+    auroreHistoriqueCache=auroreHistoriqueCache.filter(c=>!supprimes.has(String(c.id)));
+    selection.forEach(id=>conversationsSelectionnees.delete(id));
+    if(supprimes.has(String(currentConversationId)))demarrerNouvelleConversation();
+    await rendreListeHistorique();
+  }
+  function partagerConversationHistorique(id){
+    const conv=auroreHistoriqueCache.find(c=>String(c.id)===String(id));
+    if(!conv)return;
+    const lignes=(Array.isArray(conv.messages)?conv.messages:[]).map(m=>(m.role==='user'?'Vous':'Hesed')+'\n'+String(m.text||'').trim()).filter(x=>!x.endsWith('\n'));
+    if(!lignes.length){alert('Cette discussion ne contient aucun message à partager.');return;}
+    const texte=(conv.titre||'Discussion Hesed')+'\n\n'+lignes.join('\n\n');
+    const bouton=auroreHistMenuPopover?.querySelector('[data-hist-share]');
+    partagerTexteAurora(texte,bouton,'Discussion Hesed');
+  }
   async function renommerConversationHistorique(id){
     const conv=auroreHistoriqueCache.find(c=>c.id===id);
     const actuel=conv?.titre||'Discussion';
@@ -692,9 +805,10 @@
       auroreHistMenuPopover=document.createElement('div');
       auroreHistMenuPopover.id='auroreIAHistoryMenuPopover';
       auroreHistMenuPopover.className='aurore-ia-history-menu-popover';
-      auroreHistMenuPopover.innerHTML='<button type="button" data-hist-rename>✎ Renommer</button><button type="button" data-hist-delete>⌫ Supprimer</button>';
+      auroreHistMenuPopover.innerHTML='<button type="button" data-hist-share>Partager la discussion</button><button type="button" data-hist-rename>Renommer</button><button type="button" data-hist-delete>Supprimer</button>';
       document.body.appendChild(auroreHistMenuPopover);
       auroreHistMenuPopover.addEventListener('click',e=>e.stopPropagation());
+      auroreHistMenuPopover.querySelector('[data-hist-share]').addEventListener('click',()=>{const cid=auroreHistMenuPopover.dataset.convId;auroreHistMenuPopover.classList.remove('show');if(cid)partagerConversationHistorique(cid);});
       auroreHistMenuPopover.querySelector('[data-hist-rename]').addEventListener('click',()=>{const cid=auroreHistMenuPopover.dataset.convId;auroreHistMenuPopover.classList.remove('show');if(cid)renommerConversationHistorique(cid);});
       auroreHistMenuPopover.querySelector('[data-hist-delete]').addEventListener('click',()=>{const cid=auroreHistMenuPopover.dataset.convId;auroreHistMenuPopover.classList.remove('show');if(cid)supprimerConversationHistorique(cid);});
       document.addEventListener('click',()=>auroreHistMenuPopover.classList.remove('show'));
@@ -708,6 +822,7 @@
     auroreHistMenuPopover.classList.add('show');
   }
   historyList?.addEventListener('click',e=>{
+    if(e.target.closest('[data-conv-select]')){e.stopPropagation();return;}
     const menuBtn2=e.target.closest('[data-conv-menu]');
     if(menuBtn2){
       e.preventDefault();
@@ -719,6 +834,7 @@
     if(item)chargerConversation(item.getAttribute('data-conv-id'));
   });
   historyList?.addEventListener('keydown',e=>{
+    if(e.target.closest('[data-conv-select]'))return;
     const item=e.target.closest('[data-conv-id]');
     if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chargerConversation(item.getAttribute('data-conv-id'));}
   });
@@ -792,30 +908,81 @@
       viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.style.display='none';});
     }
     viewer.querySelector('.aurore-ia-attachment-viewer-title').textContent=name||'Aperçu';
-    const img=viewer.querySelector('img');img.src=src;img.alt=name||'Aperçu';
+    const img=viewer.querySelector('img');img.src=src;img.alt=name||'Aperçu';img.classList.remove('is-zoomed');
+    img.onclick=()=>img.classList.toggle('is-zoomed');
     viewer.style.display='flex';
   }
 
+  function ouvrirEditeurImageAurora(index){
+    const f=fichiersIA[index];if(!f||!f.originalDataUrl)return;
+    let editor=document.getElementById('auroreIAImageEditor');
+    if(!editor){
+      editor=document.createElement('div');editor.id='auroreIAImageEditor';editor.className='aurore-ia-image-editor';
+      editor.innerHTML='<div class="aurore-ia-image-editor-panel" role="dialog" aria-modal="true" aria-label="Modifier la taille de l’image"><header><strong>Redimensionner l’image</strong><button type="button" data-editor-close aria-label="Fermer">×</button></header><div class="aurore-ia-image-stage"><div class="aurore-ia-image-frame"><img alt="Image à redimensionner"><i class="resize-handle nw" data-handle="nw"></i><i class="resize-handle ne" data-handle="ne"></i><i class="resize-handle sw" data-handle="sw"></i><i class="resize-handle se" data-handle="se"></i></div></div><footer><button type="button" data-editor-cancel>Annuler</button><button type="button" data-editor-reset>Réinitialiser</button><button type="button" data-editor-apply>Appliquer</button></footer></div>';
+      document.body.appendChild(editor);
+      editor.querySelectorAll('[data-editor-close],[data-editor-cancel]').forEach(b=>b.addEventListener('click',()=>editor.style.display='none'));
+      editor.addEventListener('click',e=>{if(e.target===editor)editor.style.display='none';});
+    }
+    const img=editor.querySelector('img'),frame=editor.querySelector('.aurore-ia-image-frame'),stage=editor.querySelector('.aurore-ia-image-stage');
+    img.onload=()=>{
+      const maxW=Math.max(120,stage.clientWidth-56),maxH=Math.max(100,stage.clientHeight-56);
+      const fit=Math.min(1,maxW/img.naturalWidth,maxH/img.naturalHeight);
+      frame.style.maxWidth='none';frame.style.maxHeight='none';
+      frame.style.width=Math.round(img.naturalWidth*fit)+'px';frame.style.height=Math.round(img.naturalHeight*fit)+'px';
+      frame.dataset.fit=fit;frame.dataset.ratio=img.naturalWidth/img.naturalHeight;
+      frame.dataset.minScale=Math.min(120/img.naturalWidth,90/img.naturalHeight);
+      frame.dataset.maxScale=Math.min(maxW/img.naturalWidth,maxH/img.naturalHeight);
+    };
+    img.src=f.originalDataUrl;
+    editor.style.display='flex';
+    let drag=null;
+    frame.querySelectorAll('[data-handle]').forEach(handle=>{
+      handle.onpointerdown=e=>{
+        e.preventDefault();e.stopPropagation();
+        handle.setPointerCapture(e.pointerId);
+        drag={x:e.clientX,y:e.clientY,scale:frame.offsetWidth/img.naturalWidth,corner:handle.dataset.handle,pointerId:e.pointerId};
+      };
+      handle.onpointermove=e=>{
+        if(!drag||e.pointerId!==drag.pointerId)return;
+        const sx=drag.corner.includes('e')?1:-1,sy=drag.corner.includes('s')?1:-1;
+        const dx=(e.clientX-drag.x)*sx,dy=(e.clientY-drag.y)*sy;
+        // Moyenne des deux axes : le déplacement diagonal ne double plus
+        // artificiellement la variation de taille.
+        const delta=(dx+dy)/Math.SQRT2;
+        const minScale=Number(frame.dataset.minScale),maxScale=Number(frame.dataset.maxScale);
+        const scale=Math.max(minScale,Math.min(maxScale,drag.scale+delta/img.naturalWidth));
+        frame.style.width=Math.round(img.naturalWidth*scale)+'px';
+        frame.style.height=Math.round(img.naturalHeight*scale)+'px';
+      };
+      const stop=()=>{drag=null;};
+      handle.onpointerup=stop;handle.onpointercancel=stop;handle.onlostpointercapture=stop;
+    });
+    editor.querySelector('[data-editor-reset]').onclick=()=>{
+      const fit=Number(frame.dataset.fit);
+      frame.style.width=Math.round(img.naturalWidth*fit)+'px';
+      frame.style.height=Math.round(img.naturalHeight*fit)+'px';
+    };
+    editor.querySelector('[data-editor-apply]').onclick=()=>{
+      const scale=frame.offsetWidth/img.naturalWidth,canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      f.dataUrl=canvas.toDataURL('image/jpeg',.88);f.bytes=Math.ceil(f.dataUrl.length*.75);f.resized=true;
+      editor.style.display='none';renderAttachments();updateSendState();
+    };
+  }
   function renderAttachments(){
     if(!attachmentsEl)return;
     attachmentsEl.innerHTML=fichiersIA.map((f,i)=>`<div class="aurore-ia-attachment-card">
       <button type="button" class="aurore-ia-attachment-thumb" data-preview-attachment="${i}" aria-label="Prévisualiser ${esc(f.name)}">
         ${f.dataUrl ? `<img src="${esc(f.dataUrl)}" alt="${esc(f.name)}">` : '<span class="aurore-ia-file-preview-icon">PDF</span>'}
-        <span class="aurore-ia-attachment-loader" aria-hidden="true"></span>
       </button>
-      <div class="aurore-ia-attachment-info">
-        <strong>${esc(f.name)}</strong>
-        <span>${esc(f.status||'Prêt pour analyse')}</span>
-      </div>
+      <div class="aurore-ia-attachment-info"><strong>${esc(f.name)}</strong><span>${f.resized?'Image redimensionnée':esc(f.status||'Prête à envoyer')}</span>
+      ${f.kind==='image'&&f.originalDataUrl?`<button type="button" class="aurore-ia-edit-image" data-edit-image="${i}">Ajuster la taille</button>`:''}</div>
       <button type="button" class="aurore-ia-attachment-remove" data-remove-attachment="${i}" aria-label="Retirer ${esc(f.name)}">×</button>
     </div>`).join('');
-    attachmentsEl.querySelectorAll('[data-remove-attachment]').forEach(btn=>btn.addEventListener('click',()=>{
-      fichiersIA.splice(Number(btn.dataset.removeAttachment),1);renderAttachments();updateSendState();
-    }));
-    attachmentsEl.querySelectorAll('[data-preview-attachment]').forEach(btn=>btn.addEventListener('click',()=>{
-      const f=fichiersIA[Number(btn.dataset.previewAttachment)];
-      if(f?.dataUrl) ouvrirVisionneusePieceJointeAurora(f.dataUrl,f.name);
-    }));
+    attachmentsEl.querySelectorAll('[data-remove-attachment]').forEach(btn=>btn.addEventListener('click',()=>{fichiersIA.splice(Number(btn.dataset.removeAttachment),1);renderAttachments();updateSendState();}));
+    attachmentsEl.querySelectorAll('[data-preview-attachment]').forEach(btn=>btn.addEventListener('click',()=>{const f=fichiersIA[Number(btn.dataset.previewAttachment)];if(f?.dataUrl)ouvrirVisionneusePieceJointeAurora(f.dataUrl,f.name);}));
+    attachmentsEl.querySelectorAll('[data-edit-image]').forEach(btn=>btn.addEventListener('click',()=>ouvrirEditeurImageAurora(Number(btn.dataset.editImage))));
   }
   function totalAttachmentBytes(){
     return fichiersIA.reduce((n,f)=>n+(f.bytes||0),0);
@@ -840,7 +1007,8 @@
           c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
           const ctx=c.getContext('2d',{alpha:false});
           ctx.drawImage(img,0,0,c.width,c.height);
-          resolve({dataUrl:c.toDataURL('image/jpeg',.78),bytes:file.size,name:file.name,kind:'image'});
+          const processed=c.toDataURL('image/jpeg',.82);
+          resolve({dataUrl:processed,originalDataUrl:dataUrl,originalWidth:img.naturalWidth,originalHeight:img.naturalHeight,scalePercent:100,bytes:Math.ceil(processed.length*.75),originalBytes:file.size,name:file.name,kind:'image'});
         }catch(e){reject(e)}
       };
       img.onerror=()=>reject(new Error('Image illisible : '+file.name));
@@ -1003,6 +1171,8 @@
     t=t.replace(/(^|[^*])\*([^\n*]+)\*(?!\*)/g,'$1<em>$2</em>');
     t=t.replace(/(^|[^_])_([^\n_]+)_(?!_)/g,'$1<em>$2</em>');
     t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    // Syntaxe sûre de mise en couleur : {{color:blue|texte}} (couleurs autorisées uniquement).
+    t=t.replace(/\{\{color:(red|green|blue|orange|purple)\|([^{}]+)\}\}/g,'<span class="hesed-color-$1">$2</span>');
     return t;
   }
 
@@ -1016,7 +1186,7 @@
       return '\u0000CODEBLOCK'+idx+'\u0000';
     });
     const lines=withoutCode.split('\n');
-    let html='',i=0;
+    let html='',i=0,ligneSequence=0;
     const isTableSep=l=>/^\s*\|?[\s:|-]+\|?\s*$/.test(l)&&/[-:]/.test(l);
     while(i<lines.length){
       const line=lines[i];
@@ -1049,7 +1219,7 @@
       }
       const buf=[line];i++;
       while(i<lines.length&&lines[i].trim()&&!/^(#{1,3}\s|>|[-*]\s|\d+[.)]\s|\|.*\|\s*$)/.test(lines[i])){buf.push(lines[i]);i++;}
-      html+='<p>'+mdInline(buf.join('<br>'))+'</p>';
+      html+='<p>'+buf.map(part=>{const indexLigne=Math.min(ligneSequence++,12);return '<span class="hesed-response-line" style="--hesed-line-index:'+indexLigne+'">'+mdInline(part)+'</span>';}).join('')+'</p>';
     }
     html=html.replace(/\u0000CODEBLOCK(\d+)\u0000/g,(m,idx)=>codeBlocks[+idx]||'');
     return restaurerMath(html,protectedMath.maths);
@@ -1903,7 +2073,20 @@
     const wasBottom=isNearBottom(),row=document.createElement('div');
     row.className='aurore-ia-message '+type;
     const bubble=document.createElement('div');bubble.className='aurore-ia-bubble';bubble.textContent=text;
-    row.appendChild(bubble);conversation.appendChild(row);if(wasBottom)scrollBottom(false);
+    row.appendChild(bubble);
+    const copy=document.createElement('button');
+    copy.type='button';copy.className='aurore-ia-copy-action aurore-ia-user-copy';
+    copy.setAttribute('aria-label','Copier mon message');copy.title='Copier mon message';
+    copy.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
+    copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();copierTexteAurora(text,copy);});
+    const actions=document.createElement('div');actions.className='aurore-ia-message-actions';actions.appendChild(copy);
+    const share=document.createElement('button');
+    share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
+    share.setAttribute('aria-label','Partager mon message');share.title='Partager mon message';
+    share.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg><span>Partager</span>';
+    share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('MOI\n'+String(text||''),share,'Message Hesed');});
+    actions.appendChild(share);row.appendChild(actions);
+    conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     return row;
   }
 
@@ -1949,7 +2132,7 @@
     }
     overlay.querySelector('.aurore-ia-attachment-viewer-title').textContent=f.name||'Aperçu';
     const body=overlay.querySelector('.aurore-ia-attachment-viewer-body');body.innerHTML='';
-    if(f.dataUrl){const img=document.createElement('img');img.src=f.dataUrl;img.alt=f.name||'Aperçu';body.appendChild(img);}
+    if(f.dataUrl){const img=document.createElement('img');img.src=f.dataUrl;img.alt=f.name||'Aperçu';img.classList.remove('is-zoomed');img.addEventListener('click',()=>img.classList.toggle('is-zoomed'));body.appendChild(img);}
     overlay.style.display='flex';
   }
 
@@ -1976,7 +2159,16 @@
     bouton.setAttribute('aria-label','Copier la réponse d’Hesed');bouton.title='Copier la réponse';
     bouton.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
     bouton.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();copierTexteAurora(texte,bouton);});
-    bubble.appendChild(bouton);
+    const row=bubble.parentElement;
+    if(row){
+      const actions=document.createElement('div');actions.className='aurore-ia-message-actions';actions.appendChild(bouton);
+      const share=document.createElement('button');
+      share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
+      share.setAttribute('aria-label','Partager la réponse d’Hesed');share.title='Partager la réponse';
+      share.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg><span>Partager</span>';
+      share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('HESED\n'+String(texte||''),share,'Réponse Hesed');});
+      actions.appendChild(share);row.appendChild(actions);
+    }
   }
 
   function addAssistantResponse(text,source='Hesed'){
@@ -1988,8 +2180,9 @@
     markdown.innerHTML=mdToHtml(text||'')||'<p></p>';
      rendreMath(markdown);
     bubble.appendChild(markdown);
+    row.appendChild(bubble);
     ajouterBoutonCopieAurora(bubble,text);
-    row.appendChild(bubble);conversation.appendChild(row);if(wasBottom)scrollBottom(false);
+    conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     rafraichirAvatarsAurora();
     return row;
   }
@@ -2086,7 +2279,7 @@
     const bubble=document.createElement('div');
     bubble.className='aurore-ia-bubble';
     const live=document.createElement('div');
-    live.className='aurore-ia-markdown';
+    live.className='aurore-ia-markdown hesed-response-reveal';
     bubble.appendChild(live);
     row.className='aurore-ia-message assistant';
     row.innerHTML='';row.appendChild(creerAvatarAurora());row.appendChild(bubble);
@@ -2100,6 +2293,16 @@
       if(moteurLabel){const tag=document.createElement('span');tag.className='aurore-ia-engine-tag';tag.textContent=moteurLabel;bubble.appendChild(tag);}
       scrollBottom(false);
       return;
+    }
+    /* Révélation ligne par ligne en conservant le rendu Markdown final. */
+    const lignes=value.split(/(?<=\n)/);
+    let textePartiel='';
+    for(let i=0;i<lignes.length;i++){
+      if(shouldStop&&shouldStop())break;
+      textePartiel+=lignes[i];
+      live.innerHTML=mdToHtml(textePartiel)||'<p></p>';
+      scrollBottom(false);
+      if(i<lignes.length-1) await new Promise(resolve=>setTimeout(resolve,22));
     }
     live.innerHTML=mdToHtml(value)||'<p></p>';
     rendreMath(live);
@@ -2138,7 +2341,11 @@
       clearInterval(labelTimer);
       if(arretDemande)return;
       row.className='aurore-ia-message assistant';
-      row.innerHTML=AVATAR_AURORA_HTML+'<div class="aurore-ia-bubble"><div class="aurore-ia-source-card"><strong>Hesed</strong>'+esc(error.message||'Une erreur est survenue.')+'</div></div>';
+      const messageErreur=String(error?.message||'Une erreur est survenue.');
+      const messagePublic=/GEMINI_API_KEY|API[_ -]?KEY|secret|token|provider|supabase|server_error|stack|trace/i.test(messageErreur)
+        ? 'Hesed rencontre un problème temporaire. Réessaie dans quelques instants.'
+        : messageErreur;
+      row.innerHTML=AVATAR_AURORA_HTML+'<div class="aurore-ia-bubble"><div class="aurore-ia-source-card"><strong>Hesed</strong>'+esc(messagePublic)+'</div></div>';
       rafraichirAvatarsAurora();
       scrollBottom(false);
     }
@@ -2150,13 +2357,14 @@
     const q=input.value.trim();
     if(!q && !fichiersIA.length)return;
     closePlusMenu();
+    input.blur();
     const pieces=fichiersIA.map(f=>f.name).join(', ');
     const messagePourDiscussion=q || 'Analyse les fichiers joints.';
     const messageAffiche=q ? (pieces ? q+'\n\nFichiers joints :  '+pieces : q) : 'Fichiers joints :  '+pieces;
     const piecesAEnvoyer=fichiersIA.slice();
     const userRow=addMessage(messageAffiche,'user');
     const galeriePieces=ajouterGaleriePiecesJointesAurora(userRow,piecesAEnvoyer,'Prêt pour analyse');
-    input.value='';autoGrow();updateSendState();input.focus({preventScroll:true});
+    input.value='';autoGrow();updateSendState();
     messagesActuels.push({role:'user',text:messageAffiche});sauvegarderConversationCourante();
     const lower=q.toLowerCase(),wantsWiki=activeTool==='wikipedia'||/wikip[eé]dia/.test(lower);
     if(wantsWiki){
