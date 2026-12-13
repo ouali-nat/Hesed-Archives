@@ -707,9 +707,13 @@
         {id:'professionnels',label:'Professionnels et internationaux',desc:'Métiers techniques, entreprises, bourses et sélections internationales',kicker:'Métiers & mobilité',symbole:'◎'}
       ];
       contestDoors.forEach(porte => {
-        const b = document.createElement('div');
+        const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'home-five-level';
+        b.dataset.contestCategory = porte.id;
+        b.setAttribute('aria-label', 'Ouvrir ' + porte.label);
         b.innerHTML = `<span class="home-door-copy"><span class="home-door-kicker">${porte.kicker}</span><strong>${porte.label}</strong><span>${porte.desc}</span></span><span class="home-door-cover-stack" aria-hidden="true"><span class="home-door-cover home-door-cover-back"><span class="icon-wrap"><span>${porte.symbole}</span></span></span><span class="home-door-cover home-door-cover-front"><span class="icon-wrap"><span>${porte.symbole}</span></span></span></span>`;
+        b.addEventListener('click', () => ouvrirCategorieConcours(porte.id));
         contestOverview.appendChild(b);
       });
     }
@@ -737,6 +741,146 @@
       requestAnimationFrame(() => peuplerEmplacementsPublicitaires());
     }
   }
+
+
+  // ---------- ESPACE CONCOURS ----------
+  const hesedContestState = { category:null, contest:null, resourceType:null };
+  async function ouvrirCategorieConcours(slug) {
+    const title = document.getElementById('hesedContestsTitle');
+    const desc = document.getElementById('hesedContestsDescription');
+    const grid = document.getElementById('hesedContestsGrid');
+    if (!title || !grid) return;
+    title.textContent = 'Chargement…';
+    desc.textContent = '';
+    grid.replaceChildren();
+    afficherEcran('screen-contests');
+    try {
+      const catRes = await fetch(`${SUPABASE_URL}/rest/v1/hesed_contest_categories?select=id,slug,name,description&slug=eq.${encodeURIComponent(slug)}&active=eq.true&limit=1`, {headers:HEADERS,cache:'no-store'});
+      if (!catRes.ok) throw new Error('Catégorie indisponible (HTTP ' + catRes.status + ').');
+      const cats = await catRes.json();
+      const category = Array.isArray(cats) ? cats[0] : null;
+      if (!category) throw new Error('Cette catégorie n’est pas disponible.');
+      hesedContestState.category = category;
+      title.textContent = category.name;
+      desc.textContent = category.description || 'Choisissez un concours pour consulter ses ressources.';
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/hesed_contests?select=id,name,description,organizer,country&category_id=eq.${category.id}&active=eq.true&order=sort_order.asc,name.asc`, {headers:HEADERS,cache:'no-store'});
+      if (!res.ok) throw new Error('Impossible de charger les concours (HTTP ' + res.status + ').');
+      const contests = await res.json();
+      if (!Array.isArray(contests) || !contests.length) {
+        const empty = document.createElement('div');
+        empty.className = 'doc-empty friendly-empty';
+        empty.textContent = 'Aucun concours n’est encore proposé dans cette catégorie.';
+        grid.appendChild(empty);
+        return;
+      }
+      contests.forEach(contest => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'sublevel-card';
+        const name = document.createElement('strong');
+        name.textContent = contest.name;
+        const summary = document.createElement('span');
+        summary.textContent = contest.description || 'Documents et sujets de préparation';
+        card.append(name,summary);
+        card.addEventListener('click', () => ouvrirConcours(contest));
+        grid.appendChild(card);
+      });
+    } catch (error) {
+      title.textContent = 'Concours et préparations';
+      const box = document.createElement('div');
+      box.className = 'doc-empty friendly-empty';
+      box.textContent = error.message || 'Impossible de charger cette catégorie.';
+      grid.appendChild(box);
+    }
+  }
+
+  function ouvrirConcours(contest) {
+    hesedContestState.contest = contest;
+    document.getElementById('hesedContestTitle').textContent = contest.name;
+    document.getElementById('hesedContestDescription').textContent = contest.description || 'Choisissez les ressources à consulter.';
+    afficherEcran('screen-contest');
+  }
+
+  async function ouvrirRessourcesConcours(resourceType) {
+    const contest = hesedContestState.contest;
+    if (!contest) return;
+    hesedContestState.resourceType = resourceType;
+    const title = document.getElementById('hesedContestResourcesTitle');
+    const list = document.getElementById('hesedContestResourcesList');
+    title.textContent = contest.name + ' — ' + (resourceType === 'Sujet' ? 'Sujets' : 'Documents');
+    list.replaceChildren();
+    afficherEcran('screen-contest-resources');
+    const depositBtn = document.getElementById('hesedContestDepositBtn');
+    depositBtn.onclick = () => {
+      const context = {kind:'contest',contestId:contest.id,contestName:contest.name,resourceType};
+      if (typeof window.HesedOpenContestDeposit !== 'function') {
+        alert('Le formulaire de dépôt n’est pas encore prêt.');
+        return;
+      }
+      window.HesedOpenContestDeposit(context);
+      afficherEcran('screen-deposer');
+    };
+    try {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hesed_list_contest_resources`, {
+        method:'POST',headers:{...HEADERS,'Content-Type':'application/json'},
+        body:JSON.stringify({p_contest_id:contest.id,p_resource_type:resourceType}),cache:'no-store'
+      });
+      if (!response.ok) throw new Error('Chargement des ressources impossible (HTTP ' + response.status + ').');
+      const rows = await response.json();
+      if (!Array.isArray(rows) || !rows.length) {
+        const empty = document.createElement('div');
+        empty.className = 'doc-empty friendly-empty';
+        empty.textContent = resourceType === 'Sujet' ? 'Aucun sujet publié pour le moment.' : 'Aucun document publié pour le moment.';
+        list.appendChild(empty);
+        return;
+      }
+      const docs = document.createElement('div');
+      docs.className = 'doc-list';
+      rows.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'doc-row';
+        const heading = document.createElement('div');
+        heading.className = 'info';
+        const copy = document.createElement('div');
+        copy.className = 'doc-main-info';
+        const name = document.createElement('strong');
+        name.className = 'titre';
+        name.textContent = item.title || 'Document sans titre';
+        const author = document.createElement('p');
+        author.className = 'meta';
+        author.textContent = 'Déposé par ' + (item.author || 'Anonyme');
+        copy.append(name,author);
+        heading.appendChild(copy);
+        card.appendChild(heading);
+        if (item.file_url) {
+          const open = document.createElement('a');
+          open.className = 'doc-open-btn';
+          open.href = item.file_url;
+          open.target = '_blank';
+          open.rel = 'noopener noreferrer';
+          open.textContent = 'Ouvrir le PDF';
+          card.appendChild(open);
+        }
+        docs.appendChild(card);
+      });
+      list.appendChild(docs);
+    } catch (error) {
+      const box = document.createElement('div');
+      box.className = 'doc-empty friendly-empty';
+      box.textContent = error.message || 'Une erreur est survenue.';
+      list.appendChild(box);
+    }
+  }
+
+  document.getElementById('hesedContestsBack')?.addEventListener('click', () => afficherEcran('screen-home'));
+  document.getElementById('hesedContestBack')?.addEventListener('click', () => {
+    if (hesedContestState.category) ouvrirCategorieConcours(hesedContestState.category.slug);
+    else afficherEcran('screen-home');
+  });
+  document.getElementById('hesedContestResourcesBack')?.addEventListener('click', () => afficherEcran('screen-contest'));
+  document.querySelectorAll('[data-contest-resource]').forEach(button => {
+    button.addEventListener('click', () => ouvrirRessourcesConcours(button.dataset.contestResource));
+  });
 
   // Rassemble récursivement les libellés "dbNiveaux" d'un niveau macro, en
   // descendant dans les groupes (Enseignement général / technique), les
