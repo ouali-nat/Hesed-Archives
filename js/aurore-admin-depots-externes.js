@@ -720,14 +720,34 @@
     const button=document.querySelector('#dxAddLocationPanel [data-dx-location-action="add"]');
     if(button){button.disabled=true;button.textContent='Ajout en cours…';}
     try{
-      const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/admin_ajouter_emplacement_document',{
-        method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json'},
-        body:JSON.stringify({p_payload:payload}),cache:'no-store'
-      });
-      const raw=await res.text();
-      if(!res.ok)throw new Error(raw||('HTTP '+res.status));
-      const createdId=Number(raw.trim().replace(/^"|"$/g,''));
-      if(!Number.isFinite(createdId)||createdId<=0)throw new Error('La base n’a pas confirmé la création de la destination.');
+      // Les genres de Livres sont des emplacements du catalogue public :
+      // chaque genre doit correspondre à une ligne Document, réutilisant le même PDF.
+      // Ne pas envoyer ces destinations vers le RPC pédagogique générique.
+      let createdId=0;
+      if(category==='livres'){
+        const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{
+          method:'POST',
+          headers:{...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'},
+          body:JSON.stringify(payload),cache:'no-store'
+        });
+        const raw=await res.text();
+        if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+        const inserted=raw?JSON.parse(raw):[];
+        const created=Array.isArray(inserted)?inserted[0]:null;
+        if(!created?.id||normalize(created.Genre)!==normalize(destination.Genre)){
+          throw new Error('La base n’a pas confirmé le nouvel emplacement du livre.');
+        }
+        createdId=Number(created.id);
+      }else{
+        const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/admin_ajouter_emplacement_document',{
+          method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json'},
+          body:JSON.stringify({p_payload:payload}),cache:'no-store'
+        });
+        const raw=await res.text();
+        if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+        createdId=Number(raw.trim().replace(/^"|"$/g,''));
+        if(!Number.isFinite(createdId)||createdId<=0)throw new Error('La base n’a pas confirmé la création de la destination.');
+      }
       const deposant=group.deposants.find(d=>d?.user_id);
       if(deposant?.user_id){
         try{

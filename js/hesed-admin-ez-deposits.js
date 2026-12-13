@@ -78,7 +78,7 @@ function buildPage(){
 }
 function fillGenres(page){
  const cat=$('#hezCategory',page).value,sel=$('#hezGenre',page);
- const options=cat==='Livres'?(Array.isArray(GENRES)&&GENRES.length?GENRES.map(x=>x.nom).filter(Boolean):['Romans','Biographies','Culture générale','Ouvrages scientifiques','Autres']):cat==='Documents'?['Fiches de cours','Fiches de révision','QCM','Autres documents']:[];
+ const options=cat==='Livres'?(Array.isArray(GENRES)&&GENRES.length?GENRES.map(x=>x.nom).filter(Boolean):['Romans','Biographies','Culture générale','Ouvrages scientifiques','Développement personnel','Autres']):cat==='Documents'?['Fiches de cours','Fiches de révision','QCM','Autres documents']:[];
  $('#hezGenreLabel',page).textContent=cat==='Livres'?'Genre du livre':'Type de document';
  sel.innerHTML='<option value="">Choisir</option>'+options.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
 }
@@ -119,9 +119,20 @@ function message(page,text,type){const el=$('#hezMessage',page);el.textContent=t
 function addTarget(page){try{const f=readTarget(page),key=locationKey(f);if(state.locations.some(x=>locationKey(x)===key))throw new Error('Cet emplacement est déjà sélectionné.');state.locations.push(f);renderTargets(page);message(page,'');}catch(e){message(page,e.message,'error');}}
 
 async function createLocation(payload){
- const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/admin_ajouter_emplacement_document',{method:'POST',headers:headers(),body:JSON.stringify({p_payload:payload}),cache:'no-store'});
- const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
- const id=Number(raw.trim().replace(/^"|"$/g,''));if(!Number.isFinite(id)||id<=0)throw new Error('Identifiant de destination invalide.');
+ let id=0;
+ if(norm(payload?.['Catégorie'])==='livres'){
+  // Les six genres de la Bibliothèque sont des emplacements publics de livres,
+  // pas des nœuds du catalogue pédagogique générique.
+  const res=await fetch(SUPABASE_URL+'/rest/v1/Document',{method:'POST',headers:{...headers(),'Prefer':'return=representation'},body:JSON.stringify(payload),cache:'no-store'});
+  const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+  const rows=raw?JSON.parse(raw):[],created=Array.isArray(rows)?rows[0]:null;
+  if(!created?.id||norm(created.Genre)!==norm(payload.Genre))throw new Error('La base n’a pas confirmé le genre du livre.');
+  id=Number(created.id);
+ }else{
+  const res=await fetch(SUPABASE_URL+'/rest/v1/rpc/admin_ajouter_emplacement_document',{method:'POST',headers:headers(),body:JSON.stringify({p_payload:payload}),cache:'no-store'});
+  const raw=await res.text();if(!res.ok)throw new Error(raw||('HTTP '+res.status));
+  id=Number(raw.trim().replace(/^"|"$/g,''));if(!Number.isFinite(id)||id<=0)throw new Error('Identifiant de destination invalide.');
+ }
  const assoc=await fetch(SUPABASE_URL+'/rest/v1/Depots_deposants',{method:'POST',headers:{...headers(),'Prefer':'return=minimal'},body:JSON.stringify({document_id:id,user_id:session.id,nom:session.nom||null,email:session.email||null}),cache:'no-store'});
  if(!assoc.ok)throw new Error('Destination '+id+' créée, mais association du compte impossible : '+(await assoc.text().catch(()=>'')));
  return id;
