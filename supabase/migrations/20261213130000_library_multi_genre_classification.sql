@@ -106,7 +106,7 @@ DECLARE
 BEGIN
   IF NOT private.is_aurora_admin() THEN RAISE EXCEPTION 'Accès administrateur requis'; END IF;
   SELECT * INTO v_document FROM public."Document" WHERE id = p_document_id;
-  IF NOT FOUND OR v_document."Catégorie" <> 'Livres' THEN
+  IF NOT FOUND OR v_document."Catégorie" IS DISTINCT FROM 'Livres' THEN
     RAISE EXCEPTION 'Livre Hesed introuvable';
   END IF;
 
