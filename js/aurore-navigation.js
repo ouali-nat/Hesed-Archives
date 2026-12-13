@@ -10,7 +10,7 @@
         navigationId:Number(snapshot.navigationId)||0,
         ecranAuraster:snapshot.ecranAuraster,
         etatAuraster:snapshot.etatAuraster||etatNavigationVide(),
-        scrollY:Number(snapshot.scrollY)||0
+        scrollY:Number(snapshot.scrollY)||0,
       }));
     } catch(e) {}
   }
@@ -44,7 +44,7 @@
       navigationId:Number.isFinite(Number(navigationId)) ? Number(navigationId) : 0,
       ecranAuraster:ecran,
       etatAuraster:clonerEtatNavigation(),
-      scrollY:Number.isFinite(Number(scrollY)) ? Number(scrollY) : 0
+      scrollY:Number.isFinite(Number(scrollY)) ? Number(scrollY) : 0,
     };
   }
 
@@ -78,15 +78,18 @@
     } catch (_) {}
     // Un nouvel utilisateur connecté doit terminer son profil essentiel avant
     // de naviguer dans la plateforme. Les administrateurs ne sont pas bloqués.
-    if (session && session.role !== 'admin' && !profilEstComplet(session) && id !== 'screen-profil') {
+    if (session && session.role !== 'admin' && !profilEstComplet(session) && id !== 'screen-profil' && options.allowIncompleteProfile !== true) {
       remplirProfil();
       id = 'screen-profil';
     }
     const cible=document.getElementById(id);
     if(!cible) return;
     if(!navigationParPopState) enregistrerPositionNavigation();
+    // Navigation classique entre écrans : aucun écran fixé au-dessus des autres.
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     cible.classList.add('active');
+    // Le bandeau de proposition doit être présent dès l'ouverture du parcours ou de la liste des matières.
+    if(id === 'screen-level' || id === 'screen-matieres') requestAnimationFrame(() => window.HesedEnsureSubjectProposalBanner?.());
     // La section de résultats Wikipédia n'a de sens que pendant une recherche
     // (voir auroreRechercherWikipedia plus bas) : toute autre arrivée sur
     // screen-docs (navigation par catégorie, lien partagé, etc.) la réinitialise
@@ -94,18 +97,19 @@
     if (id === 'screen-docs' && typeof window.auroreReinitialiserSectionWikipedia === 'function') {
       window.auroreReinitialiserSectionWikipedia();
     }
-    // Les publicités sont chargées une seule fois, mais chaque écran peut être
-    // reconstruit après la navigation. On réaffiche donc immédiatement les
-    // emplacements avec les données déjà reçues, sans nouvelle requête réseau.
-    if(typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+    // Les emplacements publicitaires sont peuplés une seule fois par page.
+    // Les éléments restent dans le DOM pendant les changements d'écran : les
+    // recréer à chaque navigation relance inutilement les téléchargements.
+    if(!window.__hesedAdsPopulationStarted && typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+      window.__hesedAdsPopulationStarted = true;
       requestAnimationFrame(() => peuplerEmplacementsPublicitaires());
     }
-    const scrollY = Number.isFinite(Number(options.scrollY)) ? Number(options.scrollY) : 0;
+    const scrollY = Number.isFinite(Number(options.scrollY)) ? Number(options.scrollY) : window.scrollY;
     window.scrollTo({top:scrollY,behavior:'auto'});
     if(!navigationParPopState) {
       try {
         const navigationId = ++navigationCompteur;
-        const snapshot=creerSnapshotNavigation(id,0,navigationId);
+        const snapshot=creerSnapshotNavigation(id,scrollY,navigationId);
         history.pushState(snapshot,'',urlEntreeNavigation(navigationId));
         sauvegarderSnapshotNavigation(snapshot);
       } catch(e) {}
@@ -478,6 +482,7 @@
       await new Promise(resolve => requestAnimationFrame(() =>
         requestAnimationFrame(resolve)
       ));
+      // La restauration intervient après le rendu : la position d'origine est exacte.
       window.scrollTo({top:scrollY,behavior:'auto'});
       try{
         const etatActuel=history.state;
@@ -708,7 +713,8 @@
       grid.appendChild(card);
     });
     chargerStatsNiveaux();
-    if(typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+    if(!window.__hesedAdsPopulationStarted && typeof peuplerEmplacementsPublicitaires === 'function' && typeof PUBS_ACTIVES !== 'undefined' && PUBS_ACTIVES?.length){
+      window.__hesedAdsPopulationStarted = true;
       requestAnimationFrame(() => peuplerEmplacementsPublicitaires());
     }
   }
@@ -1013,6 +1019,53 @@
   } catch (err) {
     console.error('[Aurore] initialisation de la navigation impossible:', err);
   }
+
+  // Expose le contexte exact de la feuille actuellement explorée.
+  // Le node_key reprend le chemin legacy complet utilisé lors de l'import initial.
+  window.HesedGetCurrentSubjectContext = function(){
+    const target = etat.classe || etat.feuilleArbre || etat.sousNiveau || etat.niveau;
+    if(!target || !Array.isArray(NIVEAUX)) return null;
+    const buckets = ['sousNiveaux','troncCommuns','series','classes','enfants'];
+    function findPath(items,wanted,path){
+      for(const item of (Array.isArray(items)?items:[])){
+        if(!item || typeof item!=='object') continue;
+        const id = String(item.id || item.nom || '').trim();
+        const next = path.concat(id);
+        if(item===wanted) return next;
+        for(const bucket of buckets){
+          const found = findPath(item[bucket],wanted,next);
+          if(found) return found;
+        }
+      }
+      return null;
+    }
+    // Les branches ajoutées depuis l'administration portent déjà leur node_key.
+    // Les branches historiques utilisent le chemin legacy complet.
+    const targetId=String(target.id||'');
+    if(targetId.startsWith('admin:')) return {nodeKey:targetId,target,nodeName:String(target.nom||'')};
+    let ids=findPath(NIVEAUX,target,[]);
+    // Repli sur l'état de navigation : certains parcours reconstruits depuis
+    // l'administration ne conservent pas la même identité d'objet que NIVEAUX.
+    if(!ids || !ids.length){
+      const nodes=[];
+      if(etat.niveau) nodes.push(etat.niveau);
+      if(etat.sousNiveau && etat.sousNiveau!==etat.niveau) nodes.push(etat.sousNiveau);
+      if(etat.classe){
+        if(etat.serieChoisie) nodes.push(etat.serieChoisie);
+        nodes.push(etat.classe);
+      }else if(etat.feuilleArbre){
+        (Array.isArray(etat.cheminArbre)?etat.cheminArbre:[]).forEach(node=>{
+          if(node && nodes[nodes.length-1]!==node) nodes.push(node);
+        });
+        if(nodes[nodes.length-1]!==etat.feuilleArbre) nodes.push(etat.feuilleArbre);
+      }
+      ids=nodes.map(node=>String(node?.id||node?.nom||'').trim()).filter(Boolean);
+      if(ids.length && String(ids[ids.length-1])!==String(target.id||target.nom||'')) ids=[];
+    }
+    if(!ids || !ids.length) return null;
+    return {nodeKey:'legacy:'+ids.join('/'),target,nodeName:String(target.nom||'')};
+  };
+  window.HesedRefreshCurrentSubjects = function(){ return allerMatieres(); };
 
   async function allerMatieres() {
     const niveauLabel = (etat.classe?.dbNiveaux?.[0]) || (etat.feuilleArbre?.dbNiveaux?.[0]) || (etat.sousNiveau?.dbNiveaux?.[0]) || '';
