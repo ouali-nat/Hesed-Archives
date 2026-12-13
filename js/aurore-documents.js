@@ -1500,8 +1500,33 @@
   document.getElementById('docsSearch')?.addEventListener('input', () => { docsPageCourante=1; afficherDocumentsPublicsAvecOutils(); });
 
   // ---------- LIVRES ET ROMANS ----------
-  function allerLivres() {
-    // Prépare pdf.js pendant que l’utilisateur choisit le genre, afin que la première page soit rendue immédiatement après l’ouverture des livres.
+  async function allerLivres() {
+    // Charge le référentiel partagé : les nouveaux genres ajoutés par l'administration
+    // apparaissent sans modifier le code ni reconnecter le connecteur.
+    try {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/aurore_library_genres?select=name,slug,sort_order&active=eq.true&order=sort_order.asc,name.asc`, { headers: HEADERS, cache: 'no-store' });
+      if (response.ok) {
+        const rows = await response.json();
+        if (Array.isArray(rows) && rows.length) {
+          GENRES.splice(0, GENRES.length, ...rows.map(row => ({
+            nom: String(row.name || '').trim(),
+            mono: String(row.name || '').trim().split(/\\s+/).map(part => part[0] || '').join('').slice(0,2).toUpperCase() || 'Li'
+          })).filter(row => row.nom));
+          const genreSelect = document.getElementById('f_genre');
+          if (genreSelect) {
+            const selected = genreSelect.value;
+            genreSelect.innerHTML = '<option value="">Choisir</option>';
+            GENRES.forEach(g => {
+              const option = document.createElement('option');
+              option.value = g.nom; option.textContent = g.nom;
+              genreSelect.appendChild(option);
+            });
+            genreSelect.value = selected;
+          }
+        }
+      }
+    } catch (error) { console.warn('[Hesed Bibliothèque] Référentiel des genres indisponible, liste locale conservée.', error); }
+    // Prépare pdf.js pendant que l’utilisateur choisit le genre.
     if (typeof chargerPdfJs === 'function') chargerPdfJs().catch(() => {});
     etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
     const grid = document.getElementById('genreGrid');
