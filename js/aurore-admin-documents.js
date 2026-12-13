@@ -498,6 +498,8 @@
           } else if (action === 'locations') {
             if (typeof window.hesedGererEmplacementsDocument === 'function') await window.hesedGererEmplacementsDocument(doc.id);
             else alert('La gestion des emplacements n’est pas encore chargée. Actualise la page.');
+          } else if (action === 'genres') {
+            await gererGenresLivre(doc);
           } else if (action === 'download') {
             basculerTelechargementDocument(doc,card);
           } else if (action === 'featured') {
@@ -563,6 +565,7 @@
             <button type="button" data-published-action="open"><span class="dx-action-icon" aria-hidden="true">↗</span><span><strong>Lire le document</strong><small>Ouvrir le PDF dans le lecteur Hesed.</small></span></button>
             <button type="button" data-published-action="public-location"><span class="dx-action-icon" aria-hidden="true">⌖</span><span><strong>Voir l’emplacement public</strong><small>Afficher la destination du document dans le catalogue.</small></span></button>
             <button type="button" data-published-action="locations"><span class="dx-action-icon" aria-hidden="true">▤</span><span><strong>Gérer les emplacements</strong><small>Consulter et modifier les ${group.locations.length} destinations.</small></span></button>
+            ${String(doc?.['Catégorie'] || '').trim().toLowerCase() === 'livres' ? '<button type="button" data-published-action="genres"><span class="dx-action-icon" aria-hidden="true">▦</span><span><strong>Gérer les catégories du livre</strong><small>Classer ce livre dans plusieurs genres de la Bibliothèque.</small></span></button>' : ''}
             <button type="button" data-published-action="download"><span class="dx-action-icon" aria-hidden="true">⇩</span><span><strong>${telechargementOk ? 'Passer en lecture seule' : 'Autoriser le téléchargement'}</strong><small>Modifier les droits d’accès au fichier.</small></span></button>
             <button type="button" data-published-action="featured"><span class="dx-action-icon" aria-hidden="true">★</span><span><strong>${misEnAvant ? 'Retirer de « Récemment publiés »' : 'Mettre dans « Récemment publiés »'}</strong><small>Contrôler la mise en avant sur la page d’accueil.</small></span></button>
             <button type="button" data-published-action="copy"><span class="dx-action-icon" aria-hidden="true">⧉</span><span><strong>Copier le lien du PDF</strong><small>Copier l’adresse du fichier déjà stocké.</small></span></button>
@@ -586,6 +589,94 @@
   }
 
   window.auroreRechargerDocumentsPublies=chargerDocumentsPublies;
+
+  async function gererGenresLivre(doc) {
+    if (String(doc?.['Catégorie'] || '').trim().toLowerCase() !== 'livres') {
+      alert('Cette gestion concerne uniquement les livres de la Bibliothèque.');
+      return;
+    }
+    try {
+      const [genresResponse, currentResponse] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/aurore_library_genres?select=id,name,sort_order&active=eq.true&order=sort_order.asc,name.asc`, { headers: headersAdmin(), cache: 'no-store' }),
+        fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_get_document_library_genres`, {
+          method: 'POST', headers: { ...headersAdmin(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_document_id: Number(doc.id) }), cache: 'no-store'
+        })
+      ]);
+      if (!genresResponse.ok) throw new Error('Impossible de charger les catégories de la Bibliothèque.');
+      if (!currentResponse.ok) throw new Error('Impossible de lire le classement actuel du livre.');
+      const [genres, current] = await Promise.all([genresResponse.json(), currentResponse.json()]);
+      const selected = new Set((current?.genres || []).map(g => String(g.id)));
+      const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      let modal = document.getElementById('hesedLibraryGenresModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'hesedLibraryGenresModal';
+        modal.className = 'hesed-library-genres-modal';
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <div class="hesed-library-genres-backdrop" data-close>
+          <section class="hesed-library-genres-panel" role="dialog" aria-modal="true" aria-labelledby="hesedLibraryGenresTitle">
+            <header><div><h3 id="hesedLibraryGenresTitle">Catégories du livre</h3><p>${esc(doc.Titre || 'Livre')}</p></div><button type="button" data-close aria-label="Fermer">×</button></header>
+            <p class="hesed-library-genres-help">Sélectionnez une ou plusieurs catégories. Le livre restera un seul document.</p>
+            <div class="hesed-library-genres-list">
+              ${(Array.isArray(genres) ? genres : []).map(g => `<label><input type="checkbox" value="${esc(g.id)}" ${selected.has(String(g.id)) ? 'checked' : ''}><span>${esc(g.name)}</span></label>`).join('')}
+            </div>
+            <footer><button type="button" data-close>Annuler</button><button type="button" data-save>Enregistrer</button></footer>
+          </section>
+        </div>`;
+      if (!document.getElementById('hesedLibraryGenresStyles')) {
+        const style = document.createElement('style');
+        style.id = 'hesedLibraryGenresStyles';
+        style.textContent = `
+          .hesed-library-genres-modal[hidden]{display:none!important}
+          .hesed-library-genres-backdrop{position:fixed;inset:0;z-index:10050;background:rgba(8,8,14,.68);display:grid;place-items:center;padding:18px}
+          .hesed-library-genres-panel{width:min(100%,460px);max-height:min(82vh,680px);overflow:auto;background:var(--papier,#fff);color:var(--texte,#171717);border:1px solid var(--bordure,#ddd);border-radius:18px;padding:18px;box-shadow:0 20px 70px rgba(0,0,0,.3)}
+          .hesed-library-genres-panel header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+          .hesed-library-genres-panel h3{margin:0;font-size:1.08rem}.hesed-library-genres-panel header p{margin:5px 0 0;color:var(--gris,#777);font-size:.82rem}
+          .hesed-library-genres-panel header button{border:0;background:transparent;font-size:1.6rem;cursor:pointer;color:inherit}
+          .hesed-library-genres-help{font-size:.84rem;color:var(--gris,#777);line-height:1.5}
+          .hesed-library-genres-list{display:grid;gap:8px;margin:14px 0}
+          .hesed-library-genres-list label{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid var(--bordure,#ddd);border-radius:11px;cursor:pointer}
+          .hesed-library-genres-list input{width:18px;height:18px;accent-color:var(--violet,#6842a5)}
+          .hesed-library-genres-panel footer{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+          .hesed-library-genres-panel footer button{border:1px solid var(--bordure,#ddd);border-radius:10px;padding:10px 14px;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+          .hesed-library-genres-panel footer [data-save]{background:var(--violet,#6842a5);border-color:var(--violet,#6842a5);color:#fff}
+        `;
+        document.head.appendChild(style);
+      }
+      modal.hidden = false;
+      await new Promise((resolve, reject) => {
+        const cleanup = () => { modal.removeEventListener('click', onClick); modal.hidden = true; };
+        const onClick = async event => {
+          if (event.target.closest('[data-close]')) { cleanup(); resolve(false); return; }
+          if (!event.target.closest('[data-save]')) return;
+          const save = event.target.closest('[data-save]');
+          save.disabled = true; save.textContent = 'Enregistrement…';
+          try {
+            const ids = [...modal.querySelectorAll('input[type="checkbox"]:checked')].map(input => input.value);
+            const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_set_document_library_genres`, {
+              method: 'POST', headers: { ...headersAdmin(), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ p_document_id: Number(doc.id), p_genre_ids: ids }), cache: 'no-store'
+            });
+            if (!response.ok) throw new Error(await response.text().catch(() => 'Échec de l’enregistrement.'));
+            const result = await response.json();
+            doc.Genre = result?.legacy_genre || null;
+            cleanup(); resolve(true);
+          } catch (error) {
+            save.disabled = false; save.textContent = 'Enregistrer';
+            alert('Les catégories du livre n’ont pas été enregistrées. ' + (error?.message || 'Veuillez réessayer.'));
+          }
+        };
+        modal.addEventListener('click', onClick);
+      });
+      await chargerDocumentsPublies();
+    } catch (error) {
+      console.error('[ADMIN][GENRES LIVRES]', error);
+      alert(error?.message || 'La gestion des catégories est indisponible pour le moment.');
+    }
+  }
 
   async function basculerTelechargementDocument(doc, card) {
     const nouvelleValeur = doc.Telechargement_autorise === false ? true : false;
