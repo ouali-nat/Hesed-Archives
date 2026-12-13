@@ -1510,6 +1510,7 @@
         if (Array.isArray(rows) && rows.length) {
           GENRES.splice(0, GENRES.length, ...rows.map(row => ({
             nom: String(row.name || '').trim(),
+            slug: String(row.slug || '').trim(),
             mono: String(row.name || '').trim().split(/\\s+/).map(part => part[0] || '').join('').slice(0,2).toUpperCase() || 'Li'
           })).filter(row => row.nom));
           const genreSelect = document.getElementById('f_genre');
@@ -1542,19 +1543,24 @@
     document.getElementById('breadcrumb').innerHTML = '';
     afficherEcran('screen-livres');
 
-    // NB : nécessite que la colonne "Genre" existe dans Document (voir migration
-    // SQL fournie : ALTER TABLE "Document" ADD COLUMN IF NOT EXISTS "Genre" text;).
-    fetch(`${SUPABASE_URL}/rest/v1/Document?select=Genre&${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent('Livres')}&Publie=eq.true`, { headers: HEADERS })
+    // Les compteurs tiennent compte des associations multiples, avec compatibilité
+    // des anciens livres qui ne possèdent encore que le champ Document.Genre.
+    fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_count_published_library_books`, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Content-Type': 'application/json' },
+      body: '{}',
+      cache: 'no-store'
+    })
       .then(res => res.ok ? res.json() : [])
       .then(rows => {
-        const compte = {};
-        rows.forEach(r => { compte[r.Genre] = (compte[r.Genre] || 0) + 1; });
+        const compte = new Map((Array.isArray(rows) ? rows : []).map(r => [String(r.genre_slug || ''), Number(r.book_count || 0)]));
         grid.querySelectorAll('.matiere-card').forEach((card, i) => {
-          const n = compte[GENRES[i].nom] || 0;
+          const genre = GENRES[i] || {};
+          const n = compte.get(String(genre.slug || '')) || 0;
           card.querySelector('.badge').textContent = n + (n > 1 ? ' livres' : ' livre');
         });
       })
-      .catch(() => {});
+      .catch(error => console.warn('[Hesed Bibliothèque] Compteurs multi-genres indisponibles.', error));
   }
 
   async function allerDocumentsLivre(genre) {
@@ -1567,9 +1573,13 @@
     const content = document.getElementById('docsContent');
     content.innerHTML = '<p style="color:var(--gris); font-size:0.9rem;">Chargement des documents…</p>';
 
-    const query = `${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent('Livres')}&Genre=eq.${encodeURIComponent(genre.nom)}&Publie=eq.true`;
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&${query}`, { headers: HEADERS });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_list_published_library_books`, {
+        method: 'POST',
+        headers: { ...HEADERS, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_genre_slug: genre.slug || '' }),
+        cache: 'no-store'
+      });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
       const data = await res.json();
       // Les résultats utilisent eux aussi la première page comme couverture.
