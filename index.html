@@ -1175,6 +1175,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </section>
 <section class="screen" id="screen-docs">
 <h2 class="section-title" id="docsTitle"></h2>
+<div class="hesed-contextual-deposit" id="hesedContextualDeposit" hidden>
+  <div class="hesed-contextual-deposit-copy">
+    <strong>Vous avez un document à partager ?</strong>
+    <p id="hesedContextualDepositText">Déposez-le directement dans cet emplacement.</p>
+  </div>
+  <button class="hesed-contextual-deposit-btn" id="hesedContextualDepositBtn" type="button">Déposer ici</button>
+</div>
 <div aria-live="polite" class="wiki-results-section" id="wikiResultsSection" style="display:none;"></div>
 <h3 class="wiki-docs-subheading" id="docsSubheading" style="display:none;">Documents Hesed</h3>
 <div class="ad-slot" id="ad-docs-1"></div>
@@ -1191,6 +1198,30 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="site-pagination" id="docsPager"></div>
 <div class="ad-slot ad-slot-alt" id="ad-docs-2"></div>
 <button class="back-btn" data-back="matieres">Retour aux matières</button>
+</section>
+
+<section class="screen" id="screen-contests">
+  <h2 class="section-title" id="hesedContestsTitle">Concours et préparations</h2>
+  <p class="home-hierarchy-note" id="hesedContestsDescription"></p>
+  <div class="sublevel-grid" id="hesedContestsGrid"></div>
+  <button class="back-btn" id="hesedContestsBack" type="button">Retour aux catégories</button>
+</section>
+<section class="screen" id="screen-contest">
+  <h2 class="section-title" id="hesedContestTitle"></h2>
+  <p class="home-hierarchy-note" id="hesedContestDescription"></p>
+  <div class="cat-grid" id="hesedContestResourceChoices">
+    <button class="cat-card" data-contest-resource="Document" type="button"><div class="icon-wrap">▤</div><h3>Documents</h3><p>Cours, fiches et ressources de préparation.</p></button>
+    <button class="cat-card" data-contest-resource="Sujet" type="button"><div class="icon-wrap">✎</div><h3>Sujets</h3><p>Épreuves et sujets d’entraînement.</p></button>
+  </div>
+  <button class="back-btn" id="hesedContestBack" type="button">Retour aux concours</button>
+</section>
+<section class="screen" id="screen-contest-resources">
+  <h2 class="section-title" id="hesedContestResourcesTitle"></h2>
+  <div class="hesed-contest-resource-actions">
+    <button class="hesed-contextual-deposit-btn" id="hesedContestDepositBtn" type="button">Déposer une ressource</button>
+  </div>
+  <div id="hesedContestResourcesList"></div>
+  <button class="back-btn" id="hesedContestResourcesBack" type="button">Retour au concours</button>
 </section>
 <!-- ===== DÉPÔT D'UN DOCUMENT ===== -->
 <section class="screen" id="screen-deposer">
@@ -1218,7 +1249,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <option>Devoirs</option>
 <option>Documents</option>
 <option>Livres</option>
+<option>Concours</option>
 </select>
+</div>
+<div class="form-row" id="f_contest_resource_wrap" style="display:none;">
+<label>Type de ressource</label>
+<select id="f_contest_resource"><option value="Document">Document</option><option value="Sujet">Sujet</option></select>
 </div>
 <div class="form-row" id="f_cascade_wrap">
 <label>Niveau</label>
