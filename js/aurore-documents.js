@@ -1424,6 +1424,32 @@
     }
 
     try {
+      // Les listes lisent la même source multi-emplacements que les compteurs.
+      // Les anciennes colonnes restent une compatibilité pour les parcours sans node_key.
+      const placementContext = window.HesedGetCurrentSubjectContext?.();
+      if (placementContext?.nodeKey) {
+        const placementResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_list_published_documents_for_placement`, {
+          method: 'POST',
+          headers: { ...HEADERS, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            p_node_key: placementContext.nodeKey,
+            p_subject_name: matiere.nom,
+            p_category: etat.categorie.nom
+          }),
+          cache: 'no-store'
+        });
+        if (!placementResponse.ok) {
+          throw new Error('Lecture des emplacements impossible (HTTP ' + placementResponse.status + ').');
+        }
+        const placedDocuments = await placementResponse.json();
+        documentsCourants = Array.isArray(placedDocuments) ? placedDocuments : [];
+        actualiserTriPublicDocuments(documentsCourants);
+        docsPageCourante = 1;
+        if (document.getElementById('docsSearch')) document.getElementById('docsSearch').value = '';
+        afficherDocumentsPublicsAvecOutils();
+        return;
+      }
+
       let brutes = await recupererDocumentsAvecRepli(filtresPrecises);
 
       // Si la classe/division transmise par l'arbre n'est pas au même format

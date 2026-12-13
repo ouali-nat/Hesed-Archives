@@ -1104,7 +1104,41 @@
     majFilAriane();
     afficherEcran('screen-matieres');
 
-    // Récupère le nombre réel de documents publiés pour ce niveau/catégorie(/série)
+    // Les compteurs utilisent d'abord le référentiel multi-emplacements partagé.
+    // Le repli historique n'est utilisé que pour les parcours sans node_key.
+    const placementContext = window.HesedGetCurrentSubjectContext?.();
+    if (placementContext?.nodeKey) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_count_published_documents_by_subject`, {
+          method: 'POST',
+          headers: { ...HEADERS, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            p_node_key: placementContext.nodeKey,
+            p_category: etat.categorie.nom
+          }),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        const compte = {};
+        (Array.isArray(rows) ? rows : []).forEach(row => {
+          compte[row.subject_name] = Math.max(0, Number(row.document_count) || 0);
+        });
+        grid.querySelectorAll('.matiere-card').forEach(card => {
+          const n = compte[card.dataset.matiere] || 0;
+          card.querySelector('.badge').textContent = n + (n > 1 ? ' documents' : ' document');
+        });
+      } catch (err) {
+        console.warn('[Hesed] Compteurs multi-emplacements indisponibles:', err);
+        grid.querySelectorAll('.matiere-card .badge').forEach(badge => {
+          badge.textContent = 'Indisponible';
+        });
+      }
+      return;
+    }
+
+    // Compatibilité avec les parcours historiques qui ne possèdent pas encore
+    // d'identifiant de nœud dans le catalogue pédagogique.
     let query = niveauLabel ? `Niveau=eq.${encodeURIComponent(niveauLabel)}&${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent(etat.categorie.nom)}&Publie=eq.true` : `Niveau=eq.__none__&${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent(etat.categorie.nom)}&Publie=eq.true`;
     if (etat.filiere) query += `&Filiere=eq.${encodeURIComponent(etat.filiere)}`;
     if (etat.division) query += `&Classe=eq.${encodeURIComponent(etat.division)}`;
