@@ -125,6 +125,10 @@
 
   let hesedDepositContext = null;
   function appliquerContexteDepot(context) {
+    // Évite qu'un ancien chemin du formulaire standard ne contamine le dépôt contextuel.
+    depotChemin = [];
+    rendreCascadeDepot();
+    resoudreCheminDepot();
     hesedDepositContext = context || null;
     window.__hesedDepositContext = hesedDepositContext;
     const category = context?.kind === 'contest' ? 'Concours' : (context?.category || '');
