@@ -393,11 +393,13 @@
 
   window.voirEmplacementPublicDocument = voirEmplacementPublicDocument;
 
+  document.addEventListener('click',event=>{if(!event.target.closest('.published-card'))document.querySelectorAll('#adminListPublies .dx-published-menu.is-open').forEach(el=>el.classList.remove('is-open'));});
   async function chargerDocumentsPublies() {
     const list = document.getElementById('adminListPublies');
+    if (!list) return;
     list.innerHTML = '<p class="admin-empty">Chargement…</p>';
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&Publie=eq.true&order=id.desc`, { headers: HEADERS });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&Publie=eq.true&order=id.desc`, { headers: HEADERS, cache: 'no-store' });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
       const data = await res.json();
       majCompteurOnglet('tabCountPublies', data ? data.length : 0);
@@ -410,12 +412,119 @@
       }
 
       const deposants = await recupererDeposants(data.map(d => d.id));
+      // Une carte par fichier PDF ; chaque ligne catalogue reste disponible dans la gestion des emplacements.
+      const publishedGroupsByFile = new Map();
+      const publishedFileKey = doc => {
+        const raw = String(doc?.Fichier_url || '').trim();
+        if (!raw) return 'document:' + String(doc?.id ?? '');
+        try { const url = new URL(raw); return url.origin.toLowerCase() + url.pathname; }
+        catch (_) { return raw.split(/[?#]/)[0]; }
+      };
+      const publishedLocationLabel = doc => {
+        const category = String(doc?.['Catégorie'] || '').trim();
+        const normalized = category.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+        if (normalized === 'livres') return ['Livres',doc?.Genre].filter(Boolean).join(' · ');
+        return [category,doc?.Niveau,doc?.Filiere ? 'Série '+doc.Filiere : '',doc?.Classe,doc?.['Matière']]
+          .filter(v=>String(v||'').trim()).join(' · ') || 'Emplacement non précisé';
+      };
+      data.forEach(doc => {
+        const key = publishedFileKey(doc);
+        if (!publishedGroupsByFile.has(key)) publishedGroupsByFile.set(key,{docs:[],locations:new Map()});
+        const group = publishedGroupsByFile.get(key);
+        group.docs.push(doc);
+        const isBook = String(doc?.['Catégorie']||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()==='livres';
+        const locationKey = [doc?.['Catégorie'],doc?.Niveau,doc?.Filiere,doc?.Classe,doc?.['Matière'],isBook ? doc?.Genre : '']
+          .map(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()).join('|');
+        if (!group.locations.has(locationKey)) group.locations.set(locationKey,publishedLocationLabel(doc));
+      });
+      const publishedGroups = [...publishedGroupsByFile.values()].map(group => {
+        group.docs.sort((a,b)=>Number(b.id)-Number(a.id));
+        group.primary = group.docs[0];
+        group.locations = [...group.locations.values()];
+        return group;
+      }).sort((a,b)=>Number(b.primary?.id||0)-Number(a.primary?.id||0));
+      majCompteurOnglet('tabCountPublies', publishedGroups.length);
+      const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      let style = document.getElementById('hesedPublishedLibraryCardsStyles');
+      if (!style) {
+        style = document.createElement('style');
+        style.id = 'hesedPublishedLibraryCardsStyles';
+        style.textContent = `
+          #adminListPublies .dx-group-card{position:relative;overflow:hidden!important;padding:0!important;min-width:0}
+          #adminListPublies .dx-group-card>.info{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;min-width:0}
+          #adminListPublies .dx-group-card>.info>.icon-wrap{position:relative;width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;border:1px solid var(--bordure)!important;border-radius:16px!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(145deg,#F1EDF7,#E6E0EF)!important}
+          #adminListPublies .dx-group-card>.info>.icon-wrap img.doc-cover-img{width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
+          #adminListPublies .dx-group-card .doc-main-info{min-width:0!important;margin:0!important;padding:12px 13px 13px!important;border:1px solid var(--bordure)!important;border-radius:15px!important;background:linear-gradient(180deg,var(--papier),color-mix(in srgb,var(--papier) 92%,var(--violet) 8%))!important;box-shadow:0 2px 9px rgba(35,25,55,.09)!important}
+          #adminListPublies .dx-group-card .dx-menu-toggle{position:absolute;z-index:8;right:9px;top:9px;width:36px;height:36px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(17,14,28,.68);color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);backdrop-filter:blur(4px)}
+          #adminListPublies .dx-group-card .dx-menu-toggle svg{width:18px;height:18px}
+          #adminListPublies .dx-group-card .dx-origin{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--bordure,rgba(100,100,120,.2));padding:4px 8px;font-size:.59rem;font-weight:850;letter-spacing:.04em;margin:0 0 7px;color:#166534;background:rgba(22,163,74,.08)}
+          #adminListPublies .dx-group-card .titre{font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+          #adminListPublies .dx-group-card .meta{font-size:.7rem;line-height:1.5;color:var(--gris,#707080);margin-top:6px}
+          #adminListPublies .dx-group-card .dx-document-owner{margin-top:5px;font-size:.67rem;line-height:1.45;color:var(--gris,#707080);overflow-wrap:anywhere}
+          #adminListPublies .dx-group-card .dx-state-line{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 0}
+          #adminListPublies .dx-group-card .dx-state-pill{border:1px solid var(--bordure,rgba(100,100,120,.18));border-radius:999px;padding:4px 8px;font-size:.61rem;color:var(--gris,#707080);background:var(--fond,rgba(100,100,120,.04))}
+          #adminListPublies .dx-group-card .dx-published-size{margin-top:8px}
+          .hesed-published-actions-modal[hidden]{display:none!important}
+          @media(max-width:560px){#adminListPublies .dx-group-card>.info{gap:8px!important}#adminListPublies .dx-group-card .doc-main-info{padding:10px!important}}
+          [data-theme="dark"] #adminListPublies .dx-group-card .doc-main-info{background:linear-gradient(180deg,#171622,#211e2d)!important}
+        `;
+        document.head.appendChild(style);
+      }
+
+      let actionHost = document.getElementById('hesedPublishedDocumentActions');
+      if (!actionHost) {
+        actionHost = document.createElement('div');
+        actionHost.id = 'hesedPublishedDocumentActions';
+        actionHost.className = 'hesed-published-actions-modal';
+        actionHost.hidden = true;
+        actionHost.innerHTML = '<div class="dx-actions-backdrop" data-published-close><section class="dx-actions-modal" role="dialog" aria-modal="true" aria-labelledby="publishedActionsTitle"><header class="dx-actions-head"><div><h3 id="publishedActionsTitle">Actions du document</h3><p id="publishedActionsSubtitle"></p></div><button type="button" class="dx-actions-close" data-published-close aria-label="Fermer">×</button></header><div class="dx-actions-list" id="publishedActionsList"></div></section></div>';
+        document.body.appendChild(actionHost);
+        actionHost.addEventListener('click', async event => {
+          if (event.target.matches('[data-published-close]')) { actionHost.hidden = true; actionHost._menuButton?.setAttribute('aria-expanded','false'); return; }
+          const button = event.target.closest('[data-published-action]');
+          if (!button) return;
+          const doc = actionHost._document;
+          const card = actionHost._card;
+          if (!doc || !card) return;
+          const action = button.dataset.publishedAction;
+          actionHost.hidden = true;
+          actionHost._menuButton?.setAttribute('aria-expanded','false');
+          if (action === 'open') {
+            const cible = {...doc,id:doc.id,Titre:doc.Titre||'Document',Fichier_url:doc.Fichier_url,Telechargement_autorise:doc.Telechargement_autorise!==false};
+            if (!cible.Fichier_url) { alert('Le fichier PDF de ce document est introuvable.'); return; }
+            if (typeof window.ouvrirLecteurPDF === 'function') window.ouvrirLecteurPDF(cible);
+          } else if (action === 'public-location') {
+            voirEmplacementPublicDocument(doc);
+          } else if (action === 'locations') {
+            if (typeof window.hesedGererEmplacementsDocument === 'function') await window.hesedGererEmplacementsDocument(doc.id);
+            else alert('La gestion des emplacements n’est pas encore chargée. Actualise la page.');
+          } else if (action === 'download') {
+            basculerTelechargementDocument(doc,card);
+          } else if (action === 'featured') {
+            basculerMiseEnAvantDocument(doc,card);
+          } else if (action === 'copy') {
+            if (!doc.Fichier_url) { alert('Aucun lien PDF disponible.'); return; }
+            try { await navigator.clipboard.writeText(doc.Fichier_url); alert('Lien du PDF copié.'); }
+            catch (_) { prompt('Copie le lien du PDF :',doc.Fichier_url); }
+          } else if (action === 'delete') {
+            supprimerDocumentPublie(doc.id,card);
+          } else if (action === 'refresh') {
+            chargerDocumentsPublies();
+          }
+        });
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && !actionHost.hidden) actionHost.hidden = true;
+        });
+      }
 
       list.innerHTML = '';
-      data.forEach((doc, i) => {
+      publishedGroups.forEach((group, i) => {
+        const doc = group.primary;
         const deposant = deposants.get(doc.id) || null;
-        const card = document.createElement('div');
-        card.className = 'admin-card pending-card published-card';
+        const telechargementOk = doc.Telechargement_autorise !== false;
+        const misEnAvant = doc.Mis_en_avant === true;
+        const card = document.createElement('article');
+        card.className = 'doc-row dx-group-card dx-published-library-card published-card';
         card.dataset.adminId = String(doc.id ?? '');
         card.dataset.adminTitle = String(doc.Titre || '');
         card.dataset.adminLevel = String(doc.Niveau || '');
@@ -423,60 +532,60 @@
         card.dataset.adminSubject = String(doc['Matière'] || doc.Genre || '');
         card.dataset.adminCategory = String(doc['Catégorie'] || '');
         card.dataset.adminAuthor = String(doc.Auteur || deposant && deposant.nom || '');
-        card.dataset.adminSearch = [doc.Titre, doc.Niveau, doc.Classe, doc['Catégorie'], doc['Matière'], doc.Genre, doc.Auteur, deposant && deposant.nom, deposant && deposant.email].filter(v => v != null && String(v).trim()).join(' ');
+        card.dataset.adminSearch = [doc.Titre,doc.Niveau,doc.Classe,doc['Catégorie'],doc['Matière'],doc.Genre,doc.Auteur,deposant&&deposant.nom,deposant&&deposant.email].filter(v=>v!=null&&String(v).trim()).join(' ');
         card.dataset.adminSortValue = String(doc.id ?? '0');
-        card.style.animationDelay = (i * 0.04) + 's';
-        const telechargementOk = doc.Telechargement_autorise !== false;
-        // Mis_en_avant : colonne optionnelle (voir migration SQL fournie) pour
-        // la sélection "Documents récemment publiés" de l'accueil. Tant que la
-        // colonne n'existe pas encore côté Supabase, on considère simplement
-        // qu'aucun document n'est mis en avant (false), sans casser l'affichage.
-        const misEnAvant = doc.Mis_en_avant === true;
+        card.style.animationDelay = (i * 0.035) + 's';
+        card._auroreDocument = doc;
+        const icon = typeof iconePourCategorie === 'function' ? iconePourCategorie(doc) : '';
+        const status = telechargementOk ? 'Lecture et téléchargement' : 'Lecture seule';
         card.innerHTML = `
-          <div class="admin-card-icon">${iconePourCategorie(doc)}</div>
-          <div class="admin-card-body">
-            <div class="titre">${doc.Titre || ''}</div>
-            <div class="meta">
-              <b>${doc.Niveau || 'Culture générale'}</b> ${doc.Classe ? '· ' + doc.Classe : ''} · ${doc['Catégorie'] || ''} · ${doc['Matière'] || doc.Genre || ''}<br>
-              Déposé par ${doc.Auteur || 'anonyme'} · <span class="dl-status">${telechargementOk ? 'Lecture + téléchargement' : 'Lecture seule'}</span><br>
-              <span style="color:var(--gris);">${ligneCompteDeposant(deposant)}</span>
-            </div>
-            ${tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)}
-            <div class="admin-published-location-actions">
-              <button type="button" class="admin-btn ghost js-view-public-location" title="Voir où ce document apparaît sur le site public" aria-label="Voir l’emplacement public de ce document"><span aria-hidden="true">◉</span> Voir l’emplacement</button>
-              <button type="button" class="admin-btn ghost js-open-pdf-in-site">Ouvrir le PDF dans Hesed</button>
-            </div>
-            <button type="button" class="doc-more-btn admin-document-more" data-document-more="1" aria-label="Options de partage" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>
-            <div class="admin-actions">
-              <button class="admin-btn ghost dl-toggle">${telechargementOk ? 'Passer en lecture seule' : 'Autoriser le téléchargement'}</button>
-              <button class="admin-btn ghost avant-toggle">${misEnAvant ? 'Retirer de « Récemment publiés »' : 'Mettre dans « Récemment publiés »'}</button>
-              <button class="admin-btn refuser">Supprimer</button>
+          <div class="info">
+            <div class="icon-wrap">${icon}</div>
+            <div class="doc-main-info">
+              <span class="dx-origin">DOCUMENT PUBLIÉ</span>
+              <div class="titre" title="${esc(doc.Titre || 'Document sans titre')}">${esc(doc.Titre || 'Document sans titre')}</div>
+              <div class="meta"><b>${esc(doc.Niveau || 'Culture générale')}</b>${doc.Classe ? ' · ' + esc(doc.Classe) : ''} · ${esc(doc['Catégorie'] || 'Non classé')} · ${esc(doc['Matière'] || doc.Genre || 'Matière non précisée')}</div>
+              <div class="dx-document-owner">Déposé par ${esc(doc.Auteur || deposant && deposant.nom || 'Anonyme')} · ${esc(status)}<br>${esc(typeof ligneCompteDeposant === 'function' ? ligneCompteDeposant(deposant) : '')}</div>
+              <div class="dx-state-line"><span class="dx-state-pill">${group.locations.length} emplacement(s)</span><span class="dx-state-pill">${misEnAvant ? 'Mis en avant' : 'Publication active'}</span><span class="dx-state-pill">${telechargementOk ? 'Téléchargement autorisé' : 'Lecture seule'}</span></div><div class="meta" aria-label="Emplacements du document">${group.locations.map(esc).join('<br>')}</div>
+              <div class="dx-published-size">${tailleBadgeMarkup(doc.Fichier_url,doc.id,true)}</div>
             </div>
           </div>
-        `;
-        const voirEmplacementPublie = card.querySelector('.js-view-public-location');
-        if (voirEmplacementPublie) voirEmplacementPublie.addEventListener('click', () => {
-          voirEmplacementPublicDocument(doc);
+          <button type="button" class="dx-menu-toggle" data-published-menu aria-label="Ouvrir les actions du document" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button>`;
+        card.querySelector('[data-published-menu]')?.addEventListener('click', event => {
+          event.stopPropagation();
+          actionHost._document = doc;
+          actionHost._card = card;
+          actionHost._menuButton = event.currentTarget;
+          actionHost._menuButton.setAttribute('aria-expanded','true');
+          actionHost.querySelector('#publishedActionsTitle').textContent = doc.Titre || 'Actions du document';
+          actionHost.querySelector('#publishedActionsSubtitle').textContent = 'Document publié · ' + group.locations.length + ' emplacement(s)';
+          actionHost.querySelector('#publishedActionsList').innerHTML = `
+            <button type="button" data-published-action="open"><span class="dx-action-icon" aria-hidden="true">↗</span><span><strong>Lire le document</strong><small>Ouvrir le PDF dans le lecteur Hesed.</small></span></button>
+            <button type="button" data-published-action="public-location"><span class="dx-action-icon" aria-hidden="true">⌖</span><span><strong>Voir l’emplacement public</strong><small>Afficher la destination du document dans le catalogue.</small></span></button>
+            <button type="button" data-published-action="locations"><span class="dx-action-icon" aria-hidden="true">▤</span><span><strong>Gérer les emplacements</strong><small>Consulter et modifier les ${group.locations.length} destinations.</small></span></button>
+            <button type="button" data-published-action="download"><span class="dx-action-icon" aria-hidden="true">⇩</span><span><strong>${telechargementOk ? 'Passer en lecture seule' : 'Autoriser le téléchargement'}</strong><small>Modifier les droits d’accès au fichier.</small></span></button>
+            <button type="button" data-published-action="featured"><span class="dx-action-icon" aria-hidden="true">★</span><span><strong>${misEnAvant ? 'Retirer de « Récemment publiés »' : 'Mettre dans « Récemment publiés »'}</strong><small>Contrôler la mise en avant sur la page d’accueil.</small></span></button>
+            <button type="button" data-published-action="copy"><span class="dx-action-icon" aria-hidden="true">⧉</span><span><strong>Copier le lien du PDF</strong><small>Copier l’adresse du fichier déjà stocké.</small></span></button>
+            <button type="button" data-published-action="delete"><span class="dx-action-icon" aria-hidden="true">⌫</span><span><strong>Supprimer cette publication</strong><small>Retirer cette entrée du catalogue publié.</small></span></button>
+            <button type="button" data-published-action="refresh"><span class="dx-action-icon" aria-hidden="true">↻</span><span><strong>Actualiser</strong><small>Recharger les documents publiés.</small></span></button>`;
+          actionHost.hidden = false;
+          actionHost.querySelector('.dx-actions-close')?.focus();
         });
-        const ouvrirAdminPdfPublie = card.querySelector('.js-open-pdf-in-site');
-        if (ouvrirAdminPdfPublie) ouvrirAdminPdfPublie.addEventListener('click', () => {
-          const cible = {...doc, id: doc.id, Titre: doc.Titre || 'Document', Fichier_url: doc.Fichier_url, Telechargement_autorise: doc.Telechargement_autorise !== false};
-          if (!cible.Fichier_url) { alert('Le fichier PDF de ce document est introuvable.'); return; }
-          if (typeof window.ouvrirLecteurPDF === 'function') window.ouvrirLecteurPDF(cible);
-        });
-        card.querySelector('.refuser').addEventListener('click', () => supprimerDocumentPublie(doc.id, card));
-        card.querySelector('.dl-toggle').addEventListener('click', () => basculerTelechargementDocument(doc, card));
-        card.querySelector('.avant-toggle').addEventListener('click', () => basculerMiseEnAvantDocument(doc, card));
         list.appendChild(card);
-        appliquerCouvertureAdmin(card, doc);
+        if (doc.Fichier_url && typeof window.auroreAppliquerCouverturePremierePage === 'function') {
+          queueMicrotask(() => { if (card.isConnected) window.auroreAppliquerCouverturePremierePage(card,doc); });
+        }
       });
       actualiserOutilsAdminApresChargement('publies', ADMIN_COLLECTION_CONFIG.publies, {
-        niveaux:data.map(d=>d.Niveau), classes:data.map(d=>d.Classe), matieres:data.map(d=>d['Matière'] || d.Genre), categories:data.map(d=>d['Catégorie'])
+        niveaux:data.map(d=>d.Niveau),classes:data.map(d=>d.Classe),matieres:data.map(d=>d['Matière']||d.Genre),categories:data.map(d=>d['Catégorie'])
       });
     } catch (err) {
-      list.innerHTML = `<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>`;
+      console.error('[ADMIN][PUBLIÉS] Échec du chargement :',err);
+      list.innerHTML = '<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>';
     }
   }
+
+  window.auroreRechargerDocumentsPublies=chargerDocumentsPublies;
 
   async function basculerTelechargementDocument(doc, card) {
     const nouvelleValeur = doc.Telechargement_autorise === false ? true : false;
@@ -523,7 +632,7 @@
   }
 
   async function supprimerDocumentPublie(id, card) {
-    if (!confirm("Retirer définitivement ce document du site ?")) return;
+    if (!confirm("Retirer cet emplacement du catalogue publié ?\n\nLes autres emplacements du même document resteront publiés. Le fichier stocké dans R2 ne sera pas supprimé.")) return;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?id=eq.${id}`, {
         method: 'DELETE',
@@ -539,10 +648,7 @@
         throw new Error("La requête a réussi mais aucune ligne n'a été supprimée. Vérifie la policy DELETE (RLS) sur la table Document.");
       }
 
-      card.remove();
-      const list = document.getElementById('adminListPublies');
-      if (!list.querySelector('.admin-card')) list.innerHTML = '<p class="admin-empty">Aucun document publié pour l\'instant.</p>';
-      majCompteurOnglet('tabCountPublies', list.querySelectorAll('.admin-card').length);
+      await chargerDocumentsPublies();
     } catch (err) {
       alert("La suppression n’a pas pu être effectuée pour le moment. Veuillez réessayer.");
     }
@@ -939,6 +1045,7 @@
   const AD_PAGES = ['home','livres','niveaux','series','matieres','docs'];
 
   let PUBS_ACTIVES = [];
+  let PUBLIC_CAROUSELS = [];
   // Décalage aléatoire tiré une fois par visite : fait varier la sélection d'une session
   // à l'autre sans jamais faire apparaître deux annonces identiques sur un même secteur.
   const PUB_OFFSET = Math.floor(Math.random()*97);
@@ -1155,17 +1262,17 @@
     console.log('%c[Publicité][PUBLIC] Étape 1/4 — requête Supabase (clé anon)…', 'color:#c084fc');
     console.log(`[Publicité][PUBLIC] URL : ${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&active=eq.true&order=updated_at.desc`);
     try{
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&active=eq.true&order=updated_at.desc`, {headers:HEADERS});
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&active=eq.true&order=updated_at.desc,slide_order.asc`, {headers:HEADERS});
       if(res.ok){
         PUBS_ACTIVES = await res.json();
-        console.log(`[Publicité][PUBLIC] Étape 2/4 — ${PUBS_ACTIVES.length} ligne(s) reçue(s) de Supabase (active=true).`);
+        PUBLIC_CAROUSELS = construireCarrouselsPublics(PUBS_ACTIVES);
+        console.log(`[Publicité][PUBLIC] Étape 2/4 — ${PUBS_ACTIVES.length} diapositive(s) reçue(s), répartie(s) en ${PUBLIC_CAROUSELS.length} série(s) active(s).`);
         if(PUBS_ACTIVES.length){
           const p = PUBS_ACTIVES[0];
           console.log('[Publicité][PUBLIC] Première publicité reçue :', {
             id: p.id, image_url: p.image_url, alt_text: p.alt_text, active: p.active
           });
-          // Le test new Image() est réservé au diagnostic manuel :
-          // le lancer ici téléchargeait chaque publicité une seconde fois.
+          PUBS_ACTIVES.forEach(ad => diagnostiquerImageUrl(ad, 'requête publique'));
         } else {
           console.warn('[Publicité][PUBLIC] 0 ligne reçue malgré un statut HTTP OK. Cause probable : policy RLS Supabase sur public."Publicites" qui n\'autorise pas le rôle "anon" en SELECT (ou n\'autorise que active=true pour un rôle authentifié). Vérifier dans Supabase → Authentication → Policies sur la table Publicites.');
         }
@@ -1173,10 +1280,12 @@
         const detail = await res.text().catch(()=> '');
         console.error(`[Publicité][PUBLIC] Échec de la requête — HTTP ${res.status} ${res.statusText}. Réponse Supabase : ${detail}`);
         PUBS_ACTIVES = [];
+        PUBLIC_CAROUSELS = [];
       }
     }catch(e){
       console.error('[Publicité][PUBLIC] Erreur réseau/fetch avant même la réponse Supabase :', e);
       PUBS_ACTIVES = [];
+      PUBLIC_CAROUSELS = [];
       await diagnostiquerReseauPublicites();
     }
     peuplerEmplacementsPublicitaires();
@@ -1242,90 +1351,230 @@
 
     if(btn){ btn.disabled = false; btn.textContent = 'Relancer la vérification'; }
   }
-  // Une seule publicité par secteur : cela évite l'effet de coupure
-  // produit par deux annonces concurrentes dans le même écran.
-  function choisirAnnoncePour(pageIndex){
-    if(!PUBS_ACTIVES.length) return null;
-    const idx = (PUB_OFFSET + pageIndex) % PUBS_ACTIVES.length;
-    return PUBS_ACTIVES[idx];
+  // Regroupe les diapositives dans des campagnes indépendantes. Une publicité
+  // historique devient automatiquement un carrousel à une seule diapositive.
+  function construireCarrouselsPublics(rows){
+    const groupes=new Map();
+    (Array.isArray(rows)?rows:[]).forEach(ad=>{
+      if(!ad || !ad.image_url)return;
+      const id=String(ad.carousel_id||('solo-'+ad.id));
+      if(!groupes.has(id)) groupes.set(id,{id,slides:[],version:''});
+      groupes.get(id).slides.push(ad);
+    });
+    return Array.from(groupes.values()).map(g=>{
+      g.slides.sort((a,b)=>(Number(a.slide_order)||0)-(Number(b.slide_order)||0)||Number(a.id)-Number(b.id));
+      g.version=g.slides.reduce((v,ad)=>String(ad.updated_at||'')>v?String(ad.updated_at||''):v,'')||'initial';
+      return g;
+    }).filter(g=>g.slides.length);
   }
 
-  function remplirEmplacementPub(container, ad){
-    if(!container) return false;
-    if(!ad || !ad.image_url){
-      container.style.display='none';
-      container.innerHTML='';
-      delete container.dataset.hesedAdSignature;
-      return false;
+  function stockagePreferencesPublicites(){
+    try{
+      // Une préférence de compte ne doit jamais être partagée avec les autres
+      // utilisateurs du même navigateur. Les visiteurs non connectés disposent
+      // d'une préférence limitée à leur onglet/visite.
+      return session&&session.id?localStorage:sessionStorage;
+    }catch(_){return null;}
+  }
+
+  function cleMasquagePublicite(campagne){
+    if(session&&session.id){
+      return 'hesed_publicite_masquee_user_'+String(session.id)+'_'+String(campagne.id);
+    }
+    let visiteur='';
+    try{
+      visiteur=sessionStorage.getItem('hesed_publicite_visiteur_id')||'';
+      if(!visiteur){
+        visiteur=globalThis.crypto?.randomUUID?.()||('v'+Date.now().toString(36)+Math.random().toString(36).slice(2));
+        sessionStorage.setItem('hesed_publicite_visiteur_id',visiteur);
+      }
+    }catch(_){visiteur='visite-locale';}
+    return 'hesed_publicite_masquee_visiteur_'+visiteur+'_'+String(campagne.id);
+  }
+
+  function campagnePubliciteMasquee(campagne){
+    try{
+      const store=stockagePreferencesPublicites();
+      return !!store&&store.getItem(cleMasquagePublicite(campagne))===campagne.version;
+    }catch(_){return false;}
+  }
+
+  function campagnesPublicitesVisibles(){
+    return PUBLIC_CAROUSELS.filter(c=>!campagnePubliciteMasquee(c));
+  }
+
+  function choisirAnnoncePour(pageIndex, slotIndex){
+    const campagnes=campagnesPublicitesVisibles();
+    if(!campagnes.length)return null;
+    const idx=(PUB_OFFSET+pageIndex*2+slotIndex)%campagnes.length;
+    return campagnes[idx];
+  }
+
+  function urlPubliciteSecurisee(value){
+    try{
+      const url=new URL(String(value||''),window.location.href);
+      return ['http:','https:'].includes(url.protocol)?url.href:'';
+    }catch(_){return '';}
+  }
+
+  function remplirEmplacementPub(container, campagne){
+    if(!container)return false;
+    if(!campagne || !Array.isArray(campagne.slides) || !campagne.slides.length){
+      container.style.display='none';container.innerHTML='';return false;
     }
 
-    // Une navigation reconstruit parfois les écrans, mais pas les annonces.
-    // Garder le DOM si le contenu est identique évite de relancer le téléchargement
-    // de l'image à chaque entrée dans une rubrique.
-    const signature = JSON.stringify([
-      ad.id ?? null,
-      ad.image_url,
-      ad.alt_text || '',
-      ad.description || '',
-      ad.link_url || ''
-    ]);
-    if(container.dataset.hesedAdSignature === signature &&
-       container.querySelector('.ad-slot-img')){
+    let diapoIndex=0;
+    const campagnesIgnorees=new Set();
+    const pageIndex=Math.max(0,AD_PAGES.indexOf(String(container.id||'').replace(/^ad-/,'').replace(/-\d+$/,'')));
+    const slotIndex=Math.max(0,Number(String(container.id||'').match(/-(\d+)$/)?.[1]||1)-1);
+
+    function afficherDiapo(){
+      const diapo=campagne.slides[diapoIndex];
+      if(!diapo || !diapo.image_url){container.style.display='none';container.innerHTML='';return;}
+      const titre=diapo.alt_text||'';
+      const url=urlPubliciteSecurisee(diapo.link_url);
+      const interesse=url
+        ? `<a class="ad-slot-action ad-slot-interest" href="${echapperHtmlPub(url)}" target="_blank" rel="noopener noreferrer">Intéressé</a>`
+        : '<button class="ad-slot-action ad-slot-interest" type="button" disabled aria-disabled="true" title="Aucun lien de destination disponible">Intéressé</button>';
+      const controlesCarrousel=campagne.slides.length>1
+        ? `<div class="ad-slot-carousel-controls" role="group" aria-label="Navigation du carrousel">
+            <button type="button" data-ad-carousel-prev aria-label="Image précédente">‹</button>
+            <span aria-live="polite">${diapoIndex+1} / ${campagne.slides.length}</span>
+            <button type="button" data-ad-carousel-next aria-label="Image suivante">›</button>
+          </div>
+          <div class="ad-slot-dots" role="group" aria-label="Choisir une image">${campagne.slides.map((_,i)=>`<button type="button" data-ad-carousel-index="${i}" class="${i===diapoIndex?'is-active':''}" aria-label="Afficher l’image ${i+1}" aria-current="${i===diapoIndex?'true':'false'}"></button>`).join('')}</div>`
+        : '';
+      const debutChargement=Date.now();
+      container.innerHTML=`
+        <div class="ad-slot-card is-loading">
+          <div class="hesed-ad-loader" role="status" aria-label="Chargement de la publicité">
+            <span class="hesed-ad-loader-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <img class="ad-slot-img" src="${echapperHtmlPub(diapo.image_url)}" alt="${echapperHtmlPub(titre||'Publicité Hesed')}" loading="lazy" decoding="async">
+          ${controlesCarrousel}
+        </div>
+        <div class="ad-slot-body">
+          ${titre?`<div class="ad-slot-title">${echapperHtmlPub(titre)}</div>`:''}
+          ${diapo.description?`<div class="ad-slot-desc">${echapperHtmlPub(diapo.description)}</div>`:''}
+        </div>
+        <div class="ad-slot-label">Publicité</div>
+        <div class="ad-slot-actions" role="group" aria-label="Actions publicitaires">
+          ${interesse}
+          <button class="ad-slot-action ad-slot-skip" type="button" data-ad-action="skip" title="Passer cette publicité">Ignorer</button>
+          <button class="ad-slot-action ad-slot-hide" type="button" data-ad-action="hide">Masquer</button>
+        </div>`;
+      const mediaInitial=container.querySelector('.ad-slot-card');
+      const imageInitial=container.querySelector('.ad-slot-img');
+      const loaderInitial=container.querySelector('.hesed-ad-loader');
+      const terminerChargement=()=>{
+        const attente=Math.max(0,1000-(Date.now()-debutChargement));
+        window.setTimeout(()=>{
+          mediaInitial?.classList.remove('is-loading');
+          loaderInitial?.remove();
+        },attente);
+      };
+      if(imageInitial){
+        if(imageInitial.complete && imageInitial.naturalWidth>0) terminerChargement();
+        else {
+          imageInitial.addEventListener('load',terminerChargement,{once:true});
+          imageInitial.addEventListener('error',terminerChargement,{once:true});
+        }
+      }
+      // Appliquer la rangée directement sur les éléments nouvellement injectés :
+      // cela neutralise aussi les anciennes règles globales qui forçaient les boutons à 100%.
+      const rangeeActions=container.querySelector('.ad-slot-actions');
+      if(rangeeActions){
+        rangeeActions.style.setProperty('display','flex','important');
+        rangeeActions.style.setProperty('flex-direction','row','important');
+        rangeeActions.style.setProperty('flex-wrap','nowrap','important');
+        rangeeActions.style.setProperty('align-items','stretch','important');
+        rangeeActions.style.setProperty('width','100%','important');
+        rangeeActions.style.setProperty('gap','6px','important');
+        rangeeActions.style.setProperty('box-sizing','border-box','important');
+        rangeeActions.querySelectorAll('.ad-slot-action').forEach(action=>{
+          action.style.setProperty('display','flex','important');
+          action.style.setProperty('flex','1 1 0','important');
+          action.style.setProperty('width','0','important');
+          action.style.setProperty('min-width','0','important');
+          action.style.setProperty('max-width','none','important');
+          action.style.setProperty('white-space','nowrap','important');
+          action.style.setProperty('padding-inline','2px','important');
+          action.style.setProperty('font-size','clamp(.58rem,2.55vw,.74rem)','important');
+          action.style.setProperty('box-sizing','border-box','important');
+        });
+      }
+      const allerAImage=(index)=>{
+        if(campagne.slides.length<2)return;
+        diapoIndex=(index+campagne.slides.length)%campagne.slides.length;
+        afficherDiapo();
+      };
+      container.querySelector('[data-ad-carousel-prev]')?.addEventListener('click',()=>allerAImage(diapoIndex-1));
+      container.querySelector('[data-ad-carousel-next]')?.addEventListener('click',()=>allerAImage(diapoIndex+1));
+      container.querySelectorAll('[data-ad-carousel-index]').forEach(button=>{
+        button.addEventListener('click',()=>allerAImage(Number(button.dataset.adCarouselIndex)||0));
+      });
+      const media=container.querySelector('.ad-slot-card');
+      let swipeStartX=null;
+      media?.addEventListener('pointerdown',event=>{
+        if(event.pointerType==='mouse'&&event.button!==0)return;
+        swipeStartX=event.clientX;
+      },{passive:true});
+      media?.addEventListener('pointerup',event=>{
+        if(swipeStartX===null)return;
+        const dx=event.clientX-swipeStartX;
+        swipeStartX=null;
+        if(Math.abs(dx)>=38)allerAImage(dx<0?diapoIndex+1:diapoIndex-1);
+      },{passive:true});
+      media?.addEventListener('pointercancel',()=>{swipeStartX=null;},{passive:true});
+      container.querySelector('[data-ad-action="skip"]')?.addEventListener('click',()=>{
+        if(diapoIndex<campagne.slides.length-1){diapoIndex++;afficherDiapo();return;}
+        campagnesIgnorees.add(campagne.id);
+        const suivantes=campagnesPublicitesVisibles().filter(c=>!campagnesIgnorees.has(c.id));
+        if(!suivantes.length){container.style.display='none';container.innerHTML='';return;}
+        campagne=suivantes[(PUB_OFFSET+pageIndex*2+slotIndex+campagnesIgnorees.size)%suivantes.length];
+        diapoIndex=0;
+        afficherDiapo();
+      });
+      container.querySelector('[data-ad-action="hide"]')?.addEventListener('click',()=>{
+        try{
+          const store=stockagePreferencesPublicites();
+          store?.setItem(cleMasquagePublicite(campagne),campagne.version);
+        }catch(_){}
+        // Le masquage est limité au compte connecté (ou à cette visite anonyme).
+        peuplerEmplacementsPublicitaires();
+      });
       container.removeAttribute('hidden');
       container.style.removeProperty('visibility');
       container.style.removeProperty('opacity');
       container.style.setProperty('display','block','important');
-      return true;
     }
 
-    const titre = ad.alt_text || '';
-    const cta = ad.link_url ? `<a class="ad-slot-cta" href="${echapperHtmlPub(ad.link_url)}" rel="noopener">En savoir plus</a>` : '';
-    container.innerHTML = `
-      <div class="ad-slot-label">Publicité</div>
-      <div class="ad-slot-card">
-        <img class="ad-slot-img" src="${echapperHtmlPub(ad.image_url)}" alt="${echapperHtmlPub(titre||'Publicité')}" loading="lazy" decoding="async" fetchpriority="low">
-      </div>
-      <div class="ad-slot-body">
-        ${titre ? `<div class="ad-slot-title">${echapperHtmlPub(titre)}</div>` : ''}
-        ${ad.description ? `<div class="ad-slot-desc">${echapperHtmlPub(ad.description)}</div>` : ''}
-        ${cta}
-      </div>`;
-    container.dataset.hesedAdSignature = signature;
-
-    // Un emplacement rempli doit être visible, même si un ancien état HTML/CSS
-    // (display:none ou hidden) subsiste. On ne modifie jamais la donnée de publicité.
-    container.removeAttribute('hidden');
-    container.style.removeProperty('visibility');
-    container.style.removeProperty('opacity');
-    container.style.setProperty('display','block','important');
+    afficherDiapo();
     return true;
   }
 
   let AD_SLOTS_TROUVES = 0, AD_SLOTS_REMPLIS = 0;
+
+  // Les annonces peuvent être chargées avant la restauration de la session.
+  // À chaque connexion/changement de compte, réappliquer les masquages propres
+  // à l'utilisateur courant sans refaire la requête publicitaire.
+  window.addEventListener('aurore:user-connected',()=>{
+    if(Array.isArray(PUBS_ACTIVES)&&PUBS_ACTIVES.length) peuplerEmplacementsPublicitaires();
+  });
 
   function peuplerEmplacementsPublicitaires(){
     console.log('%c[Publicité][PUBLIC] Étape 3/4 — recherche des 12 emplacements dans le DOM…', 'color:#c084fc');
     let trouves=0, remplis=0;
     const manquants=[];
     AD_PAGES.forEach((page, pageIndex)=>{
-      const premier=document.getElementById(`ad-${page}-1`);
-      if(!premier){ manquants.push(`ad-${page}-1`); }
-      else{
+      [0,1].forEach(slotIndex=>{
+        const id = `ad-${page}-${slotIndex+1}`;
+        const el=document.getElementById(id);
+        if(!el){ manquants.push(id); return; }
         trouves++;
-        if(remplirEmplacementPub(premier, choisirAnnoncePour(pageIndex))) remplis++;
-      }
-
-      // Le second emplacement reste vide et masqué : un seul panneau publicitaire
-      // est présenté par écran, sans juxtaposition ni impression de publicité coupée.
-      const second=document.getElementById(`ad-${page}-2`);
-      if(second){
-        trouves++;
-        second.innerHTML='';
-        second.removeAttribute('hidden');
-        second.style.removeProperty('display');
-      }else{
-        manquants.push(`ad-${page}-2`);
-      }
+        const ok = remplirEmplacementPub(el, choisirAnnoncePour(pageIndex, slotIndex));
+        if(ok) remplis++;
+      });
     });
     AD_SLOTS_TROUVES = trouves; AD_SLOTS_REMPLIS = remplis;
     // Recalage de rendu après insertion : utile lorsque l'écran vient juste de

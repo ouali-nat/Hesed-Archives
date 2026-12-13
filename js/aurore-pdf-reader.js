@@ -179,11 +179,33 @@
   const PDF_RECENTS_MAX=8;
   function auroreLirePDFRecents(){try{const a=JSON.parse(localStorage.getItem(PDF_RECENTS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
   function auroreEcrirePDFRecents(a){try{localStorage.setItem(PDF_RECENTS_KEY,JSON.stringify(a.slice(0,PDF_RECENTS_MAX)));}catch(e){}}
+  // Balayage gauche = document plus ancien dans l'historique ; droite = plus récent.
+  async function ouvrirDocumentRecentAdjacent(direction){
+    if(!DOC_EN_LECTURE) return false;
+    const recents=auroreLirePDFRecents();
+    const index=recents.findIndex(item=>String(item.id)===String(DOC_EN_LECTURE.id));
+    if(index<0) return false;
+    const cible=recents[index+direction];
+    if(!cible || !cible.Fichier_url) return false;
+    const overlay=document.getElementById('pdfViewerOverlay');
+    if(overlay){
+      overlay.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
+      overlay.classList.add('pdf-switching-out',direction>0?'pdf-switching-forward':'pdf-switching-backward');
+      await new Promise(resolve=>setTimeout(resolve,150));
+    }
+    ouvrirLecteurPDF(cible);
+    if(overlay){
+      overlay.classList.remove('pdf-switching-out');
+      // La transition d'arrivée attend le rendu réel de la première page.
+      overlay.classList.add('pdf-switch-transition-pending');
+    }
+    return true;
+  }
   function auroreEnregistrerPDFRecent(doc){
     if(!doc||doc.id==null||!doc.Fichier_url)return;
     const id=String(doc.id);
     const a=auroreLirePDFRecents().filter(x=>String(x.id)!==id);
-    a.unshift({id:doc.id,Titre:doc.Titre||'Document',Auteur:doc.Auteur||'',Fichier_url:doc.Fichier_url,'Catégorie':doc['Catégorie']||'',Niveau:doc.Niveau||'',Classe:doc.Classe||'',Filiere:doc.Filiere||'','Matière':doc['Matière']||'',Genre:doc.Genre||'',Telechargement_autorise:doc.Telechargement_autorise!==false});
+    a.unshift({id:doc.id,Titre:doc.Titre||'Document',Auteur:doc.Auteur||'',Fichier_url:doc.Fichier_url,privateDocumentId:doc.privateDocumentId||null,'Catégorie':doc['Catégorie']||'',Niveau:doc.Niveau||'',Classe:doc.Classe||'',Filiere:doc.Filiere||'','Matière':doc['Matière']||'',Genre:doc.Genre||'',Telechargement_autorise:doc.Telechargement_autorise!==false});
     auroreEcrirePDFRecents(a);
     auroreRendrePDFRecents();
   }
@@ -288,6 +310,7 @@
 
   async function ouvrirLecteurPDF(doc) {
     if (!doc || !doc.Fichier_url) return;
+    const lecteurDejaOuvert = document.getElementById('pdfViewerOverlay')?.style.display === 'block';
     auroreEnregistrerPDFRecent(doc);
     DOC_EN_LECTURE = doc;
     if (PDF_EN_COURS && PDF_EN_COURS.destroy) { try { PDF_EN_COURS.destroy(); } catch(e){} }
@@ -348,7 +371,7 @@
     // Android le referme au lieu de sortir de l'écran (Documents/Matière/Série…)
     // sur lequel il a été ouvert. Voir le gestionnaire "popstate" plus bas.
     try {
-      if (!navigationParPopState) {
+      if (!navigationParPopState && !lecteurDejaOuvert) {
         const ecranActuel = document.querySelector('.screen.active')?.id || 'screen-docs';
         history.pushState({ ...creerSnapshotNavigation(ecranActuel, window.scrollY), lecteurPDF: true }, '', location.href);
       }
@@ -374,7 +397,12 @@
       await chargerPdfJs();
     } catch (e) {
       diagLog('→ échec chargement pdf.js : ' + (e?.message || e));
-      afficherErreurLecteur("La visionneuse n'a pas pu se charger. Réessayez dans quelques instants.", telechargementOk, doc.Fichier_url);
+      const messageConnexion = !navigator.onLine
+        ? "Votre connexion internet semble indisponible. Vérifiez le réseau puis appuyez sur « Réessayer »."
+        : /network|fetch|connexion|timeout|timed out/i.test(String(e?.message || e))
+          ? "La connexion à la visionneuse est lente ou interrompue. Vérifiez votre réseau puis réessayez."
+          : "La visionneuse n'a pas pu se charger. Réessayez dans quelques instants.";
+      afficherErreurLecteur(messageConnexion, telechargementOk, doc.Fichier_url);
       return;
     }
     if (jeton !== PDF_JETON_OUVERTURE) return; // le lecteur a été refermé pendant le chargement de pdf.js
@@ -407,8 +435,10 @@
 
           let dernierLoaded = 0;
           let dernierTemps = performance.now();
+          const headersPrives = doc?.privateDocumentId ? { Authorization: 'Bearer ' + String(session?.access_token || ''), apikey: SUPABASE_ANON_KEY } : undefined;
           const loadingTask = pdfjsLib.getDocument({
             url: source,
+            httpHeaders: headersPrives,
             stopAtErrors: false,
             disableStream: false,
             disableAutoFetch: true,
@@ -457,10 +487,10 @@
       }
 
       if(!pdf) {
-        // Secours : la visionneuse native peut afficher directement le fichier
-        // sans recopier tout le document dans la mémoire JavaScript.
-        diagLog('→ PDF.js/Range indisponible : ouverture native directe du PDF.');
-        if (afficherVisionneuseNativePDF(doc.Fichier_url)) { enregistrerVueDocument(doc); return; }
+        // Ne jamais quitter le lecteur intégré pour ouvrir l'URL R2 dans
+        // la visionneuse native : sur Android, une panne réseau afficherait
+        // une page technique WebView (ERR_ADDRESS_UNREACHABLE) hors de Hesed.
+        diagLog('→ PDF.js/Range indisponible : maintien dans le lecteur intégré.');
         throw derniereErreur || new Error('Impossible d’ouvrir le flux PDF.');
       }
 
@@ -491,28 +521,29 @@
       diagLog('→ Page 1 rendue avec succès ; chargement des autres pages en arrière-plan.');
     } catch (err) {
       if (jeton !== PDF_JETON_OUVERTURE) return;
+      document.getElementById('pdfViewerOverlay')?.classList.remove('pdf-switch-transition-pending','pdf-switching-out','pdf-switching-in','pdf-switching-forward','pdf-switching-backward');
       console.error('[Lecteur PDF] échec de chargement :', err);
       diagLog('→ ÉCHEC FINAL : ' + (err && err.name ? err.name + ' — ' : '') + ((err && err.message) ? err.message : String(err)));
       const messageTechnique = (err && err.message) ? err.message : '';
       let message;
-      if (/HTTP 4\d\d/.test(messageTechnique)) {
+      const erreurReseau = !navigator.onLine || /network|fetch|connexion|timeout|timed out|failed to load/i.test(messageTechnique);
+      if (!navigator.onLine) {
+        message = "Votre connexion internet semble indisponible. Vérifiez le réseau puis appuyez sur « Réessayer ».";
+      } else if (erreurReseau) {
+        message = "La connexion au document est lente ou a été interrompue. Vérifiez votre réseau puis réessayez.";
+      } else if (/HTTP 4\d\d/.test(messageTechnique)) {
         message = "Ce document est introuvable ou n'est plus disponible à cet emplacement.";
       } else if (/HTTP 5\d\d/.test(messageTechnique)) {
         message = "Le serveur de stockage rencontre un problème temporaire. Merci de réessayer dans un instant.";
       } else if (/invalid|corrupt/i.test(messageTechnique)) {
         message = "Ce fichier semble endommagé ou n'est pas un PDF valide.";
       } else {
-        message = "La visionneuse intégrée n'a pas pu afficher ce document (connexion réseau ou format non pris en charge).";
+        message = "La visionneuse intégrée n'a pas pu afficher ce document. Vous pouvez réessayer.";
       }
-      // Dernier secours : si CORS/Range empêche PDF.js de lire les octets,
-      // le lecteur natif du navigateur peut souvent afficher directement l’URL R2
-      // sans exposer les octets au JavaScript. Cela évite de bloquer les gros PDF.
-      if (afficherVisionneuseNativePDF(doc.Fichier_url)) {
-        enregistrerVueDocument(doc);
-        diagLog('→ Secours visionneuse PDF native activé : affichage direct du fichier.');
-      } else {
-        afficherErreurLecteur(message, telechargementOk, doc.Fichier_url);
-      }
+      // Toute erreur reste dans l'interface Hesed. Ne pas affecter l'URL
+      // R2 à une visionneuse native ou ouvrir un nouvel onglet : Android
+      // afficherait alors sa page technique d'erreur réseau.
+      afficherErreurLecteur(message, telechargementOk, null);
     }
   }
 
@@ -541,7 +572,9 @@
     document.getElementById('pdfViewerCanvas').style.display = 'none';
     const native=document.getElementById('pdfViewerNative');
     if(native){native.style.display='none';native.removeAttribute('src');}
-    document.getElementById('pdfViewerStatut').textContent = 'Chargement du document…';
+    document.getElementById('pdfViewerStatut').textContent = navigator.onLine
+      ? 'Connexion au document…'
+      : 'Connexion internet indisponible. Vérification de l’accès au document…';
     mettreAJourProgressionLecteurPDF(0,'Préparation');
   }
 
@@ -560,11 +593,8 @@
     const actions=document.createElement('div'); actions.className='pdf-reader-error-actions';
     const retry=document.createElement('button'); retry.type='button'; retry.className='deposer-btn'; retry.textContent='Réessayer'; retry.addEventListener('click',()=>{ if(DOC_EN_LECTURE) ouvrirLecteurPDF(DOC_EN_LECTURE); });
     actions.appendChild(retry);
-    if(telechargementOk && url){
-      const lien=document.createElement('a'); lien.href=url; lien.target='_blank'; lien.rel='noopener'; lien.textContent='Ouvrir le PDF';
-      lien.style.background='var(--fond)'; lien.style.color='var(--encre)'; lien.style.border='1px solid var(--bordure)';
-      actions.appendChild(lien);
-    }
+    // Pas de lien direct vers R2 ici : il ferait sortir du lecteur et
+    // réafficherait la page native d'erreur réseau sur Android.
     box.append(icon,title,detail,actions);
   }
 
@@ -907,6 +937,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
 
       if (!octets) {
         const source = String(doc.Fichier_url);
+        const headersPrives = doc?.privateDocumentId ? { Authorization: 'Bearer ' + String(session?.access_token || ''), apikey: SUPABASE_ANON_KEY } : undefined;
+        const optionsPrives = signal ? {signal,cache:'no-store',...(headersPrives?{headers:headersPrives}:{})} : {cache:'no-store',...(headersPrives?{headers:headersPrives}:{})};
         const cle = source.indexOf(R2_PUBLIC_URL + '/') === 0
           ? source.slice(R2_PUBLIC_URL.length + 1)
           : null;
@@ -915,14 +947,14 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
         if (cle) {
           try {
             const workerUrl = `${R2_WORKER_URL}/${cle}?download=1&filename=${encodeURIComponent(nomFichierTelechargementDepuisDocument(doc))}`;
-            res = await fetch(workerUrl, signal ? {signal,cache:'no-store'} : {cache:'no-store'});
+            res = await fetch(workerUrl, optionsPrives);
           } catch (e) {
             if (e?.name === 'AbortError') throw e;
           }
         }
         if (!res || !res.ok) {
           try {
-            res = await fetch(source, signal ? {signal,cache:'no-store'} : {cache:'no-store'});
+            res = await fetch(source, optionsPrives);
           } catch (e) {
             if (e?.name === 'AbortError') throw e;
           }
@@ -1345,6 +1377,12 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // que cette page est prête, sans attendre le rendu du reste.
       mettreAJourProgressionLecteurPDF(88,'Rendu de la première page',{speedText:'Préparation de l’affichage…'});
       await rendreUnePagePDF(1,true);
+      const overlayTransition=document.getElementById('pdfViewerOverlay');
+      if(overlayTransition?.classList.contains('pdf-switch-transition-pending')){
+        overlayTransition.classList.remove('pdf-switch-transition-pending');
+        overlayTransition.classList.add('pdf-switching-in');
+        setTimeout(()=>overlayTransition.classList.remove('pdf-switching-in','pdf-switching-forward','pdf-switching-backward'),460);
+      }
       document.getElementById('pdfViewerLoading').style.display='none';
       document.getElementById('pdfViewerErreurBox').style.display='none';
       // Les premières pages sont visibles : la barre pleine largeur laisse la
@@ -1385,6 +1423,7 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     pages[idx].scrollIntoView({behavior:'smooth',block:PDF_MODE_LECTURE==='horizontal'?'center':'start',inline:PDF_MODE_LECTURE==='horizontal'?'center':'nearest'});
     PDF_PAGE_ACTUELLE=idx+1;
     document.getElementById('pdfViewerPage').textContent=(idx+1)+' / '+pages.length;
+    majBarreDefilementPDF();
   }
 
   let pdfPagesObserver=null;
@@ -1400,32 +1439,30 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
         const n=Number(meilleure.target.dataset.page)||1;
         PDF_PAGE_ACTUELLE=n;
         document.getElementById('pdfViewerPage').textContent=n+' / '+pages.length;
+        majBarreDefilementPDF();
       }
     },{root:zone,threshold:[0.35,0.6,0.85]});
     pages.forEach(p=>pdfPagesObserver.observe(p));
+    requestAnimationFrame(majBarreDefilementPDF);
   }
 
   function mettreAJourModeLecturePDF() {
     const zone = document.getElementById('pdfViewerZone');
-    const bouton = document.getElementById('pdfViewerModeLecture');
     if (!zone) return;
     const horizontal = PDF_MODE_LECTURE === 'horizontal';
     zone.classList.toggle('pdf-lecture-horizontal', horizontal);
     zone.classList.toggle('pdf-lecture-vertical', !horizontal);
-    if (bouton) {
-      const label = document.getElementById('pdfViewerModeLectureLabel');
-      if (label) label.textContent = horizontal ? 'Lecture horizontale' : 'Lecture verticale';
-      bouton.setAttribute('aria-pressed', horizontal ? 'true' : 'false');
-      bouton.title = horizontal ? 'Lecture horizontale' : 'Lecture verticale';
-      bouton.setAttribute('aria-label', horizontal ? 'Passer en lecture verticale' : 'Passer en lecture horizontale');
-    }
+    const verticalBtn = document.getElementById('pdfViewerModeVertical');
+    const horizontalBtn = document.getElementById('pdfViewerModeHorizontal');
+    if (verticalBtn) verticalBtn.setAttribute('aria-pressed', String(!horizontal));
+    if (horizontalBtn) horizontalBtn.setAttribute('aria-pressed', String(horizontal));
   }
 
-  function changerModeLecturePDF() {
+  function changerModeLecturePDF(mode) {
     const zone = document.getElementById('pdfViewerZone');
-    if (!zone) return;
+    if (!zone || !['vertical','horizontal'].includes(mode) || PDF_MODE_LECTURE === mode) return;
     const page = document.querySelector('#pdfViewerPages .pdf-reader-page[data-page="'+PDF_PAGE_ACTUELLE+'"]');
-    PDF_MODE_LECTURE = PDF_MODE_LECTURE === 'vertical' ? 'horizontal' : 'vertical';
+    PDF_MODE_LECTURE = mode;
     mettreAJourModeLecturePDF();
     requestAnimationFrame(() => {
       if (page) page.scrollIntoView({behavior:'auto', block:'center', inline:'center'});
@@ -1434,7 +1471,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     });
   }
 
-  document.getElementById('pdfViewerModeLecture')?.addEventListener('click', changerModeLecturePDF);
+  document.getElementById('pdfViewerModeVertical')?.addEventListener('click', () => changerModeLecturePDF('vertical'));
+  document.getElementById('pdfViewerModeHorizontal')?.addEventListener('click', () => changerModeLecturePDF('horizontal'));
 
   // ---------- MENU "3 POINTS" (regroupe zoom / ajuster / mode / récents / téléchargement / signalement) ----------
   // Un unique bouton en haut à gauche ouvre un panneau qui rassemble tous les
@@ -1504,7 +1542,14 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     const maxThumbTop = Math.max(0, trackH - thumbH);
     const progression = scrollable > 0 ? (zone.scrollTop / scrollable) : 0;
     thumb.style.height = thumbH + 'px';
-    thumb.style.top = (progression * maxThumbTop) + 'px';
+    const thumbTop = progression * maxThumbTop;
+    thumb.style.top = thumbTop + 'px';
+    const indicateur = document.getElementById('pdfViewerScrollbarPage');
+    if(indicateur){
+      const total=PDF_EN_COURS?.numPages || document.querySelectorAll('#pdfViewerPages .pdf-reader-page').length || 1;
+      indicateur.textContent=PDF_PAGE_ACTUELLE+' / '+total;
+      indicateur.style.top=(thumbTop + thumbH/2)+'px';
+    }
   }
   (function initialiserBarreDefilementPDF() {
     const zone = document.getElementById('pdfViewerZone');
@@ -1719,7 +1764,15 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
   let pdfPinchZoomAffiche=1, pdfPinchRaf=0;
   const pdfZoneGeste=document.getElementById('pdfViewerZone');
   if(pdfZoneGeste){
+    let pdfBalayageX=0, pdfBalayageY=0, pdfBalayageDebut=0, pdfBalayageAutorise=false, pdfIgnorerProchainClic=false;
     pdfZoneGeste.addEventListener('touchstart',(e)=>{
+      if(e.touches.length===1){
+        const cible=e.target;
+        pdfBalayageAutorise=!cible.closest('button,a,input,select,textarea') && !document.getElementById('pdfViewerMenuPanel')?.classList.contains('open');
+        pdfBalayageX=e.touches[0].clientX;
+        pdfBalayageY=e.touches[0].clientY;
+        pdfBalayageDebut=Date.now();
+      } else { pdfBalayageAutorise=false; }
       if(e.touches.length!==2) return;
       const dx=e.touches[0].clientX-e.touches[1].clientX;
       const dy=e.touches[0].clientY-e.touches[1].clientY;
@@ -1768,14 +1821,32 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // les saccades liées au rerendu des pages à chaque mouvement du doigt.
       appliquerZoom(cible,true,{x:pdfPinchLastX,y:pdfPinchLastY});
     };
-    pdfZoneGeste.addEventListener('touchend',terminerPinch,{passive:true});
-    pdfZoneGeste.addEventListener('touchcancel',terminerPinch,{passive:true});
+    pdfZoneGeste.addEventListener('touchend',(e)=>{
+      terminerPinch();
+      if(!pdfBalayageAutorise || e.changedTouches.length!==1) return;
+      const dx=e.changedTouches[0].clientX-pdfBalayageX;
+      const dy=e.changedTouches[0].clientY-pdfBalayageY;
+      const duree=Date.now()-pdfBalayageDebut;
+      pdfBalayageAutorise=false;
+      if(duree>750 || Math.abs(dx)<75 || Math.abs(dx)<Math.abs(dy)*1.35) return;
+      // En défilement horizontal, le geste latéral sert exclusivement à
+      // parcourir les pages du document : il ne change jamais de PDF.
+      if(PDF_MODE_LECTURE === 'horizontal') return;
+      // En défilement vertical, les deux sens parcourent l'historique des PDF :
+      // gauche = document plus ancien/précédent ; droite = document plus récent/suivant.
+      pdfIgnorerProchainClic=true;
+      setTimeout(()=>{pdfIgnorerProchainClic=false;},400);
+      if(dx<0) ouvrirDocumentRecentAdjacent(1);
+      else ouvrirDocumentRecentAdjacent(-1);
+    },{passive:true});
+    pdfZoneGeste.addEventListener('touchcancel',()=>{pdfBalayageAutorise=false;terminerPinch();},{passive:true});
 
     // Lecture immersive : un appui simple sur le document masque les barres
     // du haut et du bas pour ne laisser que le PDF, plein écran. Un second
     // appui les fait réapparaître. On ignore les clics sur un élément
     // interactif (bouton, lien…) et pendant un pincement à deux doigts.
     pdfZoneGeste.addEventListener('click',(e)=>{
+      if(pdfIgnorerProchainClic){pdfIgnorerProchainClic=false;e.preventDefault();return;}
       if(pdfPinchActif)return;
       if(e.target.closest('button,a,input,select,textarea'))return;
       document.getElementById('pdfViewerOverlay')?.classList.toggle('pdf-immersive');
@@ -1823,6 +1894,27 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     PDF_OCTETS_COURANTS = null;
     DOC_EN_LECTURE = null;
   }
+
+  // La barre latérale peut déclencher une vraie navigation pendant la lecture.
+  // On ferme alors le lecteur et on dépile son entrée d'historique sans laisser
+  // l'overlay PDF masquer l'écran demandé.
+  window.fermerLecteurPDFPourNavigation = function(){
+    const overlay=document.getElementById('pdfViewerOverlay');
+    if(!overlay || overlay.style.display==='none') return false;
+    const entreeLecteur=!!(history.state && history.state.lecteurPDF);
+    fermerLecteurPDF();
+    if(entreeLecteur){
+      try{ history.back(); }catch(e){}
+    }
+    return true;
+  };
+
+  // Le bouton Retour Android déclenche popstate après le pushState du lecteur.
+  // On ferme uniquement l'overlay, sans naviguer hors de l'écran bibliothèque.
+  window.addEventListener('popstate', () => {
+    const overlay=document.getElementById('pdfViewerOverlay');
+    if(overlay && overlay.style.display !== 'none') fermerLecteurPDF();
+  });
   document.getElementById('pdfViewerFermer').addEventListener('click', demanderFermetureLecteur);
   document.getElementById('pdfViewerSignaler').addEventListener('click', () => {
     fermerMenuLecteurPDF();

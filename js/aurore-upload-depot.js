@@ -1,10 +1,30 @@
+  function actualiserTypesDepot() {
+    const categorie = document.getElementById('f_categorie')?.value || '';
+    const estLivre = categorie === 'Livres';
+    const estDocument = categorie === 'Documents';
+    const wrap = document.getElementById('f_genre_wrap');
+    const label = wrap?.querySelector('label');
+    const select = document.getElementById('f_genre');
+    if (!wrap || !select) return;
+    const anciennesValeurs = {
+      Livres: ['Roman','Nouvelle','Essai','Biographie','Poésie','Théâtre','Bande dessinée','Manuel','Autre'],
+      Documents: ['Fiches de cours','Fiches de révision','QCM','Autres documents']
+    };
+    const choix = estLivre ? anciennesValeurs.Livres : estDocument ? anciennesValeurs.Documents : [];
+    const valeur = select.value;
+    select.replaceChildren(new Option('Choisir', ''));
+    choix.forEach(item => select.add(new Option(item, item)));
+    if (choix.includes(valeur)) select.value = valeur;
+    wrap.style.display = (estLivre || estDocument) ? 'block' : 'none';
+    if (label) label.textContent = estDocument ? 'Type de document' : 'Genre';
+  }
   document.getElementById('f_categorie').addEventListener('change', function(){
     const estLivre = this.value === 'Livres';
     document.getElementById('f_cascade_wrap').style.display = estLivre ? 'none' : 'block';
     document.getElementById('f_matiere_wrap').style.display = estLivre ? 'none' : 'block';
-    document.getElementById('f_genre_wrap').style.display = estLivre ? 'block' : 'none';
+    actualiserTypesDepot();
   });
-  document.getElementById('f_genre_wrap').style.display = 'none';
+  actualiserTypesDepot();
 
   // ---------- CASCADE DYNAMIQUE DU FORMULAIRE DE DÉPÔT ----------
   // Réutilise EXACTEMENT l'arborescence NIVEAUX (même source de vérité que
@@ -209,6 +229,9 @@
       }
 
       xhr.open('PUT', url, true);
+      if (!session?.access_token) return reject(new Error('Session expirée : reconnecte-toi avant le dépôt.'));
+      xhr.setRequestHeader('Authorization', 'Bearer ' + session.access_token);
+      xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
       if (contentType) xhr.setRequestHeader('Content-Type', contentType);
 
       const pousser = (loaded, total, force = false) => {
@@ -398,7 +421,7 @@
       setEtatConnexion?.('connexion');
       const create = await fetch(base + '?action=mpu-create', {
         method:'POST',
-        headers:{'Content-Type':'application/pdf'},
+        headers:{'Content-Type':'application/pdf','Authorization':'Bearer '+String(session?.access_token||''),'apikey':SUPABASE_ANON_KEY},
         signal:controller.signal,
         cache:'no-store'
       });
@@ -439,7 +462,7 @@
 
       const complete = await fetch(base + '?action=mpu-complete&uploadId=' + encodeURIComponent(uploadId), {
         method:'POST',
-        headers:{'Content-Type':'application/json'},
+        headers:{'Content-Type':'application/json','Authorization':'Bearer '+String(session?.access_token||''),'apikey':SUPABASE_ANON_KEY},
         body:JSON.stringify({parts}),
         signal:controller.signal,
         cache:'no-store'
@@ -451,7 +474,7 @@
     } catch(e) {
       annule = annule || e?.name === 'AbortError';
       if (uploadId) {
-        try { await fetch(base + '?action=mpu-abort&uploadId=' + encodeURIComponent(uploadId), {method:'POST',cache:'no-store'}); } catch(ignore) {}
+        try { await fetch(base + '?action=mpu-abort&uploadId=' + encodeURIComponent(uploadId), {method:'POST',headers:{'Authorization':'Bearer '+String(session?.access_token||''),'apikey':SUPABASE_ANON_KEY},cache:'no-store'}); } catch(ignore) {}
       }
       if (annule) throw new DOMException('Upload annulé','AbortError');
       throw e;
@@ -468,6 +491,9 @@
       if (typeof setAbort === 'function') setAbort(() => xhr.abort());
 
       xhr.open('PUT', url, true);
+      if (!session?.access_token) return reject(new Error('Session expirée : reconnecte-toi avant le dépôt.'));
+      xhr.setRequestHeader('Authorization', 'Bearer ' + session.access_token);
+      xhr.setRequestHeader('apikey', SUPABASE_ANON_KEY);
       xhr.setRequestHeader('Content-Type', 'application/pdf');
 
       const taille = Math.max(0, Number(fichier.size) || 0);
@@ -731,12 +757,14 @@
     const certifieDroits = document.getElementById('f_certif_droits').checked;
     const fichier = document.getElementById('f_fichier').files[0];
     const estLivre = categorie === 'Livres';
+    const estDocument = categorie === 'Documents';
 
     // ---- Validation manuelle (indépendante du navigateur) ----
     if (!titre) return echouer("Veuillez renseigner le titre du document.");
     if (!categorie) return echouer("Veuillez choisir une catégorie.");
     if (!auteur) return echouer("Merci d'indiquer votre nom.");
     if (estLivre && !genre) return echouer("Veuillez choisir un genre pour ce livre.");
+    if (estDocument && !genre) return echouer("Veuillez choisir le type de document (fiche de cours, QCM ou autre).");
     if (!estLivre && !niveau) return echouer("Veuillez sélectionner le niveau jusqu’à la dernière étape proposée.");
     if (!estLivre && !matiere) return echouer("Veuillez sélectionner une matière.");
     // Une filière/série est obligatoire uniquement lorsqu'elle existe réellement
@@ -785,7 +813,7 @@
 
     btn.textContent = "Envoi en cours…";
 
-    // ---- 1. Upload du PDF vers Cloudflare R2 via le Worker "lsnb-pdf-worker-v2" ----
+    // ---- 1. Upload du PDF vers Cloudflare R2 via le Worker "hesed-archives-r2" ----
     afficherProgression(0);
     afficherEtatConnexion('connexion');
     afficherBoutonAnnulation(true);
@@ -880,7 +908,9 @@
       // Nullable côté base : les anciens documents déposés avant cette migration
       // restent valides avec Source=null / Droits_confirmes=null, aucune
       // rétro-compatibilité à gérer côté lecture/affichage.
-      Source: source || null,
+      Source: estAdmin
+        ? ['Hesed — Dépôt administrateur', source ? 'Source originale : ' + source : ''].filter(Boolean).join(' · ')
+        : (source || null),
       Droits_confirmes: certifieDroits
     };
     // La colonne dédiée "Genre" doit être ajoutée à la table Document via :
@@ -890,7 +920,7 @@
     // ces deux catégories restent fonctionnelles même si la colonne n'existe pas
     // encore. Seul le dépôt d'un livre échouera proprement dans ce cas, avec un
     // message d'erreur explicite plutôt qu'une casse silencieuse.
-    if (estLivre) ligne.Genre = genre;
+    if (estLivre || estDocument) ligne.Genre = genre;
 
     etape('Étape 4/5 — Insertion dans la table Document : ' + JSON.stringify(ligne));
 
@@ -1198,7 +1228,7 @@
       memoriserDepotPersonnelLocal({
         id:nouveauDocId,Titre:titre,Auteur:auteur,Fichier_url:fichierUrl,
         Niveau:estLivre?'Livres':niveau,Filiere:(!estLivre&&['Seconde','Première','Terminale'].includes(niveau))?filiere:'',
-        "Matière":estLivre?'':matiere,"Catégorie":categorie,Genre:estLivre?genre:'',Publie:false
+        "Matière":estLivre?'':matiere,"Catégorie":categorie,Genre:(estLivre||estDocument)?genre:'',Publie:false
       });
     }
     if (!Number.isFinite(nouveauDocId)) {
@@ -1255,7 +1285,7 @@
     depotChemin = [];
     rendreCascadeDepot();
     resoudreCheminDepot();
-    document.getElementById('f_genre_wrap').style.display = 'none';
+    actualiserTypesDepot();
     document.getElementById('f_cascade_wrap').style.display = 'block';
     document.getElementById('f_matiere_wrap').style.display = 'block';
     btn.disabled = false; btn.textContent = "Envoyer le document";

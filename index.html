@@ -33,20 +33,42 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{
   animation:aurore-spinner-rotation .9s linear infinite
 }
 
-/* Rafraîchissement Hesed : un tracé lunaire se dessine progressivement. */
-#hesedPullRefresh{position:fixed;left:50%;top:clamp(70px,15vh,130px);transform:translate(-50%,-12px) scale(.82);z-index:2147483647;width:62px;height:62px;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1);color:var(--theme-primary,#8b5cf6);filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--theme-primary,#8b5cf6) 35%,transparent))}
-#hesedPullRefresh svg{width:100%;height:100%;overflow:visible}
-#hesedPullRefresh .hesed-pull-ring{fill:none;stroke:currentColor;stroke-width:1.6;stroke-dasharray:150;stroke-dashoffset:150;stroke-linecap:round}
-#hesedPullRefresh .hesed-pull-moon{fill:none;stroke:var(--theme-secondary,#c084fc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90}
-#hesedPullRefresh .hesed-pull-star{fill:currentColor;transform-origin:center;opacity:.15}
-@keyframes hesedMoonDraw{to{stroke-dashoffset:0}}
-@keyframes hesedStarPulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+/* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
+#hesedPullRefresh{
+  position:fixed;left:50%;top:clamp(70px,15vh,130px);
+  transform:translate(-50%,-12px) scale(.82);z-index:2147483647;
+  width:68px;height:68px;display:grid;place-items:center;opacity:0;
+  pointer-events:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1);
+  color:var(--theme-primary,#8b5cf6);
+  filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--theme-primary,#8b5cf6) 32%,transparent))
+}
+#hesedPullRefresh::before{
+  content:"";position:absolute;inset:5px;border:2px solid currentColor;
+  border-radius:28% 50% 46% 50%;opacity:.28;transform:rotate(-12deg)
+}
+#hesedPullRefresh::after{
+  content:"";position:absolute;right:2px;top:3px;width:9px;height:9px;
+  border-radius:50%;background:var(--theme-secondary,#c084fc);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--theme-secondary,#c084fc) 18%,transparent);
+  animation:hesedMascotSparkle .75s ease-in-out infinite alternate
+}
+#hesedPullRefresh .hesed-pull-mascot{
+  position:relative;z-index:1;width:56px;height:56px;object-fit:contain;
+  border-radius:50%;background:#fff;border:2px solid color-mix(in srgb,currentColor 28%,#fff);
+  box-shadow:0 5px 16px rgba(30,18,48,.16);
+  animation:hesedMascotFloat .72s ease-in-out infinite alternate
+}
+@keyframes hesedMascotFloat{
+  from{transform:rotate(-7deg) scale(.95) translateY(1px)}
+  to{transform:rotate(7deg) scale(1.03) translateY(-2px)}
+}
+@keyframes hesedMascotSparkle{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1.12)}}
 html.aurore-pull-refreshing #hesedPullRefresh{opacity:1;transform:translate(-50%,0) scale(1)}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-ring{animation:hesedMoonDraw .8s ease-out forwards}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-moon{animation:hesedMoonDraw .65s .12s ease-out forwards}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-star{animation:hesedStarPulse .8s .2s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#hesedPullRefresh{transition:none}html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-ring,html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-moon{animation-duration:.01ms}}
-
+@media(prefers-reduced-motion:reduce){
+  #hesedPullRefresh{transition:none}
+  html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-mascot,
+  #hesedPullRefresh::after{animation:none}
+}
 /* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
 #auroreBootOverlay{
   display:none;position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
@@ -64,9 +86,6 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 #auroreBootOverlay .aurore-boot-progress-track,
 #auroreBootOverlay .aurore-boot-status,
 #auroreBootOverlay .aurore-boot-continue{display:none!important}
-html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-message,
-html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-status{display:block!important;max-width:min(88vw,420px);margin:14px auto 0;line-height:1.5}
-html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inline-flex!important;align-items:center;justify-content:center;margin:18px auto 0;padding:12px 18px;border:0;border-radius:10px;background:var(--theme-primary,#8b5cf6);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 #auroreBootOverlay .aurore-boot-card{
   position:relative;width:100%;height:100%;box-sizing:border-box;margin:0;padding:0;
   border:0;border-radius:0;background:var(--fond,#090812);box-shadow:none;backdrop-filter:none
@@ -105,7 +124,7 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
     if(document.getElementById('hesedPullRefresh'))return;
     var el=document.createElement('div');
     el.id='hesedPullRefresh';el.setAttribute('aria-hidden','true');
-    el.innerHTML='<svg viewBox="0 0 64 64" role="presentation"><circle class="hesed-pull-ring" cx="32" cy="32" r="24" transform="rotate(-90 32 32)"/><path class="hesed-pull-moon" d="M39 14c-10 2-16 12-13 22 2 7 9 12 17 11-7 5-17 3-22-4-7-9-4-22 6-28 4-2 8-2 12-1Z"/><path class="hesed-pull-moon" d="M44 12v5M41.5 14.5h5"/><circle class="hesed-pull-star" cx="47" cy="39" r="2.5"/><circle class="hesed-pull-star" cx="17" cy="20" r="1.8"/></svg>';
+    el.innerHTML='<img class="hesed-pull-mascot" src="./icon-512-1.png" alt="" loading="eager" decoding="async">';
     (document.body||document.documentElement).appendChild(el);
   }
   function configurerMasquageHero(){
@@ -168,92 +187,49 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
       overlay.setAttribute('aria-hidden','true');
     }
     window.setTimeout(function(){
-      root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready','aurore-boot-degraded');
+      root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready');
       if(overlay){overlay.hidden=true;overlay.style.display='none';}
       window.dispatchEvent(new CustomEvent('aurore:boot-ready',{detail:{reason:reason||'ready'}}));
     },420);
   }
 
-  var readinessStarted=false;
-  function afficherEchecPreparation(){
+  function checkReady(){
     if(dismissed)return;
-    root.classList.add('aurore-boot-degraded');
+    bindOverlay();
+    // Ne pas attendre DOMContentLoaded : il attend l'exécution de tous les
+    // scripts defer, y compris ceux ralentis par un CDN. Le document est prêt
+    // à présenter l'interface dès l'état interactive si l'écran initial existe.
+    if(document.readyState==='complete'){
+      dismiss('window-load');
+      return;
+    }
+    pollHandle=window.setTimeout(checkReady,100);
+  }
+
+  function ouvrirAuDOMInteractif(){
+    if(document.readyState==='loading')return;
+    document.removeEventListener('readystatechange',ouvrirAuDOMInteractif);
+    checkReady();
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('readystatechange',ouvrirAuDOMInteractif);
+  }
+  checkReady();
+
+  slowHandle=window.setTimeout(function(){
+    if(dismissed)return;
     var status=document.getElementById('auroreBootStatus');
     var message=document.getElementById('auroreBootMessage');
     var btn=document.getElementById('auroreBootContinue');
-    if(status)status.textContent='Un service essentiel ne répond pas.';
-    if(message)message.textContent='Hesed n’a pas terminé de préparer le service de connexion. Vérifie ta connexion puis recharge la page. Tu peux aussi ouvrir l’accès public sans connexion.';
-    if(btn){btn.textContent='Ouvrir en mode public';btn.hidden=false;}
-  }
-
-  async function checkReady(){
-    if(dismissed||readinessStarted)return;
-    bindOverlay();
-    if(document.readyState==='loading')return;
-    readinessStarted=true;
-
-    // DOMContentLoaded est émis après l'exécution de tous les scripts defer
-    // et le chargement des feuilles de style bloquantes.
-    try{
-      // Laisser finir les autres gestionnaires DOMContentLoaded, notamment
-      // la restauration de session et la préparation du profil utilisateur.
-      await new Promise(function(resolve){setTimeout(resolve,0);});
-      var authPromise=window.__AURORE_AUTH_GOOGLE_READY_PROMISE;
-      var authInitPromise=window.__AURORE_AUTH_INIT_PROMISE;
-      if(!authPromise||!authInitPromise){
-        afficherEchecPreparation();
-        return;
-      }
-      var authResults=await Promise.all([authPromise,authInitPromise]);
-      var authClient=authResults[0],authInitOk=authResults[1];
-      if(!authClient||window.__AURORE_AUTH_GOOGLE_READY!==true||authInitOk!==true){
-        afficherEchecPreparation();
-        return;
-      }
-      // Laisser le navigateur appliquer le CSS et peindre l'interface initialisée.
-      await new Promise(function(resolve){
-        requestAnimationFrame(function(){requestAnimationFrame(resolve);});
-      });
-      dismiss('core-ready');
-    }catch(error){
-      console.error('[Hesed Boot] Préparation des services essentiels impossible:',error);
-      afficherEchecPreparation();
-    }
-  }
-
-  if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded',checkReady,{once:true});
-  }else{
-    checkReady();
-  }
-
-  slowHandle=window.setTimeout(function(){
-    if(dismissed||readinessStarted&&root.classList.contains('aurore-boot-degraded'))return;
-    var status=document.getElementById('auroreBootStatus');
-    var message=document.getElementById('auroreBootMessage');
-    if(status)status.textContent='Préparation des éléments essentiels…';
-    if(message)message.textContent='Hesed attend la fin des scripts de la plateforme et la disponibilité du service de connexion avant de s’ouvrir.';
+    if(status)status.textContent='La préparation prend plus de temps que prévu.';
+    if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
+    if(btn)btn.hidden=false;
   },5000);
+  // Aucun masquage automatique avant document.readyState === 'complete'.
+  // Le bouton de secours reste disponible si le chargement est vraiment bloqué.
 
-  // Actualisation mobile protégée : évite les rechargements involontaires ou répétés.
-  // Une seule actualisation par geste volontaire, avec délai de sécurité entre deux.
+  // Actualisation mobile par glissement vers le bas, avec indicateur visible.
   var pullStartY=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
-  var pullRefreshAllowedAt=Date.now()+8000;
-  var pullRefreshCooldown=false;
-  var PULL_REFRESH_KEY='hesed-pull-refresh-last';
-  try{pullRefreshCooldown=Date.now()-(Number(sessionStorage.getItem(PULL_REFRESH_KEY))||0)<60000;}catch(_){} 
-  var pullRefreshFallbackHandle=null;
-  function reinitialiserEtatPullRefresh(){
-    pullTracking=false;
-    pullDistance=0;
-    pullRefreshing=false;
-    if(pullRefreshFallbackHandle)clearTimeout(pullRefreshFallbackHandle);
-    pullRefreshFallbackHandle=null;
-    root.classList.remove('aurore-pull-refreshing');
-  }
-  // Nettoyer immédiatement tout état visuel restauré par le cache du navigateur.
-  reinitialiserEtatPullRefresh();
-  window.addEventListener('pageshow',reinitialiserEtatPullRefresh);
   function scrollTopActuel(){
     return Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
   }
@@ -272,26 +248,19 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
       overlay.style.display='none';
     }
     root.classList.add('aurore-pull-refreshing');
-    // Si la navigation est bloquée, ne jamais laisser l'indicateur tourner indéfiniment.
-    if(pullRefreshFallbackHandle)clearTimeout(pullRefreshFallbackHandle);
-    pullRefreshFallbackHandle=window.setTimeout(function(){
-      if(document.visibilityState!=='hidden'){
-        pullRefreshing=false;
-        root.classList.remove('aurore-pull-refreshing');
-      }
-      pullRefreshFallbackHandle=null;
-    },1800);
   }
   window.addEventListener('touchstart',function(event){
     // Les gestes commencés sur un élément flottant sont réservés au drag.
     // Ne jamais les interpréter comme un pull-to-refresh global.
     var cible=event.target;
-    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia.is-mini')){
+    // La conversation Hesed possède son propre conteneur défilant.
+    // Aucun geste commencé dans l'écran IA ne doit déclencher le rechargement global.
+    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia')){
       pullTracking=false;
       pullDistance=0;
       return;
     }
-    if(!event.touches||event.touches.length!==1||scrollTopActuel()>1||pullRefreshing||pullRefreshCooldown||Date.now()<pullRefreshAllowedAt){
+    if(!event.touches||event.touches.length!==1||scrollTopActuel()>1||pullRefreshing){
       pullTracking=false;
       return;
     }
@@ -321,10 +290,8 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
   function terminerGlissement(){
     if(!pullTracking)return;
     pullTracking=false;
-    if(pullDistance>=120&&!pullRefreshing){
+    if(pullDistance>=76&&!pullRefreshing){
       pullRefreshing=true;
-      pullRefreshCooldown=true;
-      try{sessionStorage.setItem(PULL_REFRESH_KEY,String(Date.now()));}catch(_){}
       actualiserAffichageChargement();
       // Laisser le navigateur peindre la roue avant de lancer la navigation.
       window.requestAnimationFrame(function(){
@@ -335,7 +302,11 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
     }
   }
   window.addEventListener('touchend',terminerGlissement,{passive:true});
-  window.addEventListener('touchcancel',reinitialiserEtatPullRefresh,{passive:true});
+  window.addEventListener('touchcancel',function(){
+    pullTracking=false;
+    pullDistance=0;
+    root.classList.remove('aurore-pull-refreshing');
+  },{passive:true});
   window.addEventListener('load',function(){checkReady();},{once:true});
 
   window.addEventListener('pagehide',function(){
@@ -357,7 +328,7 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
 <link crossorigin="" href="https://qseownsycfvocxenvkwp.supabase.co" rel="preconnect"/>
 <link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
 <link crossorigin="" href="https://unpkg.com" rel="preconnect"/>
-<link crossorigin="" href="https://lsnb-pdf-worker-v2.oualikevin9.workers.dev" rel="preconnect"/>
+<link crossorigin="" href="https://hesed-archives-r2.oualikevin9.workers.dev" rel="preconnect"/>
 <link crossorigin="" href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev" rel="preconnect"/>
 <link href="manifest.json?v=20260905-1" rel="manifest"/>
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-auraster" rel="icon" type="image/png"/>
@@ -475,7 +446,7 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
       document.documentElement.setAttribute('data-theme', affiche === 'clair' ? 'light' : 'dark');
       document.documentElement.setAttribute('data-theme-choix', choix);
       var couleurChoisie = localStorage.getItem('auraster-color-theme') || 'violet';
-      var couleursAutorisees = ['violet','rouge','vert','bleu','jaune','orange','cyan','rose','indigo','turquoise','emeraude','lime','sarcelle','magenta','fuchsia','corail','bordeaux','pourpre','prune','or','ambre','menthe','azur','lavande','safran'];
+      var couleursAutorisees = ['violet','rouge','vert','bleu','orange','rose','lime','bordeaux','azur','jaune','olive','chocolat','sauge','magenta','petrole-cuivre','prune-rouge','rose-sable','sarcelle-creme','gris-pur','noir-pur','blanc-pur'];
       document.documentElement.setAttribute('data-color-theme', couleursAutorisees.indexOf(couleurChoisie) >= 0 ? couleurChoisie : 'violet');
     } catch (e) {}
   })();
@@ -485,9 +456,9 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurora-base.css?aurore_release=20261016-depot-theme2">
-<link href="./css/aurore-home.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
+<link href="./css/aurore-home.css?aurore_release=20261206-chat-compose-polish1" rel="stylesheet"/>
 <link href="./css/aurore-theme-foundation.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
-<link href="./css/aurore-welcome.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
+<link href="./css/aurore-welcome.css?v=20261201-welcome-profile-v2" rel="stylesheet"/>
 <link href="./css/pwa.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="./css/aurore-personal-space.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="./css/aurora-history.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
@@ -503,7 +474,7 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
 <link href="./css/aurore-network-system-ui.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
 <link rel="stylesheet" href="./css/aurore-theme-dark.css?aurore_release=20261016-publication-cascade-dark5">
 <link rel="stylesheet" href="./css/aurore-sharing-document.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
-<link href="./css/aurore-publicites.css?aurore_release=20261212-hesed-ad-smooth-v1" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link href="./css/aurore-publicites.css?v=20261212-single-image-frame1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-personal-library.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 
 
@@ -511,11 +482,11 @@ html.aurore-boot-degraded #auroreBootOverlay .aurore-boot-continue{display:inlin
 
 
 
-<link href="./css/aurora-ui.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet"/>
+<link href="./css/aurora-ui.css?v=20261205-hesed-two-orbs-line1" rel="stylesheet"/>
 <script id="aurore-shared-route-early">
 (function(){try{if(new URLSearchParams(location.search).has('sectionShare'))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
 </script>
-<link rel="stylesheet" href="./css/aurora-ia.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurora-ia.css?v=20261206-image-editor-actions-fix1" media="print" onload="this.media='all'">
 
 <link rel="stylesheet" href="./css/aurora-content-factory-create.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurora-content-factory-admin.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
@@ -749,7 +720,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 .cf-ai-provider-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.cf-ai-provider{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--bordure,rgba(0,0,0,.1));border-radius:14px;background:var(--fond,#fafafa);cursor:pointer}.cf-ai-provider input{margin-top:3px}.cf-ai-provider strong{display:block;font-size:.78rem}.cf-ai-provider small{display:block;margin-top:3px;font-size:.64rem;line-height:1.4;color:var(--gris,#687080)}@media(max-width:700px){.cf-ai-provider-grid{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="./css/pdf-reader.css?v=20260923-reader3&aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./css/aurore-pdf-reader-refonte.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurore-pdf-reader-refonte.css?aurore_release=20261207-pdf-reader-fixes1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-theme-light.css?aurore_release=20261016-depot-theme2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-admin-data-tools.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-admin-permissions.css?v=20261102-permissions1">
@@ -757,7 +728,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/aurore-wikipedia.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-pdf-menu.css?v=20261102-download-range6">
 <link rel="stylesheet" href="./css/aurore-visual-refonte.css?aurore_release=20261010-temporary-no-cache1">
-<link rel="stylesheet" href="./css/aurore-pdf-horizontal-navigation.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurore-pdf-horizontal-navigation.css?v=20261211-reading-modes-transition2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-personal-space-refonte.css?v=20260923-unifiedcards1&aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link href="./css/aurora-activity.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-personal-actions.css?v=20261102-access-compact1" media="print" onload="this.media='all'">
@@ -774,6 +745,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 #screen-home .hesed-hero-toggle:focus-visible{outline:2px solid var(--theme-secondary,#c084fc);outline-offset:3px}
 #screen-home .hero.hesed-hero-hidden,#screen-home .hero[hidden],#screen-home .hero.aurore-hero-morph[hidden],#screen-home .hero.aurore-hero-morph.hesed-hero-hidden{display:none!important;visibility:hidden!important}
 @media(max-width:640px){#screen-home .hero{padding:48px 18px 24px!important;border-radius:23px!important}#screen-home .hero h1{font-size:clamp(1.75rem,8vw,2.35rem)!important}#screen-home .hero .auraster-home-search{margin-top:15px}#screen-home .hesed-hero-toggle{padding:6px 9px;font-size:.68rem}}
+
 </style>
 
 <link rel="stylesheet" href="./css/aurore-hero-morph.css?aurore_release=20261010-temporary-no-cache1">
@@ -781,12 +753,11 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/aurore-shared-route-guard.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-shared-route.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-admin-category.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./css/hesed-texer-home.css?v=20261118-texer-home1">
 <link rel="stylesheet" href="./css/aurore-admin-pending-v2.css?aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/aurore-compactage.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-resource-overview.css?v=20260922-design1&aurore_release=20261010-temporary-no-cache1">
 <link href="./css/aurora-diagnostics.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
-<link href="./css/aurora-attachments.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link href="./css/aurora-attachments.css?aurore_release=20261206-share-images-gemini1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="./css/aurora-content-factory.css?v=20260920-3&aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-admin-parcours.css?v=20261002-parcours2&aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/hesed-community-subjects.css?v=20261212-community-subjects3">
@@ -803,7 +774,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 <link rel="stylesheet" href="./css/hesed-header-finish.css?v=20261103-pill-header-reference-mobile-v6"/>
   <link rel="stylesheet" href="./css/hesed-organic-header-20261104-final2.css?v=20261106-ui-cleanup-v1">
-  <link rel="stylesheet" href="./css/hesed-logo-unified.css?v=20261110-header-logo-fill1">
+  <link rel="stylesheet" href="./css/hesed-logo-unified.css?v=20261212-logo-fit1">
+<link rel="stylesheet" href="./css/hesed-independent-navigation.css?v=20261211-independent-workspace2">
 </head>
 <body class="site-locked">
 <div class="aurore-boot-overlay" id="auroreBootOverlay" role="status" aria-live="polite" aria-label="Chargement d’Hesed" aria-hidden="false">
@@ -879,9 +851,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div aria-hidden="true" class="signup-modal" id="signupModal" style="display:none;">
 <div aria-labelledby="signupTitle" aria-modal="true" class="signup-card" role="dialog">
 <button aria-label="Fermer" class="signup-close" id="signupClose" type="button">×</button>
-<p class="eyebrow">Créer votre espace</p>
-<h2 id="signupTitle">Bienvenue sur Hesed</h2>
-<p class="signup-intro">Créez votre compte avec votre adresse e-mail. Nous vous demanderons ensuite uniquement les informations scolaires utiles à votre espace personnel.</p>
+<h2 id="signupTitle">Créer un compte</h2>
+<p class="signup-intro">Accédez à votre espace Hesed avec votre adresse e-mail.</p>
 <form autocomplete="on" class="signup-form" id="signupForm">
 <label for="signupName">Nom complet</label>
 <input autocomplete="name" id="signupName" maxlength="120" placeholder="Votre nom et prénom" required="" type="text"/>
@@ -894,13 +865,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button class="access-btn" id="signupSubmit" type="submit">CRÉER MON COMPTE</button>
 <p class="access-message" id="signupMessage" style="display:none;"></p>
 <div class="resend-box" id="signupResendWrap" style="display:none;">
-<div class="resend-box-title">E-mail de confirmation</div>
-<div class="resend-box-help">Vous pouvez demander un nouveau message si vous ne l’avez pas reçu.</div>
-<button class="modal-secondary-link" id="signupResend" type="button">Renvoyer l’e-mail de confirmation</button>
-<div aria-live="polite" class="resend-countdown" id="signupResendCountdown">Le compte à rebours apparaîtra ici après un renvoi.</div>
+<div class="resend-box-title">Confirmation d’adresse</div>
+<div class="resend-box-help">Un message sera envoyé uniquement si l’adresse n’est pas encore confirmée.</div>
+<button class="modal-secondary-link" id="signupResend" type="button">Renvoyer le lien de confirmation</button>
+<div aria-live="polite" class="resend-countdown" id="signupResendCountdown" style="display:none;"></div>
 </div>
 </form>
-<div class="account-login-switch" id="accountLoginSwitch"><span>Vous avez déjà un compte ?</span><button id="showLoginBtn" type="button">Se connecter avec e-mail</button></div>
+<div class="account-login-switch" id="accountLoginSwitch"><span>Déjà un compte ?</span><button id="showLoginBtn" type="button">Se connecter</button></div>
 <form autocomplete="on" class="signup-form" id="loginForm" style="display:none;">
 <label for="loginEmail">Adresse e-mail</label>
 <input autocomplete="email" id="loginEmail" maxlength="180" placeholder="vous@exemple.com" required="" type="email"/>
@@ -910,7 +881,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button class="modal-secondary-link" id="backSignupBtn" type="button">Créer un compte</button>
 <p class="access-message" id="loginMessage" style="display:none;"></p>
 </form>
-<p class="signup-footnote">Vous préférez ne pas créer de compte ? Vous pouvez toujours visiter Hesed sans vous inscrire.</p>
 </div>
 </div>
 
@@ -925,15 +895,32 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <div class="aurore-logout-backdrop" data-logout-close></div>
   <section aria-labelledby="logoutConfirmTitle" aria-modal="true" class="aurore-logout-card" role="dialog">
     <div aria-hidden="true" class="aurore-logout-icon">
-      <svg fill="none" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
+      <svg fill="none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 8h4M21 6v4"/></svg>
     </div>
-    <div class="aurore-logout-kicker">À bientôt</div>
-    <h2 id="logoutConfirmTitle">Quitter votre espace Hesed&nbsp;?</h2>
-    <p class="aurore-logout-copy">Merci d’avoir passé un moment avec Hesed. Votre session sera fermée sur cet appareil, mais vos préférences et vos données personnelles restent associées à votre compte.</p>
-    <p class="aurore-logout-goodbye">Vous pourrez revenir quand vous le souhaitez. Hesed vous attendra.</p>
-    <div class="aurore-logout-actions">
-      <button class="aurore-logout-cancel" id="logoutConfirmCancel" type="button">Rester sur Hesed</button>
-      <button class="aurore-logout-confirm" id="logoutConfirmButton" type="button"><span>Me déconnecter</span></button>
+    <div class="aurore-logout-kicker">GESTION DU COMPTE</div>
+    <h2 id="logoutConfirmTitle">Que souhaitez-vous faire&nbsp;?</h2>
+    <p class="aurore-logout-copy">Vous êtes connecté avec <strong id="logoutAccountEmail">votre compte actuel</strong>. Vous pouvez choisir un autre compte Google ou vous déconnecter.</p>
+    <p class="aurore-logout-copy aurore-logout-flow-error" id="logoutAccountFlowError" hidden></p>
+    <div class="aurore-logout-actions aurore-logout-actions--choices">
+      <button class="aurore-logout-confirm aurore-logout-switch" id="logoutSwitchAccountButton" type="button">Changer de compte Google</button>
+      <button class="aurore-logout-confirm aurore-logout-danger" id="logoutChooseDisconnectButton" type="button">Se déconnecter</button>
+      <button class="aurore-logout-cancel" id="logoutConfirmCancel" type="button">Annuler</button>
+    </div>
+  </section>
+</div>
+<div aria-hidden="true" class="aurore-logout-modal" id="logoutFinalChoiceModal" style="display:none;">
+  <div class="aurore-logout-backdrop" data-logout-final-close></div>
+  <section aria-labelledby="logoutFinalChoiceTitle" aria-modal="true" class="aurore-logout-card" role="dialog">
+    <div aria-hidden="true" class="aurore-logout-icon">
+      <svg fill="none" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></svg>
+    </div>
+    <div class="aurore-logout-kicker">DÉCONNEXION</div>
+    <h2 id="logoutFinalChoiceTitle">Que souhaitez-vous faire ensuite&nbsp;?</h2>
+    <p class="aurore-logout-copy" id="logoutFinalChoiceCopy">Votre compte sera déconnecté. Vous pourrez quitter Hesed ou continuer à consulter le site gratuitement en mode visiteur.</p>
+    <div class="aurore-logout-actions aurore-logout-actions--choices">
+      <button class="aurore-logout-confirm aurore-logout-switch" id="logoutStayGuestButton" type="button">Rester sur Hesed en visiteur</button>
+      <button class="aurore-logout-confirm aurore-logout-danger" id="logoutQuitButton" type="button">Quitter Hesed</button>
+      <button class="aurore-logout-cancel" id="logoutFinalCancel" type="button">Retour</button>
     </div>
   </section>
 </div>
@@ -945,7 +932,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <span class="aurore-network-status-copy"><strong id="auroreNetworkStatusTitle">Connexion interrompue</strong><span id="auroreNetworkStatusText"></span></span>
   <button aria-label="Fermer" class="aurore-network-status-close" id="auroreNetworkStatusClose" type="button">×</button>
 </div>
-<script src="js/aurore-access-lock.js?v=20261102-auth-recovery1&aurore_fresh=20261102-auth-recovery1"></script>
+<script src="js/aurore-access-lock.js?v=20261208-email-auth-copy-fix1"></script>
 <header class="hesed-organic-site-header">
 <div class="wrap header-inner">
 <div class="brand">
@@ -1006,6 +993,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button aria-pressed="false" class="theme-color-swatch" data-color-choice="terre-orange" title="Terre & orange" type="button"></button>
 <button aria-pressed="false" class="theme-color-swatch" data-color-choice="rose-sable" title="Rose poudré" type="button"></button>
 <button aria-pressed="false" class="theme-color-swatch" data-color-choice="sarcelle-creme" title="Sarcelle & crème" type="button"></button>
+<button aria-pressed="false" class="theme-color-swatch" data-color-choice="gris-pur" title="Gris pur" type="button"></button>
 </div>
 </div>
 </div>
@@ -1110,19 +1098,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button aria-label="Accéder à mon espace personnel" class="aurora-personal-end-btn" id="auroraPersonalEndBtn" type="button">Ouvrir</button>
 </div>
 </section>
-<!-- ===== ATELIER TEXER — ACCÈS DÉDIÉ EN FIN D’ACCUEIL ===== -->
-<section aria-labelledby="hesedTexerHomeTitle" class="hesed-texer-home" id="hesedTexerHome">
-  <div class="hesed-texer-home-card">
-    <div class="hesed-texer-home-copy">
-      <span class="hesed-texer-home-kicker">Atelier de rédaction scientifique</span>
-      <h2 class="hesed-texer-home-title" id="hesedTexerHomeTitle">TeXeR — Éditeur LaTeX et PDF</h2>
-      <p>Rédigez vos documents scientifiques, organisez vos projets LaTeX et compilez vos fichiers en PDF dans l’environnement TeXeR d’Hesed.</p>
-      <span class="hesed-texer-home-status">Environnement de test temporaire · connexion e-mail à finaliser</span>
-    </div>
-    <a class="hesed-texer-home-link" href="https://sb-1u79yx2d2977.vercel.run/dashboard" target="_blank" rel="noopener noreferrer">Ouvrir l’atelier TeXeR</a>
-  </div>
-  <p class="hesed-texer-home-note">Instance isolée : les projets et fichiers de test sont séparés d’Hesed. L’envoi des codes de connexion par e-mail reste à configurer.</p>
-</section>
 </section>
 <!-- ===== LIVRES : choix du genre ===== -->
 <section class="screen" id="screen-livres">
@@ -1226,12 +1201,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <input id="f_titre" placeholder="Ex : Devoir surveillé n°2" required="" type="text"/>
 </div>
 <div class="form-row-2">
-<div class="form-row" id="f_cascade_wrap">
-<label>Niveau</label>
-<div id="f_cascade"></div>
-<input id="f_niveau" type="hidden"/>
-<input id="f_filiere" type="hidden"/>
-</div>
 <div class="form-row">
 <label>Catégorie</label>
 <select id="f_categorie" required="">
@@ -1240,6 +1209,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <option>Documents</option>
 <option>Livres</option>
 </select>
+</div>
+<div class="form-row" id="f_cascade_wrap">
+<label>Niveau</label>
+<div id="f_cascade"></div>
+<input id="f_niveau" type="hidden"/>
+<input id="f_filiere" type="hidden"/>
 </div>
 </div>
 <div class="form-row-2">
@@ -1254,7 +1229,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div class="form-row">
 <label>Votre nom (auteur)</label>
-<input id="f_auteur" placeholder="Prénom Nom" required="" type="text"/>
+<input id="f_auteur" value="Anonyme" placeholder="Prénom Nom" required="" type="text"/>
 </div>
 <div class="form-row">
 <label>Fichier PDF</label>
@@ -1359,6 +1334,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="admin-category-title">Documents en attente</span>
 <span class="admin-category-desc">Dépôts à valider</span>
 <span class="tab-count" id="tabCountAttente">0</span>
+</button>
+<button class="admin-tab admin-category-card" data-accent="ambre" data-tab="depots-externes" role="tab" type="button">
+<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M3 7h18M5 7v13h14V7M9 7V4h6v3M9 11h6M9 15h6"></path></svg></span>
+<span class="admin-category-title">Dépôts externes</span>
+<span class="admin-category-desc">Documents Hesed et contributions de la communauté</span>
+<span class="tab-count" id="tabCountDepotsExternes">0</span>
 </button>
 <button class="admin-tab admin-category-card" data-accent="vert" data-tab="publies" role="tab" type="button">
 <span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5"></path><line x1="9" x2="15" y1="13" y2="13"></line><line x1="9" x2="15" y1="17" y2="17"></line></svg></span>
@@ -1608,8 +1589,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <input id="adminPromoEditId" type="hidden" value=""/>
 <div class="admin-promo-preview" id="adminPromoPreview"><span>Aucune image sélectionnée.</span></div>
 <div class="form-row">
-<label>Image publicitaire <span id="adminPromoFileNote" style="color:var(--gris); font-weight:400;"></span></label>
-<input accept="image/png,image/jpeg,image/webp,image/gif" id="adminPromoFile" type="file"/>
+<label>Images publicitaires <span id="adminPromoFileNote" style="color:var(--gris); font-weight:400;">Vous pouvez sélectionner plusieurs images pour créer un carrousel.</span></label>
+<input accept="image/png,image/jpeg,image/webp,image/gif" id="adminPromoFile" type="file" multiple/>
+<small class="admin-promo-hint">Plusieurs images sélectionnées = un carrousel. Une seule image = une publicité simple. Chaque image peut peser jusqu’à 8 Mo (10 images maximum par ajout).</small>
 </div>
 <div class="form-row">
 <label>Titre / texte alternatif</label>
@@ -2180,10 +2162,16 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </button>
 </div>
 <div class="pdf-menu-divider"></div>
-<button aria-label="Passer en lecture horizontale" aria-pressed="false" class="pdf-menu-item" id="pdfViewerModeLecture" role="menuitem" title="Lecture verticale" type="button">
-<svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><rect height="18" rx="2" width="12" x="6" y="3"></rect><path d="M9 8h6"></path></svg>
-<span id="pdfViewerModeLectureLabel">Lecture verticale</span>
+<div class="pdf-reading-mode-group" role="group" aria-label="Mode de défilement">
+<button aria-pressed="true" class="pdf-menu-item pdf-reading-mode-option" id="pdfViewerModeVertical" type="button">
+<svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17"><path d="M12 3v18m-5-5 5 5 5-5M7 7l5-5 5 5"></path></svg>
+<span>Défilement vertical</span>
 </button>
+<button aria-pressed="false" class="pdf-menu-item pdf-reading-mode-option" id="pdfViewerModeHorizontal" type="button">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="17" height="17"><path d="M3 12h18m-5-5 5 5-5 5M7 7l-5 5 5 5"></path></svg>
+<span>Défilement horizontal</span>
+</button>
+</div>
 <div class="pdf-menu-divider"></div>
 <div class="pdf-recent-access" id="pdfRecentAccess">
 <button aria-expanded="false" class="pdf-menu-item pdf-recent-toggle" id="pdfRecentToggle" role="menuitem" type="button">
@@ -2242,6 +2230,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div aria-hidden="true" class="pdf-reader-scrollbar" id="pdfViewerScrollbar" style="display:none;">
 <div class="pdf-reader-scrollbar-thumb" id="pdfViewerScrollbarThumb"></div>
+<div aria-live="polite" class="pdf-reader-scrollbar-page" id="pdfViewerScrollbarPage">1 / 1</div>
 </div>
 </div>
 <div class="pdf-reader-bottombar">
@@ -2439,13 +2428,14 @@ body:not(.site-locked) #accessLock{display:none!important;}
   ══════════════════════════════════════════════════════════════════════════
 -->
 <link rel="preload" as="script" crossorigin href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"><script async crossorigin id="aurore-supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js" onload="window.__AURORE_SUPABASE_SDK_LOADED=true" onerror="window.__AURORE_SUPABASE_SDK_FAILED=true"></script>
-<script defer src="js/aurore-auth-bootstrap.js?v=20261006-native-google-final4&aurore_fresh=20261010-temporary-no-cache1"></script>
+<script src="/api/supabase-config.js"></script>
+<script defer src="js/aurore-auth-bootstrap.js?v=20261201-hesed-oauth-config-fix1"></script>
 <script defer src="js/aurore-connector-link.js?v=20261030-1"></script>
 <script>
 
   // ---------- CONFIGURATION SUPABASE ----------
-  const SUPABASE_URL = "https://qseownsycfvocxenvkwp.supabase.co";
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzZW93bnN5Y2Z2b2N4ZW52a3dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzg2ODMsImV4cCI6MjExMTYxNDY4M30.3W2oO7EhSeDsPKk0dToFPkUiabkl7GKnN97a-qYv6jY";
+  const SUPABASE_URL = window.HES_SUPABASE_URL || "";
+  const SUPABASE_ANON_KEY = window.HES_SUPABASE_ANON_KEY || "";
   const HEADERS = { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY };
   // AURORE_BUILD_2026_09_06_LECTEUR_PROGRESSIF_ADMIN_CATEGORIES_V3
 
@@ -2454,12 +2444,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
   // qu'un seul endroit à modifier en cas de nouveau changement de nom.
   const SITE_NOM = "Hesed Archives";
 
-  // ---- Stockage des PDF : Cloudflare R2 via le Worker "lsnb-pdf-worker-v2" ----
+  // ---- Stockage des PDF : Cloudflare R2 via le Worker "hesed-archives-r2" ----
   // R2_WORKER_URL : URL du Worker Cloudflare déployé (reçoit les PDF en PUT).
   // R2_PUBLIC_URL : URL publique de lecture du bucket R2 "lsnb-documents".
   // Rien d'autre à changer : Supabase reste utilisé pour tout le reste
   // (auth, rôles, profils, table Document, statistiques).
-  const R2_WORKER_URL = "https://lsnb-pdf-worker-v2.oualikevin9.workers.dev";
+  const R2_WORKER_URL = "https://hesed-archives-r2.oualikevin9.workers.dev";
   const R2_PUBLIC_URL = "https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev";
 
   // ---------- CONNEXION GOOGLE ----------
@@ -2482,7 +2472,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   }
 
   let auroreConnexionGoogleEnCours = false;
-  async function demarrerConnexionGoogle() {
+  async function demarrerConnexionGoogle(options = {}) {
     // Garde anti-double-lancement : deux appels concurrents généreraient
     // chacun leur propre code_verifier PKCE et s'écraseraient mutuellement
     // en localStorage, reproduisant l'erreur "code verifier not found".
@@ -2503,9 +2493,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
       // uniquement, où le stockage est toujours vide).
       const client = await assurerClientAuthGoogle();
       if (!client) throw new Error('Impossible de joindre le service de connexion (réseau bloqué ou instable).');
+      const optionsOAuth = { redirectTo: retour };
+      if (options.forcerChoixCompte === true) {
+        optionsOAuth.queryParams = { prompt: 'select_account' };
+      }
       const { error } = await client.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: retour }
+        options: optionsOAuth
       });
       if (error) throw error;
       // signInWithOAuth déclenche lui-même la redirection du navigateur vers Google.
@@ -3412,93 +3406,176 @@ body:not(.site-locked) #accessLock{display:none!important;}
   });
 
   const logoutConfirmModal=document.getElementById('logoutConfirmModal');
-  const logoutConfirmButton=document.getElementById('logoutConfirmButton');
+  const logoutFinalChoiceModal=document.getElementById('logoutFinalChoiceModal');
   const logoutConfirmCancel=document.getElementById('logoutConfirmCancel');
+  const logoutSwitchAccountButton=document.getElementById('logoutSwitchAccountButton');
+  const logoutChooseDisconnectButton=document.getElementById('logoutChooseDisconnectButton');
+  const logoutStayGuestButton=document.getElementById('logoutStayGuestButton');
+  const logoutQuitButton=document.getElementById('logoutQuitButton');
+  const logoutFinalCancel=document.getElementById('logoutFinalCancel');
   let logoutFocusBeforeOpen=null;
+  let deconnexionEnCours=false;
 
-  function fermerConfirmationDeconnexion(){
-    if(!logoutConfirmModal)return;
-    logoutConfirmModal.style.display='none';
-    logoutConfirmModal.setAttribute('aria-hidden','true');
+  function afficherModalCompte(modal){
+    if(!modal)return;
+    modal.style.display='flex';
+    modal.setAttribute('aria-hidden','false');
+    document.body.classList.add('logout-modal-open');
+  }
+  function masquerModalCompte(modal){
+    if(!modal)return;
+    modal.style.display='none';
+    modal.setAttribute('aria-hidden','true');
+  }
+  function fermerToutesLesModalesCompte(){
+    masquerModalCompte(logoutConfirmModal);
+    masquerModalCompte(logoutFinalChoiceModal);
     document.body.classList.remove('logout-modal-open');
     logoutFocusBeforeOpen?.focus?.();
     logoutFocusBeforeOpen=null;
   }
-
   function ouvrirConfirmationDeconnexion(){
     const bouton=document.getElementById('btnDeconnexion');
-    if(!session||bouton?.disabled||!logoutConfirmModal)return;
+    if(!session||bouton?.disabled||deconnexionEnCours||!logoutConfirmModal)return;
     logoutFocusBeforeOpen=document.activeElement;
-    logoutConfirmModal.style.display='flex';
-    logoutConfirmModal.setAttribute('aria-hidden','false');
-    document.body.classList.add('logout-modal-open');
-    setTimeout(()=>logoutConfirmCancel?.focus(),30);
+    const email=document.getElementById('logoutAccountEmail');
+    const erreurCompte=document.getElementById('logoutAccountFlowError');
+    if(email)email.textContent=session.email||'votre compte actuel';
+    if(erreurCompte){erreurCompte.hidden=true;erreurCompte.textContent='';}
+    afficherModalCompte(logoutConfirmModal);
+    setTimeout(()=>logoutSwitchAccountButton?.focus(),30);
+  }
+  function ouvrirChoixApresDeconnexion(){
+    if(!session||deconnexionEnCours)return;
+    masquerModalCompte(logoutConfirmModal);
+    afficherModalCompte(logoutFinalChoiceModal);
+    setTimeout(()=>logoutStayGuestButton?.focus(),30);
+  }
+  function revenirAuChoixCompte(){
+    masquerModalCompte(logoutFinalChoiceModal);
+    afficherModalCompte(logoutConfirmModal);
+    setTimeout(()=>logoutChooseDisconnectButton?.focus(),20);
   }
 
-  async function executerDeconnexion(){
-    const bouton=document.getElementById('btnDeconnexion');
-    if(!session||bouton?.disabled)return;
-    if(logoutConfirmButton){logoutConfirmButton.disabled=true;logoutConfirmButton.setAttribute('aria-busy','true');}
-    if(logoutConfirmCancel)logoutConfirmCancel.disabled=true;
-    fermerConfirmationDeconnexion();
-    if(bouton){bouton.disabled=true;bouton.setAttribute('aria-busy','true');}
+  async function changerDeCompteGoogle(){
+    if(!session||deconnexionEnCours||auroreConnexionGoogleEnCours)return;
+    fermerToutesLesModalesCompte();
+    if(typeof window.auroreAfficherVeuillezPatienter==='function'){
+      window.auroreAfficherVeuillezPatienter('Ouverture du sélecteur de compte Google…');
+    }
+    try{
+      await demarrerConnexionGoogle({forcerChoixCompte:true});
+      // Le garde reste actif pendant la redirection. S'il est retombé,
+      // l'OAuth a échoué et on rend le choix de compte à nouveau disponible.
+      if(!auroreConnexionGoogleEnCours){
+        const erreurCompte=document.getElementById('logoutAccountFlowError');
+        if(erreurCompte){
+          erreurCompte.textContent='Google n’a pas pu ouvrir le sélecteur de compte. Vérifiez votre connexion puis réessayez.';
+          erreurCompte.hidden=false;
+        }
+        afficherModalCompte(logoutConfirmModal);
+      }
+    }catch(error){
+      console.error('[Hesed] Changement de compte Google impossible :',error);
+      const erreurCompte=document.getElementById('logoutAccountFlowError');
+      if(erreurCompte){erreurCompte.textContent='Le changement de compte a échoué. Votre session actuelle est conservée.';erreurCompte.hidden=false;}
+      afficherModalCompte(logoutConfirmModal);
+    }finally{
+      if(!auroreConnexionGoogleEnCours)window.auroreCacherVeuillezPatienter?.();
+    }
+  }
 
+  async function executerDeconnexion(mode='visitor'){
+    const bouton=document.getElementById('btnDeconnexion');
+    if(!session||bouton?.disabled||deconnexionEnCours)return;
+    deconnexionEnCours=true;
+    fermerToutesLesModalesCompte();
+    if(bouton){bouton.disabled=true;bouton.setAttribute('aria-busy','true');}
     const authWait=document.getElementById('auroreAuthWait');
     const authWaitStrong=authWait?.querySelector('.aurore-auth-wait-card strong');
     const authWaitText=document.getElementById('auroreAuthWaitText');
     const ancienStrong=authWaitStrong?.textContent||'Veuillez patienter';
     const ancienText=authWaitText?.textContent||'Hesed prépare votre espace…';
+    const copyFinal=document.getElementById('logoutFinalChoiceCopy');
 
     try{
       if(typeof window.auroreAfficherVeuillezPatienter==='function'){
-        window.auroreAfficherVeuillezPatienter('Fermeture sécurisée de votre espace…');
+        window.auroreAfficherVeuillezPatienter('Fermeture sécurisée de votre compte…');
       }
       authWait?.classList.add('logout-transition');
       if(authWaitStrong)authWaitStrong.textContent='À bientôt';
-      if(authWaitText)authWaitText.textContent='Merci d’avoir utilisé Hesed. Votre session est en train d’être fermée sur cet appareil…';
-      await new Promise(resolve=>setTimeout(resolve,520));
+      if(authWaitText)authWaitText.textContent='Nous fermons votre session en toute sécurité…';
+      await new Promise(resolve=>setTimeout(resolve,420));
 
       if(String(session?.provider||'').toLowerCase()==='google'&&typeof window.auroreDeconnecterGoogle==='function'){
         const {error}=await window.auroreDeconnecterGoogle();
         if(error)throw error;
       }
-
       await enregistrerSortieConnexion();
       session=null;
       sauvegarderSession();
-      try{localStorage.setItem('aurore_explicit_logout','1');}catch(_){}
-      try{localStorage.removeItem('aurore_visitor_mode');}catch(_){}
       window.dispatchEvent(new CustomEvent('aurore:user-disconnected'));
       afficherUtilisateurConnecte();
-      window.auroreLockAccess?.();
-      try{afficherEcran('screen-home');}catch(_){}
+
+      try{localStorage.removeItem('aurore_visitor_mode');}catch(_){}
+      if(mode==='visitor'){
+        try{
+          localStorage.removeItem('aurore_explicit_logout');
+          localStorage.setItem('aurore_visitor_mode','1');
+        }catch(_){}
+        if(typeof window.auroreDemarrerSuiviVisiteur==='function'){
+          await window.auroreDemarrerSuiviVisiteur();
+        }
+        window.auroreUnlockAccess?.();
+        if(typeof afficherEcran==='function')afficherEcran('screen-home');
+        try{window.scrollTo({top:0,behavior:'auto'});}catch(_){}
+      }else{
+        try{localStorage.setItem('aurore_explicit_logout','1');}catch(_){}
+        window.auroreLockAccess?.();
+        if(authWaitText)authWaitText.textContent='Votre compte est déconnecté. Fermeture de Hesed…';
+        // Dans l'application Android, demander la fermeture native. Dans un
+        // navigateur, window.close n'est autorisé que pour les fenêtres ouvertes par script.
+        try{
+          const App=window.Capacitor?.Plugins?.App;
+          if(App?.exitApp){await App.exitApp();return;}
+        }catch(exitError){console.warn('[Hesed] Fermeture native indisponible :',exitError);}
+        try{window.close();}catch(_){}
+        window.setTimeout(()=>{
+          if(!window.closed)window.location.replace('https://www.google.com/');
+        },350);
+      }
     }catch(error){
       console.error('[Hesed] Déconnexion impossible :',error);
-      const msg=document.getElementById('accessMessage');
-      if(msg){
-        msg.textContent='La déconnexion n’a pas pu être terminée. Vérifiez votre connexion puis réessayez.';
-        msg.className='access-message err';
-        msg.style.display='block';
-      }
+      if(copyFinal)copyFinal.textContent='La déconnexion n’a pas pu être terminée. Vérifiez votre connexion puis réessayez. Votre compte reste ouvert.';
+      afficherModalCompte(logoutFinalChoiceModal);
     }finally{
       if(authWaitStrong)authWaitStrong.textContent=ancienStrong;
       if(authWaitText)authWaitText.textContent=ancienText;
       authWait?.classList.remove('logout-transition');
       if(typeof window.auroreCacherVeuillezPatienter==='function')window.auroreCacherVeuillezPatienter();
-      if(logoutConfirmButton){logoutConfirmButton.disabled=false;logoutConfirmButton.removeAttribute('aria-busy');}
-      if(logoutConfirmCancel)logoutConfirmCancel.disabled=false;
       if(bouton){bouton.disabled=false;bouton.removeAttribute('aria-busy');}
+      deconnexionEnCours=false;
     }
   }
 
   document.getElementById('btnDeconnexion')?.addEventListener('click',ouvrirConfirmationDeconnexion);
-  logoutConfirmCancel?.addEventListener('click',fermerConfirmationDeconnexion);
-  logoutConfirmButton?.addEventListener('click',executerDeconnexion);
+  logoutConfirmCancel?.addEventListener('click',fermerToutesLesModalesCompte);
+  logoutSwitchAccountButton?.addEventListener('click',changerDeCompteGoogle);
+  logoutChooseDisconnectButton?.addEventListener('click',ouvrirChoixApresDeconnexion);
+  logoutStayGuestButton?.addEventListener('click',()=>executerDeconnexion('visitor'));
+  logoutQuitButton?.addEventListener('click',()=>executerDeconnexion('quit'));
+  logoutFinalCancel?.addEventListener('click',revenirAuChoixCompte);
   logoutConfirmModal?.addEventListener('click',event=>{
-    if(event.target===logoutConfirmModal||event.target.closest?.('[data-logout-close]'))fermerConfirmationDeconnexion();
+    if(event.target===logoutConfirmModal||event.target.closest?.('[data-logout-close]'))fermerToutesLesModalesCompte();
+  });
+  logoutFinalChoiceModal?.addEventListener('click',event=>{
+    if(event.target===logoutFinalChoiceModal||event.target.closest?.('[data-logout-final-close]'))revenirAuChoixCompte();
   });
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&logoutConfirmModal?.style.display!=='none')fermerConfirmationDeconnexion();
+    if(event.key==='Escape'){
+      if(logoutFinalChoiceModal?.style.display!=='none')revenirAuChoixCompte();
+      else if(logoutConfirmModal?.style.display!=='none')fermerToutesLesModalesCompte();
+    }
   });
 
   function auroreAfficherInvitationEspacePersonnel(){
@@ -3863,20 +3940,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
     }
     if (typeof window.auroreCacherVeuillezPatienter === 'function') window.auroreCacherVeuillezPatienter();
   }
-  function lancerInitialisationAuth(){
-    window.__AURORE_AUTH_INIT_PROMISE=Promise.resolve()
-      .then(auroreInitAuth)
-      .then(()=>true)
-      .catch(error=>{
-        window.__AURORE_AUTH_INIT_FAILED=true;
-        console.error('[Hesed Auth] Initialisation de session impossible:',error);
-        return false;
-      });
-  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', lancerInitialisationAuth, {once:true});
+    document.addEventListener('DOMContentLoaded', auroreInitAuth);
   } else {
-    lancerInitialisationAuth();
+    auroreInitAuth();
   }
 
   // ---------- ICÔNES SOBRES (SVG en ligne, pas d'emoji) ----------
@@ -5281,17 +5348,18 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-users.js?v=20261106-ui-cleanup-v1"></script>
-<script defer src="js/aurore-admin-documents.js?v=20261110-document-views1"></script>
+<script defer src="js/aurore-admin-documents.js?v=20261210-published-grouped-by-file1"></script>
 <script defer src="js/aurora-content-factory-admin.js?v=20261101-server-merge-only2"></script>
 <script defer src="js/aurore-editorial-revisions.js?v=20261001-e3&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-duplicates.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-claims.js?aurore_fresh=20261101-location-remove-font-render-fix1"></script>
-<script defer src="js/aurore-publicites.js?aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/aurore-pdf-reader.js?v=20261110-document-views1"></script>
-<script defer src="js/aurore-navigation.js?v=20261212-subject-banner-hook1"></script>
-<script defer src="js/hesed-community-subjects.js?v=20261212-community-subjects3"></script>
+<script defer src="js/aurore-publicites.js?v=20261201-hesed-ad-carousel-v1"></script>
+<script defer src="js/aurore-pdf-reader.js?v=20261211-bidirectional-navigation1"></script>
+<script defer src="js/aurore-navigation.js?v=20261212-ads-once1"></script>
+<script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/site-config.js?v=20261109-logo-refresh-fix1"></script>
+<script defer src="js/site-config.js?v=20261201-welcome-profile-logo-v2"></script>
+<script defer src="js/hesed-ad-crossfade.js?v=20261212-no-image-clone1"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>
@@ -5309,7 +5377,19 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <p class="welcome-modal-eyebrow">Hesed Archives</p>
 <h2 id="welcomeModalTitle">Bienvenue sur Hesed</h2>
 <p id="welcomeModalText"></p>
-<button class="admin-btn primary welcome-modal-ok" id="welcomeModalOk" type="button">Continuer vers les documents récemment publiés</button>
+<div class="welcome-modal-actions" id="welcomeDefaultActions">
+  <button class="admin-btn primary welcome-modal-ok" id="welcomeModalOk" type="button">Continuer vers Hesed</button>
+</div>
+<div class="welcome-profile-choices" id="welcomeProfileChoices" hidden>
+  <div class="welcome-profile-note">
+    <strong>Un petit plus pour votre expérience</strong>
+    <span>Quand vous aurez un moment, pensez à renseigner vos informations de profil. Elles nous aideront à mieux adapter Hesed à votre parcours et à vos besoins.</span>
+  </div>
+  <div class="welcome-profile-actions">
+    <button class="admin-btn primary" id="welcomeProfileComplete" type="button">Compléter mon profil</button>
+    <button class="admin-btn ghost" id="welcomeProfileContinue" type="button">Continuer sans remplir</button>
+  </div>
+</div>
 </div>
 </section>
 </div>
@@ -5399,9 +5479,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span id="auroreFAIResizeLabel">Réduire en fenêtre flottante</span>
 </button>
 </div>
-<script defer src="js/aurore-floating-home.js?v=20261102-drag-no-refresh1"></script>
-<script defer src="js/aurore-floating-ai.js?aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="./js/aurore-color-theme-logic.js?v=20261102-palette-clean3"></script>
+<script defer src="js/aurore-floating-home.js?v=20261211-pdf-sidebar-navigation1"></script>
+<script defer src="js/aurore-floating-ai.js?v=20261205-hesed-ai-label1"></script>
+<script defer src="./js/aurore-color-theme-logic.js?v=20261201-pure-black-white-v1"></script>
 <script defer src="./js/aurore-system-ui.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
 
@@ -5451,6 +5531,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 </div>
 <div class="aurore-ia-top-actions">
+<button aria-label="Partager toute la discussion" class="aurore-ia-new aurore-ia-share" id="auroreIAPartage" type="button"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg><span>Partager</span></button>
+<button aria-label="Exporter la discussion" class="aurore-ia-new aurore-ia-export" id="auroreIAExport" type="button"><span aria-hidden="true">↓</span><span>Exporter</span></button>
 <span class="aurore-ia-status"><i></i><span id="auroreIAStatusText">Prêt</span></span>
 <button aria-label="Nouvelle conversation" class="aurore-ia-new" id="auroreIANew" type="button">
 <span aria-hidden="true">＋</span><span>Nouvelle conversation</span>
@@ -5478,6 +5560,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button aria-label="Fermer l'historique" class="aurore-ia-history-close" id="auroreIAHistoryClose" type="button">✕</button>
 </div>
 <button class="aurore-ia-history-new" id="auroreIAHistoryNew" type="button"><span aria-hidden="true">＋</span> Nouvelle conversation</button>
+<div class="aurore-ia-history-bulk" id="auroreIAHistoryBulk">
+<label><input type="checkbox" id="auroreIAHistorySelectAll"/> Tout sélectionner</label>
+<button type="button" id="auroreIAHistoryDeleteSelected" disabled>Supprimer la sélection (<span id="auroreIAHistoryDeleteCount">0</span>)</button>
+</div>
 <div class="aurore-ia-history-list" id="auroreIAHistoryList">
 <p class="aurore-ia-history-empty">Aucune discussion pour le moment.</p>
 </div>
@@ -5493,6 +5579,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div class="aurore-ia-composer-zone">
 <form autocomplete="off" class="aurore-ia-composer" id="auroreIAForm">
+<div aria-live="polite" class="aurore-ia-attachments" id="auroreIAAttachments"></div>
 <div class="aurore-ia-input-shell">
 <div class="aurore-ia-plus-wrap" id="auroreIAPlusWrap">
 <button aria-expanded="false" aria-label="Ajouter un fichier" class="aurore-ia-plus" id="auroreIAPlus" title="Ajouter une photo ou un PDF" type="button">
@@ -5506,10 +5593,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <input accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden="" id="auroreIAImageInput" type="file"/>
 <input accept="application/pdf,.pdf" hidden="" id="auroreIAPdfInput" type="file"/>
 </div>
-<div aria-live="polite" class="aurore-ia-attachments" id="auroreIAAttachments"></div>
 <textarea aria-label="Question à Hesed" id="auroreIAInput" maxlength="12000" placeholder="Écrivez votre question…" rows="1"></textarea>
 <button aria-label="Envoyer" class="aurore-ia-send" disabled="" type="submit">
-<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M21 3 10.2 13.8"></path><path d="m21 3-6.2 18-4.6-7.2L3 9.2 21 3Z"></path></svg>
+<svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
 </button>
 <button aria-label="Arrêter Hesed" class="aurore-ia-stop" hidden="" id="auroreIAStop" title="Arrêter Hesed" type="button">
 <svg aria-hidden="true" viewbox="0 0 24 24"><rect height="10" rx="2" width="10" x="7" y="7"></rect></svg>
@@ -5527,7 +5613,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div aria-hidden="true" class="aurore-ia-resize-handle" id="auroreIAResizeHandle" title="Redimensionner Hesed"></div>
 </div>
 </section>
-<script defer src="js/aurore-ia-core.js?v=20261106-ui-cleanup-v1"></script>
+<script defer src="js/aurore-ia-core.js?v=20261206-history-copy-share2"></script>
 <script defer src="js/aurore-ia-input.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <!-- ===== AURORA — CENTRE DE DIAGNOSTIC (admin uniquement) =====
      Ajout ciblé et réversible : ne modifie aucune fonction existante,
@@ -5546,71 +5632,20 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-admin-pending-v2.js?v=20261010-admin-auth-guard2&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-editorial-task-admin.js?v=20261005-b-selection-cachefix1&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-hero-morph.js?v=20261110-admin-sidebar-dropdown1"></script>
-<script defer src="js/hesed-hero-controls.js?v=20261113-bottom-sheet-v1"></script>
+<script defer src="js/hesed-hero-controls.js?v=20261212-hide-complete-v2"></script>
 <script defer src="js/aurore-zoom-control.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-custom-selects.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
 <script defer src="js/aurore-document-verifier.js?v=20261101-unpublished-publication-link1&aurore_fresh=20261101-qr-publication-link1"></script>
 
 <script defer src="js/aurore-admin-parcours.js?v=20261002-parcours2&aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/hesed-community-subjects-admin.js?v=20261212-community-subjects-admin1"></script>
+<script defer src="js/hesed-community-subjects-admin.js?v=20261211-community-subjects2"></script>
 
 <script defer src="js/aurore-edition-assistee.js?v=20261101-font-render-fix1"></script>
 <script defer src="js/aurore-assisted-sheet-ui.js?v=20261011-course-sheet-order4"></script>
 <script defer src="js/aurore-admin-blocks.js?v=20261102-dashboard-blocks1"></script>
+<script defer src="js/aurore-admin-depots-externes.js?v=20261210-placement-category-switch1"></script>
+<script defer src="js/hesed-admin-ez-deposits.js?v=20261210-ez-admin-deposits1"></script>
 
-<!-- HESED_PUBLICITES_DIAG_INSERT_DELETE_V2 -->
-<script>
-(function(){
-  const button=document.getElementById('diagReseauBtn');
-  if(!button || button.dataset.insertDeleteV2==='1') return;
-  button.dataset.insertDeleteV2='1';
-  button.addEventListener('click',async function(){
-    const out=document.getElementById('diagReseauTest3');
-    if(!out) return;
-    button.disabled=true;
-    const initial=out.textContent;
-    out.textContent='Test 3 (INSERT + DELETE de test) : en cours…';
-    let insertedId=null;
-    try{
-      if(typeof session==='undefined' || !session || !session.access_token) {
-        throw new Error('Session administrateur absente : reconnectez-vous avant le diagnostic.');
-      }
-      if(typeof headersAdmin!=='function' || typeof SUPABASE_URL!=='string') {
-        throw new Error('Configuration Supabase indisponible dans cette page.');
-      }
-      const marker='__hesed_diag_'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
-      const headers={...headersAdmin(),'Content-Type':'application/json','Prefer':'return=representation'};
-      const response=await fetch(SUPABASE_URL+'/rest/v1/Publicites?select=id',{
-        method:'POST',
-        headers,
-        body:JSON.stringify({
-          image_url:'https://example.com/hesed-diagnostic-test.png',
-          alt_text:marker,
-          active:false
-        })
-      });
-      const body=await response.text();
-      if(!response.ok) throw new Error('INSERT HTTP '+response.status+' : '+body);
-      let rows=[];
-      try{rows=body?JSON.parse(body):[]}catch(_){}
-      insertedId=rows[0]&&rows[0].id;
-      if(!insertedId) throw new Error('INSERT accepté mais aucun identifiant retourné : suppression de sécurité impossible. Réponse : '+body);
-      const deletion=await fetch(SUPABASE_URL+'/rest/v1/Publicites?id=eq.'+encodeURIComponent(insertedId),{
-        method:'DELETE',
-        headers:headersAdmin()
-      });
-      const deletionBody=await deletion.text();
-      if(!deletion.ok) throw new Error('INSERT réussi (id '+insertedId+'), mais DELETE HTTP '+deletion.status+' : '+deletionBody);
-      out.textContent='Test 3 (INSERT + DELETE de test) : ✅ OK — image_url fournie, ligne de test supprimée.';
-    }catch(error){
-      out.textContent='Test 3 (INSERT + DELETE de test) : ⚠️ '+String(error&&error.message||error);
-      console.error('[Hesed][Diagnostic publicités]',error);
-    }finally{
-      button.disabled=false;
-    }
-  });
-})();
-</script>
 </body>
 </html>

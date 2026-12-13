@@ -37,6 +37,9 @@
   }
   #pdfViewerZone.pdf-lecture-vertical{
     scroll-snap-type:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    touch-action:pan-y!important;
   }
   #pdfViewerModeLecture{
     min-width:112px!important;
@@ -51,3 +54,50 @@
      Android / iOS dépile donc réellement l'écran précédent, sans fermeture
      aléatoire de l'application ni saut direct vers Accueil. */
   html,body{overscroll-behavior-x:none;}
+
+
+  /* Modes de lecture explicites : vertical continu ou horizontal page par page. */
+  .pdf-reading-mode-group{display:flex;flex-direction:column;gap:4px;padding:2px 0;}
+  .pdf-reading-mode-option{width:100%;justify-content:flex-start!important;min-height:38px;}
+  .pdf-reading-mode-option[aria-pressed="true"]{
+    background:rgba(124,58,237,.18)!important;
+    border-color:rgba(192,132,252,.62)!important;
+    color:var(--encre,#fff)!important;
+  }
+
+  /* En vertical, les feuilles se touchent sans gouttière : effet de page continue. */
+  #pdfViewerZone.pdf-lecture-vertical #pdfViewerPages{
+    gap:0!important;
+    padding-top:0!important;
+    padding-bottom:0!important;
+  }
+  #pdfViewerZone.pdf-lecture-vertical .pdf-reader-page{
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    border-radius:0!important;
+  }
+  #pdfViewerZone.pdf-lecture-vertical .pdf-reader-page canvas{
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+
+  /* Transition douce entre deux documents récents. */
+  #pdfViewerOverlay #pdfViewerZone{opacity:1;transform:translateX(0);will-change:opacity,transform;}
+  #pdfViewerOverlay.pdf-switching-out #pdfViewerZone{
+    opacity:0;
+    transition:opacity .14s ease,transform .14s ease;
+  }
+  #pdfViewerOverlay.pdf-switching-forward.pdf-switching-out #pdfViewerZone{transform:translateX(-10px);}
+  #pdfViewerOverlay.pdf-switching-backward.pdf-switching-out #pdfViewerZone{transform:translateX(10px);}
+  #pdfViewerOverlay.pdf-switching-in #pdfViewerPages{
+    animation:hesedPdfDocumentAppear .42s cubic-bezier(.2,.72,.25,1) both;
+  }
+  @keyframes hesedPdfDocumentAppear{
+    from{opacity:0;transform:translateY(7px) scale(.994);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    #pdfViewerOverlay.pdf-switching-out #pdfViewerZone{transition:none;}
+    #pdfViewerOverlay.pdf-switching-in #pdfViewerPages{animation:none;}
+  }
