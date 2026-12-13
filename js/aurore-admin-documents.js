@@ -647,10 +647,10 @@
         document.head.appendChild(style);
       }
       modal.hidden = false;
-      await new Promise((resolve, reject) => {
+      const saved = await new Promise((resolve, reject) => {
         const cleanup = () => { modal.removeEventListener('click', onClick); modal.hidden = true; };
         const onClick = async event => {
-          if (event.target.closest('[data-close]')) { cleanup(); resolve(false); return; }
+          if (event.target.matches('[data-close]') || event.target.closest('button[data-close]')) { cleanup(); resolve(false); return; }
           if (!event.target.closest('[data-save]')) return;
           const save = event.target.closest('[data-save]');
           save.disabled = true; save.textContent = 'Enregistrement…';
@@ -671,7 +671,7 @@
         };
         modal.addEventListener('click', onClick);
       });
-      await chargerDocumentsPublies();
+      if (saved) await chargerDocumentsPublies();
     } catch (error) {
       console.error('[ADMIN][GENRES LIVRES]', error);
       alert(error?.message || 'La gestion des catégories est indisponible pour le moment.');
