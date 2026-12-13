@@ -1194,10 +1194,17 @@
       diagAfficher('diagReseauTest2', `Test 2 (GET minimal Publicites) : ❌ ÉCHEC direct — ${e.message}`, false);
     }
 
-    // --- Test 3 : INSERT de test (POST) vers Publicites, avec suppression immédiate si
-    // réussi pour ne laisser aucune donnée persistante. ---
+    // --- Test 3 : INSERT + DELETE temporaire avec une image_url réellement valide.
+    // La colonne image_url est NOT NULL : ne jamais envoyer un payload incomplet.
     try{
-      const payloadTest = { alt_text:'[TEST DIAGNOSTIC RÉSEAU — à ignorer]', active:false };
+      const resImage = await fetch(`${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=image_url&image_url=not.is.null&limit=1`, {headers:HEADERS});
+      if(!resImage.ok) throw new Error('Impossible de récupérer une image_url de référence (HTTP '+resImage.status+'). '+await resImage.text().catch(()=>''));
+      const references = await resImage.json().catch(()=>[]);
+      const imageUrlReference = references.find(row=>typeof row?.image_url==='string'&&row.image_url.trim())?.image_url;
+      if(!imageUrlReference){
+        diagAfficher('diagReseauTest3','Test 3 (INSERT + DELETE de test) : non exécuté — aucune image_url existante utilisable. Aucune donnée modifiée.',null);
+      } else {
+      const payloadTest = { image_url:imageUrlReference, alt_text:'[TEST DIAGNOSTIC RÉSEAU — à ignorer]', active:false, carousel_id:'hesed-network-test-'+Date.now(), slide_order:0 };
       const resInsert = await fetch(`${SUPABASE_URL}/rest/v1/${PUB_TABLE}`, {
         method:'POST',
         headers:{ ...headersAdmin(), 'Content-Type':'application/json', 'Prefer':'return=representation' },
@@ -1218,6 +1225,7 @@
         const detail = await resInsert.text().catch(()=> '');
         console.error(`[RÉSEAU] Test 3 — INSERT refusé : HTTP ${resInsert.status} — ${detail}`);
         diagAfficher('diagReseauTest3', `Test 3 (INSERT + DELETE de test) : ⚠️ réponse reçue mais refusée — HTTP ${resInsert.status} : ${detail}`, false);
+      }
       }
     }catch(e){
       console.error('[RÉSEAU] Test 3 — ÉCHEC direct "Failed to fetch" sur l\'INSERT :', e.message);
@@ -1258,35 +1266,58 @@
   }
 
   // ----- Emplacements publics (2 par secteur × 6 secteurs = 12) -----
-  async function chargerAnnoncesActives(){
-    console.log('%c[Publicité][PUBLIC] Étape 1/4 — requête Supabase (clé anon)…', 'color:#c084fc');
-    console.log(`[Publicité][PUBLIC] URL : ${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&active=eq.true&order=updated_at.desc`);
-    try{
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&active=eq.true&order=updated_at.desc,slide_order.asc`, {headers:HEADERS});
-      if(res.ok){
-        PUBS_ACTIVES = await res.json();
-        PUBLIC_CAROUSELS = construireCarrouselsPublics(PUBS_ACTIVES);
-        console.log(`[Publicité][PUBLIC] Étape 2/4 — ${PUBS_ACTIVES.length} diapositive(s) reçue(s), répartie(s) en ${PUBLIC_CAROUSELS.length} série(s) active(s).`);
-        if(PUBS_ACTIVES.length){
-          const p = PUBS_ACTIVES[0];
-          console.log('[Publicité][PUBLIC] Première publicité reçue :', {
-            id: p.id, image_url: p.image_url, alt_text: p.alt_text, active: p.active
-          });
-          PUBS_ACTIVES.forEach(ad => diagnostiquerImageUrl(ad, 'requête publique'));
-        } else {
-          console.warn('[Publicité][PUBLIC] 0 ligne reçue malgré un statut HTTP OK. Cause probable : policy RLS Supabase sur public."Publicites" qui n\'autorise pas le rôle "anon" en SELECT (ou n\'autorise que active=true pour un rôle authentifié). Vérifier dans Supabase → Authentication → Policies sur la table Publicites.');
+  // Une seule lecture réseau par chargement de page. La navigation interne conserve
+  // les mêmes nœuds DOM et ne relance pas les téléchargements d'images.
+  let PUBS_CHARGEMENT_PROMESSE = null;
+  let PUBS_CHARGEMENT_OK = false;
+  async function chargerAnnoncesActives(options={}){
+    const force = options===true || options?.force===true;
+    if(!force && PUBS_CHARGEMENT_OK){
+      peuplerEmplacementsPublicitaires();
+      return;
+    }
+    if(!force && PUBS_CHARGEMENT_PROMESSE){
+      await PUBS_CHARGEMENT_PROMESSE;
+      return;
+    }
+    const operation = (async()=>{
+      console.log('%c[Publicité][PUBLIC] Étape 1/4 — requête Supabase (clé anon)…', 'color:#c084fc');
+      console.log(`[Publicité][PUBLIC] URL : ${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&active=eq.true&order=updated_at.desc`);
+      try{
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&active=eq.true&order=updated_at.desc,slide_order.asc`, {headers:HEADERS});
+        if(res.ok){
+          PUBS_ACTIVES = await res.json();
+          PUBLIC_CAROUSELS = construireCarrouselsPublics(PUBS_ACTIVES);
+          console.log(`[Publicité][PUBLIC] Étape 2/4 — ${PUBS_ACTIVES.length} diapositive(s) reçue(s), répartie(s) en ${PUBLIC_CAROUSELS.length} série(s) active(s).`);
+          if(PUBS_ACTIVES.length){
+            const p = PUBS_ACTIVES[0];
+            console.log('[Publicité][PUBLIC] Première publicité reçue :', {id:p.id,image_url:p.image_url,alt_text:p.alt_text,active:p.active});
+            PUBS_ACTIVES.forEach(ad => diagnostiquerImageUrl(ad, 'requête publique'));
+          } else {
+            console.warn('[Publicité][PUBLIC] 0 ligne reçue malgré un statut HTTP OK. Vérifier la policy SELECT anon de public."Publicites".');
+          }
+          return true;
         }
-      } else {
         const detail = await res.text().catch(()=> '');
         console.error(`[Publicité][PUBLIC] Échec de la requête — HTTP ${res.status} ${res.statusText}. Réponse Supabase : ${detail}`);
         PUBS_ACTIVES = [];
         PUBLIC_CAROUSELS = [];
+        return false;
+      }catch(e){
+        console.error('[Publicité][PUBLIC] Erreur réseau/fetch avant même la réponse Supabase :', e);
+        PUBS_ACTIVES = [];
+        PUBLIC_CAROUSELS = [];
+        await diagnostiquerReseauPublicites();
+        return false;
       }
-    }catch(e){
-      console.error('[Publicité][PUBLIC] Erreur réseau/fetch avant même la réponse Supabase :', e);
-      PUBS_ACTIVES = [];
-      PUBLIC_CAROUSELS = [];
-      await diagnostiquerReseauPublicites();
+    })();
+    PUBS_CHARGEMENT_PROMESSE = operation;
+    let succes = false;
+    try{ succes = await operation; }
+    finally{ if(PUBS_CHARGEMENT_PROMESSE===operation) PUBS_CHARGEMENT_PROMESSE=null; }
+    if(succes){
+      PUBS_CHARGEMENT_OK = true;
+      window.__hesedAdsPopulationStarted = true;
     }
     peuplerEmplacementsPublicitaires();
   }
@@ -1301,7 +1332,7 @@
     const btn = document.getElementById('diagPubBtn');
     if(btn){ btn.disabled = true; btn.textContent = 'Chargement…'; }
     // Recharge réellement depuis Supabase avec la clé anon, exactement comme le site public.
-    await chargerAnnoncesActives();
+    await chargerAnnoncesActives({force:true});
 
     const resumeEl = document.getElementById('diagPubResume');
     const listeEl = document.getElementById('diagPubListe');
@@ -1420,8 +1451,19 @@
   function remplirEmplacementPub(container, campagne){
     if(!container)return false;
     if(!campagne || !Array.isArray(campagne.slides) || !campagne.slides.length){
-      container.style.display='none';container.innerHTML='';return false;
+      container.style.display='none';container.innerHTML='';delete container.dataset.hesedAdCampaign;return false;
     }
+    const campaignKey=String(campagne.id)+'::'+String(campagne.version||'initial');
+    // Si le même emplacement affiche déjà cette campagne, on conserve son <img> :
+    // aucun nouveau téléchargement lors d'une navigation ou d'un masquage ailleurs.
+    if(container.dataset.hesedAdCampaign===campaignKey && container.querySelector('.ad-slot-img')){
+      container.removeAttribute('hidden');
+      container.style.setProperty('display','block','important');
+      container.style.setProperty('visibility','visible','important');
+      container.style.setProperty('opacity','1','important');
+      return true;
+    }
+    container.dataset.hesedAdCampaign=campaignKey;
 
     let diapoIndex=0;
     const campagnesIgnorees=new Set();

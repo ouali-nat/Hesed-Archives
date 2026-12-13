@@ -1036,3 +1036,25 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
 .ad-slot[id^="ad-"] .hesed-ad-image-stage>img.hesed-ad-image-current-in{
   animation:none!important;
 }
+
+
+/* Hesed — correctif de stabilité publicitaire (13/12/2026).
+   Un seul média est rendu ; le texte reste strictement sous l'image. */
+.ad-slot[id^="ad-"]{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+}
+.ad-slot[id^="ad-"]>.ad-slot-card{order:1!important;position:relative!important;width:100%!important;}
+.ad-slot[id^="ad-"]>.ad-slot-body{order:2!important;display:block!important;width:100%!important;margin:8px 0 0!important;}
+.ad-slot[id^="ad-"]>.ad-slot-body>.ad-slot-title,
+.ad-slot[id^="ad-"]>.ad-slot-body>.ad-slot-desc{position:static!important;display:block!important;width:100%!important;transform:none!important;}
+.ad-slot[id^="ad-"]>.ad-slot-body>.ad-slot-title{margin:0!important;}
+.ad-slot[id^="ad-"]>.ad-slot-body>.ad-slot-desc{margin:5px 0 0!important;}
+.ad-slot[id^="ad-"]>.ad-slot-label{order:3!important;margin:8px 0 0!important;}
+.ad-slot[id^="ad-"]>.ad-slot-actions{order:4!important;margin:8px 0 0!important;}
+.ad-slot[id^="ad-"] .ad-slot-card:before,
+.ad-slot[id^="ad-"] .ad-slot-card:after{content:none!important;display:none!important;}
+.ad-slot[id^="ad-"] .ad-slot-img{display:block!important;width:100%!important;height:auto!important;max-width:100%!important;max-height:360px!important;object-fit:contain!important;opacity:1;transition:opacity 360ms cubic-bezier(.4,0,.2,1)!important;}
+.ad-slot[id^="ad-"] .ad-slot-card.is-loading .ad-slot-img{opacity:0!important;}
+.ad-slot[id^="ad-"] .hesed-ad-transition-layer,
+.ad-slot[id^="ad-"] .hesed-ad-image-old{display:none!important;}
+@media(prefers-reduced-motion:reduce){.ad-slot[id^="ad-"] .ad-slot-img{transition:none!important;}}

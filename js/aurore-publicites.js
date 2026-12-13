@@ -110,7 +110,7 @@
       const updated=grouperPublicitesAdmin(PUBLICITES_ADMIN).find(item=>String(item.carousel_id)===String(group.carousel_id));
       if(updated)commencerModificationPublicite(updated);
       else annulerModificationPublicite();
-      await chargerAnnoncesActives();
+      await chargerAnnoncesActives({force:true});
       if(msg){msg.textContent=remaining===0?'La campagne a été supprimée.':'La diapositive a été retirée du carrousel.';msg.className='form-msg ok';}
     }catch(e){if(msg){msg.textContent=messageErreurPublicite(e,'retrait diapositive');msg.className='form-msg err';}}
   }
@@ -218,7 +218,7 @@
       }
       annulerModificationPublicite();
       await chargerPublicitesAdmin();
-      await chargerAnnoncesActives();
+      await chargerAnnoncesActives({force:true});
       msg.textContent=messageSucces;
       msg.className='form-msg ok';
     }catch(e){
@@ -241,7 +241,7 @@
       });
       if(!res.ok)throw new Error('Échec de la mise à jour (HTTP '+res.status+'). '+await res.text().catch(()=> ''));
       await chargerPublicitesAdmin();
-      await chargerAnnoncesActives();
+      await chargerAnnoncesActives({force:true});
     }catch(e){if(msg){msg.textContent=messageErreurPublicite(e,'activation');msg.className='form-msg err';}}
   }
 
@@ -255,7 +255,7 @@
       });
       if(!res.ok)throw new Error('Échec de la suppression (HTTP '+res.status+'). '+await res.text().catch(()=> ''));
       await chargerPublicitesAdmin();
-      await chargerAnnoncesActives();
+      await chargerAnnoncesActives({force:true});
     }catch(e){if(msg){msg.textContent=messageErreurPublicite(e,'suppression');msg.className='form-msg err';}}
   }
 
