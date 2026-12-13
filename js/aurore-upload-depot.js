@@ -1326,6 +1326,8 @@
       console.warn('[Depots_deposants] erreur réseau lors de l\'enregistrement du déposant (le dépôt reste valide) :', eDeposant);
     }
 
+    if (estContextualPedagogical || estContextualContest) window.HesedResetDepositContext?.();
+
     // Le journal technique a rempli son rôle (diagnostic) : on le masque en cas de
     // succès pour que le message de remerciement soit net et immédiatement visible,
     // sans wall of text vert en dessous. En cas d'erreur (voir echouer()), le
