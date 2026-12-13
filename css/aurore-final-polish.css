@@ -2498,3 +2498,26 @@ html[data-theme="light"][data-color-theme] .aurore-home-menu{
     padding-right:14px!important;
   }
 }
+
+
+/* Hesed — six catégories de concours dans le composant des grandes portes existant. */
+#screen-home .home-five-level:nth-child(5),
+#screen-home .home-five-level:nth-child(6){
+  grid-column:span 2!important;
+  min-height:124px!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:9px!important;
+}
+@media(max-width:980px){
+  #screen-home .home-five-level:nth-child(5),
+  #screen-home .home-five-level:nth-child(6){grid-column:span 1!important;min-height:124px!important;}
+}
+@media(max-width:640px){
+  #screen-home .home-five-level:nth-child(5),
+  #screen-home .home-five-level:nth-child(6){grid-column:span 1!important;min-height:112px!important;}
+}
+@media(max-width:430px){
+  #screen-home .home-five-level:nth-child(5),
+  #screen-home .home-five-level:nth-child(6){grid-column:1!important;min-height:92px!important;}
+}
