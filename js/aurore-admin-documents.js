@@ -1056,12 +1056,12 @@
   function messageErreurPublicite(e, contexte){
     console.error('[Publicité]', contexte, e);
     if(e instanceof TypeError){
-      // fetch() rejette avec un TypeError générique en cas de coupure réseau, de blocage
-      // CORS, ou d'un bloqueur qui filtre la requête. On garde le message technique brut
-      // ("Failed to fetch") visible en plus de l'explication, pour ne rien cacher.
-      return 'Le service publicitaire est momentanément indisponible. Vérifiez votre connexion puis réessayez.';
+      return 'Le service publicitaire est momentanément inaccessible (réseau ou CORS). Vérifiez la connexion et réessayez.';
     }
-    return 'Une erreur est survenue lors de cette opération. Veuillez réessayer.';
+    // Afficher le statut et le message PostgREST/R2 au lieu de masquer la cause.
+    // Les erreurs sont tronquées pour éviter un message excessivement long dans l'interface.
+    const detail=String(e?.message||e||'Erreur inconnue').replace(/[\r\n\t]+/g,' ').trim().slice(0,420);
+    return 'Échec de '+String(contexte||'opération')+'. '+(detail||'Aucun détail technique fourni.')+' Consultez la console si le problème persiste.';
   }
 
   function echapperHtmlPub(s){
