@@ -143,7 +143,15 @@
   async function televerserImagePublicitaire(file,index){
     const safeName=String(file.name||'image').replace(/[^a-zA-Z0-9._-]/g,'_');
     const name='hesed_pub_'+Date.now()+'_'+index+'_'+safeName;
-    const up=await fetch(`${R2_WORKER_URL}/${name}`,{method:'PUT',headers:{'Content-Type':file.type},body:file});
+    // Le Worker R2 vérifie l'identité Supabase : ne jamais envoyer l'upload sans JWT utilisateur.
+    const accessToken=String(session?.access_token||'').trim();
+    if(!accessToken)throw new Error('Session Supabase absente ou expirée. Reconnectez-vous avant de publier la publicité.');
+    const up=await fetch(`${R2_WORKER_URL}/${name}`,{
+      method:'PUT',
+      headers:{'Content-Type':file.type,'Authorization':'Bearer '+accessToken,'apikey':SUPABASE_ANON_KEY},
+      body:file,
+      cache:'no-store'
+    });
     const body=await up.text().catch(()=> '');
     if(!up.ok)throw new Error('Le stockage a refusé « '+file.name+' » (HTTP '+up.status+'). '+body);
     return `${R2_PUBLIC_URL}/${name}`;
