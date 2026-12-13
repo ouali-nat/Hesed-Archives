@@ -29,7 +29,7 @@
 @media(max-width:640px){.aurore-ia-attachments{width:min(280px,calc(100vw - 24px))}}
 /* Aperçu intégré au clavier Aurora */
 .aurore-ia-composer .aurore-ia-input-shell{position:relative}
-.aurore-ia-attachments{position:absolute!important;left:10px!important;right:48px!important;bottom:8px!important;top:auto!important;width:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:7px;z-index:5;pointer-events:none!important}
+.aurore-ia-attachments{position:relative!important;inset:auto!important;width:min(100%,820px)!important;margin:0 auto 8px!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:8px;z-index:2;pointer-events:auto!important}
 .aurore-ia-attachment-card{display:flex;align-items:center;gap:7px;width:min(250px,calc(100vw - 90px));min-width:0;padding:6px;border:1px solid var(--ia-border,#ddd);border-radius:12px;background:color-mix(in srgb,var(--ia-panel,#161120) 96%,transparent);box-shadow:0 7px 20px rgba(0,0,0,.16)}
 .aurore-ia-attachment-thumb{position:relative;width:52px;height:52px;flex:0 0 52px;padding:0;border:0;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--ia-accent,#8b5cf6) 10%,transparent);cursor:zoom-in}
 .aurore-ia-attachment-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -41,6 +41,78 @@
 .aurore-ia-attachment-loader{position:absolute;inset:3px;border:2px solid transparent;border-top-color:var(--ia-accent,#8b5cf6);border-radius:50%;opacity:0;animation:auroreAttachmentSpin .8s linear infinite}
 .aurore-ia-attachment-card[data-loading="true"] .aurore-ia-attachment-loader{opacity:1}
 @keyframes auroreAttachmentSpin{to{transform:rotate(360deg)}}
-.aurore-ia-input-shell textarea{padding-top:64px!important}
+/* Les aperçus étant désormais au-dessus du champ, aucun décalage artificiel du texte n'est nécessaire. */
 [data-theme="light"] .aurore-ia-attachment-card{background:#fff}
-@media(max-width:640px){.aurore-ia-attachments{left:8px!important;right:42px!important;bottom:7px!important}.aurore-ia-attachment-card{width:min(235px,calc(100vw - 70px))}}
+@media(max-width:640px){.aurore-ia-attachments{width:100%!important;margin:0 auto 7px!important;gap:6px}.aurore-ia-attachment-card{width:min(235px,calc(100vw - 70px));padding:5px}.aurore-ia-attachment-thumb{width:48px;height:48px;flex-basis:48px}}
+
+
+/* Aperçus de pièces jointes dans le flux du compositeur : ils ne recouvrent
+   ni le champ de rédaction ni le clavier mobile. */
+.aurore-ia-composer>.aurore-ia-attachments:empty{display:none!important}
+.aurore-ia-composer>.aurore-ia-attachments:not(:empty){min-height:0}
+.aurore-ia-composer>.aurore-ia-attachments .aurore-ia-attachment-card{max-width:100%;box-shadow:0 5px 16px rgba(0,0,0,.14)}
+
+
+/* Hesed — présentation des images sobre, opaque et lisible (inspiration Gemini). */
+.aurore-ia-attachment-card,
+.aurore-ia-attachment-preview{
+  background:#202124!important;border:1px solid #3c4043!important;
+  border-radius:16px!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.aurore-ia-attachment-info strong,
+.aurore-ia-attachment-preview-caption strong{color:#f1f3f4!important}
+.aurore-ia-attachment-info span,
+.aurore-ia-attachment-preview-caption span{color:#bdc1c6!important;opacity:1!important}
+.aurore-ia-attachment-thumb,
+.aurore-ia-attachment-preview-media{background:#303134!important;border-radius:12px!important}
+.aurore-ia-attachment-remove{background:#303134!important;color:#e8eaed!important}
+.aurore-ia-attachment-viewer{background:rgba(0,0,0,.94)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.aurore-ia-attachment-viewer-card{background:#202124!important;border:1px solid #3c4043!important;border-radius:18px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.aurore-ia-attachment-viewer-body{overflow:auto!important;touch-action:pan-x pan-y pinch-zoom!important}
+.aurore-ia-attachment-viewer-body img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;transition:transform .18s ease;transform-origin:center center}
+.aurore-ia-attachment-viewer-body img.is-zoomed{max-width:none;max-height:none;width:auto;height:auto;min-width:100%;transform:scale(1.8);cursor:zoom-out}
+.aurore-ia-image-resize{display:flex;flex-direction:column;gap:3px;margin-top:5px;min-width:0}
+.aurore-ia-image-resize>span{display:flex;justify-content:space-between;gap:8px;font-size:.58rem;color:#bdc1c6}
+.aurore-ia-image-resize b{font-weight:700;color:#f1f3f4}
+.aurore-ia-image-resize input{width:100%;height:16px;margin:0;accent-color:#a8c7fa;cursor:pointer}
+[data-theme="light"] .aurore-ia-attachment-card,
+[data-theme="light"] .aurore-ia-attachment-preview{background:#f1f3f4!important;border-color:#dadce0!important}
+[data-theme="light"] .aurore-ia-attachment-info strong,
+[data-theme="light"] .aurore-ia-attachment-preview-caption strong{color:#202124!important}
+[data-theme="light"] .aurore-ia-attachment-info span,
+[data-theme="light"] .aurore-ia-attachment-preview-caption span,
+[data-theme="light"] .aurore-ia-image-resize>span{color:#5f6368!important}
+[data-theme="light"] .aurore-ia-image-resize b{color:#202124!important}
+[data-theme="light"] .aurore-ia-attachment-thumb,
+[data-theme="light"] .aurore-ia-attachment-preview-media{background:#e8eaed!important}
+.aurore-ia-top-actions .aurore-ia-share{border-color:color-mix(in srgb,var(--ia-accent) 35%,var(--ia-border))}
+.aurore-ia-message .aurore-ia-share-action{margin-left:5px}
+@media(max-width:520px){
+ .aurore-ia-top-actions .aurore-ia-share span:last-child{display:none}
+ .aurore-ia-image-resize input{min-height:20px}
+}
+
+/* Éditeur tactile de redimensionnement par poignées. */
+.aurore-ia-image-editor{position:fixed;inset:0;z-index:10070;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.82)}
+.aurore-ia-image-editor-panel{width:min(720px,100%);height:min(86dvh,760px);display:flex;flex-direction:column;background:#202124;color:#f1f3f4;border:1px solid #5f6368;border-radius:18px;overflow:hidden}
+.aurore-ia-image-editor-panel header,.aurore-ia-image-editor-panel footer{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#202124}
+.aurore-ia-image-editor-panel header{justify-content:space-between;border-bottom:1px solid #3c4043}
+.aurore-ia-image-editor-panel footer{justify-content:flex-end;border-top:1px solid #3c4043}
+.aurore-ia-image-editor-panel button{border:1px solid #5f6368;border-radius:10px;padding:9px 13px;background:#303134;color:#f1f3f4}
+.aurore-ia-image-editor-panel [data-editor-apply]{background:#c2e7ff;color:#001d35;border-color:transparent;font-weight:700}
+.aurore-ia-image-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:20px;background:#171717}
+.aurore-ia-image-frame{position:relative;max-width:100%;max-height:100%;border:2px solid #a8c7fa;box-sizing:content-box;touch-action:none}
+.aurore-ia-image-frame img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.aurore-ia-image-frame .resize-handle{position:absolute;width:18px;height:18px;border:2px solid #202124;border-radius:50%;background:#a8c7fa;touch-action:none}
+.aurore-ia-image-frame .nw{left:-10px;top:-10px;cursor:nwse-resize}.aurore-ia-image-frame .ne{right:-10px;top:-10px;cursor:nesw-resize}.aurore-ia-image-frame .sw{left:-10px;bottom:-10px;cursor:nesw-resize}.aurore-ia-image-frame .se{right:-10px;bottom:-10px;cursor:nwse-resize}
+.aurore-ia-edit-image{margin-top:4px;padding:5px 9px;border:1px solid #5f6368;border-radius:8px;background:#303134;color:#d3e3fd;font-size:.72rem}
+.aurore-ia-image-resize{display:none!important}
+@media(max-width:520px){.aurore-ia-image-editor{padding:8px}.aurore-ia-image-editor-panel{height:90dvh}.aurore-ia-message-actions{gap:6px!important;margin-left:30px!important}}
+
+
+/* Icône de partage Hesed : trois nœuds reliés, alignés sur le texte. */
+.aurore-ia-share svg,.aurore-ia-share-action svg{display:block;flex:0 0 17px;width:17px;height:17px}
+.aurore-ia-share,.aurore-ia-share-action{align-items:center;gap:7px}
+.aurore-ia-image-frame{flex:none;max-width:none;max-height:none}
+.aurore-ia-image-frame img{max-width:none;max-height:none}

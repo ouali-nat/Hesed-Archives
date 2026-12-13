@@ -11,7 +11,8 @@
   send.addEventListener('click',function(e){
     e.preventDefault();
     e.stopPropagation();
-    if(send.disabled||!input.value.trim())return;
+    const attachments=document.getElementById('auroreIAAttachments');
+    if(send.disabled||(!input.value.trim()&&!attachments?.children.length))return;
     if(typeof form.requestSubmit==='function') form.requestSubmit();
     else form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
   });
