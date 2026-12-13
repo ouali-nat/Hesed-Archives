@@ -936,6 +936,8 @@
   };
 
   function ouvrir() {
+    // Ferme l'espace EZ avant d'afficher la gestion des dépôts communautaires.
+    if(typeof window.hesedFermerEspaceEZ==='function')window.hesedFermerEspaceEZ();
     const grille=document.getElementById('adminCategoryGrid');
     const detail=document.getElementById('adminDetail');
     const panneau=document.querySelector('.admin-tab-panel[data-panel="depots-externes"]');

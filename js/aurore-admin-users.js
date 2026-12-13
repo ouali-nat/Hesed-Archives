@@ -139,6 +139,8 @@
     });
   }
   async function ouvrirEspaceAdministrateur() {
+    // Nettoie tout espace spécialisé resté ouvert avant de réafficher le tableau.
+    if (typeof window.hesedFermerEspaceEZ === 'function') window.hesedFermerEspaceEZ();
     document.getElementById('breadcrumb').innerHTML='';
     try {
       const permissions=await chargerPermissionsAdmin();
@@ -185,6 +187,8 @@
   document.querySelectorAll('.admin-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const cible = tab.getAttribute('data-tab');
+      // Un panneau spécialisé ne doit jamais rester visible derrière une autre rubrique.
+      if (cible !== 'depots-ez' && typeof window.hesedFermerEspaceEZ === 'function') window.hesedFermerEspaceEZ();
       // Ces espaces disposent de leur propre routeur et de leur propre panneau.
       if (cible === 'depots-externes' || cible === 'depots-ez') return;
       // L’édition assistée peut avoir laissé une ancienne valeur inline.
@@ -223,6 +227,8 @@
   });
 
   function fermerFicheAdmin() {
+    // Le retour Android / navigateur doit aussi fermer les pages admin autonomes.
+    if (typeof window.hesedFermerEspaceEZ === 'function') window.hesedFermerEspaceEZ();
     const grille = document.getElementById('adminCategoryGrid');
     const detail = document.getElementById('adminDetail');
     if (detail) detail.style.display = 'none';
