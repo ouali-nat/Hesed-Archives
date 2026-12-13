@@ -1087,6 +1087,8 @@
     const back = document.querySelector('#screen-docs .back-btn');
     if (back) back.setAttribute('data-back', 'matieres');
 
+    const contextualBanner = document.getElementById('hesedContextualDeposit');
+    if (contextualBanner) contextualBanner.hidden = true;
     afficherEcran('screen-docs');
 
     if (!items.length) {
@@ -1153,6 +1155,8 @@
     const back = document.querySelector('#screen-docs .back-btn');
     if (back) back.setAttribute('data-back', 'matieres');
 
+    const contextualBanner = document.getElementById('hesedContextualDeposit');
+    if (contextualBanner) contextualBanner.hidden = true;
     afficherEcran('screen-docs');
 
     if (!items.length) {
@@ -1601,6 +1605,8 @@
     COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
     document.getElementById('docsTitle').textContent = `Bibliothèque — ${genre.nom}`;
     document.querySelector('#screen-docs .back-btn').setAttribute('data-back', 'livres');
+    const contextualBanner = document.getElementById('hesedContextualDeposit');
+    if (contextualBanner) contextualBanner.hidden = true;
     afficherEcran('screen-docs');
 
     const content = document.getElementById('docsContent');
