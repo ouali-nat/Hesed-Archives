@@ -1368,6 +1368,39 @@
     COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
     etat.matiere = matiere;
 
+    // Dépôt contextuel : conserve le nœud exact et la matière actuellement ouverts.
+    const depositNodeContext = window.HesedGetCurrentSubjectContext?.();
+    const depositBanner = document.getElementById('hesedContextualDeposit');
+    const depositCategory = etat.categorie?.nom || '';
+    const depositLevel = (etat.classe?.dbNiveaux?.[0]) || (etat.feuilleArbre?.dbNiveaux?.[0]) || (etat.sousNiveau?.dbNiveaux?.[0]) || '';
+    const depositBranchName = etat.classe?.nom || etat.feuilleArbre?.nom || etat.serieChoisie?.nom || etat.sousNiveau?.nom || depositLevel;
+    if (depositBanner) {
+      const eligible = ['Documents','Devoirs'].includes(depositCategory) && !!depositNodeContext?.nodeKey;
+      depositBanner.hidden = !eligible;
+      if (eligible) {
+        const summary = [depositLevel || etat.niveau?.nom, depositBranchName, matiere?.nom].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ');
+        const text = document.getElementById('hesedContextualDepositText');
+        if (text) text.textContent = 'Emplacement sélectionné : ' + summary + '. Le parcours et la matière seront déjà renseignés.';
+        const button = document.getElementById('hesedContextualDepositBtn');
+        if (button) button.onclick = () => {
+          if (typeof window.HesedOpenContextualDeposit !== 'function') {
+            alert('Le formulaire de dépôt contextuel n’est pas encore disponible.');
+            return;
+          }
+          window.HesedOpenContextualDeposit({
+            kind:'pedagogical',
+            nodeKey:depositNodeContext.nodeKey,
+            category:depositCategory,
+            level:depositLevel || depositBranchName,
+            filiere:etat.filiere || '',
+            subjectName:matiere?.nom || '',
+            locationLabel:summary
+          });
+          afficherEcran('screen-deposer');
+        };
+      }
+    }
+
     const niveauLabel = (etat.classe?.dbNiveaux?.[0]) || (etat.feuilleArbre?.dbNiveaux?.[0]) || (etat.sousNiveau?.dbNiveaux?.[0]) || '';
     const serieNom = etat.serieChoisie?.nom || '';
     const contexteNom = etat.classe?.nom || etat.feuilleArbre?.nom || serieNom || etat.sousNiveau?.nom || niveauLabel;
