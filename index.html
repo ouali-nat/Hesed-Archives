@@ -1207,8 +1207,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <section class="screen" id="screen-contests">
   <h2 class="section-title" id="hesedContestsTitle">Concours et préparations</h2>
   <p class="home-hierarchy-note" id="hesedContestsDescription"></p>
+  <div class="home-contest-proposal-actions" style="margin:0 0 16px;">
+    <button class="back-btn" id="hesedContestProposeContest" type="button">＋ Proposer un concours / une sélection dans cette catégorie</button>
+  </div>
   <div class="sublevel-grid" id="hesedContestsGrid"></div>
-  <button class="back-btn" id="hesedContestProposeContest" type="button">Proposer un concours / une sélection</button>
   <button class="back-btn" id="hesedContestsBack" type="button">Retour aux catégories</button>
 </section>
 <section class="screen" id="screen-contest">
@@ -1263,19 +1265,25 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <option>Devoirs</option>
 <option>Documents</option>
 <option>Livres</option>
-<option value="Concours" hidden>Concours</option>
+<option value="Concours">Concours et préparations</option>
 </select>
 </div>
-<div class="form-row" id="f_contest_resource_wrap" style="display:none;">
-<label>Type de ressource</label>
-<select id="f_contest_resource"><option value="Document">Document</option><option value="Sujet">Sujet</option></select>
-</div>
+
 <div class="form-row" id="f_cascade_wrap">
 <label>Niveau</label>
 <div id="f_cascade"></div>
 <input id="f_niveau" type="hidden"/>
 <input id="f_filiere" type="hidden"/>
 </div>
+</div>
+<div class="form-row" id="f_contest_path_wrap" style="display:none;">
+<label for="f_contest_domain">Domaine de concours</label>
+<select id="f_contest_domain"><option value="">Choisir un domaine</option></select>
+<label for="f_contest_choice" style="margin-top:10px;">Concours ou sélection</label>
+<select id="f_contest_choice" disabled><option value="">Choisir d’abord un domaine</option></select>
+<label for="f_contest_resource" style="margin-top:10px;">Type de document</label>
+<select id="f_contest_resource"><option value="Document">Document de préparation</option><option value="Sujet">Sujet de concours</option></select>
+<p class="home-hierarchy-note" id="f_contest_path_hint">Sélectionnez le domaine, puis le concours concerné et enfin le type de document.</p>
 </div>
 <div class="form-row-2">
 <div class="form-row" id="f_matiere_wrap">
@@ -5416,7 +5424,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </script>
 <script defer src="js/aurore-documents.js?v=20261213-multiplacement-public1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
-<script defer src="js/aurore-upload-depot.js?aurore_fresh=20261010-temporary-no-cache1"></script>
+<script defer src="js/aurore-upload-depot.js?v=20261214-contest-path1"></script>
 <script defer src="js/aurore-admin-users.js?v=20261213-admin-route-isolation1"></script>
 <script defer src="js/aurore-admin-documents.js?v=20261213-ads-error-detail1"></script>
 <script defer src="js/aurora-content-factory-admin.js?v=20261101-server-merge-only2"></script>
