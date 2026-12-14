@@ -107,3 +107,17 @@ begin
 end;
 $$;
 grant execute on function public.hesed_review_information_proposal(uuid,text) to authenticated;
+
+create or replace function public.hesed_admin_link_information_document(p_document_id bigint,p_subject_id uuid)
+returns jsonb language plpgsql security definer set search_path=public,private as $$
+begin
+ if not private.is_aurora_admin() then raise exception 'Accès administrateur requis' using errcode='42501'; end if;
+ if not exists(select 1 from public."Document" d where d.id=p_document_id and coalesce(d."Publie",false)=true) then raise exception 'Le document doit exister et être publié dans Hesed Archives'; end if;
+ if not exists(select 1 from public.hesed_information_subjects s where s.id=p_subject_id and s.active=true) then raise exception 'Sujet introuvable ou inactif'; end if;
+ insert into public.hesed_information_documents(subject_id,document_id,status,created_by,reviewed_by,reviewed_at)
+ values(p_subject_id,p_document_id,'published',auth.uid(),auth.uid(),now())
+ on conflict(subject_id,document_id) do update set status='published',reviewed_by=auth.uid(),reviewed_at=now();
+ return jsonb_build_object('status','published');
+end;
+$$;
+grant execute on function public.hesed_admin_link_information_document(bigint,uuid) to authenticated;
