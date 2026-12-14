@@ -1207,9 +1207,14 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <section class="screen" id="screen-contests">
   <h2 class="section-title" id="hesedContestsTitle">Concours et préparations</h2>
   <p class="home-hierarchy-note" id="hesedContestsDescription"></p>
-  <div class="home-contest-proposal-actions" style="margin:0 0 16px;">
-    <button class="back-btn" id="hesedContestProposeContest" type="button">＋ Proposer un concours / une sélection dans cette catégorie</button>
-  </div>
+  <form class="home-contest-proposal-actions" id="hesedContestProposalForm" style="margin:0 0 16px;display:grid;gap:10px;" novalidate>
+    <label for="hesedContestProposalName"><strong>Proposer un concours ou une sélection dans cette catégorie</strong></label>
+    <input id="hesedContestProposalName" name="contest_name" type="text" maxlength="160" minlength="2" required autocomplete="off" placeholder="Ex. : Olympiades nationales de mathématiques" />
+    <label for="hesedContestProposalDescription">Présentation (facultative)</label>
+    <textarea id="hesedContestProposalDescription" name="contest_description" rows="2" maxlength="600" placeholder="Précisez les disciplines, le public concerné ou l'objectif."></textarea>
+    <button class="back-btn" id="hesedContestProposeContest" type="submit">Envoyer la proposition</button>
+    <p class="home-hierarchy-note" id="hesedContestProposalFeedback" role="status" aria-live="polite">La proposition sera ajoutée au catalogue de cette catégorie après validation par l’administration.</p>
+  </form>
   <div class="sublevel-grid" id="hesedContestsGrid"></div>
   <button class="back-btn" id="hesedContestsBack" type="button">Retour aux catégories</button>
 </section>
@@ -1254,8 +1259,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <p id="hesedDepositContextSummaryText"></p>
 </div>
 <div class="form-row">
-<label>Titre du document</label>
-<input id="f_titre" placeholder="Ex : Devoir surveillé n°2" required="" type="text"/>
+<label for="f_titre">Titre du document <span aria-hidden="true">*</span></label>
+<input id="f_titre" name="document_title" placeholder="Ex. : Sujet de mathématiques — session 2026" required="" minlength="2" maxlength="180" autocomplete="off" type="text"/>
 </div>
 <div class="form-row-2">
 <div class="form-row">
