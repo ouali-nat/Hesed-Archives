@@ -752,6 +752,26 @@
 
   // ---------- ESPACE CONCOURS ----------
   const hesedContestState = { category:null, contest:null, resourceType:null };
+  async function hesedFetchWithSession(url, options = {}) {
+    const baseHeaders = { ...HEADERS, ...(options.headers || {}) };
+    let response = await fetch(url, { ...options, headers: baseHeaders, cache: 'no-store' });
+    if (response.status === 401) {
+      try {
+        const client = window.AURORE_SUPABASE_AUTH;
+        const auth = await client?.auth?.getSession?.();
+        const token = auth?.data?.session?.access_token;
+        if (token) {
+          response = await fetch(url, {
+            ...options,
+            headers: { ...baseHeaders, Authorization: 'Bearer ' + token },
+            cache: 'no-store'
+          });
+        }
+      } catch (_) {}
+    }
+    return response;
+  }
+
   async function ouvrirCategorieConcours(slug) {
     const title = document.getElementById('hesedContestsTitle');
     const desc = document.getElementById('hesedContestsDescription');
@@ -762,15 +782,15 @@
     grid.replaceChildren();
     afficherEcran('screen-contests');
     try {
-      const catRes = await fetch(`${SUPABASE_URL}/rest/v1/hesed_contest_categories?select=id,slug,name,description&slug=eq.${encodeURIComponent(slug)}&active=eq.true&limit=1`, {headers:HEADERS,cache:'no-store'});
-      if (!catRes.ok) throw new Error('Catégorie indisponible (HTTP ' + catRes.status + ').');
+      const catRes = await hesedFetchWithSession(`${SUPABASE_URL}/rest/v1/hesed_contest_categories?select=id,slug,name,description&slug=eq.${encodeURIComponent(slug)}&active=eq.true&limit=1`);
+      if (!catRes.ok) { const detail = await catRes.text().catch(()=> ''); throw new Error('Catégorie indisponible (HTTP ' + catRes.status + ')' + (detail ? ' — ' + detail.slice(0,160) : '') + '.'); }
       const cats = await catRes.json();
       const category = Array.isArray(cats) ? cats[0] : null;
       if (!category) throw new Error('Cette catégorie n’est pas disponible.');
       hesedContestState.category = category;
       title.textContent = category.name;
       desc.textContent = category.description || 'Choisissez un concours pour consulter ses ressources.';
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/hesed_contests?select=id,name,description,organizer,country&category_id=eq.${category.id}&active=eq.true&order=sort_order.asc,name.asc`, {headers:HEADERS,cache:'no-store'});
+      const res = await hesedFetchWithSession(`${SUPABASE_URL}/rest/v1/hesed_contests?select=id,name,description,organizer,country&category_id=eq.${category.id}&active=eq.true&order=sort_order.asc,name.asc`);
       if (!res.ok) throw new Error('Impossible de charger les concours (HTTP ' + res.status + ').');
       const contests = await res.json();
       if (!Array.isArray(contests) || !contests.length) {
