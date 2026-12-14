@@ -155,10 +155,21 @@
     list.replaceChildren();
     afficherEcran('screen-information-admin');
     try {
-      const rows=await api('hesed_information_proposals?select=id,proposal_type,category_id,name,description,created_at&status=eq.pending&order=created_at.asc');
+      const [rows, subjects] = await Promise.all([
+        api('hesed_information_proposals?select=id,proposal_type,category_id,name,description,created_at&status=eq.pending&order=created_at.asc'),
+        api('hesed_information_subjects?select=id,name,category_id&active=eq.true&order=name.asc')
+      ]);
+      const select=$('hesedInformationSubjectSelect');
+      if (select) {
+        select.replaceChildren(new Option('Choisir un sujet',''));
+        subjects.forEach(subject=>{
+          const cat=state.categories.find(item=>item.id===subject.category_id);
+          select.add(new Option((cat?.name ? cat.name+' — ' : '')+subject.name,subject.id));
+        });
+      }
       if (!rows.length) {
         const empty=document.createElement('div'); empty.className='doc-empty friendly-empty';
-        empty.textContent='Aucune proposition en attente.'; list.appendChild(empty); return;
+        empty.textContent='Aucune proposition en attente.'; list.appendChild(empty);
       }
       rows.forEach(row=>{
         const card=document.createElement('article'); card.className='sublevel-card';
@@ -195,6 +206,18 @@
     const admin = (()=>{try{return typeof session!=='undefined' && session?.role==='admin';}catch(_){return false;}})();
     if (admin && $('hesedInformationAdminReview')) $('hesedInformationAdminReview').hidden=false;
     $('hesedInformationAdminReview')?.addEventListener('click',loadAdminProposals);
+    $('hesedInformationLinkDocument')?.addEventListener('click',async()=>{
+      const documentId=Number($('hesedInformationDocumentId')?.value);
+      const subjectId=$('hesedInformationSubjectSelect')?.value;
+      if(!Number.isSafeInteger(documentId)||documentId<1||!subjectId){window.alert('Renseignez un identifiant de document et un sujet.');return;}
+      const button=$('hesedInformationLinkDocument'); button.disabled=true;
+      try {
+        await api('rpc/hesed_admin_link_information_document',{method:'POST',body:JSON.stringify({p_document_id:documentId,p_subject_id:subjectId})});
+        $('hesedInformationDocumentId').value='';
+        window.alert('Document associé et publié dans l’espace Informations & orientation.');
+      } catch(error) { window.alert(error.message || 'Association impossible.'); }
+      finally { button.disabled=false; }
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
