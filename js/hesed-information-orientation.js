@@ -27,9 +27,14 @@
   async function api(path, options={}) {
     if (!window.HES_SUPABASE_URL || !window.HES_SUPABASE_ANON_KEY) throw new Error('Configuration Supabase indisponible. Rechargez la page.');
     const token = await accessToken();
-    const response = await fetch(window.HES_SUPABASE_URL + '/rest/v1/' + path, {
-      ...options, headers:{...apiHeaders(token), ...(options.headers||{})}, cache:'no-store'
+    const url = window.HES_SUPABASE_URL + '/rest/v1/' + path;
+    const request = bearer => fetch(url, {
+      ...options, headers:{...apiHeaders(bearer), ...(options.headers||{})}, cache:'no-store'
     });
+    let response = await request(token);
+    // Un jeton de session expiré ne doit pas bloquer la lecture publique :
+    // on retente une seule fois avec la clé anon publique du projet.
+    if (response.status === 401 && token) response = await request(null);
     if (!response.ok) {
       const detail = await response.text().catch(()=> '');
       const err = new Error('Erreur API ' + response.status + (detail ? ' — ' + detail.slice(0,180) : ''));
@@ -145,6 +150,37 @@
       window.alert('Proposition envoyée. Elle sera visible après validation par l’administration.');
     } catch(error){window.alert(error.message || 'Impossible d’envoyer la proposition.');}
   }
+  async function loadAdminProposals() {
+    const list=$('hesedInformationAdminProposals');
+    list.replaceChildren();
+    afficherEcran('screen-information-admin');
+    try {
+      const rows=await api('hesed_information_proposals?select=id,proposal_type,category_id,name,description,created_at&status=eq.pending&order=created_at.asc');
+      if (!rows.length) {
+        const empty=document.createElement('div'); empty.className='doc-empty friendly-empty';
+        empty.textContent='Aucune proposition en attente.'; list.appendChild(empty); return;
+      }
+      rows.forEach(row=>{
+        const card=document.createElement('article'); card.className='sublevel-card';
+        const title=document.createElement('strong'); title.textContent=(row.proposal_type==='category'?'Catégorie : ':'Sujet : ')+row.name;
+        const desc=document.createElement('span'); desc.textContent=row.description || (row.category_id?'Proposition de sujet':'Nouvelle catégorie');
+        const actions=document.createElement('div'); actions.className='hesed-contest-resource-actions';
+        ['approve','reject'].forEach(action=>{
+          const b=document.createElement('button'); b.type='button'; b.className='hesed-contextual-deposit-btn';
+          b.textContent=action==='approve'?'Valider':'Refuser';
+          b.addEventListener('click',async()=>{
+            b.disabled=true;
+            try {
+              await api('rpc/hesed_review_information_proposal',{method:'POST',body:JSON.stringify({p_proposal_id:row.id,p_action:action})});
+              await loadAdminProposals();
+            } catch(error) { b.disabled=false; window.alert(error.message); }
+          });
+          actions.appendChild(b);
+        });
+        card.append(title,desc,actions); list.appendChild(card);
+      });
+    } catch(error) { showError(list,error); }
+  }
   function init() {
     if (!$('homeInformationCards')) return;
     loadCategories();
@@ -155,6 +191,10 @@
     $('hesedInformationCategoryBack')?.addEventListener('click',()=>afficherEcran('screen-home'));
     $('hesedInformationSubjectsBack')?.addEventListener('click',()=>state.category && openCategory(state.category));
     $('hesedInformationDocumentsBack')?.addEventListener('click',()=>state.category && openCategory(state.category));
+    $('hesedInformationAdminBack')?.addEventListener('click',()=>afficherEcran('screen-home'));
+    const admin = (()=>{try{return typeof session!=='undefined' && session?.role==='admin';}catch(_){return false;}})();
+    if (admin && $('hesedInformationAdminReview')) $('hesedInformationAdminReview').hidden=false;
+    $('hesedInformationAdminReview')?.addEventListener('click',loadAdminProposals);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
 })();
