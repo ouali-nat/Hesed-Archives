@@ -920,7 +920,7 @@
     const contestResourceType = document.getElementById('f_contest_resource')?.value || 'Document';
 
     // ---- Validation manuelle (indépendante du navigateur) ----
-    if (titre.length < 2) return echouer("Veuillez renseigner un titre de document d’au moins 2 caractères.");
+    if (!titre) return echouer("Veuillez renseigner le titre du document.");
     if (!categorie) return echouer("Veuillez choisir une catégorie.");
     if (!auteur) return echouer("Merci d'indiquer votre nom.");
     if (estLivre && !genre) return echouer("Veuillez choisir un genre pour ce livre.");

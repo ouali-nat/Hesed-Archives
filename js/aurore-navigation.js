@@ -702,28 +702,10 @@
         };
       });
     }
-    const contestOverview = document.getElementById('homeContestCards');
-    if (contestOverview) {
-      contestOverview.innerHTML = '';
-      const contestDoors = [
-        {id:'scientifiques',label:'Scientifiques et intellectuels',desc:'Olympiades, sciences, informatique, éloquence et culture générale',kicker:'Olympiades & savoirs',symbole:'✦'},
-        {id:'administratifs',label:'Administratifs et fonction publique',desc:'Concours directs, professionnels et recrutements publics',kicker:'Services publics',symbole:'§'},
-        {id:'academiques',label:'Académiques et universitaires',desc:'Universités, grandes écoles et instituts spécialisés',kicker:'Études & formations',symbole:'⌘'},
-        {id:'sanitaires',label:'Sanitaires et sociaux',desc:'Écoles de santé, formations médicales et paramédicales',kicker:'Santé & social',symbole:'✚'},
-        {id:'securite',label:'Sécurité civile et protection',desc:'Concours de sécurité civile, protection et secours',kicker:'Défense & sécurité',symbole:'⬡'},
-        {id:'professionnels',label:'Professionnels et internationaux',desc:'Métiers techniques, entreprises, bourses et sélections internationales',kicker:'Métiers & mobilité',symbole:'◎'}
-      ];
-      contestDoors.forEach(porte => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'home-five-level';
-        b.dataset.contestCategory = porte.id;
-        b.setAttribute('aria-label', 'Ouvrir ' + porte.label);
-        b.innerHTML = `<span class="home-door-copy"><span class="home-door-kicker">${porte.kicker}</span><strong>${porte.label}</strong><span>${porte.desc}</span></span><span class="home-door-cover-stack" aria-hidden="true"><span class="home-door-cover home-door-cover-back"><span class="icon-wrap"><span>${porte.symbole}</span></span></span><span class="home-door-cover home-door-cover-front"><span class="icon-wrap"><span>${porte.symbole}</span></span></span></span>`;
-        b.addEventListener('click', () => ouvrirCategorieConcours(porte.id));
-        contestOverview.appendChild(b);
-      });
-    }
+    // Les catégories de concours sont rendues uniquement par hesed-contests-community.js,
+    // qui les charge depuis Supabase. Ne pas les reconstruire ici : deux rendus concurrents
+    // sur le même conteneur provoquaient l'affichage en double selon l'ordre de chargement.
+
 
     const grid = document.getElementById('levelGrid');
     grid.innerHTML = '';
