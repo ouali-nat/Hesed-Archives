@@ -72,25 +72,52 @@
     state.category = cat;
     state.subject = null;
     $('hesedInformationCategoryTitle').textContent = cat.name;
-    $('hesedInformationCategoryDescription').textContent = cat.description || 'Choisissez un sujet d’information.';
-    $('hesedInformationSubjects').replaceChildren();
+    $('hesedInformationCategoryDescription').textContent = cat.description || 'Consultez les sujets ou les documents publiés.';
     if (typeof afficherEcran === 'function') afficherEcran('screen-information-category');
+  }
+  async function openSubjects() {
     const list = $('hesedInformationSubjects');
+    list.replaceChildren();
+    if (typeof afficherEcran === 'function') afficherEcran('screen-information-subjects');
     try {
-      const subjects = await api('hesed_information_subjects?select=id,name,description&category_id=eq.' + encodeURIComponent(cat.id) + '&active=eq.true&order=sort_order.asc,name.asc');
+      const subjects = await api('hesed_information_subjects?select=id,name,description&category_id=eq.' + encodeURIComponent(state.category.id) + '&active=eq.true&order=sort_order.asc,name.asc');
       if (!subjects.length) {
-        const empty = document.createElement('div');
-        empty.className = 'doc-empty friendly-empty';
-        empty.textContent = 'Aucun sujet publié dans cette catégorie pour le moment.';
-        list.appendChild(empty);
+        const empty = document.createElement('div'); empty.className='doc-empty friendly-empty';
+        empty.textContent='Aucun sujet publié dans cette catégorie pour le moment.'; list.appendChild(empty);
       } else subjects.forEach(subject => {
-        const b = document.createElement('button');
-        b.type='button'; b.className='sublevel-card';
+        const b=document.createElement('button'); b.type='button'; b.className='sublevel-card';
         const title=document.createElement('strong'); title.textContent=subject.name;
         const desc=document.createElement('span'); desc.textContent=subject.description || 'Consulter les documents d’information';
         b.append(title,desc); b.addEventListener('click',()=>openSubject(subject)); list.appendChild(b);
       });
-    } catch (error) { showError(list,error); }
+    } catch(error) { showError(list,error); }
+  }
+  async function openCategoryDocuments() {
+    const list=$('hesedInformationDocumentsList');
+    $('hesedInformationDocumentsTitle').textContent='Documents d’information — '+state.category.name;
+    list.replaceChildren();
+    if (typeof afficherEcran === 'function') afficherEcran('screen-information-documents');
+    try {
+      const rows=await api('rpc/hesed_list_information_category_documents',{method:'POST',body:JSON.stringify({p_category_id:state.category.id})});
+      renderDocuments(rows,list);
+    } catch(error) { showError(list,error); }
+  }
+  function renderDocuments(rows,list) {
+    if (!rows.length) {
+      const empty=document.createElement('div'); empty.className='doc-empty friendly-empty';
+      empty.textContent='Aucun document d’information publié pour le moment.'; list.appendChild(empty); return;
+    }
+    const docs=document.createElement('div'); docs.className='doc-list';
+    rows.forEach(row=>{
+      const card=document.createElement('article'); card.className='doc-row';
+      const info=document.createElement('div'); info.className='info';
+      const title=document.createElement('strong'); title.className='titre'; title.textContent=row.title;
+      const meta=document.createElement('p'); meta.className='meta'; meta.textContent=row.subject_name ? 'Sujet : '+row.subject_name : 'Document publié';
+      info.append(title,meta); card.appendChild(info);
+      if(row.file_url){const a=document.createElement('a');a.className='doc-open-btn';a.href=row.file_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ouvrir le document';card.appendChild(a);}
+      docs.appendChild(card);
+    });
+    list.appendChild(docs);
   }
   async function openSubject(subject) {
     state.subject = subject;
@@ -100,21 +127,7 @@
     const list=$('hesedInformationDocumentsList');
     try {
       const rows=await api('rpc/hesed_list_information_documents',{method:'POST',body:JSON.stringify({p_subject_id:subject.id})});
-      if (!rows.length) {
-        const empty=document.createElement('div'); empty.className='doc-empty friendly-empty';
-        empty.textContent='Aucun document d’information publié pour le moment.'; list.appendChild(empty); return;
-      }
-      const docs=document.createElement('div'); docs.className='doc-list';
-      rows.forEach(row=>{
-        const card=document.createElement('article'); card.className='doc-row';
-        const info=document.createElement('div'); info.className='info';
-        const title=document.createElement('strong'); title.className='titre'; title.textContent=row.title;
-        const date=document.createElement('p'); date.className='meta'; date.textContent='Document publié';
-        info.append(title,date); card.appendChild(info);
-        if(row.file_url){const a=document.createElement('a');a.className='doc-open-btn';a.href=row.file_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Ouvrir le document';card.appendChild(a);}
-        docs.appendChild(card);
-      });
-      list.appendChild(docs);
+      renderDocuments(rows,list);
     } catch(error){showError(list,error);}
   }
   async function propose(type) {
@@ -137,7 +150,10 @@
     loadCategories();
     $('hesedInformationProposeCategory')?.addEventListener('click',()=>propose('category'));
     $('hesedInformationProposeSubject')?.addEventListener('click',()=>propose('subject'));
+    $('hesedInformationOpenSubjects')?.addEventListener('click',openSubjects);
+    $('hesedInformationOpenDocuments')?.addEventListener('click',openCategoryDocuments);
     $('hesedInformationCategoryBack')?.addEventListener('click',()=>afficherEcran('screen-home'));
+    $('hesedInformationSubjectsBack')?.addEventListener('click',()=>state.category && openCategory(state.category));
     $('hesedInformationDocumentsBack')?.addEventListener('click',()=>state.category && openCategory(state.category));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
