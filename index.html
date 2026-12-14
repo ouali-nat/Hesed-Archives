@@ -1248,6 +1248,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <section class="screen" id="screen-information-admin">
   <h2 class="section-title">Propositions d'information à examiner</h2>
   <div class="sublevel-grid" id="hesedInformationAdminProposals"></div>
+  <h3 class="section-title">Associer un document Hesed publié à un sujet</h3>
+  <p class="home-hierarchy-note">Saisissez l’identifiant du document publié, puis choisissez son sujet d’information.</p>
+  <div class="site-data-toolbar">
+    <input id="hesedInformationDocumentId" inputmode="numeric" type="number" min="1" placeholder="Identifiant du document" aria-label="Identifiant du document publié"/>
+    <select id="hesedInformationSubjectSelect" aria-label="Sujet d’information"><option value="">Choisir un sujet</option></select>
+    <button class="hesed-contextual-deposit-btn" id="hesedInformationLinkDocument" type="button">Associer le document</button>
+  </div>
   <button class="back-btn" id="hesedInformationAdminBack" type="button">Retour à l'accueil</button>
 </section>
 <section class="screen" id="screen-information-documents">
