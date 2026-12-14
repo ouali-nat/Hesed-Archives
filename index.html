@@ -1095,13 +1095,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <p class="home-hierarchy-note">Choisissez une grande catégorie pour explorer les ressources de préparation.</p>
 <div aria-label="Six catégories de concours" class="home-five-levels" id="homeContestCards"></div>
 </section>
-<section aria-label="Informations et orientation" class="home-contests-section" id="homeInformationSection">
-<h2 class="section-title">Informations &amp; orientation</h2>
-<p class="home-hierarchy-note">Retrouvez les informations scolaires, universitaires et les opportunités éducatives.</p>
-<div aria-label="Six catégories d’information" class="home-five-levels" id="homeInformationCards"></div>
-<button class="back-btn" id="hesedInformationProposeCategory" type="button">Proposer une catégorie</button>
-<button class="back-btn" id="hesedInformationAdminReview" type="button" hidden>Modérer les propositions</button>
-</section>
+<div class="home-contest-proposal-actions">
+<button class="back-btn" id="hesedContestProposeCategory" type="button">Proposer une catégorie</button>
+<button class="back-btn" id="hesedContestAdminReview" type="button" hidden>Modérer les propositions</button>
+</div>
 <div class="level-grid" id="levelGrid" style="display:none"></div>
 <div class="ad-slot ad-slot-alt" id="ad-home-2"></div>
 <!-- ===== ACCÈS À L’ESPACE PERSONNEL — FIN DE L’ACCUEIL ===== -->
@@ -1211,6 +1208,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <h2 class="section-title" id="hesedContestsTitle">Concours et préparations</h2>
   <p class="home-hierarchy-note" id="hesedContestsDescription"></p>
   <div class="sublevel-grid" id="hesedContestsGrid"></div>
+  <button class="back-btn" id="hesedContestProposeContest" type="button">Proposer un concours / une sélection</button>
   <button class="back-btn" id="hesedContestsBack" type="button">Retour aux catégories</button>
 </section>
 <section class="screen" id="screen-contest">
@@ -1230,37 +1228,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <div id="hesedContestResourcesList"></div>
   <button class="back-btn" id="hesedContestResourcesBack" type="button">Retour au concours</button>
 </section>
-<section class="screen" id="screen-information-category">
-  <h2 class="section-title" id="hesedInformationCategoryTitle">Informations &amp; orientation</h2>
-  <p class="home-hierarchy-note" id="hesedInformationCategoryDescription"></p>
-  <div class="cat-grid" id="hesedInformationCategoryChoices">
-    <button class="cat-card" id="hesedInformationOpenSubjects" type="button"><div class="icon-wrap">▤</div><h3>Sujets d'information</h3><p>Explorer les thèmes et sujets disponibles.</p></button>
-    <button class="cat-card" id="hesedInformationOpenDocuments" type="button"><div class="icon-wrap">▧</div><h3>Documents d'information</h3><p>Consulter les publications de cette catégorie.</p></button>
-  </div>
-  <button class="back-btn" id="hesedInformationCategoryBack" type="button">Retour aux catégories</button>
-</section>
-<section class="screen" id="screen-information-subjects">
-  <h2 class="section-title">Sujets d'information</h2>
-  <div class="sublevel-grid" id="hesedInformationSubjects"></div>
-  <button class="back-btn" id="hesedInformationSubjectsBack" type="button">Retour à la catégorie</button>
-  <button class="back-btn" id="hesedInformationProposeSubject" type="button">Proposer un sujet</button>
-</section>
-<section class="screen" id="screen-information-admin">
-  <h2 class="section-title">Propositions d'information à examiner</h2>
-  <div class="sublevel-grid" id="hesedInformationAdminProposals"></div>
-  <h3 class="section-title">Associer un document Hesed publié à un sujet</h3>
-  <p class="home-hierarchy-note">Saisissez l’identifiant du document publié, puis choisissez son sujet d’information.</p>
-  <div class="site-data-toolbar">
-    <input id="hesedInformationDocumentId" inputmode="numeric" type="number" min="1" placeholder="Identifiant du document" aria-label="Identifiant du document publié"/>
-    <select id="hesedInformationSubjectSelect" aria-label="Sujet d’information"><option value="">Choisir un sujet</option></select>
-    <button class="hesed-contextual-deposit-btn" id="hesedInformationLinkDocument" type="button">Associer le document</button>
-  </div>
-  <button class="back-btn" id="hesedInformationAdminBack" type="button">Retour à l'accueil</button>
-</section>
-<section class="screen" id="screen-information-documents">
-  <h2 class="section-title" id="hesedInformationDocumentsTitle">Documents d'information</h2>
-  <div id="hesedInformationDocumentsList"></div>
-  <button class="back-btn" id="hesedInformationDocumentsBack" type="button">Retour</button>
+<section class="screen" id="screen-contest-admin">
+  <h2 class="section-title">Propositions de concours à examiner</h2>
+  <div class="sublevel-grid" id="hesedContestAdminProposals"></div>
+  <button class="back-btn" id="hesedContestAdminBack" type="button">Retour à l'accueil</button>
 </section>
 <!-- ===== DÉPÔT D'UN DOCUMENT ===== -->
 <section class="screen" id="screen-deposer">
@@ -5455,7 +5426,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-publicites.js?v=20261213-r2-auth1"></script>
 <script defer src="js/aurore-pdf-reader.js?v=20261211-bidirectional-navigation1"></script>
 <script defer src="js/aurore-navigation.js?v=20261213-multiplacement-public1"></script>
-<script defer src="js/hesed-information-orientation.js?v=20261214-information-orientation1"></script>
+<script defer src="js/hesed-contests-community.js?v=20261214-community-contests1"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/site-config.js?v=20261201-welcome-profile-logo-v2"></script>
