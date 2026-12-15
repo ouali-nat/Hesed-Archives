@@ -35,6 +35,19 @@
   hero.parentNode.insertBefore(shell, hero);
   shell.appendChild(hero);
 
+  // Le cadre de réglage reprend exactement le polygone visible du héros.
+  // Il est dessiné séparément pour ne pas rogner le texte ni les contrôles internes.
+  var svgNS = "http://www.w3.org/2000/svg";
+  var contourFrame = document.createElementNS(svgNS, "svg");
+  contourFrame.classList.add("hesed-hero-contour-frame");
+  contourFrame.setAttribute("viewBox", "0 0 100 100");
+  contourFrame.setAttribute("preserveAspectRatio", "none");
+  contourFrame.setAttribute("aria-hidden", "true");
+  contourFrame.hidden = true;
+  var contourPolygon = document.createElementNS(svgNS, "polygon");
+  contourFrame.appendChild(contourPolygon);
+  shell.appendChild(contourFrame);
+
   // Fond modal et feuille de réglages : deux éléments séparés pour gérer le clic extérieur.
   var backdrop = document.createElement("div");
   backdrop.className = "hesed-hero-sheet-backdrop";
@@ -128,6 +141,52 @@
     applyOffset();
   }
 
+  function getContourPoints() {
+    var clip = window.getComputedStyle(hero).getPropertyValue("--hero-clip") ||
+      hero.style.getPropertyValue("--hero-clip") || "";
+    var matches = clip.match(/(-?[0-9]+(?:\\.[0-9]+)?)%\\s+(-?[0-9]+(?:\\.[0-9]+)?)%/g) || [];
+    return matches.map(function (pair) {
+      var values = pair.match(/-?[0-9]+(?:\\.[0-9]+)?/g) || [];
+      return { x: Number(values[0]), y: Number(values[1]) };
+    }).filter(function (point) {
+      return Number.isFinite(point.x) && Number.isFinite(point.y);
+    });
+  }
+
+  function syncContourFrame(points) {
+    if (!resizing) { contourFrame.hidden = true; return; }
+    points = points || getContourPoints();
+    if (points.length < 3) { contourFrame.hidden = true; return; }
+    contourPolygon.setAttribute("points", points.map(function (point) {
+      return point.x + "," + point.y;
+    }).join(" "));
+    contourFrame.hidden = false;
+  }
+
+  function positionContourHandles(points) {
+    points = points || getContourPoints();
+    if (points.length < 3) return;
+    var targets = {
+      n:[50,0], s:[50,100], e:[100,50], w:[0,50],
+      ne:[100,0], nw:[0,0], se:[100,100], sw:[0,100]
+    };
+    handles.querySelectorAll("button").forEach(function (button) {
+      var target = targets[button.dataset.edge];
+      if (!target) return;
+      var nearest = points.reduce(function (best, point) {
+        var dx = point.x - target[0], dy = point.y - target[1];
+        var distance = dx * dx + dy * dy;
+        return !best || distance < best.distance ? { point:point, distance:distance } : best;
+      }, null);
+      if (!nearest) return;
+      button.style.setProperty("left", nearest.point.x + "%", "important");
+      button.style.setProperty("top", nearest.point.y + "%", "important");
+      button.style.setProperty("right", "auto", "important");
+      button.style.setProperty("bottom", "auto", "important");
+      button.style.setProperty("transform", "translate(-50%,-50%)", "important");
+    });
+  }
+
   function positionHandles() {
     if (!resizing || handles.hidden) return;
     var rect = hero.getBoundingClientRect();
@@ -135,6 +194,9 @@
     handles.style.setProperty("top", rect.top + "px", "important");
     handles.style.setProperty("width", rect.width + "px", "important");
     handles.style.setProperty("height", rect.height + "px", "important");
+    var points = getContourPoints();
+    syncContourFrame(points);
+    positionContourHandles(points);
   }
 
   function saveSize() {
@@ -244,6 +306,7 @@
     shell.classList.remove("is-resizing");
     handles.hidden = true;
     toolbar.hidden = true;
+    contourFrame.hidden = true;
     handles.querySelectorAll("button").forEach(function (button) {
       button.setAttribute("aria-hidden", "true");
       button.tabIndex = -1;
@@ -257,7 +320,6 @@
     shell.classList.add("is-resizing");
     handles.hidden = false;
     toolbar.hidden = false;
-    positionHandles();
     handles.querySelectorAll("button").forEach(function (button) {
       button.setAttribute("aria-hidden", "false");
       button.tabIndex = 0;
@@ -271,6 +333,7 @@
       xOffset = 0;
       yOffset = 0;
     }
+    positionHandles();
   }
   function beginDrag(event) {
     if (!resizing || event.button > 0) return;
