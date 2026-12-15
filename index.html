@@ -258,7 +258,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     var cible=event.target;
     // La conversation Hesed possède son propre conteneur défilant.
     // Aucun geste commencé dans l'écran IA ne doit déclencher le rechargement global.
-    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia')){
+    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia,.hesed-hero-resize-handles,.hesed-hero-resize-handle,.hesed-hero-resize-toolbar')){
       pullTracking=false;
       pullDistance=0;
       return;
