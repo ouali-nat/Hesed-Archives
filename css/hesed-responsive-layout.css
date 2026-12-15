@@ -78,3 +78,10 @@ button,input,select,textarea{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   .home-five-level,.sublevel-card,.cat-card,.matiere-card{transition:none}
 }
+/* File de modération intégrée à Gestion de parcours. */
+.parcours-proposals-inline{margin:16px 0;padding:16px;border:1px solid var(--bordure,rgba(120,110,150,.2));border-radius:16px;background:var(--papier,#fff);min-width:0}
+.parcours-proposals-inline[hidden]{display:none!important}
+.parcours-proposals-inline-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.parcours-proposals-inline-head h4{margin:4px 0;font-size:.92rem}
+.parcours-proposals-inline-head p{margin:0;max-width:650px;color:var(--gris,#707080);font-size:.7rem;line-height:1.5}
+@media(max-width:640px){.parcours-proposals-inline{padding:12px}.parcours-proposals-inline-head{flex-direction:column;align-items:stretch}.parcours-proposals-inline-head .admin-btn{width:100%}}
