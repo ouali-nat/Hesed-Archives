@@ -18,7 +18,7 @@ const shapes=[
   {name:'bubbles7',gen:function(){return bubbles(7,34,10,15,0)}}
 ];
 let index=0,timer=0,cycles=0;const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
-function apply(){const s=shapes[index];hero.dataset.shape=s.name;hero.style.setProperty('--hero-clip','polygon('+s.gen()+')');index=(index+1)%shapes.length}
+function apply(){const shell=hero.closest('.hesed-hero-resize-shell');if(shell&&shell.classList.contains('is-resizing'))return;const s=shapes[index];hero.dataset.shape=s.name;hero.style.setProperty('--hero-clip','polygon('+s.gen()+')');index=(index+1)%shapes.length}
 
 /* --- Séparation du bandeau en 3 blocs distincts, qui animent puis fusionnent --- */
 /* Rythme morphing : 1 s de transition + 0,3 s de respiration entre deux formes. */
@@ -36,7 +36,7 @@ if(motif&&!motif.querySelector('.hero-split-blob')){
 }
 let splitTimerA=0,splitTimerB=0;
 function splitAndMerge(){
-  if(reduce.matches||document.hidden||!motif)return;
+  if(reduce.matches||document.hidden||!motif||hero.closest('.hesed-hero-resize-shell')?.classList.contains('is-resizing'))return;
   hero.classList.add('is-split');
   clearTimeout(splitTimerA);
   splitTimerA=setTimeout(function(){hero.classList.add('is-floating')},1000);
