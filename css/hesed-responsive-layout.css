@@ -131,7 +131,6 @@ button,input,select,textarea{max-width:100%}
   #screen-home .home-five-level strong{font-size:clamp(.78rem,3.3vw,.95rem)!important;line-height:1.22!important;overflow-wrap:anywhere}
   #screen-home .home-five-level span{font-size:clamp(.64rem,2.8vw,.74rem)!important;line-height:1.35!important}
   #screen-home .home-five-level .home-door-cover-stack{flex:0 0 auto}
-  #screen-home .hero.aurore-hero-morph:not(.hesed-hero-resize-shell .hero){min-height:0}
 }
 @media(max-width:359px) and (orientation:portrait){
   #screen-home .home-five-levels{grid-template-columns:minmax(0,1fr)!important}
