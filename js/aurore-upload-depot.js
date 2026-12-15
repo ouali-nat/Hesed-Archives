@@ -917,6 +917,9 @@
     const depositContext = hesedDepositContext || window.__hesedDepositContext || null;
     const estContextualPedagogical = depositContext?.kind === 'pedagogical';
     const estContextualContest = depositContext?.kind === 'contest';
+    // Un dépôt lancé depuis un espace communautaire reste communautaire,
+    // même lorsque son auteur possède le rôle administrateur.
+    const estCommunityContext = estContextualPedagogical || estContextualContest;
     const contestResourceType = document.getElementById('f_contest_resource')?.value || 'Document';
 
     // ---- Validation manuelle (indépendante du navigateur) ----
@@ -1071,7 +1074,7 @@
       // Nullable côté base : les anciens documents déposés avant cette migration
       // restent valides avec Source=null / Droits_confirmes=null, aucune
       // rétro-compatibilité à gérer côté lecture/affichage.
-      Source: estAdmin
+      Source: estAdmin && !estCommunityContext
         ? ['Hesed — Dépôt administrateur', source ? 'Source originale : ' + source : ''].filter(Boolean).join(' · ')
         : (source || null),
       Droits_confirmes: certifieDroits
