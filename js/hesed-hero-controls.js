@@ -144,9 +144,9 @@
   function getContourPoints() {
     var clip = window.getComputedStyle(hero).getPropertyValue("--hero-clip") ||
       hero.style.getPropertyValue("--hero-clip") || "";
-    var matches = clip.match(/(-?[0-9]+(?:\\.[0-9]+)?)%\\s+(-?[0-9]+(?:\\.[0-9]+)?)%/g) || [];
+    var matches = clip.match(/(-?[0-9]+(?:\.[0-9]+)?)%\s+(-?[0-9]+(?:\.[0-9]+)?)%/g) || [];
     return matches.map(function (pair) {
-      var values = pair.match(/-?[0-9]+(?:\\.[0-9]+)?/g) || [];
+      var values = pair.match(/-?[0-9]+(?:\.[0-9]+)?/g) || [];
       return { x: Number(values[0]), y: Number(values[1]) };
     }).filter(function (point) {
       return Number.isFinite(point.x) && Number.isFinite(point.y);
