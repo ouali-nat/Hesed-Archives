@@ -89,6 +89,8 @@
     const observer=new MutationObserver(()=>{if(panel.isConnected&&getComputedStyle(panel.closest('.admin-tab-panel')||panel).display!=='none')load();});
     observer.observe(panel.closest('.admin-tab-panel')||panel,{attributes:true,attributeFilter:['class','style']});
     if(isAdmin())load();
+    window.addEventListener('aurore:user-connected',()=>{if(isAdmin())load();});
+    window.addEventListener('aurore:user-disconnected',()=>{state.rows=[];state.selected.clear();render();status('');});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
