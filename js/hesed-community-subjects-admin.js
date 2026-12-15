@@ -82,9 +82,20 @@
     }catch(error){status('Opération impossible : '+(error?.message||error),'error');}
     finally{state.loading=false;syncActions();}
   }
+  let initObserver=null;
   function init(){
-    if(state.ready)return;state.ready=true;
-    const panel=ensurePanel();if(!panel)return;
+    if(state.ready)return;
+    const panel=ensurePanel();
+    if(!panel){
+      if(!initObserver){
+        initObserver=new MutationObserver(()=>{
+          if(ensurePanel()){initObserver.disconnect();initObserver=null;init();}
+        });
+        initObserver.observe(document.body,{childList:true,subtree:true});
+      }
+      return;
+    }
+    state.ready=true;
     document.querySelector('.admin-tab[data-tab="parcours"]')?.addEventListener('click',()=>setTimeout(load,50));
     const observer=new MutationObserver(()=>{if(panel.isConnected&&getComputedStyle(panel.closest('.admin-tab-panel')||panel).display!=='none')load();});
     observer.observe(panel.closest('.admin-tab-panel')||panel,{attributes:true,attributeFilter:['class','style']});
