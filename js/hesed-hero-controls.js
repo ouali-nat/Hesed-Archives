@@ -102,7 +102,7 @@
   } catch (_) {}
 
   function parentWidth() {
-    return Math.max(280, shell.parentElement ? shell.parentElement.clientWidth : window.innerWidth);
+    return Math.max(1, shell.parentElement ? shell.parentElement.clientWidth : window.innerWidth);
   }
   function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
   function applyOffset() { shell.style.transform = "translate(" + xOffset + "px," + yOffset + "px)"; }
@@ -130,7 +130,7 @@
 
   function positionHandles() {
     if (!resizing || handles.hidden) return;
-    var rect = shell.getBoundingClientRect();
+    var rect = hero.getBoundingClientRect();
     handles.style.setProperty("left", rect.left + "px", "important");
     handles.style.setProperty("top", rect.top + "px", "important");
     handles.style.setProperty("width", rect.width + "px", "important");
@@ -274,7 +274,7 @@
   }
   function beginDrag(event) {
     if (!resizing || event.button > 0) return;
-    var rect = shell.getBoundingClientRect(), handle = event.currentTarget;
+    var rect = hero.getBoundingClientRect(), handle = event.currentTarget;
     event.preventDefault();
     activePointer = event.pointerId;
     drag = {
@@ -372,8 +372,8 @@
     ".hesed-hero-resize-handles,.hesed-hero-resize-handle{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}",
     // Quand l’accueil est masqué, son conteneur libère aussi sa hauteur et ses marges.
     ".hesed-hero-resize-shell.is-hidden{display:none!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}",
-    ".hesed-archives-hero-shell{width:calc(100% + clamp(0px,8vw,120px))}",
-    ".hesed-memory-hero-shell{width:calc(100% - 4mm)}",
+    ".hesed-archives-hero-shell{width:100%;max-width:100%}",
+    ".hesed-memory-hero-shell{width:100%;max-width:100%}",
     ".hesed-hero-controls{position:relative!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0 0 8px!important;padding:0!important;z-index:30!important}",
     ".hesed-hero-menu-trigger{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:42px!important;min-width:42px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;border:1px solid color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 35%,var(--bordure,rgba(120,110,140,.25)))!important;border-radius:12px!important;background:var(--surface,rgba(255,255,255,.82))!important;color:var(--text,#282333)!important;box-shadow:0 5px 16px rgba(35,20,60,.12)!important;font-size:17px!important;font-weight:800!important;letter-spacing:2px!important;line-height:1!important;cursor:pointer!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}",
     ".hesed-hero-menu-trigger:hover,.hesed-hero-menu-trigger.is-open{transform:translateY(-1px);box-shadow:0 8px 20px rgba(35,20,60,.16)!important}",
@@ -418,7 +418,7 @@
     ".hesed-hero-resize-handle{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;border:3px solid #fff!important;box-shadow:0 2px 12px rgba(0,0,0,.38)!important;z-index:82!important}",
     ".hesed-hero-resize-handle.handle-n,.hesed-hero-resize-handle.handle-s{width:48px!important;height:18px!important;min-width:48px!important;min-height:18px!important;border-radius:12px!important}",
     ".hesed-hero-resize-handle.handle-e,.hesed-hero-resize-handle.handle-w{width:18px!important;height:48px!important;min-width:18px!important;min-height:48px!important;border-radius:12px!important}",
-    ".hesed-hero-resize-shell.is-resizing{outline:2px dashed var(--theme-primary,var(--accent,#7c3aed))!important;outline-offset:8px!important}",
+    ".hesed-hero-resize-shell.is-resizing{outline:1px dashed var(--theme-primary,var(--accent,#7c3aed))!important;outline-offset:0!important;border-radius:28px!important}",
     ".hesed-hero-resize-handles{z-index:100!important;overflow:visible!important}",
     "@media(max-width:640px){.hesed-hero-options-menu{right:0!important;width:min(330px,calc(100vw - 28px))!important}.hesed-hero-resize-toolbar{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;padding:10px!important}.hesed-hero-resize-handle.handle-n,.hesed-hero-resize-handle.handle-s{width:48px!important;height:20px!important;min-height:20px!important}.hesed-hero-resize-handle.handle-e,.hesed-hero-resize-handle.handle-w{width:20px!important;height:48px!important;min-width:20px!important}}",
     "@media(prefers-reduced-motion:reduce){.hesed-hero-menu-trigger{transition:none!important}}"
