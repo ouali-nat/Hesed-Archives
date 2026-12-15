@@ -135,6 +135,39 @@
     applyOffset();
   }
 
+  function getContourPoints() {
+    var clip = window.getComputedStyle(hero).getPropertyValue("--hero-clip") || "";
+    var matches = clip.match(/(-?[0-9]+(?:\.[0-9]+)?)%\s+(-?[0-9]+(?:\.[0-9]+)?)%/g) || [];
+    return matches.map(function (pair) {
+      var values = pair.match(/-?[0-9]+(?:\.[0-9]+)?/g) || [];
+      return { x:Number(values[0]), y:Number(values[1]) };
+    }).filter(function (point) {
+      return Number.isFinite(point.x) && Number.isFinite(point.y);
+    });
+  }
+
+  function positionContourHandles(points) {
+    if (!points || points.length < 3) return;
+    var targets = {
+      n:[50,0],s:[50,100],e:[100,50],w:[0,50],
+      ne:[100,0],nw:[0,0],se:[100,100],sw:[0,100]
+    };
+    handles.querySelectorAll("button").forEach(function (button) {
+      var target = targets[button.dataset.edge];
+      if (!target) return;
+      var nearest = points.reduce(function (best, point) {
+        var dx=point.x-target[0],dy=point.y-target[1],distance=dx*dx+dy*dy;
+        return !best||distance<best.distance?{point:point,distance:distance}:best;
+      },null);
+      if (!nearest) return;
+      button.style.setProperty("left",nearest.point.x+"%","important");
+      button.style.setProperty("top",nearest.point.y+"%","important");
+      button.style.setProperty("right","auto","important");
+      button.style.setProperty("bottom","auto","important");
+      button.style.setProperty("transform","translate(-50%,-50%)","important");
+    });
+  }
+
   function positionHandles() {
     if (!resizing || handles.hidden) return;
     var rect = hero.getBoundingClientRect();
@@ -149,6 +182,7 @@
     frame.style.setProperty("height", rect.height + "px", "important");
     frame.style.setProperty("--hero-radius", computed.getPropertyValue("--hero-radius").trim() || computed.borderRadius || "24px");
     frame.style.setProperty("--hero-clip", computed.getPropertyValue("--hero-clip").trim() || "none");
+    positionContourHandles(getContourPoints());
   }
 
   function saveSize() {
