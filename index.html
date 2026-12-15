@@ -1878,7 +1878,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="aurore-parcours-shell" id="auroreParcoursAdmin">
 <header class="aurore-parcours-head">
 <div><span class="aurore-parcours-kicker">Référentiel pédagogique Hesed</span><h3>Gestion de parcours</h3><p>Administre ici la structure réelle du site : parcours, niveaux, séries, classes, formations et matières. La structure peut rester ramifiée à profondeur variable.</p></div>
-<div class="aurore-parcours-actions"><button class="admin-btn ghost" id="parcoursRefresh" type="button">↻ Actualiser</button><button class="admin-btn primary" id="parcoursAddRoot" type="button">＋ Ajouter un parcours</button></div>
+<div class="aurore-parcours-actions"><button class="admin-btn ghost" id="parcoursContestProposals" type="button" hidden>Propositions de concours</button><button class="admin-btn ghost" id="parcoursRefresh" type="button">↻ Actualiser</button><button class="admin-btn primary" id="parcoursAddRoot" type="button">＋ Ajouter un parcours</button></div>
 </header>
 <div class="parcours-stats">
 <div class="parcours-stat"><strong id="parcoursStatBranches">0</strong><span>Branches / formations</span></div>
@@ -1887,6 +1887,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="parcours-stat"><strong id="parcoursStatNodes">0</strong><span>Éléments actifs</span></div>
 <div class="parcours-stat"><strong id="parcoursStatInactive">0</strong><span>Éléments désactivés</span></div>
 </div>
+<section class="parcours-proposals-inline" id="hesedContestAdminInline" hidden aria-label="Propositions communautaires de concours">
+  <header class="parcours-proposals-inline-head">
+    <div><span class="parcours-kicker">Contribution communautaire</span><h4>Propositions de concours et de catégories</h4><p>Les éléments sont déjà accessibles dans le catalogue. Vous pouvez les conserver ou les retirer après vérification.</p></div>
+    <button class="admin-btn ghost" id="hesedContestAdminCloseInline" type="button">Fermer</button>
+  </header>
+  <div class="sublevel-grid" id="hesedContestAdminProposalsInline"></div>
+</section>
 <div class="parcours-toolbar">
 <label class="parcours-search"><input id="parcoursSearch" type="search" placeholder="Rechercher un parcours, une classe ou une matière…"></label>
 <button class="admin-btn ghost" id="parcoursImportLegacy" type="button">Importer la structure actuelle</button>
