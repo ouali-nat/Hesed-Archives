@@ -7,7 +7,7 @@
   const esc=value=>{const el=document.createElement('span');el.textContent=String(value??'');return el.innerHTML;};
   const state={rows:[],selected:new Set(),loading:false,ready:false};
   function sessionNow(){try{return typeof session!=='undefined'?session:null;}catch(_){return null;}}
-  function isAdmin(){return String(sessionNow()?.role||'').toLowerCase()==='admin';}
+  function isAdmin(){return ['admin','administrateur'].includes(String(sessionNow()?.role||'').toLowerCase());}
   async function accessToken(){
     let s=sessionNow();
     if(s?.access_token)return s.access_token;
