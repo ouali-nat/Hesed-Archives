@@ -1,0 +1,87 @@
+/* Hesed — responsive layout guardrails
+   Keep existing component behavior; normalize sizing and adapt grids only
+   where the available viewport requires it. */
+:root{--hesed-layout-gutter:clamp(12px,2.2vw,24px)}
+html,body{max-width:100%;overflow-x:clip}
+body{min-width:320px}
+img,svg,video,canvas,iframe{max-width:100%}
+button,input,select,textarea{max-width:100%}
+.wrap,main,.screen,.admin-shell,.form-card,.admin-detail,.admin-tab-panel{min-width:0;max-width:100%}
+.wrap{width:100%}
+.screen{overflow-wrap:anywhere}
+.screen>*{min-width:0;max-width:100%}
+.level-grid,.cat-grid,.sublevel-grid,.matiere-grid,.home-five-levels,
+.home-secondary-grid,.admin-category-grid,.stats-grid,.form-row-2,
+.admin-pending-stats{min-width:0}
+.level-grid>*,.cat-grid>*,.sublevel-grid>*,.matiere-grid>*,
+.home-five-levels>*,.admin-category-grid>*,.stats-grid>*{min-width:0}
+.doc-row,.admin-card,.admin-category-card,.form-card,.stat-card{min-width:0;max-width:100%}
+.doc-row .info,.doc-row .doc-main-info,.admin-card-body{min-width:0;max-width:100%}
+.doc-row .titre,.doc-row .meta,.admin-card .titre,.admin-card .meta{overflow-wrap:anywhere;word-break:normal}
+#screen-contests .hesed-contest-proposal-panel{width:100%;max-width:900px;min-width:0}
+#screen-contests .hesed-contest-proposal-panel input,
+#screen-contests .hesed-contest-proposal-panel textarea{min-width:0;max-width:100%}
+#screen-contests .sublevel-grid,
+#screen-contest .cat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+#screen-contest-resources .hesed-contest-resource-actions{display:flex;flex-wrap:wrap;gap:10px}
+#screen-contest-resources .hesed-contextual-deposit-btn{max-width:100%;white-space:normal}
+#screen-contest-admin .hesed-contest-proposal-review-card{min-width:0;max-width:100%}
+#screen-contest-admin .hesed-contest-proposal-review-heading strong{min-width:0;overflow-wrap:anywhere}
+#screen-deposer .form-card{width:100%;max-width:900px;margin-inline:auto}
+#screen-deposer .form-row,#screen-deposer .form-row-2{min-width:0}
+#screen-deposer input,#screen-deposer select,#screen-deposer textarea{width:100%;min-width:0;box-sizing:border-box}
+#externalDepositManager,#externalDepositList{min-width:0;max-width:100%}
+#externalDepositList .dx-group-card,#externalDepositList .dx-group-card .doc-main-info{min-width:0;max-width:100%}
+@media(max-width:900px){
+  .level-grid,.cat-grid,.sublevel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #externalDepositManager .dx-manager-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #externalDepositList .dx-section{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))!important}
+}
+@media(max-width:640px){
+  .level-grid,.cat-grid,.sublevel-grid,.home-secondary-grid,.form-row-2{grid-template-columns:1fr}
+  .home-five-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .matiere-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats-grid,.admin-pending-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-title{font-size:clamp(1.05rem,4.6vw,1.35rem);line-height:1.25;overflow-wrap:anywhere}
+  .form-card{padding:clamp(14px,3.5vw,20px)}
+  .doc-row{align-items:stretch;gap:10px;padding:13px}
+  .doc-row>.info{flex:1 1 100%;align-items:flex-start}
+  .doc-row>.doc-actions,.doc-row .doc-actions{width:100%;flex-wrap:wrap}
+  .admin-actions,.dx-main-actions,.dx-location-actions{display:flex;flex-wrap:wrap}
+  .admin-actions>* ,.dx-main-actions>* ,.dx-location-actions>*{flex:1 1 135px;min-width:0}
+  #screen-contests .hesed-contest-proposal-panel{padding:14px;border-radius:16px}
+  #screen-contests .hesed-contest-proposal-submit{width:100%;justify-self:stretch}
+  #screen-contests .hesed-contest-proposal-review-actions>*{flex:1 1 135px;min-width:0}
+  #externalDepositManager .dx-manager-head{flex-wrap:wrap}
+  #externalDepositManager .dx-manager-toolbar{align-items:stretch}
+  #externalDepositManager .dx-manager-toolbar>*{min-width:0;flex:1 1 100%}
+}
+@media(max-width:420px){
+  .admin-category-grid{grid-template-columns:1fr}
+  .stats-grid,.admin-pending-stats{grid-template-columns:1fr 1fr}
+  .matiere-grid,.home-five-levels{grid-template-columns:1fr}
+  #externalDepositManager .dx-manager-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(orientation:landscape) and (max-height:560px) and (max-width:1000px){
+  .home-five-levels{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-five-level{min-height:100px;padding:13px 14px}
+  .level-grid,.cat-grid,.sublevel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:26px 22px}
+  .section-title{margin-top:20px;margin-bottom:13px}
+  .form-card{max-width:900px}
+  .dx-actions-modal,.dx-modal{max-height:calc(100dvh - 20px)}
+}
+@media(min-width:1200px){
+  .admin-shell{max-width:min(100%,1280px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-five-level,.sublevel-card,.cat-card,.matiere-card{transition:none}
+}
+/* File de modération intégrée à Gestion de parcours. */
+.parcours-proposals-inline{margin:16px 0;padding:16px;border:1px solid var(--bordure,rgba(120,110,150,.2));border-radius:16px;background:var(--papier,#fff);min-width:0}
+.parcours-proposals-inline[hidden]{display:none!important}
+.parcours-proposals-inline-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.parcours-proposals-inline-head h4{margin:4px 0;font-size:.92rem}
+.parcours-proposals-inline-head p{margin:0;max-width:650px;color:var(--gris,#707080);font-size:.7rem;line-height:1.5}
+@media(max-width:640px){.parcours-proposals-inline{padding:12px}.parcours-proposals-inline-head{flex-direction:column;align-items:stretch}.parcours-proposals-inline-head .admin-btn{width:100%}}
