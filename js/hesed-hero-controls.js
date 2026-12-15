@@ -118,7 +118,7 @@
     if (!saved || !Number.isFinite(Number(saved.widthRatio)) || !Number.isFinite(Number(saved.height))) return;
     var pw = parentWidth();
     var minWidth = Math.min(280, Math.max(180, window.innerWidth - 24));
-    var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, pw + 120));
+    var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, pw));
     var width = clamp(Number(saved.widthRatio) * pw, minWidth, maxWidth);
     var minimumHeight = Math.max(300, contentMinHeight());
     var height = clamp(Number(saved.height), minimumHeight, Math.max(minimumHeight, window.innerHeight * 1.5));
@@ -308,7 +308,7 @@
     var east = edge.indexOf("e") !== -1, west = edge.indexOf("w") !== -1;
     var north = edge.indexOf("n") !== -1, south = edge.indexOf("s") !== -1;
     var minWidth = Math.min(280, Math.max(180, window.innerWidth - 24));
-    var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, parentWidth() + 120));
+    var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, parentWidth()));
     var width = drag.width + (east ? dx : (west ? -dx : 0));
     var height = drag.height + (south ? dy : (north ? -dy : 0));
     var heroMinimum = contentMinHeight();
