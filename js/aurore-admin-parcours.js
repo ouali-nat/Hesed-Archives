@@ -47,7 +47,7 @@
     try{return typeof session!=='undefined'?session:null}catch(_){return null}
   }
   function isAdmin(){
-    return String(currentSession()?.role||'').toLowerCase()==='admin';
+    return ['admin','administrateur'].includes(String(currentSession()?.role||'').toLowerCase());
   }
   async function getAdminToken(){
     const s=currentSession();
