@@ -85,3 +85,54 @@ button,input,select,textarea{max-width:100%}
 .parcours-proposals-inline-head h4{margin:4px 0;font-size:.92rem}
 .parcours-proposals-inline-head p{margin:0;max-width:650px;color:var(--gris,#707080);font-size:.7rem;line-height:1.5}
 @media(max-width:640px){.parcours-proposals-inline{padding:12px}.parcours-proposals-inline-head{flex-direction:column;align-items:stretch}.parcours-proposals-inline-head .admin-btn{width:100%}}
+
+/* Corrections de proportions en portrait : les grilles ne doivent pas étirer
+   artificiellement chaque carte sur toute la hauteur de la ligne. */
+.level-grid,.cat-grid,.sublevel-grid,.matiere-grid,.home-five-levels,
+.admin-category-grid,.stats-grid,.admin-pending-stats{
+  align-content:start!important;
+  align-items:start!important;
+  grid-auto-rows:min-content!important;
+}
+.level-grid>*,.cat-grid>*,.sublevel-grid>*,.matiere-grid>*,
+.home-five-levels>*,.admin-category-grid>*,.stats-grid>*,
+.admin-pending-stats>*{
+  height:auto!important;
+  align-self:start!important;
+  min-width:0!important;
+}
+#screen-contests .sublevel-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+}
+#screen-contests .sublevel-grid>.sublevel-card{
+  width:100%;
+  min-height:112px;
+  padding:clamp(13px,3vw,20px);
+  box-sizing:border-box;
+}
+@media(max-width:640px) and (orientation:portrait){
+  #screen-home .home-five-levels{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    grid-auto-rows:minmax(108px,min-content)!important;
+    gap:10px!important;
+    align-items:start!important;
+  }
+  #screen-home .home-five-level{
+    width:100%!important;
+    min-width:0!important;
+    min-height:108px!important;
+    padding:13px 12px!important;
+    gap:8px!important;
+    justify-content:flex-start!important;
+    border-radius:16px!important;
+    box-sizing:border-box!important;
+  }
+  #screen-home .home-five-level .home-door-copy{min-width:0!important}
+  #screen-home .home-five-level strong{font-size:clamp(.78rem,3.3vw,.95rem)!important;line-height:1.22!important;overflow-wrap:anywhere}
+  #screen-home .home-five-level span{font-size:clamp(.64rem,2.8vw,.74rem)!important;line-height:1.35!important}
+  #screen-home .home-five-level .home-door-cover-stack{flex:0 0 auto}
+  #screen-home .hero.aurore-hero-morph:not(.hesed-hero-resize-shell .hero){min-height:0}
+}
+@media(max-width:359px) and (orientation:portrait){
+  #screen-home .home-five-levels{grid-template-columns:minmax(0,1fr)!important}
+}
