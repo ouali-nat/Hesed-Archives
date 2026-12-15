@@ -48,15 +48,19 @@
       return u.origin.toLowerCase() + u.pathname;
     } catch (_) { return raw.split(/[?#]/)[0]; }
   }
-  function estDepotAdministrateur(d) {
+  function estDepotAdministrateur(d, communityContestIds = new Set()) {
+    // Les dépôts rattachés au circuit de concours sont des contributions
+    // communautaires, même si un ancien client les a marqués par erreur
+    // comme dépôts administrateur en fonction du rôle de leur auteur.
+    if (communityContestIds.has(docId(d))) return false;
     return normalize(d?.Source).startsWith(normalize('Hesed — Dépôt administrateur'));
   }
-  function estDocumentAurore(d) {
+  function estDocumentAurore(d, communityContestIds = new Set()) {
     const auteur = normalize(d?.Auteur);
     const source = normalize(d?.Source);
     let pathname = '';
     try { pathname = new URL(String(d?.Fichier_url || '')).pathname.toLowerCase(); } catch (_) {}
-    return estDepotAdministrateur(d) || auteur === 'aurore' || source === 'aurore' || source.startsWith('aurore ') ||
+    return estDepotAdministrateur(d, communityContestIds) || auteur === 'aurore' || source === 'aurore' || source.startsWith('aurore ') ||
       pathname.includes('/aurora-assisted-final-pdfs/') || pathname.includes('/aurore/');
   }
 
@@ -90,7 +94,14 @@
 
   async function mettreAJourCompteur() {
     if (!estAdmin()) return;
-    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
+    try {
+      const groups = await chargerGroupes();
+      const count = groups
+        .filter(g => !g.adminDeposit && !g.aurore)
+        .flatMap(g => g.docs)
+        .filter(d => !isPublished(d)).length;
+      majCompteur(count);
+    } catch (_) {}
   }
 
   function outils(donnees) {
@@ -99,7 +110,7 @@
     }
   }
 
-  function buildGroups(rows, deposants) {
+  function buildGroups(rows, deposants, communityContestIds = new Set()) {
     const byFile = new Map();
     (rows || []).forEach(doc => {
       const key = canonicalFileKey(doc);
@@ -124,8 +135,10 @@
         return location;
       }).sort((a,b) => Number(b.latest?.id || 0) - Number(a.latest?.id || 0));
       g.primary = g.docs[0];
-      g.adminDeposit = g.docs.some(estDepotAdministrateur);
-      g.aurore = g.docs.some(estDocumentAurore);
+      // Un fichier groupé est communautaire dès qu'au moins une de ses
+      // entrées appartient à un circuit communautaire vérifié.
+      g.adminDeposit = g.docs.every(d => estDepotAdministrateur(d, communityContestIds));
+      g.aurore = g.docs.every(d => estDocumentAurore(d, communityContestIds));
       g.pendingCount = g.docs.filter(d => !isPublished(d)).length;
       g.publishedCount = g.docs.filter(isPublished).length;
       g.duplicateRows = Math.max(0, g.docs.length - g.locations.length);
@@ -918,12 +931,33 @@
 
 
   async function chargerGroupes() {
-    const rows=(await lireTousLesDocuments()).filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie'])));
-    const deposants=new Map();
-    try { if(typeof recupererDeposants==='function') { const found=await recupererDeposants(rows.map(d=>d.id)); found.forEach((v,k)=>deposants.set(k,v)); } }
-    catch(error){console.warn('[DÉPÔTS EXTERNES] informations déposants indisponibles',error);}
-    const groups=buildGroups(rows,deposants);
-    state.groups=new Map(groups.map(g=>[g.token,g]));
+    // Tous les espaces qui déposent dans Document sont éligibles : concours,
+    // parcours scolaires, bibliothèque et futurs espaces communautaires.
+    const rows = await lireTousLesDocuments();
+    const deposants = new Map();
+    try {
+      if (typeof recupererDeposants === 'function') {
+        const found = await recupererDeposants(rows.map(d => d.id));
+        found.forEach((v,k) => deposants.set(k,v));
+      }
+    } catch (error) {
+      console.warn('[DÉPÔTS EXTERNES] informations déposants indisponibles',error);
+    }
+    const communityContestIds = new Set();
+    try {
+      const res = await fetch(SUPABASE_URL + '/rest/v1/hesed_contest_documents?select=document_id,status', {
+        headers: headersAdmin(), cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const links = await res.json();
+      (Array.isArray(links) ? links : [])
+        .filter(link => ['pending','published'].includes(normalize(link.status)))
+        .forEach(link => communityContestIds.add(String(link.document_id)));
+    } catch (error) {
+      console.warn('[DÉPÔTS EXTERNES] liaison des concours indisponible',error);
+    }
+    const groups = buildGroups(rows,deposants,communityContestIds);
+    state.groups = new Map(groups.map(g => [g.token,g]));
     return groups;
   }
   async function charger() {
@@ -933,7 +967,10 @@
     const stateEl=document.getElementById('dxRefreshState');if(stateEl)stateEl.textContent='Synchronisation…';
     try {
       const groups=await chargerGroupes();
-      const pending=groups.flatMap(g=>g.docs).filter(d=>!isPublished(d)&&!estDepotAdministrateur(d)&&!estDocumentAurore(d));
+      const pending=groups
+        .filter(g=>!g.adminDeposit&&!g.aurore)
+        .flatMap(g=>g.docs)
+        .filter(d=>!isPublished(d));
       majCompteur(pending.length);
       if(typeof actualiserResumeDepotsAttente==='function')actualiserResumeDepotsAttente(pending);
       outils({niveaux:pending.map(d=>d.Niveau),classes:pending.map(d=>d.Classe),matieres:pending.map(d=>d['Matière']||d.Genre),categories:pending.map(d=>d['Catégorie'])});
