@@ -110,8 +110,9 @@
   function applySavedSize() {
     if (!saved || !Number.isFinite(Number(saved.widthRatio)) || !Number.isFinite(Number(saved.height))) return;
     var pw = parentWidth();
-    var maxWidth = Math.max(280, Math.min(window.innerWidth - 24, pw + 120));
-    var width = clamp(Number(saved.widthRatio) * pw, 280, maxWidth);
+    var minWidth = Math.min(280, Math.max(180, window.innerWidth - 24));
+    var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, pw + 120));
+    var width = clamp(Number(saved.widthRatio) * pw, minWidth, maxWidth);
     var minimumHeight = Math.max(300, contentMinHeight());
     var height = clamp(Number(saved.height), minimumHeight, Math.max(minimumHeight, window.innerHeight * 1.5));
     xOffset = Number(saved.xRatio || 0) * pw;
@@ -147,7 +148,7 @@
   function contentMinHeight() {
     var inner = hero.querySelector(".hero-inner"), computed = window.getComputedStyle(hero);
     var padding = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0);
-    return Math.max(300, (inner ? inner.scrollHeight : 220) + padding + 12);
+    return Math.max(260, (inner ? inner.scrollHeight : 220) + padding + 12);
   }
 
   window.hesedSetHeroVisible = function (visible) {
@@ -290,7 +291,7 @@
     var edge = drag.edge;
     var east = edge.indexOf("e") !== -1, west = edge.indexOf("w") !== -1;
     var north = edge.indexOf("n") !== -1, south = edge.indexOf("s") !== -1;
-    var minWidth = Math.min(280, Math.max(220, window.innerWidth - 24));
+    var minWidth = Math.min(280, Math.max(180, window.innerWidth - 24));
     var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, parentWidth() + 120));
     var width = drag.width + (east ? dx : (west ? -dx : 0));
     var height = drag.height + (south ? dy : (north ? -dy : 0));
@@ -366,7 +367,9 @@
   var style = document.createElement("style");
   style.id = "hesed-hero-controls-styles";
   style.textContent = [
-    ".hesed-hero-resize-shell{position:relative;display:block;width:100%;max-width:none;min-width:0;margin-inline:auto;box-sizing:border-box;transform:translate(0,0)}",
+    ".hesed-hero-resize-shell{position:relative;display:block;width:100%;max-width:none;min-width:0;margin-inline:auto;box-sizing:border-box;transform:translate(0,0);touch-action:pan-y}",
+    ".hesed-hero-resize-shell > #hesedHomeHero,.hesed-hero-resize-shell > #hesedMemoryHero{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}",
+    ".hesed-hero-resize-handles,.hesed-hero-resize-handle{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}",
     // Quand l’accueil est masqué, son conteneur libère aussi sa hauteur et ses marges.
     ".hesed-hero-resize-shell.is-hidden{display:none!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}",
     ".hesed-archives-hero-shell{width:calc(100% + clamp(0px,8vw,120px))}",
