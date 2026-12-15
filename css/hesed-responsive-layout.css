@@ -113,7 +113,7 @@ button,input,select,textarea{max-width:100%}
 @media(max-width:640px) and (orientation:portrait){
   #screen-home .home-five-levels{
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    grid-auto-rows:minmax(108px,min-content)!important;
+    grid-auto-rows:minmax(108px,auto)!important;
     gap:10px!important;
     align-items:start!important;
   }
