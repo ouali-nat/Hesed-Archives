@@ -99,6 +99,7 @@
   frame.className = "hesed-hero-resize-frame";
   frame.hidden = true;
   frame.setAttribute("aria-hidden", "true");
+  frame.innerHTML = '<svg class="hesed-hero-contour-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><polygon class="hesed-hero-contour-line" points="0,0 1000,0 1000,1000 0,1000"></polygon></svg>';
   document.body.appendChild(frame);
 
   var hidden = false, resizing = false, customSize = false;
@@ -147,9 +148,21 @@
     frame.style.setProperty("top", rect.top + "px", "important");
     frame.style.setProperty("width", rect.width + "px", "important");
     frame.style.setProperty("height", rect.height + "px", "important");
-    // Cadre rectangulaire indépendant du morphing décoratif : poignées faciles à saisir.
-    frame.style.setProperty("--hero-radius", "12px");
-    frame.style.setProperty("--hero-clip", "none");
+    // Le tracé suit la forme CSS réelle du héros (y compris son morphing).
+    var clip = computed.clipPath || computed.webkitClipPath || "";
+    var polygon = clip.match(/^polygon\\((.*)\\)$/i);
+    var points = [];
+    if (polygon) {
+      polygon[1].split(",").forEach(function (pair) {
+        var m = pair.trim().match(/^(-?[\\d.]+)(%|px)?\\s+(-?[\\d.]+)(%|px)?$/i);
+        if (!m) return;
+        var x = m[2] === "%" || !m[2] ? Number(m[1]) * 10 : Number(m[1]) / Math.max(1, rect.width) * 1000;
+        var y = m[4] === "%" || !m[4] ? Number(m[3]) * 10 : Number(m[3]) / Math.max(1, rect.height) * 1000;
+        points.push(x.toFixed(2) + "," + y.toFixed(2));
+      });
+    }
+    var contour = frame.querySelector(".hesed-hero-contour-line");
+    if (contour) contour.setAttribute("points", points.length >= 3 ? points.join(" ") : "0,0 1000,0 1000,1000 0,1000");
   }
 
   function saveSize() {
@@ -409,7 +422,9 @@
     "html body #screen-home .hesed-hero-resize-shell>#hesedHomeHero.hero,html body[data-page=home] .hesed-hero-resize-shell>#hesedMemoryHero.hesed-memory-hero.hero.aurore-hero-morph{width:100%!important;max-width:100%!important;min-width:0!important;position:relative!important;left:auto!important;right:auto!important;transform:none!important;margin:0!important;box-sizing:border-box!important}",
     "html body #screen-home .hesed-hero-resize-shell.has-custom-size>#hesedHomeHero.hero,html body[data-page=home] .hesed-hero-resize-shell.has-custom-size>#hesedMemoryHero.hesed-memory-hero.hero.aurore-hero-morph{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}",
     ".hesed-hero-resize-shell.is-resizing{outline:none!important;outline-offset:0!important}",
-    ".hesed-hero-resize-frame{position:fixed!important;z-index:2147483000!important;box-sizing:border-box!important;border:2px solid var(--theme-primary,var(--accent,#7c3aed))!important;border-radius:12px!important;clip-path:none!important;pointer-events:none!important;background:transparent!important;transform:none!important;box-shadow:0 0 0 1px rgba(255,255,255,.75),0 0 0 5px color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 12%,transparent)!important}",
+    ".hesed-hero-resize-frame{position:fixed!important;z-index:2147483000!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;clip-path:none!important;pointer-events:none!important;background:transparent!important;transform:none!important;box-shadow:none!important}",
+    ".hesed-hero-contour-svg{display:block!important;width:100%!important;height:100%!important;overflow:visible!important}",
+    ".hesed-hero-contour-line{fill:none!important;stroke:var(--theme-primary,var(--accent,#7c3aed))!important;stroke-width:3.5!important;stroke-dasharray:9 6!important;stroke-linejoin:round!important;vector-effect:non-scaling-stroke!important;filter:drop-shadow(0 1px 2px rgba(255,255,255,.9))!important}",
     ".hesed-hero-resize-handles .hesed-hero-resize-handle{left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:2!important}",
     ".hesed-hero-resize-handles .handle-n{left:50%!important;top:-13px!important;transform:translateX(-50%)!important}",
     ".hesed-hero-resize-handles .handle-s{left:50%!important;bottom:-13px!important;transform:translateX(-50%)!important}",
