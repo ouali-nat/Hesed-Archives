@@ -147,7 +147,7 @@
     if (hidden || resizing) return;
     closeOptions();
     resizing = true;
-    sessionStart = currentSize();
+    sessionStart = { width: shell.style.width, maxWidth: shell.style.maxWidth, minHeight: hero.style.minHeight, custom: shell.classList.contains("has-custom-size") };
     shell.classList.add("is-resizing");
     handles.hidden = false;
     toolbar.hidden = false;
@@ -168,7 +168,12 @@
     });
   }
   function restoreSession() {
-    if (sessionStart) applySize(sessionStart);
+    if (sessionStart) {
+      shell.style.width = sessionStart.width;
+      shell.style.maxWidth = sessionStart.maxWidth;
+      hero.style.minHeight = sessionStart.minHeight;
+      shell.classList.toggle("has-custom-size", sessionStart.custom);
+    }
     stopResize(false);
   }
   function resetSize() {
