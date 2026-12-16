@@ -881,6 +881,32 @@
     });
   }
 
+  // API partagée : construit une carte identique à celles de la Bibliothèque,
+  // avec le même aperçu PDF, le même menu à trois points et les mêmes actions.
+  window.auroreCreerCarteDocumentBibliotheque = function(doc, options = {}) {
+    const row = document.createElement('div');
+    row.className = 'doc-row';
+    row._auroreDocument = doc;
+    const telechargementOk = doc.Telechargement_autorise !== false;
+    const contexte = [options.context, doc.Niveau && 'Niveau : ' + doc.Niveau,
+      doc.Filiere && 'Filière : ' + doc.Filiere,
+      (doc['Catégorie'] || doc.Type) && 'Catégorie : ' + (doc['Catégorie'] || doc.Type),
+      doc.Genre && 'Genre : ' + doc.Genre].filter(Boolean).join(' · ');
+    const titreDocument = obtenirTitreDocument(doc);
+    row.dataset.documentTitle = titreDocument;
+    row.innerHTML = '<div class="info"><div class="icon-wrap">' + ICONS.file + '</div><div class="doc-main-info">' +
+      '<div class="titre" title="' + echapperHtmlPub(titreDocument) + '">' + echapperHtmlPub(titreDocument) + '</div>' +
+      '<div class="meta">Déposé par ' + echapperHtmlPub(doc.Auteur || 'anonyme') + (telechargementOk ? '' : ' · Lecture seule') + '</div>' +
+      (contexte ? '<div class="doc-context">' + echapperHtmlPub(contexte) + '</div>' : '') +
+      tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true) + '</div></div>' +
+      boutonOuvrirCarteDocumentMarkup() + boutonPlusCarteDocumentMarkup() + panneauActionsCarteDocumentMarkup(telechargementOk);
+    brancherActionsCarteDocument(row, doc);
+    actualiserEtatActionsDocument(row, doc);
+    actualiserTaillesDocumentsDans(row);
+    if (doc.Fichier_url) queueMicrotask(() => { if (row.isConnected) appliquerCouvertureSiLivre(row, doc); });
+    return row;
+  };
+
   function ensureOrigineDocumentsStyles() {
     if (document.getElementById('aurore-origin-groups-styles')) return;
     const style = document.createElement('style');
