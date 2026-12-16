@@ -151,18 +151,37 @@
     // Le tracé suit la forme CSS réelle du héros (y compris son morphing).
     var clip = computed.clipPath || computed.webkitClipPath || "";
     var polygon = clip.match(/^polygon\((.*)\)$/i);
-    var points = [];
+    var points = [], coordinates = [];
     if (polygon) {
       polygon[1].split(",").forEach(function (pair) {
         var m = pair.trim().match(/^(-?[\d.]+)(%|px)?\s+(-?[\d.]+)(%|px)?$/i);
         if (!m) return;
         var x = m[2] === "%" || !m[2] ? Number(m[1]) * 10 : Number(m[1]) / Math.max(1, rect.width) * 1000;
         var y = m[4] === "%" || !m[4] ? Number(m[3]) * 10 : Number(m[3]) / Math.max(1, rect.height) * 1000;
+        coordinates.push({x:x,y:y});
         points.push(x.toFixed(2) + "," + y.toFixed(2));
       });
     }
     var contour = frame.querySelector(".hesed-hero-contour-line");
     if (contour) contour.setAttribute("points", points.length >= 3 ? points.join(" ") : "0,0 1000,0 1000,1000 0,1000");
+    // Les huit poignées suivent les points extrêmes du contour au lieu de
+    // rester alignées sur un rectangle indépendant de la forme du héros.
+    var anchors = {n:[500,0],s:[500,1000],e:[1000,500],w:[0,500],ne:[1000,0],nw:[0,0],se:[1000,1000],sw:[0,1000]};
+    Object.keys(anchors).forEach(function(edge){
+      var target=anchors[edge], best=null, distance=Infinity;
+      coordinates.forEach(function(point){
+        var dx=point.x-target[0],dy=point.y-target[1],d=dx*dx+dy*dy;
+        if(d<distance){distance=d;best=point;}
+      });
+      var button=handles.querySelector('.handle-'+edge);
+      if(!button)return;
+      var x=best?best.x/10:target[0]/10, y=best?best.y/10:target[1]/10;
+      button.style.setProperty("left",x+"%","important");
+      button.style.setProperty("top",y+"%","important");
+      button.style.setProperty("right","auto","important");
+      button.style.setProperty("bottom","auto","important");
+      button.style.setProperty("transform","translate(-50%,-50%)","important");
+    });
   }
 
   function saveSize() {
