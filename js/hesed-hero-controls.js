@@ -1,12 +1,15 @@
 (function () {
   "use strict";
+
   var hero = document.getElementById("hesedHomeHero") || document.getElementById("hesedMemoryHero");
-  if (!hero || hero.dataset.hesedResizeReady === "1") return;
-  hero.dataset.hesedResizeReady = "1";
+  if (!hero || hero.dataset.hesedResizeReady === "2") return;
+  hero.dataset.hesedResizeReady = "2";
 
   var isMemory = hero.id === "hesedMemoryHero";
   var hiddenKey = isMemory ? "eneles:memory-hero-hidden" : "eneles:home-hero-hidden";
-  var sizeKey = isMemory ? "eneles:memory-hero-size-v1" : "eneles:archives-hero-size-v1";
+  // Nouvelle clé : les anciennes dimensions (calculées avec l'ancien shell)
+  // ne sont volontairement jamais réappliquées.
+  var sizeKey = isMemory ? "hesed:memory-hero-size-v2" : "hesed:archives-hero-size-v2";
   var controlRow = hero.previousElementSibling;
   if (!controlRow || !controlRow.classList.contains("hesed-hero-controls")) {
     controlRow = document.createElement("div");
@@ -14,7 +17,6 @@
     hero.parentNode.insertBefore(controlRow, hero);
   }
 
-  controlRow.classList.add(isMemory ? "hesed-memory-hero-controls" : "hesed-archives-hero-controls");
   var trigger = controlRow.querySelector("#hesedHeroMenuTrigger") || controlRow.querySelector(".hesed-hero-menu-trigger");
   if (!trigger) {
     trigger = document.createElement("button");
@@ -23,335 +25,221 @@
     controlRow.appendChild(trigger);
   }
   trigger.id = "hesedHeroMenuTrigger";
-  trigger.classList.add("hesed-hero-menu-trigger");
   trigger.textContent = "⋯";
   trigger.setAttribute("aria-label", "Réglages de l’accueil");
-  trigger.setAttribute("title", "Réglages de l’accueil");
-  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.setAttribute("aria-haspopup", "true");
   trigger.setAttribute("aria-expanded", "false");
+
+  var options = document.createElement("div");
+  options.className = "hesed-hero-options";
+  options.hidden = true;
+  options.innerHTML =
+    '<button type="button" data-action="visibility">Masquer l’accueil</button>' +
+    '<button type="button" data-action="resize">Redimensionner l’accueil</button>';
+  controlRow.appendChild(options);
 
   var shell = document.createElement("div");
   shell.className = "hesed-hero-resize-shell " + (isMemory ? "hesed-memory-hero-shell" : "hesed-archives-hero-shell");
   hero.parentNode.insertBefore(shell, hero);
   shell.appendChild(hero);
 
-  // Fond modal et feuille de réglages : deux éléments séparés pour gérer le clic extérieur.
-  var backdrop = document.createElement("div");
-  backdrop.className = "hesed-hero-sheet-backdrop";
-  backdrop.hidden = true;
-  backdrop.setAttribute("aria-hidden", "true");
-  document.body.appendChild(backdrop);
-
-  var menu = document.createElement("section");
-  menu.className = "hesed-hero-options-menu";
-  menu.id = "hesedHeroOptionsMenu";
-  menu.setAttribute("role", "dialog");
-  menu.setAttribute("aria-modal", "true");
-  menu.setAttribute("aria-labelledby", "hesedHeroSheetTitle");
-  menu.hidden = true;
-  menu.innerHTML =
-    '<div class="hesed-hero-sheet-handle" aria-hidden="true"></div>' +
-    '<div class="hesed-hero-menu-head"><strong id="hesedHeroSheetTitle">Réglages de l’accueil</strong></div>' +
-    '<button type="button" class="hesed-hero-option" data-hero-action="visibility">' +
-      '<span class="hesed-hero-option-copy"><strong class="hesed-hero-option-title">Masquer l’accueil</strong></span>' +
-      '<span class="hesed-hero-option-arrow" aria-hidden="true">›</span>' +
-    '</button>' +
-    '<button type="button" class="hesed-hero-option" data-hero-action="resize">' +
-      '<span class="hesed-hero-option-copy"><strong>Redimensionner l’accueil</strong></span>' +
-      '<span class="hesed-hero-option-arrow" aria-hidden="true">›</span>' +
-    '</button>';
-  document.body.appendChild(menu);
-  trigger.setAttribute("aria-controls", menu.id);
-
-  // En iframe, les couches restent positionnées dans le document intégré.
-  var isEmbedded = window.top !== window.self;
-  var sheetPointerStartY = null;
-  var sheetCloseTimer = null;
-
-  var toolbar = document.createElement("div");
-  toolbar.className = "hesed-hero-resize-toolbar";
-  toolbar.hidden = true;
-  toolbar.innerHTML = '<span class="hesed-resize-status"><i aria-hidden="true"></i><span><strong>Redimensionnement actif</strong><small>Faites glisser une poignée sur les bords ou les angles</small></span></span><button type="button" data-hero-resize-done>Terminer</button>';
-  document.body.appendChild(toolbar);
-
-  var directions = [
-    ["n", "Haut"], ["s", "Bas"], ["e", "Droite"], ["w", "Gauche"],
-    ["ne", "Angle supérieur droit"], ["nw", "Angle supérieur gauche"],
-    ["se", "Angle inférieur droit"], ["sw", "Angle inférieur gauche"]
-  ];
   var handles = document.createElement("div");
   handles.className = "hesed-hero-resize-handles";
   handles.hidden = true;
+  handles.setAttribute("aria-label", "Poignées de redimensionnement");
+  var directions = [
+    ["n", "Bord supérieur"], ["s", "Bord inférieur"],
+    ["e", "Bord droit"], ["w", "Bord gauche"],
+    ["ne", "Angle supérieur droit"], ["nw", "Angle supérieur gauche"],
+    ["se", "Angle inférieur droit"], ["sw", "Angle inférieur gauche"]
+  ];
   directions.forEach(function (item) {
     var button = document.createElement("button");
     button.type = "button";
     button.className = "hesed-hero-resize-handle handle-" + item[0];
     button.dataset.edge = item[0];
-    button.setAttribute("aria-label", "Redimensionner depuis : " + item[1]);
-    button.setAttribute("title", item[1]);
-    button.setAttribute("aria-hidden", "true");
+    button.setAttribute("aria-label", item[1]);
+    button.title = item[1];
     handles.appendChild(button);
   });
-  document.body.appendChild(handles);
+  shell.appendChild(handles);
 
-  // Cadre unique : il suit le contour réel du héros, sans outline décalé du shell.
-  var frame = document.createElement("div");
-  frame.className = "hesed-hero-resize-frame";
-  frame.hidden = true;
-  frame.setAttribute("aria-hidden", "true");
-  document.body.appendChild(frame);
+  // La barre reste dans le flux normal, sous le héros : elle ne recouvre
+  // jamais le carrousel ni les autres sections.
+  var toolbar = document.createElement("div");
+  toolbar.className = "hesed-hero-resize-toolbar";
+  toolbar.hidden = true;
+  toolbar.innerHTML =
+    '<span>Redimensionnement actif</span>' +
+    '<div class="hesed-hero-resize-actions">' +
+      '<button type="button" data-resize-cancel>Annuler</button>' +
+      '<button type="button" data-resize-reset>Réinitialiser</button>' +
+      '<button type="button" data-resize-done>Terminer</button>' +
+    '</div>';
+  shell.parentNode.insertBefore(toolbar, shell.nextSibling);
 
-  var hidden = false, resizing = false, customSize = false;
-  var xOffset = 0, yOffset = 0, activePointer = null, drag = null, saved = null;
+  var hidden = false;
+  var resizing = false;
+  var drag = null;
+  var saved = null;
+  var sessionStart = null;
   try {
     hidden = localStorage.getItem(hiddenKey) === "1";
     saved = JSON.parse(localStorage.getItem(sizeKey) || "null");
   } catch (_) {}
 
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  }
   function parentWidth() {
-    return Math.max(280, shell.parentElement ? shell.parentElement.clientWidth : window.innerWidth);
+    var parent = shell.parentElement;
+    return Math.max(1, parent ? parent.clientWidth : window.innerWidth);
   }
-  function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
-  function applyOffset() { shell.style.transform = "translate(" + xOffset + "px," + yOffset + "px)"; }
-
-  function applySavedSize() {
-    if (!saved || !Number.isFinite(Number(saved.widthRatio)) || !Number.isFinite(Number(saved.height))) return;
-    var pw = parentWidth();
-    var minWidth = Math.min(280, Math.max(180, window.innerWidth - 24));
-    var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, pw));
-    var width = clamp(Number(saved.widthRatio) * pw, minWidth, maxWidth);
-    var minimumHeight = Math.max(300, contentMinHeight());
-    var height = clamp(Number(saved.height), minimumHeight, Math.max(minimumHeight, window.innerHeight * 1.5));
-    xOffset = Number(saved.xRatio || 0) * pw;
-    yOffset = Number(saved.y || 0);
-    if (Number.isFinite(Number(saved.flowMarginBottom))) shell.style.marginBottom = Number(saved.flowMarginBottom) + "px";
-    var parentLeft = shell.parentElement.getBoundingClientRect().left;
-    var centeredLeft = parentLeft + (pw - width) / 2;
-    xOffset = clamp(xOffset, 12 - centeredLeft, window.innerWidth - 12 - centeredLeft - width);
+  function bounds() {
+    var available = Math.max(1, Math.min(parentWidth(), window.innerWidth) - 24);
+    return {
+      minWidth: Math.min(280, available),
+      maxWidth: available,
+      minHeight: Math.min(320, Math.max(240, hero.scrollHeight)),
+      maxHeight: 760
+    };
+  }
+  function applySize(size) {
+    if (!size) return;
+    var b = bounds();
+    var width = clamp(Number(size.width), b.minWidth, b.maxWidth);
+    var minHeight = clamp(Number(size.minHeight), b.minHeight, b.maxHeight);
     shell.style.width = width + "px";
-    shell.style.height = height + "px";
+    shell.style.maxWidth = "100%";
+    hero.style.minHeight = minHeight + "px";
     shell.classList.add("has-custom-size");
-    customSize = true;
-    applyOffset();
   }
-
-  function positionHandles() {
-    if (!resizing || handles.hidden) return;
-    var rect = hero.getBoundingClientRect();
-    handles.style.setProperty("left", rect.left + "px", "important");
-    handles.style.setProperty("top", rect.top + "px", "important");
-    handles.style.setProperty("width", rect.width + "px", "important");
-    handles.style.setProperty("height", rect.height + "px", "important");
-    var computed = window.getComputedStyle(hero);
-    frame.style.setProperty("left", rect.left + "px", "important");
-    frame.style.setProperty("top", rect.top + "px", "important");
-    frame.style.setProperty("width", rect.width + "px", "important");
-    frame.style.setProperty("height", rect.height + "px", "important");
-    frame.style.setProperty("--hero-radius", computed.getPropertyValue("--hero-radius").trim() || computed.borderRadius || "24px");
-    frame.style.setProperty("--hero-clip", computed.getPropertyValue("--hero-clip").trim() || "none");
+  function currentSize() {
+    return {
+      width: shell.getBoundingClientRect().width,
+      minHeight: parseFloat(hero.style.minHeight) || Math.min(320, bounds().minHeight)
+    };
   }
-
   function saveSize() {
-    var rect = shell.getBoundingClientRect(), pw = parentWidth();
-    saved = { widthRatio: rect.width / pw, height: rect.height, xRatio: xOffset / pw, y: yOffset,
-      flowMarginBottom: parseFloat(shell.style.marginBottom || window.getComputedStyle(shell).marginBottom) || 0 };
-    try { localStorage.setItem(sizeKey, JSON.stringify(saved)); } catch (_) {}
-    customSize = true;
-  }
-
-  function contentMinHeight() {
-    var inner = hero.querySelector(".hero-inner"), computed = window.getComputedStyle(hero);
-    var padding = (parseFloat(computed.paddingTop) || 0) + (parseFloat(computed.paddingBottom) || 0);
-    return Math.max(260, (inner ? inner.scrollHeight : 220) + padding + 12);
-  }
-
-  window.hesedSetHeroVisible = function (visible) {
-    hidden = !visible;
-    if (hidden) stopResize();
-    setVisibility();
-    try { localStorage.setItem(hiddenKey, hidden ? "1" : "0"); } catch (_) {}
-    return !hidden;
-  };
-  window.hesedIsHeroVisible = function () { return !hidden; };
-
-  function closeMenu(returnFocus) {
-    if (menu.hidden) return;
-    if (sheetCloseTimer) window.clearTimeout(sheetCloseTimer);
-    menu.classList.remove("is-visible");
-    backdrop.classList.remove("is-visible");
-    document.body.classList.remove("hesed-hero-sheet-open");
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.classList.remove("is-open");
-    if (returnFocus !== false) trigger.focus({ preventScroll: true });
-    // Laisser la transition de 250 ms se terminer avant de retirer les couches.
-    var delay = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250;
-    sheetCloseTimer = window.setTimeout(function () {
-      menu.hidden = true;
-      backdrop.hidden = true;
-      sheetCloseTimer = null;
-    }, delay);
-  }
-  function openMenu() {
-    if (sheetCloseTimer) { window.clearTimeout(sheetCloseTimer); sheetCloseTimer = null; }
-    backdrop.hidden = false;
-    menu.hidden = false;
-    document.body.classList.add("hesed-hero-sheet-open");
-    // Le positionnement fixed suit la fenêtre ; absolute est réservé aux iframes.
-    menu.style.position = isEmbedded ? "absolute" : "fixed";
-    backdrop.style.position = isEmbedded ? "absolute" : "fixed";
-    if (isEmbedded) positionEmbeddedSheet();
-    requestAnimationFrame(function () {
-      menu.classList.add("is-visible");
-      backdrop.classList.add("is-visible");
-    });
-    trigger.setAttribute("aria-expanded", "true");
-    trigger.classList.add("is-open");
-    var first = menu.querySelector('button:not(:disabled)');
-    if (first) first.focus({ preventScroll: true });
-  }
-  function positionEmbeddedSheet() {
-    if (!isEmbedded || menu.hidden) return;
-    // Dans une iframe, les couches absolues sont alignées sur la fenêtre visible.
-    backdrop.style.top = window.scrollY + "px";
-    backdrop.style.left = "0px";
-    backdrop.style.width = "100%";
-    backdrop.style.height = window.innerHeight + "px";
-    menu.style.setProperty("top", (window.scrollY + window.innerHeight - menu.offsetHeight) + "px", "important");
-    menu.style.bottom = "auto";
-    menu.style.left = "0px";
-    menu.style.width = "100%";
-  }
-  function trapSheetFocus(event) {
-    if (event.key !== "Tab" || menu.hidden) return;
-    var focusable = Array.prototype.slice.call(menu.querySelectorAll('button:not(:disabled),[href],input:not(:disabled),[tabindex]:not([tabindex="-1"])'));
-    if (!focusable.length) { event.preventDefault(); menu.focus(); return; }
-    var first = focusable[0], last = focusable[focusable.length - 1];
-    if (!menu.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
-    else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  }
-  function beginSheetSwipe(event) {
-    if (event.pointerType === "mouse") return;
-    sheetPointerStartY = event.clientY;
-  }
-  function endSheetSwipe(event) {
-    if (sheetPointerStartY === null) return;
-    var distance = event.clientY - sheetPointerStartY;
-    sheetPointerStartY = null;
-    if (distance > 65) closeMenu();
+    var size = currentSize();
+    try { localStorage.setItem(sizeKey, JSON.stringify(size)); } catch (_) {}
+    saved = size;
   }
   function setVisibility() {
     hero.hidden = hidden;
     hero.setAttribute("aria-hidden", String(hidden));
     shell.classList.toggle("is-hidden", hidden);
-    var visibility = menu.querySelector('[data-hero-action="visibility"] .hesed-hero-option-title');
+    var visibility = options.querySelector('[data-action="visibility"]');
     if (visibility) visibility.textContent = hidden ? "Afficher l’accueil" : "Masquer l’accueil";
-    var resizeOption = menu.querySelector('[data-hero-action="resize"]');
-    if (resizeOption) {
-      resizeOption.disabled = hidden;
-      resizeOption.setAttribute("aria-disabled", String(hidden));
-    }
-    if (hidden) stopResize();
+    var resize = options.querySelector('[data-action="resize"]');
+    if (resize) resize.disabled = hidden;
+    if (hidden) stopResize(false);
   }
-  function stopResize() {
-    resizing = false;
-    shell.classList.remove("is-resizing");
-    handles.hidden = true;
-    frame.hidden = true;
-    toolbar.hidden = true;
-    handles.querySelectorAll("button").forEach(function (button) {
-      button.setAttribute("aria-hidden", "true");
-      button.tabIndex = -1;
-    });
-    if (customSize) saveSize();
+  function openOptions() {
+    options.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+  }
+  function closeOptions() {
+    options.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
   }
   function startResize() {
-    if (hidden) return;
-    closeMenu();
+    if (hidden || resizing) return;
+    closeOptions();
     resizing = true;
+    sessionStart = { width: shell.style.width, maxWidth: shell.style.maxWidth, minHeight: hero.style.minHeight, custom: shell.classList.contains("has-custom-size") };
     shell.classList.add("is-resizing");
     handles.hidden = false;
-    frame.hidden = false;
     toolbar.hidden = false;
     handles.querySelectorAll("button").forEach(function (button) {
-      button.setAttribute("aria-hidden", "false");
       button.tabIndex = 0;
     });
-    if (!customSize) {
-      var rect = shell.getBoundingClientRect();
-      shell.style.width = rect.width + "px";
-      shell.style.height = rect.height + "px";
-      shell.classList.add("has-custom-size");
-      customSize = true;
-      xOffset = 0;
-      yOffset = 0;
+  }
+  function stopResize(shouldSave) {
+    if (!resizing) return;
+    if (shouldSave !== false) saveSize();
+    resizing = false;
+    drag = null;
+    shell.classList.remove("is-resizing");
+    handles.hidden = true;
+    toolbar.hidden = true;
+    handles.querySelectorAll("button").forEach(function (button) {
+      button.tabIndex = -1;
+    });
+  }
+  function restoreSession() {
+    if (sessionStart) {
+      shell.style.width = sessionStart.width;
+      shell.style.maxWidth = sessionStart.maxWidth;
+      hero.style.minHeight = sessionStart.minHeight;
+      shell.classList.toggle("has-custom-size", sessionStart.custom);
     }
-    positionHandles();
+    stopResize(false);
+  }
+  function resetSize() {
+    try { localStorage.removeItem(sizeKey); } catch (_) {}
+    saved = null;
+    shell.style.removeProperty("width");
+    shell.style.removeProperty("max-width");
+    hero.style.removeProperty("min-height");
+    shell.classList.remove("has-custom-size");
+    stopResize(false);
   }
   function beginDrag(event) {
-    if (!resizing || event.button > 0) return;
-    var rect = shell.getBoundingClientRect(), handle = event.currentTarget;
+    if (!resizing || (event.pointerType === "mouse" && event.button !== 0)) return;
     event.preventDefault();
-    activePointer = event.pointerId;
+    var edge = event.currentTarget.dataset.edge;
+    var rect = shell.getBoundingClientRect();
     drag = {
-      pointerId: event.pointerId, edge: handle.dataset.edge || "",
-      startX: event.clientX, startY: event.clientY,
-      width: rect.width, height: rect.height, xOffset: xOffset, yOffset: yOffset,
-      marginBottom: parseFloat(window.getComputedStyle(shell).marginBottom) || 0
+      pointerId: event.pointerId,
+      edge: edge,
+      x: event.clientX,
+      y: event.clientY,
+      width: rect.width,
+      minHeight: parseFloat(hero.style.minHeight) || bounds().minHeight
     };
-    try { handle.setPointerCapture(event.pointerId); } catch (_) {}
+    try { event.currentTarget.setPointerCapture(event.pointerId); } catch (_) {}
   }
   function moveDrag(event) {
-    if (!drag || event.pointerId !== activePointer) return;
-    var dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    var dx = event.clientX - drag.x;
+    var dy = event.clientY - drag.y;
+    var b = bounds();
     var edge = drag.edge;
-    var east = edge.indexOf("e") !== -1, west = edge.indexOf("w") !== -1;
-    var north = edge.indexOf("n") !== -1, south = edge.indexOf("s") !== -1;
-    var minWidth = Math.min(280, Math.max(180, window.innerWidth - 24));
-    var maxWidth = Math.max(minWidth, Math.min(window.innerWidth - 24, parentWidth()));
-    var width = drag.width + (east ? dx : (west ? -dx : 0));
-    var height = drag.height + (south ? dy : (north ? -dy : 0));
-    var heroMinimum = contentMinHeight();
-    width = clamp(width, minWidth, maxWidth);
-    height = clamp(height, heroMinimum, Math.max(heroMinimum, window.innerHeight * 1.5));
-    var actualWidthChange = width - drag.width;
-    var actualHeightChange = height - drag.height;
-    xOffset = drag.xOffset + (east ? actualWidthChange / 2 : (west ? -actualWidthChange / 2 : 0));
-    yOffset = drag.yOffset + (north ? -actualHeightChange : 0);
-    if (north) shell.style.marginBottom = (drag.marginBottom - actualHeightChange) + "px";
-    var parentRect = shell.parentElement.getBoundingClientRect();
-    var centeredLeft = parentRect.left + (parentWidth() - width) / 2;
-    xOffset = clamp(xOffset, 12 - centeredLeft, window.innerWidth - 12 - centeredLeft - width);
-    shell.style.width = width + "px";
-    shell.style.height = height + "px";
-    applyOffset();
-    positionHandles();
+    var width = drag.width;
+    var minHeight = drag.minHeight;
+    if (edge.indexOf("e") !== -1) width += dx;
+    if (edge.indexOf("w") !== -1) width -= dx;
+    if (edge.indexOf("s") !== -1) minHeight += dy;
+    if (edge.indexOf("n") !== -1) minHeight -= dy;
+    shell.style.width = clamp(width, b.minWidth, b.maxWidth) + "px";
+    hero.style.minHeight = clamp(minHeight, b.minHeight, b.maxHeight) + "px";
   }
   function endDrag(event) {
-    if (!drag || (event && event.pointerId !== activePointer)) return;
+    if (!drag || (event && event.pointerId !== drag.pointerId)) return;
     drag = null;
-    activePointer = null;
     saveSize();
   }
 
   trigger.addEventListener("click", function (event) {
     event.stopPropagation();
-    if (menu.hidden || sheetCloseTimer) openMenu(); else closeMenu();
+    if (options.hidden) openOptions(); else closeOptions();
   });
-  menu.addEventListener("click", function (event) {
-    var action = event.target.closest("[data-hero-action]");
-    if (!action || action.disabled) return;
-    if (action.dataset.heroAction === "visibility") {
+  document.addEventListener("pointerdown", function (event) {
+    if (!controlRow.contains(event.target)) closeOptions();
+  });
+  options.addEventListener("click", function (event) {
+    var action = event.target.closest("[data-action]");
+    if (!action) return;
+    if (action.dataset.action === "visibility") {
       hidden = !hidden;
-      stopResize();
       setVisibility();
       try { localStorage.setItem(hiddenKey, hidden ? "1" : "0"); } catch (_) {}
-      closeMenu();
-    } else if (action.dataset.heroAction === "resize") {
+      closeOptions();
+    } else if (action.dataset.action === "resize") {
       startResize();
     }
   });
-  toolbar.querySelector("[data-hero-resize-done]").addEventListener("click", stopResize);
   handles.querySelectorAll("button").forEach(function (button) {
     button.tabIndex = -1;
     button.addEventListener("pointerdown", beginDrag);
@@ -359,139 +247,61 @@
   window.addEventListener("pointermove", moveDrag, { passive: false });
   window.addEventListener("pointerup", endDrag);
   window.addEventListener("pointercancel", endDrag);
-  window.addEventListener("scroll", positionHandles, true);
-  window.addEventListener("scroll", positionEmbeddedSheet, { passive: true });
-  backdrop.addEventListener("click", function () { closeMenu(); });
-  menu.addEventListener("pointerdown", beginSheetSwipe);
-  menu.addEventListener("pointerup", endSheetSwipe);
-  menu.addEventListener("pointercancel", function () { sheetPointerStartY = null; });
+  toolbar.querySelector("[data-resize-done]").addEventListener("click", function () { stopResize(true); });
+  toolbar.querySelector("[data-resize-cancel]").addEventListener("click", restoreSession);
+  toolbar.querySelector("[data-resize-reset]").addEventListener("click", resetSize);
   document.addEventListener("keydown", function (event) {
-    if (!menu.hidden) {
-      if (event.key === "Escape") { event.preventDefault(); closeMenu(); return; }
-      trapSheetFocus(event);
-    } else if (event.key === "Escape" && resizing) stopResize();
+    if (event.key === "Escape" && resizing) restoreSession();
+    if (event.key === "Escape" && !options.hidden) closeOptions();
   });
   window.addEventListener("resize", function () {
-    positionEmbeddedSheet();
-    if (resizing) { positionHandles(); return; }
-    if (!customSize || !saved) return;
-    // Recalcule la taille depuis ses proportions mémorisées, sans écraser
-    // les dimensions choisies lorsque le téléphone change d'orientation.
-    applySavedSize();
+    if (!resizing && saved) applySize(saved);
   });
 
   var style = document.createElement("style");
-  style.id = "hesed-hero-controls-styles";
+  style.id = "hesed-hero-controls-styles-v2";
   style.textContent = [
-    ".hesed-hero-resize-shell{position:relative;display:block;width:100%;max-width:none;min-width:0;margin-inline:auto;box-sizing:border-box;transform:translate(0,0);touch-action:pan-y}",
-    ".hesed-hero-resize-shell > #hesedHomeHero,.hesed-hero-resize-shell > #hesedMemoryHero{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}",
-    ".hesed-hero-resize-handles,.hesed-hero-resize-handle{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none!important}",
-    // Quand l’accueil est masqué, son conteneur libère aussi sa hauteur et ses marges.
-    ".hesed-hero-resize-shell.is-hidden{display:none!important;width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}",
-    ".hesed-archives-hero-shell,.hesed-memory-hero-shell{width:100%!important;max-width:100%!important;margin-inline:0!important}",
-    ".hesed-memory-hero-shell{width:calc(100% - 4mm)}",
-    ".hesed-hero-controls{position:relative!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0 0 8px!important;padding:0!important;z-index:30!important}",
-    ".hesed-hero-menu-trigger{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:42px!important;min-width:42px!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0!important;border:1px solid color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 35%,var(--bordure,rgba(120,110,140,.25)))!important;border-radius:12px!important;background:var(--surface,rgba(255,255,255,.82))!important;color:var(--text,#282333)!important;box-shadow:0 5px 16px rgba(35,20,60,.12)!important;font-size:17px!important;font-weight:800!important;letter-spacing:2px!important;line-height:1!important;cursor:pointer!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}",
-    ".hesed-hero-menu-trigger:hover,.hesed-hero-menu-trigger.is-open{transform:translateY(-1px);box-shadow:0 8px 20px rgba(35,20,60,.16)!important}",
-    "html body #screen-home .hesed-hero-menu-trigger{display:inline-flex!important;position:relative!important;right:auto!important;top:auto!important;float:none!important;margin:0!important;width:42px!important;min-width:42px!important;height:38px!important;min-height:38px!important;padding:0!important;background:var(--papier,#fff)!important;color:var(--encre,#282333)!important;border:1px solid var(--bordure,rgba(130,110,160,.25))!important;border-radius:12px!important}",
-    ".hesed-archives-hero-controls .hesed-hero-menu-trigger{background:var(--papier,#fff)!important;color:var(--encre,#282333)!important;border-color:var(--bordure,rgba(130,110,160,.25))!important}",
-    ".hesed-archives-hero-controls .hesed-hero-options-menu{background:var(--papier,#fff)!important;color:var(--encre,#282333)!important;border-color:var(--bordure,rgba(130,110,160,.25))!important}",
-    ".hesed-archives-hero-controls .hesed-hero-resize-toolbar{background:var(--papier,#fff)!important;color:var(--encre,#282333)!important;border-color:var(--bordure,rgba(130,110,160,.25))!important}",
-    ".hesed-hero-options-menu{position:absolute!important;top:calc(100% + 7px)!important;right:0!important;z-index:1000!important;display:grid!important;gap:5px!important;width:min(290px,calc(100vw - 32px))!important;padding:8px!important;border:1px solid var(--border,var(--bordure,rgba(130,110,160,.25)))!important;border-radius:15px!important;background:var(--surface,#fff)!important;color:var(--text,#292333)!important;box-shadow:0 16px 38px rgba(25,15,45,.2)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}",
-    ".hesed-hero-options-menu[hidden],.hesed-hero-resize-toolbar[hidden],.hesed-hero-resize-handles[hidden]{display:none!important}",
-    ".hesed-hero-option{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:100%!important;min-height:46px!important;padding:10px 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:inherit!important;text-align:left!important;font:inherit!important;cursor:pointer!important}",
-    ".hesed-hero-option:hover,.hesed-hero-option:focus-visible{background:color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 10%,transparent)!important;outline:none}",
-    ".hesed-hero-option small{font-size:11px!important;opacity:.65!important}",
-    ".hesed-hero-option:disabled{opacity:.4!important;cursor:not-allowed!important}",
-    ".hesed-hero-resize-toolbar{position:fixed!important;top:12px!important;right:12px!important;z-index:99999!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:min(390px,calc(100vw - 24px))!important;margin:0!important;padding:8px 10px!important;border:1px solid color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 30%,transparent)!important;border-radius:12px!important;background:var(--surface,#fff)!important;color:var(--text,#282333)!important;box-shadow:0 12px 32px rgba(0,0,0,.2)!important;font-size:12px!important}",
-    ".hesed-hero-resize-toolbar button{flex:0 0 auto!important;border:0!important;border-radius:9px!important;padding:7px 11px!important;background:var(--theme-primary,var(--accent,#7c3aed))!important;color:#fff!important;font:inherit!important;font-weight:700!important;cursor:pointer!important}",
-    "html body #screen-home .hesed-hero-resize-shell>#hesedHomeHero.hero,html body[data-page=home] .hesed-hero-resize-shell>#hesedMemoryHero.hesed-memory-hero.hero.aurore-hero-morph{width:100%!important;max-width:100%!important;min-width:0!important;position:relative!important;left:auto!important;right:auto!important;transform:none!important;margin:0!important;box-sizing:border-box!important}",
-    "html body #screen-home .hesed-hero-resize-shell.has-custom-size>#hesedHomeHero.hero,html body[data-page=home] .hesed-hero-resize-shell.has-custom-size>#hesedMemoryHero.hesed-memory-hero.hero.aurore-hero-morph{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}",
-    ".hesed-hero-resize-shell.is-resizing{outline:none!important;outline-offset:0!important}",
-    ".hesed-hero-resize-frame{position:fixed!important;z-index:2147483000!important;box-sizing:border-box!important;border:2px dashed var(--theme-primary,var(--accent,#7c3aed))!important;border-radius:var(--hero-radius,24px)!important;clip-path:var(--hero-clip,none)!important;pointer-events:none!important;background:transparent!important;transform:none!important}",
-    ".hesed-hero-resize-frame[hidden]{display:none!important}",
-    ".hesed-hero-resize-handles{position:absolute!important;inset:0!important;z-index:80!important;pointer-events:none!important}",
-    ".hesed-hero-resize-handle{position:absolute!important;display:block!important;width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;margin:0!important;padding:0!important;border:2px solid #fff!important;border-radius:50%!important;background:var(--theme-primary,var(--accent,#7c3aed))!important;box-shadow:0 1px 8px rgba(0,0,0,.32)!important;pointer-events:auto!important;touch-action:none!important;cursor:move!important}",
-    ".hesed-hero-resize-handle.handle-n{top:-11px!important;left:calc(50% - 11px)!important;cursor:ns-resize!important;width:34px!important;height:12px!important;min-height:12px!important;border-radius:9px!important}",
-    ".hesed-hero-resize-handle.handle-s{bottom:-11px!important;left:calc(50% - 11px)!important;cursor:ns-resize!important;width:34px!important;height:12px!important;min-height:12px!important;border-radius:9px!important}",
-    ".hesed-hero-resize-handle.handle-e{right:-11px!important;top:calc(50% - 11px)!important;cursor:ew-resize!important;width:12px!important;height:34px!important;min-width:12px!important;border-radius:9px!important}",
-    ".hesed-hero-resize-handle.handle-w{left:-11px!important;top:calc(50% - 11px)!important;cursor:ew-resize!important;width:12px!important;height:34px!important;min-width:12px!important;border-radius:9px!important}",
-    ".hesed-hero-resize-handle.handle-ne{top:-11px!important;right:-11px!important;cursor:nesw-resize!important}",
-    ".hesed-hero-resize-handle.handle-nw{top:-11px!important;left:-11px!important;cursor:nwse-resize!important}",
-    ".hesed-hero-resize-handle.handle-se{bottom:-11px!important;right:-11px!important;cursor:nwse-resize!important}",
-    ".hesed-hero-resize-handle.handle-sw{bottom:-11px!important;left:-11px!important;cursor:nesw-resize!important}",
-    ".hesed-hero-resize-handle:focus-visible{outline:3px solid var(--theme-secondary,#c4b5fd)!important;outline-offset:3px!important}",
-    "@media(max-width:640px){.hesed-archives-hero-shell{width:100%}.hesed-hero-menu-trigger{width:40px!important;min-width:40px!important;height:36px!important;min-height:36px!important}.hesed-hero-resize-handle{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important}.hesed-hero-resize-handle.handle-n,.hesed-hero-resize-handle.handle-s{width:42px!important;height:18px!important;min-height:18px!important}.hesed-hero-resize-handle.handle-e,.hesed-hero-resize-handle.handle-w{width:18px!important;height:42px!important;min-width:18px!important}}",
-    ".hesed-hero-menu-head{display:flex!important;align-items:center!important;gap:10px!important;padding:8px 8px 12px!important;border-bottom:1px solid color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 18%,transparent)!important;margin-bottom:3px!important}",
-    ".hesed-hero-menu-mark{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:36px!important;border-radius:12px!important;background:linear-gradient(145deg,var(--theme-primary,var(--accent,#7c3aed)),var(--theme-secondary,var(--accent-light,#b58cff)))!important;color:#fff!important;font-size:17px!important;font-weight:900!important;box-shadow:0 5px 14px color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 25%,transparent)!important}",
-    ".hesed-hero-menu-heading{display:grid!important;gap:3px!important;min-width:0!important;flex:1!important}.hesed-hero-menu-heading strong{font-size:13px!important;font-weight:850!important;letter-spacing:-.01em!important}.hesed-hero-menu-heading small{font-size:10px!important;opacity:.62!important}",
-    ".hesed-hero-menu-close{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;border:0!important;border-radius:9px!important;background:color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 9%,transparent)!important;color:inherit!important;font-size:20px!important;line-height:1!important}",
-    ".hesed-hero-options-menu{width:min(330px,calc(100vw - 28px))!important;padding:12px!important;border-radius:18px!important;background:var(--surface,var(--papier,#fff))!important;color:var(--text,var(--encre,#292333))!important;border:1px solid color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 22%,var(--border,rgba(130,110,160,.2)))!important;box-shadow:0 20px 48px rgba(30,18,52,.22),0 3px 10px rgba(30,18,52,.08)!important}",
-    ".hesed-hero-option{display:flex!important;flex-direction:row!important;align-items:center!important;gap:11px!important;min-height:64px!important;padding:10px!important;border-radius:13px!important}",
-    ".hesed-hero-option-icon{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:12px!important;background:color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 12%,transparent)!important;color:var(--theme-primary,var(--accent,#7c3aed))!important;font-size:19px!important;font-weight:800!important}",
-    ".hesed-hero-option-icon.resize-icon{background:color-mix(in srgb,var(--theme-secondary,var(--accent-light,#b58cff)) 20%,transparent)!important;color:var(--theme-primary,var(--accent,#7c3aed))!important}",
-    ".hesed-hero-option-copy{display:grid!important;gap:4px!important;min-width:0!important;text-align:left!important}.hesed-hero-option-copy strong{font-size:12px!important;font-weight:800!important}.hesed-hero-option-copy small{font-size:10px!important;line-height:1.35!important;opacity:.64!important}",
-    ".hesed-hero-resize-toolbar{top:auto!important;right:12px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;left:12px!important;width:auto!important;max-width:520px!important;margin-inline:auto!important;padding:11px 13px!important;border-radius:16px!important;background:var(--surface,var(--papier,#fff))!important;color:var(--text,var(--encre,#292333))!important;border:1px solid color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 24%,transparent)!important;box-shadow:0 16px 38px rgba(25,15,45,.22)!important}",
-    ".hesed-resize-status{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important}.hesed-resize-status>i{display:block!important;flex:0 0 9px!important;width:9px!important;height:9px!important;border-radius:50%!important;background:var(--theme-primary,var(--accent,#7c3aed))!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 14%,transparent)!important}.hesed-resize-status>span{display:grid!important;gap:3px!important}.hesed-resize-status strong{font-size:11px!important;font-weight:850!important}.hesed-resize-status small{font-size:10px!important;opacity:.65!important;line-height:1.3!important}",
-    ".hesed-hero-resize-handle{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;border:3px solid #fff!important;box-shadow:0 2px 12px rgba(0,0,0,.38)!important;z-index:82!important}",
-    ".hesed-hero-resize-handle.handle-n,.hesed-hero-resize-handle.handle-s{width:48px!important;height:18px!important;min-width:48px!important;min-height:18px!important;border-radius:12px!important}",
-    ".hesed-hero-resize-handle.handle-e,.hesed-hero-resize-handle.handle-w{width:18px!important;height:48px!important;min-width:18px!important;min-height:48px!important;border-radius:12px!important}",
-    ".hesed-hero-resize-shell.is-resizing{outline:none!important;outline-offset:0!important}",
-    ".hesed-hero-resize-handles{z-index:2147483001!important;overflow:visible!important}",
-    "@media(max-width:640px){.hesed-hero-options-menu{right:0!important;width:min(330px,calc(100vw - 28px))!important}.hesed-hero-resize-toolbar{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;padding:10px!important}.hesed-hero-resize-handle.handle-n,.hesed-hero-resize-handle.handle-s{width:48px!important;height:20px!important;min-height:20px!important}.hesed-hero-resize-handle.handle-e,.hesed-hero-resize-handle.handle-w{width:20px!important;height:48px!important;min-width:20px!important}}",
-    "@media(prefers-reduced-motion:reduce){.hesed-hero-menu-trigger{transition:none!important}}"
+    ".hesed-hero-controls{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 auto 8px;max-width:100%;z-index:5}",
+    ".hesed-hero-menu-trigger{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important}",
+    ".hesed-hero-options{display:flex;gap:8px;flex-wrap:wrap;align-items:center}",
+    ".hesed-hero-options[hidden]{display:none!important}",
+    ".hesed-hero-options button{min-height:38px;padding:7px 12px;border:1px solid var(--border,rgba(130,110,160,.25));border-radius:10px;background:var(--surface,#fff);color:var(--text,#282333);font:inherit;font-size:12px;cursor:pointer}",
+    ".hesed-hero-options button:disabled{opacity:.45;cursor:not-allowed}",
+    ".hesed-hero-resize-shell{position:relative;display:block;width:100%;max-width:100%;min-width:0;margin:0 auto;box-sizing:border-box}",
+    ".hesed-hero-resize-shell>#hesedHomeHero,.hesed-hero-resize-shell>#hesedMemoryHero{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin:0!important}",
+    ".hesed-hero-resize-shell.is-hidden{display:none!important}",
+    ".hesed-hero-resize-shell.is-resizing{outline:2px solid var(--theme-primary,var(--accent,#7c3aed));outline-offset:3px;border-radius:inherit}",
+    ".hesed-hero-resize-handles{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:visible}",
+    ".hesed-hero-resize-handles[hidden]{display:none!important}",
+    ".hesed-hero-resize-handle{position:absolute;display:block;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:2px solid #fff;border-radius:50%;background:var(--theme-primary,var(--accent,#7c3aed));box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:auto;touch-action:none;cursor:move;z-index:21}",
+    ".hesed-hero-resize-handle.handle-n{top:-22px;left:50%;transform:translateX(-50%);border-radius:12px}",
+    ".hesed-hero-resize-handle.handle-s{bottom:-22px;left:50%;transform:translateX(-50%);border-radius:12px}",
+    ".hesed-hero-resize-handle.handle-e{right:-22px;top:50%;transform:translateY(-50%);border-radius:12px}",
+    ".hesed-hero-resize-handle.handle-w{left:-22px;top:50%;transform:translateY(-50%);border-radius:12px}",
+    ".hesed-hero-resize-handle.handle-ne{top:-22px;right:-22px}",
+    ".hesed-hero-resize-handle.handle-nw{top:-22px;left:-22px}",
+    ".hesed-hero-resize-handle.handle-se{bottom:-22px;right:-22px}",
+    ".hesed-hero-resize-handle.handle-sw{bottom:-22px;left:-22px}",
+    ".hesed-hero-resize-toolbar{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;width:fit-content;max-width:100%;margin:14px auto 20px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 24%,transparent);border-radius:12px;background:var(--surface,#fff);color:var(--text,#282333);box-shadow:0 4px 16px rgba(0,0,0,.08);font-size:12px}",
+    ".hesed-hero-resize-toolbar[hidden]{display:none!important}",
+    ".hesed-hero-resize-actions{display:flex;gap:6px;flex-wrap:wrap}",
+    ".hesed-hero-resize-actions button{min-height:38px;padding:7px 11px;border:1px solid var(--border,rgba(130,110,160,.25));border-radius:9px;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer}",
+    ".hesed-hero-resize-actions [data-resize-done]{background:var(--theme-primary,var(--accent,#7c3aed));border-color:transparent;color:#fff}",
+    "@media(max-width:640px){.hesed-hero-controls{margin-bottom:6px}.hesed-hero-resize-toolbar{width:100%;box-sizing:border-box;margin:14px 0 20px}.hesed-hero-resize-handle{width:44px;height:44px;min-width:44px;min-height:44px}}",
+    "@media(prefers-reduced-motion:reduce){.hesed-hero-resize-handle,.hesed-hero-resize-toolbar{transition:none!important}}"
   ].join("\n");
-  style.textContent += [
-    ".hesed-hero-options-menu{position:fixed!important;top:0;left:0;right:auto;z-index:2147483000!important;max-height:min(75vh,520px)!important;overflow:auto!important;overscroll-behavior:contain!important}",
-    ".hesed-hero-resize-toolbar{z-index:2147483002!important;}",
-    ".hesed-hero-resize-handles{position:fixed!important;inset:auto!important;right:auto!important;bottom:auto!important;width:0;height:0;z-index:2147483001!important;overflow:visible!important;pointer-events:none!important;transform:none!important}",
-    ".hesed-hero-resize-handle{position:absolute!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:none!important;appearance:none!important;-webkit-appearance:none!important;z-index:2147483002!important}",
-    ".hesed-hero-resize-handle.handle-n{top:-16px!important;left:calc(50% - 27px)!important;width:54px!important;height:32px!important;min-width:54px!important;min-height:32px!important;border-radius:14px!important;cursor:ns-resize!important}",
-    ".hesed-hero-resize-handle.handle-s{bottom:-16px!important;left:calc(50% - 27px)!important;width:54px!important;height:32px!important;min-width:54px!important;min-height:32px!important;border-radius:14px!important;cursor:ns-resize!important}",
-    ".hesed-hero-resize-handle.handle-e{right:-16px!important;top:calc(50% - 27px)!important;width:32px!important;height:54px!important;min-width:32px!important;min-height:54px!important;border-radius:14px!important;cursor:ew-resize!important}",
-    ".hesed-hero-resize-handle.handle-w{left:-16px!important;top:calc(50% - 27px)!important;width:32px!important;height:54px!important;min-width:32px!important;min-height:54px!important;border-radius:14px!important;cursor:ew-resize!important}",
-    ".hesed-hero-resize-handle.handle-ne{top:-16px!important;right:-16px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;cursor:nesw-resize!important}",
-    ".hesed-hero-resize-handle.handle-nw{top:-16px!important;left:-16px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;cursor:nwse-resize!important}",
-    ".hesed-hero-resize-handle.handle-se{bottom:-16px!important;right:-16px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;cursor:nwse-resize!important}",
-    ".hesed-hero-resize-handle.handle-sw{bottom:-16px!important;left:-16px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;cursor:nesw-resize!important}",
-    "@media(max-width:640px){.hesed-hero-resize-handle{border-width:3px!important;box-shadow:0 3px 14px rgba(0,0,0,.42)!important}.hesed-hero-options-menu{width:min(330px,calc(100vw - 24px))!important}}"
-  ].join("\n");
-  style.textContent += [
-    ".hesed-hero-menu-trigger{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;padding:0!important;border:1px solid var(--bordure,rgba(255,255,255,.22))!important;border-radius:50%!important;background:transparent!important;color:var(--encre,var(--text,#eee))!important;box-shadow:none!important;font-size:23px!important;font-weight:400!important;letter-spacing:0!important;line-height:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}",
-    "html body #screen-home .hesed-hero-menu-trigger{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;border-radius:50%!important;background:transparent!important;color:var(--encre,var(--text,#eee))!important;border:1px solid var(--bordure,rgba(255,255,255,.22))!important;box-shadow:none!important}",
-    ".hesed-hero-menu-trigger:hover,.hesed-hero-menu-trigger.is-open{transform:none!important;box-shadow:none!important}",
-    ".hesed-hero-sheet-backdrop{position:fixed;inset:0;z-index:2147482998;background:rgba(0,0,0,.58);opacity:0;transition:opacity 250ms ease}",
-    ".hesed-hero-sheet-backdrop.is-visible{opacity:1}",
-    ".hesed-hero-options-menu{position:fixed!important;top:auto!important;right:0!important;bottom:0!important;left:0!important;z-index:2147482999!important;display:block!important;width:100%!important;max-width:none!important;max-height:min(70vh,520px)!important;overflow:auto!important;overscroll-behavior:contain!important;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px))!important;margin:0!important;border:0!important;border-top:1px solid var(--bordure,rgba(255,255,255,.2))!important;border-radius:16px 16px 0 0!important;background:var(--surface,var(--papier,#17171d))!important;color:var(--text,var(--encre,#f4f2f8))!important;box-shadow:0 -12px 36px rgba(0,0,0,.24)!important;transform:translateY(100%)!important;opacity:1!important;transition:transform 250ms ease!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}",
-    ".hesed-hero-options-menu.is-visible{transform:translateY(0)!important}",
-    ".hesed-hero-options-menu[hidden],.hesed-hero-sheet-backdrop[hidden]{display:none!important}",
-    ".hesed-hero-sheet-handle{width:36px;height:4px;margin:0 auto 12px;border-radius:99px;background:var(--text-muted,rgba(150,150,160,.65))}",
-    ".hesed-hero-menu-head{display:block!important;margin:0!important;padding:0 4px 8px!important;border:0!important}",
-    ".hesed-hero-menu-head strong{font-size:15px!important;font-weight:500!important;letter-spacing:0!important}",
-    ".hesed-hero-option{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-height:48px!important;padding:0 4px!important;margin:0!important;border:0!important;border-bottom:1px solid var(--bordure,rgba(255,255,255,.12))!important;border-radius:0!important;background:transparent!important;color:inherit!important;text-align:left!important;font:inherit!important;cursor:pointer!important}",
-    ".hesed-hero-option:last-child{border-bottom:0!important}",
-    ".hesed-hero-option-copy{display:block!important;flex:1!important;min-width:0!important;text-align:left!important}",
-    ".hesed-hero-option-copy strong{font-size:14px!important;font-weight:500!important}",
-    ".hesed-hero-option-arrow{flex:0 0 auto!important;font-size:25px!important;line-height:1!important;opacity:.65!important}",
-    ".hesed-hero-option:hover,.hesed-hero-option:focus-visible{background:color-mix(in srgb,var(--theme-primary,var(--accent,#7c3aed)) 9%,transparent)!important;outline-offset:-2px!important}",
-    ".hesed-hero-options-menu[hidden]{display:none!important}",
-    ".hesed-hero-sheet-open{overscroll-behavior:none}",
-    "@media(prefers-reduced-motion:reduce){.hesed-hero-options-menu,.hesed-hero-sheet-backdrop{transition:none!important}}",
-    "@media(max-width:380px){.hesed-hero-options-menu{padding-left:14px!important;padding-right:14px!important}}",
-  ].join("\n");
-  if (isEmbedded) {
-    style.textContent += "\n.hesed-hero-sheet-backdrop{position:absolute;inset:0}.hesed-hero-options-menu{position:absolute!important;bottom:auto!important}";
-  }
   document.head.appendChild(style);
-  // Les styles de l'en-tête sont parfois chargés tardivement par un autre
-  // script. Replacer ce correctif après leur chargement pour garder la main.
-  function raiseHeroControlsStyles() {
-    if (style.parentNode) style.parentNode.removeChild(style);
-    document.head.appendChild(style);
-  }
-  if (document.readyState === "complete") raiseHeroControlsStyles();
-  else window.addEventListener("load", raiseHeroControlsStyles, { once: true });
 
-  if (saved) applySavedSize();
+  if (saved && Number.isFinite(Number(saved.width)) && Number.isFinite(Number(saved.minHeight))) {
+    applySize(saved);
+  }
   setVisibility();
+
+  window.hesedSetHeroVisible = function (visible) {
+    hidden = !visible;
+    setVisibility();
+    try { localStorage.setItem(hiddenKey, hidden ? "1" : "0"); } catch (_) {}
+    return !hidden;
+  };
+  window.hesedIsHeroVisible = function () { return !hidden; };
 })();

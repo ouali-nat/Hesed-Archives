@@ -258,7 +258,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     var cible=event.target;
     // La conversation Hesed possède son propre conteneur défilant.
     // Aucun geste commencé dans l'écran IA ne doit déclencher le rechargement global.
-    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia,.hesed-hero-resize-handles,.hesed-hero-resize-handle,.hesed-hero-resize-toolbar')){
+    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia')){
       pullTracking=false;
       pullDistance=0;
       return;
@@ -5440,7 +5440,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 
 </script>
-<script defer src="js/aurore-documents.js?v=20261213-multiplacement-public1"></script>
+<script defer src="js/aurore-documents.js?v=20261216-shared-library-card-api"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261214-contest-path1"></script>
 <script defer src="js/aurore-admin-users.js?v=20261213-admin-route-isolation1"></script>
@@ -5452,7 +5452,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-publicites.js?v=20261213-r2-auth1"></script>
 <script defer src="js/aurore-pdf-reader.js?v=20261211-bidirectional-navigation1"></script>
 <script defer src="js/aurore-navigation.js?v=20261213-multiplacement-public1"></script>
-<script defer src="js/hesed-contests-community.js?v=20261215-admin-auth-refresh-v2"></script>
+<script defer src="js/hesed-contests-community.js?v=20261216-library-identical-cards-v2"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/site-config.js?v=20261201-welcome-profile-logo-v2"></script>
@@ -5728,15 +5728,15 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 <script defer src="js/aurore-admin-pending-v2.js?v=20261010-admin-auth-guard2&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-editorial-task-admin.js?v=20261005-b-selection-cachefix1&aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/aurore-hero-morph.js?v=20261110-admin-sidebar-dropdown1"></script>
-<script defer src="js/hesed-hero-controls.js?v=20261215-single-frame-v2"></script>
+<script defer src="js/aurore-hero-morph.js?v=20261215-freeze-contour-v2"></script>
+<script defer src="js/hesed-hero-controls.js?v=20261216-pointer-resize-v2"></script>
 <script defer src="js/aurore-zoom-control.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-custom-selects.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
 <script defer src="js/aurore-document-verifier.js?v=20261101-unpublished-publication-link1&aurore_fresh=20261101-qr-publication-link1"></script>
 
-<script defer src="js/aurore-admin-parcours.js?v=20261002-parcours2&aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/hesed-community-subjects-admin.js?v=20261211-community-subjects2"></script>
+<script defer src="js/aurore-admin-parcours.js?v=20261215-admin-role-v3"></script>
+<script defer src="js/hesed-community-subjects-admin.js?v=20261215-admin-role-v3"></script>
 
 <script defer src="js/aurore-edition-assistee.js?v=20261101-font-render-fix1"></script>
 <script defer src="js/aurore-assisted-sheet-ui.js?v=20261011-course-sheet-order4"></script>
