@@ -191,7 +191,7 @@
       x: event.clientX,
       y: event.clientY,
       width: rect.width,
-      minHeight: parseFloat(shell.style.minHeight) || bounds().minHeight
+      minHeight: parseFloat(hero.style.minHeight) || bounds().minHeight
     };
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch (_) {}
   }
