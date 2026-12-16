@@ -150,11 +150,11 @@
     frame.style.setProperty("height", rect.height + "px", "important");
     // Le tracé suit la forme CSS réelle du héros (y compris son morphing).
     var clip = computed.clipPath || computed.webkitClipPath || "";
-    var polygon = clip.match(/^polygon\\((.*)\\)$/i);
+    var polygon = clip.match(/^polygon\((.*)\)$/i);
     var points = [];
     if (polygon) {
       polygon[1].split(",").forEach(function (pair) {
-        var m = pair.trim().match(/^(-?[\\d.]+)(%|px)?\\s+(-?[\\d.]+)(%|px)?$/i);
+        var m = pair.trim().match(/^(-?[\d.]+)(%|px)?\s+(-?[\d.]+)(%|px)?$/i);
         if (!m) return;
         var x = m[2] === "%" || !m[2] ? Number(m[1]) * 10 : Number(m[1]) / Math.max(1, rect.width) * 1000;
         var y = m[4] === "%" || !m[4] ? Number(m[3]) * 10 : Number(m[3]) / Math.max(1, rect.height) * 1000;
