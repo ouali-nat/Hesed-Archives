@@ -111,13 +111,13 @@
     var minHeight = clamp(Number(size.minHeight), b.minHeight, b.maxHeight);
     shell.style.width = width + "px";
     shell.style.maxWidth = "100%";
-    shell.style.minHeight = minHeight + "px";
+    hero.style.minHeight = minHeight + "px";
     shell.classList.add("has-custom-size");
   }
   function currentSize() {
     return {
       width: shell.getBoundingClientRect().width,
-      minHeight: parseFloat(shell.style.minHeight) || Math.min(320, bounds().minHeight)
+      minHeight: parseFloat(hero.style.minHeight) || Math.min(320, bounds().minHeight)
     };
   }
   function saveSize() {
@@ -176,7 +176,7 @@
     saved = null;
     shell.style.removeProperty("width");
     shell.style.removeProperty("max-width");
-    shell.style.removeProperty("min-height");
+    hero.style.removeProperty("min-height");
     shell.classList.remove("has-custom-size");
     stopResize(false);
   }
@@ -208,7 +208,7 @@
     if (edge.indexOf("s") !== -1) minHeight += dy;
     if (edge.indexOf("n") !== -1) minHeight -= dy;
     shell.style.width = clamp(width, b.minWidth, b.maxWidth) + "px";
-    shell.style.minHeight = clamp(minHeight, b.minHeight, b.maxHeight) + "px";
+    hero.style.minHeight = clamp(minHeight, b.minHeight, b.maxHeight) + "px";
   }
   function endDrag(event) {
     if (!drag || (event && event.pointerId !== drag.pointerId)) return;
