@@ -15,8 +15,9 @@
     const result=await c.auth.getSession();state.session=result?.data?.session||null;return state.session;
   }
   async function request(path,options={}){
-    const s=await getSession();if(!s?.access_token)throw new Error('Connectez-vous à Hesed pour envoyer une proposition.');
-    const headers={apikey:key(),Authorization:'Bearer '+s.access_token,...(options.headers||{})};
+    const s=await getSession();
+    if(!s?.access_token&&String(options.method||'GET').toUpperCase()!=='GET')throw new Error('Connectez-vous à Hesed pour envoyer une proposition.');
+    const headers={apikey:key(),Authorization:'Bearer '+(s?.access_token||key()),...(options.headers||{})};
     if(options.body)headers['Content-Type']='application/json';
     const response=await fetch((window.HES_SUPABASE_URL||'https://qseownsycfvocxenvkwp.supabase.co')+'/rest/v1/'+path,{...options,headers,cache:'no-store'});
     const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null;}catch(_){data=raw;}
