@@ -9,7 +9,7 @@
   var hiddenKey = isMemory ? "eneles:memory-hero-hidden" : "eneles:home-hero-hidden";
   // Nouvelle clé : les anciennes dimensions (calculées avec l'ancien shell)
   // ne sont volontairement jamais réappliquées.
-  var sizeKey = isMemory ? "hesed:memory-hero-size-v2" : "hesed:archives-hero-size-v2";
+  var sizeKey = isMemory ? "hesed:memory-hero-size-v3" : "hesed:archives-hero-size-v3";
   var controlRow = hero.previousElementSibling;
   if (!controlRow || !controlRow.classList.contains("hesed-hero-controls")) {
     controlRow = document.createElement("div");
@@ -108,16 +108,23 @@
     if (!size) return;
     var b = bounds();
     var width = clamp(Number(size.width), b.minWidth, b.maxWidth);
-    var minHeight = clamp(Number(size.minHeight), b.minHeight, b.maxHeight);
+    var height = clamp(Number(size.height), b.minHeight, b.maxHeight);
     shell.style.width = width + "px";
+    shell.style.height = height + "px";
     shell.style.maxWidth = "100%";
-    hero.style.minHeight = minHeight + "px";
+    if (Number.isFinite(Number(size.marginLeft))) shell.style.marginLeft = Number(size.marginLeft) + "px";
+    if (Number.isFinite(Number(size.marginTop))) shell.style.marginTop = Number(size.marginTop) + "px";
+    hero.style.height = height + "px";
+    hero.style.minHeight = height + "px";
     shell.classList.add("has-custom-size");
   }
   function currentSize() {
+    var rect = shell.getBoundingClientRect();
     return {
-      width: shell.getBoundingClientRect().width,
-      minHeight: parseFloat(hero.style.minHeight) || Math.min(320, bounds().minHeight)
+      width: rect.width,
+      height: rect.height,
+      marginLeft: parseFloat(getComputedStyle(shell).marginLeft) || 0,
+      marginTop: parseFloat(getComputedStyle(shell).marginTop) || 0
     };
   }
   function saveSize() {
@@ -147,7 +154,7 @@
     if (hidden || resizing) return;
     closeOptions();
     resizing = true;
-    sessionStart = { width: shell.style.width, maxWidth: shell.style.maxWidth, minHeight: hero.style.minHeight, custom: shell.classList.contains("has-custom-size") };
+    sessionStart = { width: shell.style.width, height: shell.style.height, maxWidth: shell.style.maxWidth, marginLeft: shell.style.marginLeft, marginTop: shell.style.marginTop, heroHeight: hero.style.height, minHeight: hero.style.minHeight, custom: shell.classList.contains("has-custom-size") };
     shell.classList.add("is-resizing");
     handles.hidden = false;
     toolbar.hidden = false;
@@ -170,7 +177,11 @@
   function restoreSession() {
     if (sessionStart) {
       shell.style.width = sessionStart.width;
+      shell.style.height = sessionStart.height;
       shell.style.maxWidth = sessionStart.maxWidth;
+      shell.style.marginLeft = sessionStart.marginLeft;
+      shell.style.marginTop = sessionStart.marginTop;
+      hero.style.height = sessionStart.heroHeight;
       hero.style.minHeight = sessionStart.minHeight;
       shell.classList.toggle("has-custom-size", sessionStart.custom);
     }
@@ -180,7 +191,11 @@
     try { localStorage.removeItem(sizeKey); } catch (_) {}
     saved = null;
     shell.style.removeProperty("width");
+    shell.style.removeProperty("height");
     shell.style.removeProperty("max-width");
+    shell.style.removeProperty("margin-left");
+    shell.style.removeProperty("margin-top");
+    hero.style.removeProperty("height");
     hero.style.removeProperty("min-height");
     shell.classList.remove("has-custom-size");
     stopResize(false);
@@ -190,14 +205,21 @@
     event.preventDefault();
     var edge = event.currentTarget.dataset.edge;
     var rect = shell.getBoundingClientRect();
+    var computed = getComputedStyle(shell);
     drag = {
       pointerId: event.pointerId,
       edge: edge,
       x: event.clientX,
       y: event.clientY,
       width: rect.width,
-      minHeight: parseFloat(hero.style.minHeight) || bounds().minHeight
+      height: rect.height,
+      marginLeft: parseFloat(computed.marginLeft) || 0,
+      marginTop: parseFloat(computed.marginTop) || 0
     };
+    // Figer le coin opposé : la largeur ne doit plus se développer autour du centre.
+    shell.style.marginLeft = drag.marginLeft + "px";
+    shell.style.marginRight = "auto";
+    shell.style.marginTop = drag.marginTop + "px";
     try { event.currentTarget.setPointerCapture(event.pointerId); } catch (_) {}
   }
   function moveDrag(event) {
@@ -207,13 +229,31 @@
     var b = bounds();
     var edge = drag.edge;
     var width = drag.width;
-    var minHeight = drag.minHeight;
-    if (edge.indexOf("e") !== -1) width += dx;
-    if (edge.indexOf("w") !== -1) width -= dx;
-    if (edge.indexOf("s") !== -1) minHeight += dy;
-    if (edge.indexOf("n") !== -1) minHeight -= dy;
-    shell.style.width = clamp(width, b.minWidth, b.maxWidth) + "px";
-    hero.style.minHeight = clamp(minHeight, b.minHeight, b.maxHeight) + "px";
+    var height = drag.height;
+    var marginLeft = drag.marginLeft;
+    var marginTop = drag.marginTop;
+
+    if (edge.indexOf("e") !== -1) {
+      width = drag.width + dx;
+    } else if (edge.indexOf("w") !== -1) {
+      width = drag.width - dx;
+      marginLeft = drag.marginLeft + dx;
+    }
+    if (edge.indexOf("s") !== -1) {
+      height = drag.height + dy;
+    } else if (edge.indexOf("n") !== -1) {
+      height = drag.height - dy;
+      marginTop = drag.marginTop + dy;
+    }
+
+    width = clamp(width, b.minWidth, b.maxWidth);
+    height = clamp(height, b.minHeight, b.maxHeight);
+    shell.style.width = width + "px";
+    shell.style.height = height + "px";
+    shell.style.marginLeft = marginLeft + "px";
+    shell.style.marginTop = marginTop + "px";
+    hero.style.height = height + "px";
+    hero.style.minHeight = height + "px";
   }
   function endDrag(event) {
     if (!drag || (event && event.pointerId !== drag.pointerId)) return;
@@ -292,7 +332,7 @@
   ].join("\n");
   document.head.appendChild(style);
 
-  if (saved && Number.isFinite(Number(saved.width)) && Number.isFinite(Number(saved.minHeight))) {
+  if (saved && Number.isFinite(Number(saved.width)) && Number.isFinite(Number(saved.height))) {
     applySize(saved);
   }
   setVisibility();
