@@ -82,6 +82,7 @@
       remplirProfil();
       id = 'screen-profil';
     }
+    if (id !== 'screen-deposer' && window.__hesedDepositContext) { window.__hesedDepositContext = null; window.HesedResetDepositContext?.(); }
     const cible=document.getElementById(id);
     if(!cible) return;
     if(!navigationParPopState) enregistrerPositionNavigation();

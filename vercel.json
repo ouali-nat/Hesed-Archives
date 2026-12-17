@@ -127,6 +127,10 @@
     {
       "src": "api/aurora-assisted-pdf-finalize.js",
       "use": "@vercel/node"
+    },
+    {
+      "src": "instituts.html",
+      "use": "@vercel/static"
     }
   ],
   "env": {
@@ -144,6 +148,18 @@
     {
       "src": "^/api/supabase-config\\.js$",
       "dest": "/api/supabase-config.js"
+    },
+    {
+      "src": "^/instituts/?$",
+      "dest": "/instituts.html"
+    },
+    {
+      "src": "^/centres/?$",
+      "dest": "/instituts.html?type=centre"
+    },
+    {
+      "src": "^/accueil/?$",
+      "dest": "/index.html"
     },
     {
       "src": "^/(.*)$",

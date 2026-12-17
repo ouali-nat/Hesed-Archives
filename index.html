@@ -761,7 +761,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link href="./css/aurora-attachments.css?aurore_release=20261206-share-images-gemini1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="./css/aurora-content-factory.css?v=20260920-3&aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-admin-parcours.css?v=20261002-parcours2&aurore_release=20261010-temporary-no-cache1">
-<link rel="stylesheet" href="./css/hesed-community-subjects.css?v=20261212-community-subjects3">
+<link rel="stylesheet" href="./css/hesed-community-subjects.css?v=20261217-contest-proposal-design1">
 <link rel="stylesheet" href="./css/aurore-glass.css?v=20261004-glass2&aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/aurore-edition-assistee.css?v=20261101-font-render-fix1">
 <link rel="stylesheet" href="./css/aurore-dashboard-layout.css?v=20261102-dashboard-layout1">
@@ -777,6 +777,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <link rel="stylesheet" href="./css/hesed-organic-header-20261104-final2.css?v=20261106-ui-cleanup-v1">
   <link rel="stylesheet" href="./css/hesed-logo-unified.css?v=20261212-logo-fit1">
 <link rel="stylesheet" href="./css/hesed-independent-navigation.css?v=20261211-independent-workspace2">
+<link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 </head>
 <body class="site-locked">
 <div class="aurore-boot-overlay" id="auroreBootOverlay" role="status" aria-live="polite" aria-label="Chargement d’Hesed" aria-hidden="false">
@@ -1087,6 +1088,53 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 
 </button>
+<a class="livres-banner" id="hesedInstitutsEntry" href="/instituts" style="display:flex;align-items:center;gap:14px;margin-top:14px;text-decoration:none;color:inherit">
+  <div class="icon-wrap" aria-hidden="true">◎</div>
+  <div class="livres-banner-text"><h3>Instituts &amp; centres</h3><p>Universités, écoles et centres de formation</p></div>
+</a>
+<section aria-label="Concours et préparations" class="home-contests-section" id="homeContestsSection">
+<h2 class="section-title">Concours et préparations</h2>
+<p class="home-hierarchy-note">Choisissez une grande catégorie pour explorer les ressources de préparation.</p>
+<div aria-label="Six catégories de concours" class="home-five-levels" id="homeContestCards"></div>
+</section>
+<section class="hesed-contest-category-contribution" aria-labelledby="hesedContestCategoryContributionTitle">
+  <div class="hesed-contest-category-contribution-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>
+  </div>
+  <div class="hesed-contest-category-contribution-copy">
+    <span class="hesed-contest-category-eyebrow">Participation communautaire</span>
+    <h3 id="hesedContestCategoryContributionTitle">Une catégorie manque au catalogue ?</h3>
+    <p>Suggérez une nouvelle catégorie pour enrichir les concours et les préparations disponibles sur Hesed.</p>
+  </div>
+  <div class="hesed-contest-category-contribution-actions">
+    <button class="hesed-contest-category-propose-btn" id="hesedContestProposeCategory" type="button">
+      <span>Proposer une catégorie</span><span aria-hidden="true">→</span>
+    </button>
+    <button class="hesed-contest-category-admin-btn" id="hesedContestAdminReview" type="button" hidden>Modérer les propositions</button>
+  </div>
+</section>
+<div class="hesed-contest-category-modal-backdrop" id="hesedContestCategoryModal" hidden aria-hidden="true">
+  <section class="hesed-contest-category-modal" role="dialog" aria-modal="true" aria-labelledby="hesedContestCategoryModalTitle" aria-describedby="hesedContestCategoryModalDescription">
+    <div class="hesed-contest-category-modal-top">
+      <span class="hesed-contest-category-modal-icon" aria-hidden="true">＋</span>
+      <button class="hesed-contest-category-modal-close" id="hesedContestCategoryModalClose" type="button" aria-label="Fermer">×</button>
+    </div>
+    <span class="hesed-contest-category-eyebrow">Contribution communautaire</span>
+    <h3 id="hesedContestCategoryModalTitle">Suggérer une catégorie</h3>
+    <p id="hesedContestCategoryModalDescription">Partagez une catégorie utile à la préparation des concours. Votre suggestion sera ajoutée au catalogue et pourra être vérifiée par l’administration.</p>
+    <form id="hesedContestCategoryForm" novalidate>
+      <label for="hesedContestCategoryName">Nom de la catégorie</label>
+      <input id="hesedContestCategoryName" name="category_name" type="text" maxlength="120" minlength="2" required autocomplete="off" placeholder="Ex. : Concours directs et recrutements publics">
+      <label for="hesedContestCategoryDescription">Présentation <span>(facultative)</span></label>
+      <textarea id="hesedContestCategoryDescription" name="category_description" rows="3" maxlength="500" placeholder="Précisez les disciplines, le public concerné ou l’objectif."></textarea>
+      <p class="hesed-contest-category-modal-feedback" id="hesedContestCategoryFeedback" role="status" aria-live="polite">Une description courte aide les autres membres à comprendre le contenu de cette catégorie.</p>
+      <div class="hesed-contest-category-modal-actions">
+        <button class="hesed-contest-category-cancel" id="hesedContestCategoryCancel" type="button">Annuler</button>
+        <button class="hesed-contest-category-submit" id="hesedContestCategorySubmit" type="submit">Envoyer la proposition</button>
+      </div>
+    </form>
+  </section>
+</div>
 <div class="ad-slot ad-slot-alt" id="ad-home-2"></div>
 <!-- ===== ACCÈS À L’ESPACE PERSONNEL — FIN DE L’ACCUEIL ===== -->
 <section aria-labelledby="auroraPersonalEndTitle" class="aurora-personal-end">
@@ -1183,6 +1231,47 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="ad-slot ad-slot-alt" id="ad-docs-2"></div>
 <button class="back-btn" data-back="matieres">Retour aux matières</button>
 </section>
+<section class="screen" id="screen-contests">
+  <h2 class="section-title" id="hesedContestsTitle">Concours et préparations</h2>
+  <p class="home-hierarchy-note" id="hesedContestsDescription"></p>
+  <form class="hesed-contest-proposal-panel" id="hesedContestProposalForm" novalidate>
+    <div class="hesed-contest-proposal-panel-heading">
+      <span>Contribution communautaire</span>
+      <strong>Proposer un concours ou une sélection</strong>
+      <p>Votre proposition sera ajoutée immédiatement à cette catégorie, puis vérifiée par l’équipe Hesed.</p>
+    </div>
+    <label for="hesedContestProposalName">Nom du concours ou de la sélection</label>
+    <input id="hesedContestProposalName" name="contest_name" type="text" maxlength="140" minlength="2" required autocomplete="off" placeholder="Ex. : Olympiades nationales de mathématiques" />
+    <label for="hesedContestProposalDescription">Présentation <span>(facultative)</span></label>
+    <textarea id="hesedContestProposalDescription" name="contest_description" rows="3" maxlength="600" placeholder="Précisez les disciplines, le public concerné ou l'objectif."></textarea>
+    <button class="hesed-contest-proposal-submit" id="hesedContestProposeContest" type="submit">Ajouter au catalogue</button>
+    <p class="hesed-contest-proposal-feedback" id="hesedContestProposalFeedback" role="status" aria-live="polite">L’ajout est immédiat. L’administration pourra ensuite conserver ou retirer la proposition après vérification.</p>
+  </form>
+  <div class="sublevel-grid" id="hesedContestsGrid"></div>
+  <button class="back-btn" id="hesedContestsBack" type="button">Retour aux catégories</button>
+</section>
+<section class="screen" id="screen-contest">
+  <h2 class="section-title" id="hesedContestTitle"></h2>
+  <p class="home-hierarchy-note" id="hesedContestDescription"></p>
+  <div class="cat-grid" id="hesedContestResourceChoices">
+    <button class="cat-card" data-contest-resource="Document" type="button"><div class="icon-wrap">▤</div><h3>Documents</h3><p>Cours, fiches et ressources de préparation.</p></button>
+    <button class="cat-card" data-contest-resource="Sujet" type="button"><div class="icon-wrap">✎</div><h3>Sujets</h3><p>Épreuves et sujets d’entraînement.</p></button>
+  </div>
+  <button class="back-btn" id="hesedContestBack" type="button">Retour aux concours</button>
+</section>
+<section class="screen" id="screen-contest-resources">
+  <h2 class="section-title" id="hesedContestResourcesTitle"></h2>
+  <div class="hesed-contest-resource-actions">
+    <button class="hesed-contextual-deposit-btn" id="hesedContestDepositBtn" type="button">Déposer une ressource</button>
+  </div>
+  <div id="hesedContestResourcesList"></div>
+  <button class="back-btn" id="hesedContestResourcesBack" type="button">Retour au concours</button>
+</section>
+<section class="screen" id="screen-contest-admin">
+  <h2 class="section-title">Propositions de concours à examiner</h2>
+  <div class="sublevel-grid" id="hesedContestAdminProposals"></div>
+  <button class="back-btn" id="hesedContestAdminBack" type="button">Retour à l'accueil</button>
+</section>
 <!-- ===== DÉPÔT D'UN DOCUMENT ===== -->
 <section class="screen" id="screen-deposer">
 <h2 class="section-title">Déposer un document</h2>
@@ -1196,10 +1285,14 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button class="deposer-btn" id="btnConnexionDepuisDepot" type="button">Se connecter avec Google</button>
 </div>
 <div class="form-card" id="depotFormCard">
+<div class="hesed-deposit-context-summary" id="hesedDepositContextSummary" hidden>
+  <strong>Emplacement du dépôt</strong>
+  <p id="hesedDepositContextSummaryText"></p>
+</div>
 <form id="depotForm" novalidate="">
 <div class="form-row">
-<label>Titre du document</label>
-<input id="f_titre" placeholder="Ex : Devoir surveillé n°2" required="" type="text"/>
+<label for="f_titre">Titre du document <span aria-hidden="true">*</span></label>
+<input id="f_titre" name="document_title" placeholder="Ex. : Sujet de mathématiques — session 2026" required="" minlength="2" maxlength="180" autocomplete="off" type="text"/>
 </div>
 <div class="form-row-2">
 <div class="form-row">
@@ -1209,6 +1302,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <option>Devoirs</option>
 <option>Documents</option>
 <option>Livres</option>
+<option value="Concours">Concours et préparations</option>
 </select>
 </div>
 <div class="form-row" id="f_cascade_wrap">
@@ -1217,6 +1311,15 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <input id="f_niveau" type="hidden"/>
 <input id="f_filiere" type="hidden"/>
 </div>
+</div>
+<div class="form-row" id="f_contest_path_wrap" style="display:none;">
+<label for="f_contest_domain">Domaine de concours</label>
+<select id="f_contest_domain"><option value="">Choisir un domaine</option></select>
+<label for="f_contest_choice" style="margin-top:10px;">Concours ou sélection</label>
+<select id="f_contest_choice" disabled><option value="">Choisir d’abord un domaine</option></select>
+<label for="f_contest_resource" style="margin-top:10px;">Type de document</label>
+<select id="f_contest_resource"><option value="Document">Document de préparation</option><option value="Sujet">Sujet de concours</option></select>
+<p class="home-hierarchy-note" id="f_contest_path_hint">Sélectionnez le domaine, puis le concours concerné et enfin le type de document.</p>
 </div>
 <div class="form-row-2">
 <div class="form-row" id="f_matiere_wrap">
@@ -1440,6 +1543,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="admin-category-title">Gestion de parcours</span>
 <span class="admin-category-desc">Parcours, classes et matières</span>
 <span class="tab-count" id="tabCountParcours">0</span>
+</button>
+<button class="admin-tab admin-category-card" data-accent="vert" data-tab="structures" role="tab" type="button">
+<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-7h6v7M9 9h.01M15 9h.01"/></svg></span>
+<span class="admin-category-title">Gestion des structures</span>
+<span class="admin-category-desc">Propositions d’instituts et centres à vérifier</span>
+<span class="tab-count" id="tabCountStructures">0</span>
 </button>
 <button class="admin-tab admin-category-card" data-accent="violet" data-tab="aurora-request" role="tab" type="button">
 <span aria-hidden="true" class="admin-category-icon">✦</span>
@@ -1800,7 +1909,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="aurore-parcours-shell" id="auroreParcoursAdmin">
 <header class="aurore-parcours-head">
 <div><span class="aurore-parcours-kicker">Référentiel pédagogique Hesed</span><h3>Gestion de parcours</h3><p>Administre ici la structure réelle du site : parcours, niveaux, séries, classes, formations et matières. La structure peut rester ramifiée à profondeur variable.</p></div>
-<div class="aurore-parcours-actions"><button class="admin-btn ghost" id="parcoursRefresh" type="button">↻ Actualiser</button><button class="admin-btn primary" id="parcoursAddRoot" type="button">＋ Ajouter un parcours</button></div>
+<div class="aurore-parcours-actions"><button class="admin-btn ghost" id="parcoursContestProposals" type="button" hidden>Propositions de concours</button><button class="admin-btn ghost" id="parcoursRefresh" type="button">↻ Actualiser</button><button class="admin-btn primary" id="parcoursAddRoot" type="button">＋ Ajouter un parcours</button></div>
 </header>
 <div class="parcours-stats">
 <div class="parcours-stat"><strong id="parcoursStatBranches">0</strong><span>Branches / formations</span></div>
@@ -1809,6 +1918,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="parcours-stat"><strong id="parcoursStatNodes">0</strong><span>Éléments actifs</span></div>
 <div class="parcours-stat"><strong id="parcoursStatInactive">0</strong><span>Éléments désactivés</span></div>
 </div>
+<section class="parcours-proposals-inline" id="hesedContestAdminInline" hidden aria-label="Propositions communautaires de concours">
+  <header class="parcours-proposals-inline-head">
+    <div><span class="parcours-kicker">Contribution communautaire</span><h4>Propositions de concours et de catégories</h4><p>Les éléments sont déjà accessibles dans le catalogue. Vous pouvez les conserver ou les retirer après vérification.</p></div>
+    <button class="admin-btn ghost" id="hesedContestAdminCloseInline" type="button">Fermer</button>
+  </header>
+  <div class="sublevel-grid" id="hesedContestAdminProposalsInline"></div>
+</section>
 <div class="parcours-toolbar">
 <label class="parcours-search"><input id="parcoursSearch" type="search" placeholder="Rechercher un parcours, une classe ou une matière…"></label>
 <button class="admin-btn ghost" id="parcoursImportLegacy" type="button">Importer la structure actuelle</button>
@@ -1833,6 +1949,25 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div class="admin-tab-panel" data-panel="aurora-request">
 <div id="auroraRequestFormHost"></div>
+</div>
+<div class="admin-tab-panel" data-panel="structures">
+<section class="hesed-structures-admin" id="hesedStructuresAdmin">
+<header class="hesed-structures-admin-head">
+<div><span class="hesed-structures-kicker">Référentiel des établissements</span><h3>Gestion des structures</h3><p>Examine les propositions envoyées par les membres. Une structure n’apparaît dans le catalogue public qu’après acceptation.</p></div>
+<button class="admin-btn ghost" id="hesedStructuresRefresh" type="button">↻ Actualiser</button>
+</header>
+<div class="hesed-structures-stats" aria-label="État des propositions">
+<div><strong id="hesedStructuresPendingCount">0</strong><span>À examiner</span></div>
+<div><strong id="hesedStructuresApprovedCount">0</strong><span>Publiées</span></div>
+<div><strong id="hesedStructuresRejectedCount">0</strong><span>Refusées</span></div>
+</div>
+<div class="hesed-structures-toolbar">
+<label><span class="sr-only">Rechercher une structure</span><input id="hesedStructuresSearch" type="search" placeholder="Rechercher par nom, ville ou auteur…"></label>
+<select id="hesedStructuresFilter" aria-label="Filtrer les propositions"><option value="pending">À examiner</option><option value="approved">Publiées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select>
+</div>
+<div id="hesedStructuresList" class="hesed-structures-list" aria-live="polite"><p class="hesed-structures-empty">Chargement des propositions…</p></div>
+<p id="hesedStructuresMessage" class="hesed-structures-message" role="status" aria-live="polite"></p>
+</section>
 </div>
 <div class="admin-tab-panel" data-panel="diagnostic-aurora">
 <p class="admin-panel-desc">Diagnostic technique réel de la chaîne Hesed : navigateur, session Supabase, Edge Function, moteurs IA (Gemini, Llama, DeepSeek), puis navigateur. Aucun résultat n'est simulé. Réservé à l'administration, sans effet sur l'expérience des élèves/utilisateurs.</p>
@@ -5354,10 +5489,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 
 </script>
-<script defer src="js/aurore-documents.js?v=20261213-multiplacement-public1"></script>
+<script defer src="js/aurore-documents.js?v=20261217-contest-library-card1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
-<script defer src="js/aurore-upload-depot.js?aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/aurore-admin-users.js?v=20261213-admin-route-isolation1"></script>
+<script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>
+<script defer src="js/aurore-admin-users.js?v=20261217-structures-permission1"></script>
 <script defer src="js/aurore-admin-documents.js?v=20261213-ads-error-detail1"></script>
 <script defer src="js/aurora-content-factory-admin.js?v=20261101-server-merge-only2"></script>
 <script defer src="js/aurore-editorial-revisions.js?v=20261001-e3&aurore_fresh=20261010-temporary-no-cache1"></script>
@@ -5366,6 +5501,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-publicites.js?v=20261213-r2-auth1"></script>
 <script defer src="js/aurore-pdf-reader.js?v=20261211-bidirectional-navigation1"></script>
 <script defer src="js/aurore-navigation.js?v=20261213-multiplacement-public1"></script>
+<script defer src="js/hesed-contests-community.js?v=20261217-contest-proposal-design1"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/site-config.js?v=20261201-welcome-profile-logo-v2"></script>
@@ -5642,7 +5778,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-admin-pending-v2.js?v=20261010-admin-auth-guard2&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-editorial-task-admin.js?v=20261005-b-selection-cachefix1&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-hero-morph.js?v=20261110-admin-sidebar-dropdown1"></script>
-<script defer src="js/hesed-hero-controls.js?v=20261212-hide-complete-v2"></script>
+<script defer src="js/hesed-hero-controls.js?v=20261217-visibility-only-v4"></script>
 <script defer src="js/aurore-zoom-control.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-custom-selects.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
@@ -5654,6 +5790,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-edition-assistee.js?v=20261101-font-render-fix1"></script>
 <script defer src="js/aurore-assisted-sheet-ui.js?v=20261011-course-sheet-order4"></script>
 <script defer src="js/aurore-admin-blocks.js?v=20261102-dashboard-blocks1"></script>
+<script defer src="js/hesed-structures-admin.js?v=20261217-structures-admin1"></script>
 <script defer src="js/aurore-admin-depots-externes.js?v=20261213-dedicated-external-panel1"></script>
 <script defer src="js/hesed-admin-ez-deposits.js?v=20261213-admin-panel-route-isolation1"></script>
 

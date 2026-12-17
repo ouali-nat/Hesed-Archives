@@ -16,3 +16,145 @@
 .hesed-community-queue-actions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:10px}.hesed-community-action{border:1px solid color-mix(in srgb,currentColor 13%,transparent);border-radius:10px;padding:8px 11px;background:transparent;color:inherit;font:inherit;font-size:.62rem;font-weight:850;cursor:pointer}.hesed-community-action.keep{border-color:color-mix(in srgb,#287A50 35%,transparent);background:color-mix(in srgb,#287A50 9%,transparent)}.hesed-community-action.remove{border-color:color-mix(in srgb,#B42332 30%,transparent);background:color-mix(in srgb,#B42332 7%,transparent)}.hesed-community-queue-empty{padding:12px;text-align:center;font-size:.63rem;opacity:.58}.hesed-community-queue-status{margin-top:8px;font-size:.62rem;line-height:1.45}
 @media(max-width:700px){.hesed-subject-proposal-banner{align-items:stretch;flex-direction:column;padding:12px}.hesed-subject-proposal-btn{width:100%}.hesed-community-queue{margin:0 15px 14px;padding:12px}.hesed-community-queue-head{align-items:center}}
 @media(max-width:700px){.parcours-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.parcours-stats .parcours-stat:last-child{grid-column:auto}}
+
+
+/* Formulaire des concours — reprend les surfaces, couleurs et contrôles Hesed. */
+#screen-contests .hesed-contest-proposal-panel{
+  display:grid;gap:9px;margin:14px 0 20px;padding:18px;
+  border:1px solid color-mix(in srgb,var(--theme-primary,#6D28D9) 25%,var(--bordure,transparent));
+  border-radius:20px;
+  background:linear-gradient(135deg,
+    color-mix(in srgb,var(--theme-primary,#6D28D9) 10%,var(--fond,#fff)),
+    color-mix(in srgb,var(--theme-secondary,#C084FC) 5%,var(--fond,#fff)));
+  box-shadow:var(--ombre,0 8px 24px rgba(0,0,0,.08));
+}
+#screen-contests .hesed-contest-proposal-panel-heading{display:grid;gap:5px;margin-bottom:4px}
+#screen-contests .hesed-contest-proposal-panel-heading>span{
+  color:var(--theme-primary,#6D28D9);font-size:.62rem;font-weight:900;
+  letter-spacing:.12em;text-transform:uppercase
+}
+#screen-contests .hesed-contest-proposal-panel-heading strong{color:var(--encre,currentColor);font-size:.95rem;line-height:1.3}
+#screen-contests .hesed-contest-proposal-panel-heading p{
+  margin:0;color:var(--encre-secondaire,#898394);font-size:.72rem;line-height:1.5
+}
+#screen-contests .hesed-contest-proposal-panel>label{
+  margin-top:5px;color:var(--encre,currentColor);font-size:.69rem;font-weight:800
+}
+#screen-contests .hesed-contest-proposal-panel>label span{font-weight:500;opacity:.62}
+#screen-contests .hesed-contest-proposal-panel input,
+#screen-contests .hesed-contest-proposal-panel textarea{
+  width:100%;min-width:0;box-sizing:border-box;padding:12px 13px;
+  border:1px solid color-mix(in srgb,var(--encre,currentColor) 16%,transparent);
+  border-radius:12px;background:var(--fond,#fff);color:var(--encre,currentColor);
+  font:inherit;font-size:.76rem;line-height:1.45;outline:none;
+  transition:border-color .16s ease,box-shadow .16s ease
+}
+#screen-contests .hesed-contest-proposal-panel textarea{min-height:82px;resize:vertical}
+#screen-contests .hesed-contest-proposal-panel input:focus,
+#screen-contests .hesed-contest-proposal-panel textarea:focus{
+  border-color:var(--theme-primary,#6D28D9);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-primary,#6D28D9) 16%,transparent)
+}
+#screen-contests .hesed-contest-proposal-submit{
+  justify-self:start;min-height:42px;margin-top:5px;padding:10px 17px;
+  border:1px solid var(--theme-primary,#6D28D9);border-radius:12px;
+  background:var(--theme-primary,#6D28D9);color:#fff;
+  font:inherit;font-size:.72rem;font-weight:850;cursor:pointer;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--theme-primary,#6D28D9) 23%,transparent)
+}
+#screen-contests .hesed-contest-proposal-submit:disabled{opacity:.55;cursor:wait}
+#screen-contests .hesed-contest-proposal-feedback{
+  margin:0;color:var(--encre-secondaire,#898394);font-size:.63rem;line-height:1.5
+}
+.hesed-contest-proposal-review-card{
+  display:grid;gap:10px;padding:14px;border:1px solid color-mix(in srgb,var(--theme-primary,#6D28D9) 18%,transparent);
+  border-radius:15px;background:var(--fond,#fff);color:var(--encre,currentColor)
+}
+.hesed-contest-proposal-review-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hesed-contest-proposal-review-heading strong{font-size:.78rem;line-height:1.4}
+.hesed-contest-proposal-review-status{
+  flex:0 0 auto;padding:4px 7px;border-radius:8px;
+  background:color-mix(in srgb,var(--theme-primary,#6D28D9) 10%,transparent);
+  color:var(--theme-primary,#6D28D9);font-size:.55rem;font-weight:800
+}
+.hesed-contest-proposal-review-card>p{margin:0;font-size:.68rem;line-height:1.5;opacity:.72}
+.hesed-contest-proposal-review-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+@media(max-width:560px){
+  #screen-contests .hesed-contest-proposal-panel{padding:14px;border-radius:17px}
+  #screen-contests .hesed-contest-proposal-submit{width:100%;justify-self:stretch}
+  .hesed-contest-proposal-review-heading{display:grid}
+  .hesed-contest-proposal-review-actions>*{flex:1 1 140px}
+}
+
+
+/* Hesed — contribution au catalogue des concours : carte éditoriale + formulaire dédié. */
+.hesed-contest-category-contribution{
+  display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:15px;
+  margin:18px 0 22px;padding:17px 19px;border:1px solid color-mix(in srgb,var(--theme-primary,#6D28D9) 20%,var(--bordure,transparent));
+  border-radius:18px;background:color-mix(in srgb,var(--theme-primary,#6D28D9) 4%,var(--fond,#fff));
+}
+.hesed-contest-category-contribution-icon{
+  display:grid;place-items:center;width:46px;height:46px;border-radius:14px;
+  background:var(--theme-primary,#6D28D9);color:#fff;
+}
+.hesed-contest-category-contribution-icon svg{width:22px;height:22px}
+.hesed-contest-category-contribution-copy{min-width:0}
+.hesed-contest-category-eyebrow{display:block;margin-bottom:5px;color:var(--theme-primary,#6D28D9);font-size:.61rem;font-weight:900;letter-spacing:.095em;text-transform:uppercase}
+.hesed-contest-category-contribution-copy h3{margin:0;color:var(--encre,currentColor);font-size:.9rem;line-height:1.3;font-weight:850;letter-spacing:-.02em}
+.hesed-contest-category-contribution-copy p{margin:5px 0 0;color:var(--encre-secondaire,#898394);font-size:.69rem;line-height:1.5;max-width:620px}
+.hesed-contest-category-contribution-actions{display:grid;justify-items:stretch;gap:7px}
+.hesed-contest-category-propose-btn,.hesed-contest-category-admin-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:13px;min-height:42px;padding:10px 14px;
+  border:1px solid var(--theme-primary,#6D28D9);border-radius:11px;background:var(--theme-primary,#6D28D9);
+  color:#fff;font:inherit;font-size:.69rem;font-weight:850;white-space:nowrap;cursor:pointer;
+  transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.hesed-contest-category-propose-btn:hover{filter:brightness(1.06);box-shadow:0 5px 15px color-mix(in srgb,var(--theme-primary,#6D28D9) 22%,transparent);transform:translateY(-1px)}
+.hesed-contest-category-propose-btn:focus-visible,.hesed-contest-category-admin-btn:focus-visible,
+.hesed-contest-category-modal button:focus-visible{outline:2px solid var(--theme-secondary,#C084FC);outline-offset:3px}
+.hesed-contest-category-admin-btn{background:transparent;color:var(--theme-primary,#6D28D9)}
+.hesed-contest-category-modal-backdrop[hidden]{display:none!important}
+.hesed-contest-category-modal-backdrop{
+  position:fixed;inset:0;z-index:16000;display:grid;place-items:center;overflow-y:auto;
+  padding:18px;background:rgba(10,8,18,.66);
+}
+.hesed-contest-category-modal{
+  width:min(490px,100%);max-height:min(90vh,760px);overflow-y:auto;box-sizing:border-box;
+  padding:22px;border:1px solid color-mix(in srgb,var(--encre,currentColor) 12%,transparent);
+  border-radius:20px;background:var(--fond,#fff);color:var(--encre,currentColor);
+  box-shadow:0 24px 70px rgba(0,0,0,.3);animation:hesedContestModalIn .18s ease-out;
+}
+@keyframes hesedContestModalIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hesed-contest-category-modal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.hesed-contest-category-modal-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--theme-primary,#6D28D9) 12%,transparent);color:var(--theme-primary,#6D28D9);font-size:1.35rem;font-weight:500}
+.hesed-contest-category-modal-close{width:34px;height:34px;border:0;border-radius:10px;background:color-mix(in srgb,var(--encre,currentColor) 6%,transparent);color:inherit;font-size:1.35rem;line-height:1;cursor:pointer}
+.hesed-contest-category-modal h3{margin:3px 0 7px;font-size:1.12rem;line-height:1.3;letter-spacing:-.025em}
+.hesed-contest-category-modal>p{margin:0 0 17px;color:var(--encre-secondaire,#898394);font-size:.72rem;line-height:1.55}
+#hesedContestCategoryForm{display:grid;gap:8px}
+#hesedContestCategoryForm label{margin-top:5px;font-size:.69rem;font-weight:850}
+#hesedContestCategoryForm label span{font-weight:500;opacity:.62}
+#hesedContestCategoryForm input,#hesedContestCategoryForm textarea{
+  width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid color-mix(in srgb,var(--encre,currentColor) 17%,transparent);
+  border-radius:11px;background:var(--fond,#fff);color:var(--encre,currentColor);font:inherit;font-size:.75rem;line-height:1.45;outline:none;
+}
+#hesedContestCategoryForm textarea{min-height:88px;resize:vertical}
+#hesedContestCategoryForm input:focus,#hesedContestCategoryForm textarea:focus{border-color:var(--theme-primary,#6D28D9);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-primary,#6D28D9) 14%,transparent)}
+.hesed-contest-category-modal-feedback{margin:2px 0 0;color:var(--encre-secondaire,#898394);font-size:.63rem;line-height:1.45}
+.hesed-contest-category-modal-feedback.error{color:#B42332}
+.hesed-contest-category-modal-feedback.success{color:#287A50}
+.hesed-contest-category-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+.hesed-contest-category-modal-actions button{min-height:40px;padding:9px 13px;border:1px solid color-mix(in srgb,var(--encre,currentColor) 16%,transparent);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.68rem;font-weight:850;cursor:pointer}
+.hesed-contest-category-modal-actions .hesed-contest-category-submit{border-color:var(--theme-primary,#6D28D9);background:var(--theme-primary,#6D28D9);color:#fff}
+.hesed-contest-category-modal-actions button:disabled{opacity:.58;cursor:wait}
+@media(max-width:650px){
+ .hesed-contest-category-contribution{grid-template-columns:42px minmax(0,1fr);gap:11px;padding:14px;border-radius:16px}
+ .hesed-contest-category-contribution-icon{width:40px;height:40px;border-radius:12px}
+ .hesed-contest-category-contribution-copy h3{font-size:.82rem}
+ .hesed-contest-category-contribution-copy p{font-size:.65rem}
+ .hesed-contest-category-contribution-actions{grid-column:1/-1}
+ .hesed-contest-category-propose-btn,.hesed-contest-category-admin-btn{width:100%;box-sizing:border-box}
+ .hesed-contest-category-modal{padding:18px;border-radius:17px}
+ .hesed-contest-category-modal-actions{display:grid;grid-template-columns:1fr 1.3fr}
+ .hesed-contest-category-modal-actions button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.hesed-contest-category-modal{animation:none}.hesed-contest-category-propose-btn{transition:none}}

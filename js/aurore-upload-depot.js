@@ -18,13 +18,110 @@
     wrap.style.display = (estLivre || estDocument) ? 'block' : 'none';
     if (label) label.textContent = estDocument ? 'Type de document' : 'Genre';
   }
+  const contestPath = { categories: [], contests: [] };
+  const domainSelect = document.getElementById('f_contest_domain');
+  const contestSelect = document.getElementById('f_contest_choice');
+  const contestPathWrap = document.getElementById('f_contest_path_wrap');
+  const resourceSelect = document.getElementById('f_contest_resource');
+
+  async function chargerConcoursDuDomaine(categoryId, selectedContestId) {
+    if (!contestSelect) return;
+    contestSelect.replaceChildren(new Option('Chargement des concours…', ''));
+    contestSelect.disabled = true;
+    if (!categoryId) {
+      contestSelect.replaceChildren(new Option('Choisir d’abord un domaine', ''));
+      return;
+    }
+    try {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/hesed_contests?select=id,name,description,category_id&category_id=eq.${encodeURIComponent(categoryId)}&active=eq.true&order=sort_order.asc,name.asc`, { headers: HEADERS, cache: 'no-store' });
+      if (!response.ok) throw new Error(await response.text());
+      contestPath.contests = await response.json();
+      contestSelect.replaceChildren(new Option('Choisir un concours ou une sélection', ''));
+      contestPath.contests.forEach(item => contestSelect.add(new Option(item.name, item.id)));
+      contestSelect.disabled = false;
+      if (selectedContestId && contestPath.contests.some(item => item.id === selectedContestId)) contestSelect.value = selectedContestId;
+    } catch (error) {
+      contestSelect.replaceChildren(new Option('Impossible de charger les concours', ''));
+      console.error('[Hesed dépôt concours] Chargement des concours impossible', error);
+    }
+  }
+
+  async function chargerDomainesConcours(selectedCategoryId, selectedContestId) {
+    if (!domainSelect) return;
+    if (!contestPath.categories.length) {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/hesed_contest_categories?select=id,name&active=eq.true&order=sort_order.asc,name.asc`, { headers: HEADERS, cache: 'no-store' });
+      if (!response.ok) throw new Error(await response.text());
+      contestPath.categories = await response.json();
+    }
+    domainSelect.replaceChildren(new Option('Choisir un domaine de concours', ''));
+    contestPath.categories.forEach(item => domainSelect.add(new Option(item.name, item.id)));
+    if (selectedCategoryId && contestPath.categories.some(item => item.id === selectedCategoryId)) {
+      domainSelect.value = selectedCategoryId;
+      await chargerConcoursDuDomaine(selectedCategoryId, selectedContestId);
+    } else {
+      contestSelect?.replaceChildren(new Option('Choisir d’abord un domaine', ''));
+      if (contestSelect) contestSelect.disabled = true;
+    }
+  }
+
+  function actualiserContexteConcours() {
+    if (!domainSelect || !contestSelect || !resourceSelect) return;
+    const domaine = contestPath.categories.find(item => item.id === domainSelect.value);
+    const concours = contestPath.contests.find(item => item.id === contestSelect.value);
+    if (!concours || !domaine) {
+      const hint = document.getElementById('f_contest_path_hint');
+      if (hint) hint.textContent = 'Choisissez un domaine, puis un concours ou une sélection.';
+      return;
+    }
+    hesedDepositContext = {
+      kind: 'contest',
+      categoryId: domaine.id,
+      categoryName: domaine.name,
+      contestId: concours.id,
+      contestName: concours.name,
+      resourceType: resourceSelect.value
+    };
+    window.__hesedDepositContext = hesedDepositContext;
+    const hint = document.getElementById('f_contest_path_hint');
+    if (hint) hint.textContent = domaine.name + ' › ' + concours.name + ' › ' + (resourceSelect.value === 'Sujet' ? 'Sujet de concours' : 'Document de préparation');
+    const summary = document.getElementById('hesedDepositContextSummary');
+    const summaryText = document.getElementById('hesedDepositContextSummaryText');
+    if (summary) summary.hidden = false;
+    if (summaryText) summaryText.textContent = domaine.name + ' · ' + concours.name + ' · ' + (resourceSelect.value === 'Sujet' ? 'Sujet de concours' : 'Document de préparation');
+  }
+
+  domainSelect?.addEventListener('change', async () => {
+    hesedDepositContext = null;
+    window.__hesedDepositContext = null;
+    await chargerConcoursDuDomaine(domainSelect.value, null);
+    actualiserContexteConcours();
+  });
+  contestSelect?.addEventListener('change', () => {
+    if (!contestSelect.value) {
+      hesedDepositContext = null;
+      window.__hesedDepositContext = null;
+    }
+    actualiserContexteConcours();
+  });
+  resourceSelect?.addEventListener('change', actualiserContexteConcours);
+
   document.getElementById('f_categorie').addEventListener('change', function(){
     const estLivre = this.value === 'Livres';
-    document.getElementById('f_cascade_wrap').style.display = estLivre ? 'none' : 'block';
-    document.getElementById('f_matiere_wrap').style.display = estLivre ? 'none' : 'block';
+    const estConcours = this.value === 'Concours';
+    document.getElementById('f_cascade_wrap').style.display = (estLivre || estConcours) ? 'none' : 'block';
+    document.getElementById('f_matiere_wrap').style.display = (estLivre || estConcours) ? 'none' : 'block';
+    if (contestPathWrap) contestPathWrap.style.display = estConcours ? 'block' : 'none';
+    if (!estConcours && hesedDepositContext?.kind === 'contest') {
+      hesedDepositContext = null;
+      window.__hesedDepositContext = null;
+      const summary = document.getElementById('hesedDepositContextSummary');
+      if (summary) summary.hidden = true;
+    }
     actualiserTypesDepot();
+    if (estConcours) chargerDomainesConcours().then(actualiserContexteConcours).catch(error => console.error('[Hesed dépôt concours]', error));
   });
   actualiserTypesDepot();
+  chargerDomainesConcours().catch(error => console.error('[Hesed dépôt concours]', error));
 
   // ---------- CASCADE DYNAMIQUE DU FORMULAIRE DE DÉPÔT ----------
   // Réutilise EXACTEMENT l'arborescence NIVEAUX (même source de vérité que
@@ -119,6 +216,64 @@
 
   rendreCascadeDepot();
   resoudreCheminDepot();
+
+  let hesedDepositContext = null;
+  function appliquerContexteDepot(context) {
+    // Évite qu'un ancien chemin du formulaire standard ne contamine le dépôt contextuel.
+    depotChemin = [];
+    rendreCascadeDepot();
+    resoudreCheminDepot();
+    hesedDepositContext = context || null;
+    window.__hesedDepositContext = hesedDepositContext;
+    const category = context?.kind === 'contest' ? 'Concours' : (context?.category || '');
+    const categorySelect = document.getElementById('f_categorie');
+    categorySelect.value = category;
+    categorySelect.dispatchEvent(new Event('change',{bubbles:true}));
+    document.getElementById('f_titre').value = '';
+    document.getElementById('f_niveau').value = context?.kind === 'contest' ? 'Concours' : (context?.level || '');
+    document.getElementById('f_filiere').value = context?.filiere || '';
+    const subject = document.getElementById('f_matiere');
+    subject.replaceChildren(new Option(context?.subjectName || context?.contestName || 'Emplacement', context?.subjectName || context?.contestName || ''));
+    subject.value = context?.subjectName || context?.contestName || '';
+    if (contestPathWrap) contestPathWrap.style.display = context?.kind === 'contest' ? 'block' : (category === 'Concours' ? 'block' : 'none');
+    if (context?.kind === 'contest') {
+      chargerDomainesConcours(context.categoryId, context.contestId)
+        .then(() => {
+          if (resourceSelect) resourceSelect.value = context.resourceType || 'Document';
+          actualiserContexteConcours();
+          const summary = document.getElementById('hesedDepositContextSummary');
+          if (summary) summary.hidden = false;
+        })
+        .catch(error => console.error('[Hesed dépôt concours] Préremplissage impossible', error));
+    }
+    const cascade = document.getElementById('f_cascade_wrap');
+    const matterWrap = document.getElementById('f_matiere_wrap');
+    if (context) {
+      if (cascade) cascade.style.display = 'none';
+      if (matterWrap) matterWrap.style.display = 'none';
+    }
+    const summary = document.getElementById('hesedDepositContextSummary');
+    const summaryText = document.getElementById('hesedDepositContextSummaryText');
+    if (summary) summary.hidden = !context;
+    if (summaryText) summaryText.textContent = context?.locationLabel || (
+      context?.kind === 'contest'
+        ? (context.contestName + ' · ' + (context.resourceType === 'Sujet' ? 'Sujets' : 'Documents'))
+        : [context?.level,context?.subjectName].filter(Boolean).join(' · ')
+    );
+    const heading = document.querySelector('#screen-deposer .section-title');
+    if (heading) heading.textContent = context?.kind === 'contest' ? 'Déposer dans ce concours' : context ? 'Déposer dans cet emplacement' : 'Déposer un document';
+  }
+  window.HesedOpenContextualDeposit = context => appliquerContexteDepot({...context,kind:'pedagogical'});
+  window.HesedOpenContestDeposit = context => appliquerContexteDepot({...context,kind:'contest'});
+  window.HesedResetDepositContext = () => {
+    hesedDepositContext = null;
+    window.__hesedDepositContext = null;
+    if (domainSelect) domainSelect.value = '';
+    if (contestSelect) { contestSelect.replaceChildren(new Option('Choisir d’abord un domaine', '')); contestSelect.disabled = true; }
+    appliquerContexteDepot(null);
+    const heading = document.querySelector('#screen-deposer .section-title');
+    if (heading) heading.textContent = 'Déposer un document';
+  };
 
   function normaliserDoublonValeur(valeur) {
     return String(valeur == null ? '' : valeur).trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -758,15 +913,26 @@
     const fichier = document.getElementById('f_fichier').files[0];
     const estLivre = categorie === 'Livres';
     const estDocument = categorie === 'Documents';
+    const estConcours = categorie === 'Concours';
+    const depositContext = hesedDepositContext || window.__hesedDepositContext || null;
+    const estContextualPedagogical = depositContext?.kind === 'pedagogical';
+    const estContextualContest = depositContext?.kind === 'contest';
+    // Un dépôt lancé depuis un espace communautaire reste communautaire,
+    // même lorsque son auteur possède le rôle administrateur.
+    const estCommunityContext = estContextualPedagogical || estContextualContest;
+    const contestResourceType = document.getElementById('f_contest_resource')?.value || 'Document';
 
     // ---- Validation manuelle (indépendante du navigateur) ----
-    if (!titre) return echouer("Veuillez renseigner le titre du document.");
+    if (titre.length < 2) return echouer("Veuillez renseigner un titre de document d’au moins 2 caractères.");
     if (!categorie) return echouer("Veuillez choisir une catégorie.");
     if (!auteur) return echouer("Merci d'indiquer votre nom.");
     if (estLivre && !genre) return echouer("Veuillez choisir un genre pour ce livre.");
     if (estDocument && !genre) return echouer("Veuillez choisir le type de document (fiche de cours, QCM ou autre).");
-    if (!estLivre && !niveau) return echouer("Veuillez sélectionner le niveau jusqu’à la dernière étape proposée.");
-    if (!estLivre && !matiere) return echouer("Veuillez sélectionner une matière.");
+    if (estConcours && (!estContextualContest || !depositContext?.categoryId || !depositContext?.contestId)) return echouer("Choisissez d’abord le domaine de concours, puis le concours ou la sélection concernée.");
+    if (!estLivre && !estConcours && !niveau) return echouer("Veuillez sélectionner le niveau jusqu’à la dernière étape proposée.");
+    if (!estLivre && !estConcours && !matiere) return echouer("Veuillez sélectionner une matière.");
+    if (estContextualPedagogical && (!depositContext.nodeKey || !depositContext.subjectName)) return echouer("L’emplacement pédagogique n’a pas pu être identifié. Reviens dans la matière puis réessaie.");
+    if (estConcours && !['Document','Sujet'].includes(contestResourceType)) return echouer("Choisis Documents ou Sujets.");
     // Une filière/série est obligatoire uniquement lorsqu'elle existe réellement
     // dans le parcours choisi. Les troncs communs (Seconde TI et Seconde AB3)
     // sont des feuilles autonomes : ils ne doivent JAMAIS demander une série.
@@ -778,7 +944,7 @@
       dernierNoeudDepot.type === 'classe-commune' &&
       ['seconde-ti', 'seconde-ab3'].includes(dernierNoeudDepot.id)
     );
-    const filiereAttendue = !estLivre && !estTroncCommunDepot && Boolean(depotChemin.find(n => n.type === 'serie'));
+    const filiereAttendue = !estLivre && !estConcours && !estContextualPedagogical && !estTroncCommunDepot && Boolean(depotChemin.find(n => n.type === 'serie'));
     if (estTroncCommunDepot) {
       // Garantit qu'aucune ancienne valeur de série ne puisse partir vers Supabase.
       document.getElementById('f_filiere').value = '';
@@ -895,10 +1061,10 @@
       // Document.Niveau est NOT NULL en base : pour un livre (pas de niveau
       // scolaire pertinent), on renseigne une valeur dédiée plutôt que null,
       // pour satisfaire la contrainte sans affecter Devoirs/Documents.
-      Niveau: estLivre ? 'Livres' : niveau,
+      Niveau: estLivre ? 'Livres' : estConcours ? 'Concours' : niveau,
       Classe: null,
       Filiere: (!estLivre && ['Seconde','Première','Terminale'].includes(niveau)) ? filiere : null,
-      "Matière": estLivre ? null : matiere,
+      "Matière": estLivre ? null : estConcours ? (depositContext?.contestName || '') : matiere,
       "Catégorie": categorie,
       Auteur: auteur,
       Fichier_url: fichierUrl,
@@ -908,7 +1074,7 @@
       // Nullable côté base : les anciens documents déposés avant cette migration
       // restent valides avec Source=null / Droits_confirmes=null, aucune
       // rétro-compatibilité à gérer côté lecture/affichage.
-      Source: estAdmin
+      Source: estAdmin && !estCommunityContext
         ? ['Hesed — Dépôt administrateur', source ? 'Source originale : ' + source : ''].filter(Boolean).join(' · ')
         : (source || null),
       Droits_confirmes: certifieDroits
@@ -920,7 +1086,7 @@
     // ces deux catégories restent fonctionnelles même si la colonne n'existe pas
     // encore. Seul le dépôt d'un livre échouera proprement dans ce cas, avec un
     // message d'erreur explicite plutôt qu'une casse silencieuse.
-    if (estLivre || estDocument) ligne.Genre = genre;
+    if (estLivre || estDocument || estConcours) ligne.Genre = estConcours ? contestResourceType : genre;
 
     etape('Étape 4/5 — Insertion dans la table Document : ' + JSON.stringify(ligne));
 
@@ -1117,15 +1283,26 @@
     // "deposer_document_eleve(payload jsonb)" attend l'objet "ligne" tel
     // quel sous la clé "payload" et renvoie uniquement l'id ("bigint") du
     // document créé.
-    const insertUrl = `${SUPABASE_URL}/rest/v1/rpc/deposer_document_eleve`;
-    // Pas de "Prefer: return=minimal" ici : contrairement à un POST direct
-    // sur la table, cet appel RPC ne renvoie jamais la ligne "Document"
-    // elle-même (donc aucun conflit possible avec la policy SELECT) — il
-    // renvoie uniquement le scalaire "id" retourné par la fonction SQL, qui
-    // est précisément la valeur dont on a besoin pour "Depots_deposants".
-    // Mettre "return=minimal" supprimerait ce corps de réponse.
+    let insertUrl = `${SUPABASE_URL}/rest/v1/rpc/deposer_document_eleve`;
+    let insertPayload = { payload: ligne };
     const insertHeaders = { ...headersAdmin(), 'Content-Type': 'application/json' };
-    const insertBody = JSON.stringify({ payload: ligne });
+    if (estContextualPedagogical) {
+      insertUrl = `${SUPABASE_URL}/rest/v1/rpc/hesed_submit_pedagogical_document`;
+      insertPayload = {
+        p_payload:ligne,
+        p_node_key:depositContext.nodeKey,
+        p_subject_name:depositContext.subjectName,
+        p_resource_type:estDocument ? genre : 'Devoir'
+      };
+    } else if (estContextualContest) {
+      insertUrl = `${SUPABASE_URL}/rest/v1/rpc/hesed_submit_contest_document`;
+      insertPayload = {
+        p_payload:ligne,
+        p_contest_id:depositContext.contestId,
+        p_resource_type:contestResourceType
+      };
+    }
+    const insertBody = JSON.stringify(insertPayload);
     etape('[REQ DIAG] ' + JSON.stringify({
       url: insertUrl,
       method: 'POST',
@@ -1227,8 +1404,8 @@
       // refusée par la RLS.
       memoriserDepotPersonnelLocal({
         id:nouveauDocId,Titre:titre,Auteur:auteur,Fichier_url:fichierUrl,
-        Niveau:estLivre?'Livres':niveau,Filiere:(!estLivre&&['Seconde','Première','Terminale'].includes(niveau))?filiere:'',
-        "Matière":estLivre?'':matiere,"Catégorie":categorie,Genre:(estLivre||estDocument)?genre:'',Publie:false
+        Niveau:estLivre?'Livres':estConcours?'Concours':niveau,Filiere:(!estLivre&&!estConcours&&['Seconde','Première','Terminale'].includes(niveau))?filiere:'',
+        "Matière":estLivre?'':estConcours?(depositContext?.contestName||''):matiere,"Catégorie":categorie,Genre:(estLivre||estDocument)?genre:estConcours?contestResourceType:'',Publie:false
       });
     }
     if (!Number.isFinite(nouveauDocId)) {
@@ -1242,7 +1419,7 @@
     // les documents publiés. Purement informatif pour l'admin : un échec ici
     // n'annule jamais le dépôt, qui a déjà réussi juste au-dessus.
     try {
-      if (nouveauDocId && session && session.id) {
+      if (nouveauDocId && session && session.id && !estContextualPedagogical && !estContextualContest) {
         const resDeposant = await fetch(`${SUPABASE_URL}/rest/v1/Depots_deposants`, {
           method: 'POST',
           headers: { ...headersAdmin(), 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
@@ -1256,6 +1433,8 @@
     } catch (eDeposant) {
       console.warn('[Depots_deposants] erreur réseau lors de l\'enregistrement du déposant (le dépôt reste valide) :', eDeposant);
     }
+
+    if (estContextualPedagogical || estContextualContest) window.HesedResetDepositContext?.();
 
     // Le journal technique a rempli son rôle (diagnostic) : on le masque en cas de
     // succès pour que le message de remerciement soit net et immédiatement visible,

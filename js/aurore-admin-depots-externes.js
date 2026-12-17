@@ -90,7 +90,7 @@
 
   async function mettreAJourCompteur() {
     if (!estAdmin()) return;
-    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
+    try { const rows=await lireDepots('id,"Catégorie",Source,Auteur,Fichier_url'); majCompteur(rows.filter(d=>['devoirs','documents','livres','concours'].includes(normalize(d['Catégorie']))&&!estDepotAdministrateur(d)&&!estDocumentAurore(d)).length); } catch (_) {}
   }
 
   function outils(donnees) {
@@ -918,7 +918,7 @@
 
 
   async function chargerGroupes() {
-    const rows=(await lireTousLesDocuments()).filter(d=>['devoirs','documents','livres'].includes(normalize(d['Catégorie'])));
+    const rows=(await lireTousLesDocuments()).filter(d=>['devoirs','documents','livres','concours'].includes(normalize(d['Catégorie'])));
     const deposants=new Map();
     try { if(typeof recupererDeposants==='function') { const found=await recupererDeposants(rows.map(d=>d.id)); found.forEach((v,k)=>deposants.set(k,v)); } }
     catch(error){console.warn('[DÉPÔTS EXTERNES] informations déposants indisponibles',error);}
