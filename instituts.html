@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Découvrez les universités, écoles, instituts et centres de formation référencés dans Hesed.">
+  <meta name="theme-color" content="#1b0f22">
+  <title>Instituts &amp; centres — Hesed Archives</title>
+  <link rel="stylesheet" href="/css/hesed-institutes.css?v=20261217-live-proposals1">
+  <script async crossorigin id="aurore-supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js" onload="window.__AURORE_SUPABASE_SDK_LOADED=true" onerror="window.__AURORE_SUPABASE_SDK_FAILED=true"></script>
+  <script src="/api/supabase-config.js"></script>
+  <script defer src="/js/aurore-auth-bootstrap.js?v=20261201-hesed-oauth-config-fix1"></script>
+  <script defer src="/js/hesed-institutes.js?v=20261217-live-proposals1"></script>
+  <style>
+    .hi{--jelly:cubic-bezier(.34,1.7,.5,1);--accent:#a8325a;--gloss:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -5px 10px rgba(0,0,0,.22),0 8px 18px color-mix(in srgb,var(--accent) 45%,transparent);font-family:inherit;color:var(--text);max-width:760px;margin:0 auto;padding:16px;box-sizing:border-box}
+    .hi[data-theme="dark"]{--surface:#1b0f22;--nav:rgba(255,255,255,.08);--border:#3d2547;--text:#fff;--muted:#cbbad5;--tile:#2e1838;--tile-ink:#ff8fb0}
+    .hi[data-theme="light"]{--surface:#fff;--nav:rgba(255,255,255,.7);--border:#e2d3ea;--text:#1d1124;--muted:#5c4a68;--tile:#f3e4f8;--tile-ink:#a8325a}
+    .hi *{box-sizing:border-box}
+    .hi-dot{position:absolute;top:0;left:0;height:48px;width:0;border-radius:24px;background:var(--accent);box-shadow:var(--gloss);transition:transform .55s var(--jelly),width .55s var(--jelly);pointer-events:none}
+    .hi-nav{position:relative;display:flex;padding:5px;border-radius:30px;background:var(--nav);border:1px solid var(--border);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+    .hi-nav a{position:relative;z-index:1;flex:1;min-width:0;height:48px;display:flex;align-items:center;justify-content:center;border-radius:24px;color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;transition:color .3s,transform .3s var(--jelly)}
+    .hi-nav a.is-on{color:#fff;font-weight:800}.hi-nav a:active{transform:scale(.92,.86)}
+    .hi-page{padding-top:24px}.hi h1{margin:0 0 8px;font-size:clamp(24px,5vw,30px);line-height:1.15;font-weight:800}.hi-sub{margin:0 0 16px;font-size:14px;line-height:21px;color:var(--muted)}
+    .hi h2{margin:24px 0 12px;font-size:18px;font-weight:800}.hi-search{display:block;margin-bottom:16px}
+    .hi-search input{width:100%;height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:14px;transition:border-color .2s,box-shadow .3s}
+    .hi-search input::placeholder{color:var(--muted)}.hi-search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 28%,transparent)}
+    .hi-seg{position:relative;display:flex;height:48px;padding:4px;border-radius:24px;background:var(--surface);border:1px solid var(--border)}
+    .hi-seg .hi-dot{top:4px;left:4px;height:38px;border-radius:19px;width:calc((100% - 8px)/3);transform:translateX(calc(var(--i)*100%))}
+    .hi-seg button{position:relative;z-index:1;flex:1;min-width:0;border:0;background:transparent;border-radius:19px;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .3s,transform .3s var(--jelly)}
+    .hi-seg button[aria-selected="true"]{color:#fff;font-weight:800}.hi-seg button:active{transform:scale(.92,.86)}
+    .hi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+    .hi-card{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:22px;background:var(--surface);border:1px solid var(--border);color:var(--text);text-decoration:none;animation:hi-pop .55s var(--jelly) both;animation-delay:calc(var(--i)*70ms);transition:transform .35s var(--jelly),border-color .2s}
+    .hi-card:hover{transform:translateY(-4px);border-color:var(--accent)}.hi-card:active{transform:scale(.96,.94)}
+    .hi-tile{height:92px;border-radius:16px;background:var(--tile);color:var(--tile-ink);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;transition:transform .35s var(--jelly)}
+    .hi-card:hover .hi-tile{transform:scale(1.04)}.hi-name{font-size:14px;font-weight:700;line-height:17px}.hi-city{margin-top:-6px;font-size:12px;line-height:16px;color:var(--muted)}
+    .hi-empty{color:var(--muted);font-size:14px}.hi-add{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-top:24px;padding:16px;border-radius:22px;border:1px dashed var(--border);background:var(--surface)}
+    .hi-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--accent);box-shadow:var(--gloss);color:#fff;font-size:14px;font-weight:700;text-decoration:none;transition:transform .3s var(--jelly)}
+    .hi-btn:active{transform:scale(.94,.88)}.hi a:focus-visible,.hi button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    @keyframes hi-pop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+    @media(max-width:420px){.hi{padding:12px}.hi-nav a{font-size:11px}.hi-seg button{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){.hi *{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body style="margin:0;background:#120b18;color:#fff;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+<div class="hi" data-theme="dark" style="--accent:#a8325a">
+  <nav class="hi-nav" aria-label="Navigation principale">
+    <span class="hi-dot" aria-hidden="true"></span>
+    <a href="/" data-nav="home">Accueil</a>
+    <a href="/instituts" data-nav="instituts" aria-current="page">Instituts</a>
+    <a href="/centres" data-nav="centres">Centres</a>
+    <a href="/#personalPanelFavorites" data-nav="favorites">Favoris</a>
+  </nav>
+  <main class="hi-page">
+    <h1>Instituts &amp; centres</h1>
+    <p class="hi-sub">Trouvez votre établissement et ses ressources en quelques touches.</p>
+    <label class="hi-search">
+      <input id="hi-q" type="search" placeholder="Rechercher un établissement…" aria-label="Rechercher un établissement">
+    </label>
+    <div class="hi-seg" role="tablist" aria-label="Type d'établissement" style="--i:0">
+      <span class="hi-dot" aria-hidden="true"></span>
+      <button role="tab" aria-selected="true" data-type="universite" data-title="Universités">Universités</button>
+      <button role="tab" aria-selected="false" data-type="ecole" data-title="Écoles et instituts">Écoles</button>
+      <button role="tab" aria-selected="false" data-type="centre" data-title="Centres de formation">Centres</button>
+    </div>
+    <h2 id="hi-title">Universités</h2>
+    <div class="hi-grid" id="hi-grid" aria-live="polite"></div>
+    <p class="hi-empty" id="hi-empty" hidden>Aucun établissement trouvé.</p>
+    <section class="hi-add hi-proposal" aria-labelledby="hi-proposal-title">
+      <div><span class="hi-kicker">Contribution communautaire</span><h2 id="hi-proposal-title">Proposer une structure</h2><p class="hi-sub">Vous connaissez un établissement qui devrait figurer dans ce répertoire ? Transmettez ses informations. L’équipe Hesed les vérifiera avant publication.</p></div>
+      <form id="hi-proposal-form" class="hi-proposal-form">
+        <label>Type de structure <span>*</span>
+          <select name="structure_type" required><option value="">Choisir un type</option><option value="universite">Université</option><option value="ecole">École</option><option value="institut">Institut</option><option value="centre">Centre de formation</option></select>
+        </label>
+        <label>Nom officiel de la structure <span>*</span><input name="name" required maxlength="180" autocomplete="organization" placeholder="Nom complet de l’établissement"></label>
+        <div class="hi-form-grid">
+          <label>Ville <span>*</span><input name="city" required maxlength="100" placeholder="Ex. : Ouagadougou"></label>
+          <label>Pays <span>*</span><input name="country" required maxlength="100" value="Burkina Faso" autocomplete="country-name"></label>
+        </div>
+        <label>Adresse ou localisation précise <input name="address" maxlength="240" placeholder="Quartier, secteur, campus…"></label>
+        <div class="hi-form-grid">
+          <label>Site web officiel <input name="website" type="url" maxlength="300" placeholder="https://…"></label>
+          <label>Téléphone public <input name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+226 …"></label>
+        </div>
+        <label>Adresse e-mail officielle <input name="contact_email" type="email" maxlength="180" autocomplete="email" placeholder="contact@etablissement.bf"></label>
+        <label>Informations complémentaires <textarea name="description" rows="4" maxlength="1200" placeholder="Formations proposées, domaine, informations utiles pour identifier l’établissement…"></textarea></label>
+        <p class="hi-form-note">Les champs marqués d’un astérisque sont obligatoires. Votre proposition restera privée jusqu’à sa validation.</p>
+        <button class="hi-btn" id="hi-proposal-submit" type="submit">Envoyer la proposition</button>
+        <p class="hi-form-feedback" id="hi-proposal-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <div class="hi-login-required" id="hi-login-required" hidden><p>Connectez-vous à Hesed pour envoyer une proposition et recevoir le résultat de son examen.</p><a class="hi-btn" href="/" target="_blank" rel="noopener">Ouvrir Hesed pour se connecter</a></div>
+    </section>
+    <p class="hi-sub" style="margin-top:18px">Les propositions sont vérifiées par l’administration. Seules les structures acceptées sont publiées dans ce répertoire.</p>
+  </main>
+</div>
+
+</body>
+</html>
