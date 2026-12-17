@@ -95,6 +95,7 @@
     state.loading=true;message(approve?'Publication en cours…':'Refus en cours…');
     try{
       const result=await api('rpc/hesed_review_structure_proposal',{method:'POST',body:JSON.stringify({p_proposal_id:row.id,p_action:action,p_note:''})});
+      state.loading=false;
       await load();
       message(approve?'Structure acceptée et publiée. Une notification a été créée pour son auteur.':'Proposition refusée. Une notification a été créée pour son auteur.','success');
       return result;
