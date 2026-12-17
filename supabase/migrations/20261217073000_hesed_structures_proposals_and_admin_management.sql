@@ -59,7 +59,7 @@ create policy hesed_structures_admin_review on public.hesed_structure_proposals
 
 grant select on public.hesed_structure_proposals to anon,authenticated;
 grant insert on public.hesed_structure_proposals to authenticated;
-grant update on public.hesed_structure_proposals to authenticated;
+grant update(status,reviewed_by,reviewed_at,review_note,published_at,updated_at) on public.hesed_structure_proposals to authenticated;
 
 -- Les administrateurs limités peuvent recevoir la permission Structures sans
 -- élargir leurs droits sur les autres rubriques.
