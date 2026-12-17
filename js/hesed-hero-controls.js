@@ -154,7 +154,7 @@
     if (hidden || resizing) return;
     closeOptions();
     resizing = true;
-    sessionStart = { width: shell.style.width, height: shell.style.height, maxWidth: shell.style.maxWidth, marginLeft: shell.style.marginLeft, marginTop: shell.style.marginTop, heroHeight: hero.style.height, minHeight: hero.style.minHeight, custom: shell.classList.contains("has-custom-size") };
+    sessionStart = { width: shell.style.width, height: shell.style.height, maxWidth: shell.style.maxWidth, marginLeft: shell.style.marginLeft, marginRight: shell.style.marginRight, marginTop: shell.style.marginTop, heroHeight: hero.style.height, minHeight: hero.style.minHeight, custom: shell.classList.contains("has-custom-size") };
     shell.classList.add("is-resizing");
     handles.hidden = false;
     toolbar.hidden = false;
@@ -180,6 +180,7 @@
       shell.style.height = sessionStart.height;
       shell.style.maxWidth = sessionStart.maxWidth;
       shell.style.marginLeft = sessionStart.marginLeft;
+      shell.style.marginRight = sessionStart.marginRight;
       shell.style.marginTop = sessionStart.marginTop;
       hero.style.height = sessionStart.heroHeight;
       hero.style.minHeight = sessionStart.minHeight;
@@ -194,6 +195,7 @@
     shell.style.removeProperty("height");
     shell.style.removeProperty("max-width");
     shell.style.removeProperty("margin-left");
+    shell.style.removeProperty("margin-right");
     shell.style.removeProperty("margin-top");
     hero.style.removeProperty("height");
     hero.style.removeProperty("min-height");
@@ -236,14 +238,14 @@
     if (edge.indexOf("e") !== -1) {
       width = drag.width + dx;
     } else if (edge.indexOf("w") !== -1) {
-      width = drag.width - dx;
-      marginLeft = drag.marginLeft + dx;
+      width = clamp(drag.width - dx, b.minWidth, b.maxWidth);
+      marginLeft = drag.marginLeft + (drag.width - width);
     }
     if (edge.indexOf("s") !== -1) {
       height = drag.height + dy;
     } else if (edge.indexOf("n") !== -1) {
-      height = drag.height - dy;
-      marginTop = drag.marginTop + dy;
+      height = clamp(drag.height - dy, b.minHeight, b.maxHeight);
+      marginTop = drag.marginTop + (drag.height - height);
     }
 
     width = clamp(width, b.minWidth, b.maxWidth);
