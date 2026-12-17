@@ -781,6 +781,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <link rel="stylesheet" href="./css/hesed-organic-header-20261104-final2.css?v=20261106-ui-cleanup-v1">
   <link rel="stylesheet" href="./css/hesed-logo-unified.css?v=20261212-logo-fit1">
 <link rel="stylesheet" href="./css/hesed-independent-navigation.css?v=20261211-independent-workspace2">
+<link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 </head>
 <body class="site-locked">
 <div class="aurore-boot-overlay" id="auroreBootOverlay" role="status" aria-live="polite" aria-label="Chargement d’Hesed" aria-hidden="false">
@@ -1557,6 +1558,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="admin-category-desc">Parcours, classes et matières</span>
 <span class="tab-count" id="tabCountParcours">0</span>
 </button>
+<button class="admin-tab admin-category-card" data-accent="vert" data-tab="structures" role="tab" type="button">
+<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-7h6v7M9 9h.01M15 9h.01"/></svg></span>
+<span class="admin-category-title">Gestion des structures</span>
+<span class="admin-category-desc">Propositions d’instituts et centres à vérifier</span>
+<span class="tab-count" id="tabCountStructures">0</span>
+</button>
 <button class="admin-tab admin-category-card" data-accent="violet" data-tab="aurora-request" role="tab" type="button">
 <span aria-hidden="true" class="admin-category-icon">✦</span>
 <span class="admin-category-title">Espace éditorial ChatGPT</span>
@@ -1956,6 +1963,25 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div class="admin-tab-panel" data-panel="aurora-request">
 <div id="auroraRequestFormHost"></div>
+</div>
+<div class="admin-tab-panel" data-panel="structures">
+<section class="hesed-structures-admin" id="hesedStructuresAdmin">
+<header class="hesed-structures-admin-head">
+<div><span class="hesed-structures-kicker">Référentiel des établissements</span><h3>Gestion des structures</h3><p>Examine les propositions envoyées par les membres. Une structure n’apparaît dans le catalogue public qu’après acceptation.</p></div>
+<button class="admin-btn ghost" id="hesedStructuresRefresh" type="button">↻ Actualiser</button>
+</header>
+<div class="hesed-structures-stats" aria-label="État des propositions">
+<div><strong id="hesedStructuresPendingCount">0</strong><span>À examiner</span></div>
+<div><strong id="hesedStructuresApprovedCount">0</strong><span>Publiées</span></div>
+<div><strong id="hesedStructuresRejectedCount">0</strong><span>Refusées</span></div>
+</div>
+<div class="hesed-structures-toolbar">
+<label><span class="sr-only">Rechercher une structure</span><input id="hesedStructuresSearch" type="search" placeholder="Rechercher par nom, ville ou auteur…"></label>
+<select id="hesedStructuresFilter" aria-label="Filtrer les propositions"><option value="pending">À examiner</option><option value="approved">Publiées</option><option value="rejected">Refusées</option><option value="all">Toutes</option></select>
+</div>
+<div id="hesedStructuresList" class="hesed-structures-list" aria-live="polite"><p class="hesed-structures-empty">Chargement des propositions…</p></div>
+<p id="hesedStructuresMessage" class="hesed-structures-message" role="status" aria-live="polite"></p>
+</section>
 </div>
 <div class="admin-tab-panel" data-panel="diagnostic-aurora">
 <p class="admin-panel-desc">Diagnostic technique réel de la chaîne Hesed : navigateur, session Supabase, Edge Function, moteurs IA (Gemini, Llama, DeepSeek), puis navigateur. Aucun résultat n'est simulé. Réservé à l'administration, sans effet sur l'expérience des élèves/utilisateurs.</p>
@@ -5779,6 +5805,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-edition-assistee.js?v=20261101-font-render-fix1"></script>
 <script defer src="js/aurore-assisted-sheet-ui.js?v=20261011-course-sheet-order4"></script>
 <script defer src="js/aurore-admin-blocks.js?v=20261102-dashboard-blocks1"></script>
+<script defer src="js/hesed-structures-admin.js?v=20261217-structures-admin1"></script>
 <script defer src="js/aurore-admin-depots-externes.js?v=20261213-dedicated-external-panel1"></script>
 <script defer src="js/hesed-admin-ez-deposits.js?v=20261213-admin-panel-route-isolation1"></script>
 
