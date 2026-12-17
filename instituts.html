@@ -6,6 +6,11 @@
   <meta name="description" content="Découvrez les universités, écoles, instituts et centres de formation référencés dans Hesed.">
   <meta name="theme-color" content="#1b0f22">
   <title>Instituts &amp; centres — Hesed Archives</title>
+  <link rel="stylesheet" href="/css/hesed-institutes.css?v=20261217-live-proposals1">
+  <script async crossorigin id="aurore-supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js" onload="window.__AURORE_SUPABASE_SDK_LOADED=true" onerror="window.__AURORE_SUPABASE_SDK_FAILED=true"></script>
+  <script src="/api/supabase-config.js"></script>
+  <script defer src="/js/aurore-auth-bootstrap.js?v=20261201-hesed-oauth-config-fix1"></script>
+  <script defer src="/js/hesed-institutes.js?v=20261217-live-proposals1"></script>
   <style>
     .hi{--jelly:cubic-bezier(.34,1.7,.5,1);--accent:#a8325a;--gloss:inset 0 2px 3px rgba(255,255,255,.5),inset 0 -5px 10px rgba(0,0,0,.22),0 8px 18px color-mix(in srgb,var(--accent) 45%,transparent);font-family:inherit;color:var(--text);max-width:760px;margin:0 auto;padding:16px;box-sizing:border-box}
     .hi[data-theme="dark"]{--surface:#1b0f22;--nav:rgba(255,255,255,.08);--border:#3d2547;--text:#fff;--muted:#cbbad5;--tile:#2e1838;--tile-ink:#ff8fb0}
@@ -60,82 +65,33 @@
     <h2 id="hi-title">Universités</h2>
     <div class="hi-grid" id="hi-grid" aria-live="polite"></div>
     <p class="hi-empty" id="hi-empty" hidden>Aucun établissement trouvé.</p>
-    <section class="hi-add">
-      <strong>Un établissement manque ?</strong>
-      <button class="hi-btn" type="button" disabled aria-disabled="true" style="border:0;opacity:.72;cursor:not-allowed">Proposition bientôt disponible</button>
+    <section class="hi-add hi-proposal" aria-labelledby="hi-proposal-title">
+      <div><span class="hi-kicker">Contribution communautaire</span><h2 id="hi-proposal-title">Proposer une structure</h2><p class="hi-sub">Vous connaissez un établissement qui devrait figurer dans ce répertoire ? Transmettez ses informations. L’équipe Hesed les vérifiera avant publication.</p></div>
+      <form id="hi-proposal-form" class="hi-proposal-form">
+        <label>Type de structure <span>*</span>
+          <select name="structure_type" required><option value="">Choisir un type</option><option value="universite">Université</option><option value="ecole">École</option><option value="institut">Institut</option><option value="centre">Centre de formation</option></select>
+        </label>
+        <label>Nom officiel de la structure <span>*</span><input name="name" required maxlength="180" autocomplete="organization" placeholder="Nom complet de l’établissement"></label>
+        <div class="hi-form-grid">
+          <label>Ville <span>*</span><input name="city" required maxlength="100" placeholder="Ex. : Ouagadougou"></label>
+          <label>Pays <span>*</span><input name="country" required maxlength="100" value="Burkina Faso" autocomplete="country-name"></label>
+        </div>
+        <label>Adresse ou localisation précise <input name="address" maxlength="240" placeholder="Quartier, secteur, campus…"></label>
+        <div class="hi-form-grid">
+          <label>Site web officiel <input name="website" type="url" maxlength="300" placeholder="https://…"></label>
+          <label>Téléphone public <input name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+226 …"></label>
+        </div>
+        <label>Adresse e-mail officielle <input name="contact_email" type="email" maxlength="180" autocomplete="email" placeholder="contact@etablissement.bf"></label>
+        <label>Informations complémentaires <textarea name="description" rows="4" maxlength="1200" placeholder="Formations proposées, domaine, informations utiles pour identifier l’établissement…"></textarea></label>
+        <p class="hi-form-note">Les champs marqués d’un astérisque sont obligatoires. Votre proposition restera privée jusqu’à sa validation.</p>
+        <button class="hi-btn" id="hi-proposal-submit" type="submit">Envoyer la proposition</button>
+        <p class="hi-form-feedback" id="hi-proposal-feedback" role="status" aria-live="polite"></p>
+      </form>
+      <div class="hi-login-required" id="hi-login-required" hidden><p>Connectez-vous à Hesed pour envoyer une proposition et recevoir le résultat de son examen.</p><a class="hi-btn" href="/" target="_blank" rel="noopener">Ouvrir Hesed pour se connecter</a></div>
     </section>
-    <p class="hi-sub" style="margin-top:18px">Première version : les fiches sont provisoires. Leur gestion et leur validation seront reliées progressivement à l’administration Hesed.</p>
+    <p class="hi-sub" style="margin-top:18px">Les propositions sont vérifiées par l’administration. Seules les structures acceptées sont publiées dans ce répertoire.</p>
   </main>
 </div>
-<script>
-(() => {
-  const root = document.querySelector('.hi');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DATA = [
-    { type: 'uni', abbr: 'UJKZ', name: 'Université Joseph Ki-Zerbo', city: 'Ouagadougou', href: '#' },
-    { type: 'uni', abbr: 'UTS', name: 'Université Thomas Sankara', city: 'Ouagadougou', href: '#' },
-    { type: 'uni', abbr: 'UNB', name: 'Université Nazi Boni', city: 'Bobo-Dioulasso', href: '#' },
-    { type: 'ecole', abbr: 'IBAM', name: 'Institut Burkinabè des Arts et Métiers', city: '[Ville]', href: '#' },
-    { type: 'centre', abbr: 'CF', name: '[Nom du centre]', city: '[Ville]', href: '#' }
-  ];
-  const nav = root.querySelector('.hi-nav');
-  const dot = nav.querySelector('.hi-dot');
-  const links = [...nav.querySelectorAll('a')];
-  const params = new URLSearchParams(location.search);
-  let type = params.get('type') === 'centre' ? 'centre' : 'uni';
-  const current = links.find(a => a.dataset.nav === (type === 'centre' ? 'centres' : 'instituts')) || links[1];
-  let at = current, timer;
-  function place(a, b) {
-    const x = b || a;
-    const lo = a.offsetLeft <= x.offsetLeft ? a : x;
-    const hi = a.offsetLeft <= x.offsetLeft ? x : a;
-    dot.style.transform = 'translate(' + lo.offsetLeft + 'px,' + lo.offsetTop + 'px)';
-    dot.style.width = (hi.offsetLeft + hi.offsetWidth - lo.offsetLeft) + 'px';
-  }
-  function go(target) {
-    clearTimeout(timer);
-    links.forEach(l => l.classList.toggle('is-on', l === target));
-    if (reduce) { place(target); at = target; return; }
-    place(at, target);
-    timer = setTimeout(() => place(target), 140);
-    at = target;
-  }
-  links.forEach(a => ['pointerenter','pointerdown','focus'].forEach(ev => a.addEventListener(ev, () => go(a))));
-  nav.addEventListener('pointerleave', () => go(current));
-  addEventListener('resize', () => place(at));
-  requestAnimationFrame(() => go(current));
 
-  const seg = root.querySelector('.hi-seg');
-  const tabs = [...seg.querySelectorAll('button')];
-  const grid = root.querySelector('#hi-grid');
-  const empty = root.querySelector('#hi-empty');
-  const title = root.querySelector('#hi-title');
-  const input = root.querySelector('#hi-q');
-  let q = '';
-  function render() {
-    const list = DATA.filter(d => d.type === type && (d.name + ' ' + d.city + ' ' + d.abbr).toLowerCase().includes(q));
-    grid.replaceChildren(...list.map((d, i) => {
-      const a = document.createElement('a');
-      a.className = 'hi-card'; a.href = d.href; a.style.setProperty('--i', i);
-      const t = document.createElement('div'); t.className = 'hi-tile'; t.textContent = d.abbr;
-      const n = document.createElement('div'); n.className = 'hi-name'; n.textContent = d.name;
-      const c = document.createElement('div'); c.className = 'hi-city'; c.textContent = d.city;
-      a.append(t, n, c);
-      return a;
-    }));
-    empty.hidden = list.length > 0;
-  }
-  function selectType(nextType) {
-    type = nextType;
-    tabs.forEach((tab, i) => tab.setAttribute('aria-selected', String(tab.dataset.type === type)));
-    seg.style.setProperty('--i', tabs.findIndex(tab => tab.dataset.type === type));
-    title.textContent = tabs.find(tab => tab.dataset.type === type).dataset.title;
-    render();
-  }
-  tabs.forEach(t => t.addEventListener('click', () => selectType(t.dataset.type)));
-  input.addEventListener('input', () => { q = input.value.trim().toLowerCase(); render(); });
-  selectType(type);
-})();
-</script>
 </body>
 </html>
