@@ -140,7 +140,9 @@ begin
     v_message:=v_message||' Motif : '||btrim(p_note);
   end if;
   insert into public."Notifications"(user_id,titre_document,statut,message,lue,created_at)
-  values(v_row.submitted_by,v_row.name,v_status,v_message,false,now());
+  values(v_row.submitted_by,v_row.name,
+    case when p_action='approve' then 'valide' else 'refuse' end,
+    v_message,false,now());
   return jsonb_build_object('id',p_proposal_id,'status',v_status,'published',p_action='approve');
 end;
 $$;
