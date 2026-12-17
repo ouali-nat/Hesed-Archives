@@ -93,10 +93,11 @@
     users:'Gestion des utilisateurs (lecture des profils et activités)',
     connections:'Historique des connexions',
     reports:'Gestion des signalements',
-    visitors:'Historique des visiteurs anonymes'
+    visitors:'Historique des visiteurs anonymes',
+    structures:'Gestion des propositions d’instituts et centres'
   };
   const ADMIN_TAB_PERMISSION = {
-    utilisateurs:'users', connexions:'connections', reclamations:'reports', visiteurs:'visitors'
+    utilisateurs:'users', connexions:'connections', reclamations:'reports', visiteurs:'visitors', structures:'structures'
   };
   async function chargerPermissionsAdmin() {
     if (session?.role === 'admin') {
