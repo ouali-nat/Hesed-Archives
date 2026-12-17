@@ -1100,9 +1100,43 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <p class="home-hierarchy-note">Choisissez une grande catégorie pour explorer les ressources de préparation.</p>
 <div aria-label="Six catégories de concours" class="home-five-levels" id="homeContestCards"></div>
 </section>
-<div class="home-contest-proposal-actions">
-<button class="back-btn" id="hesedContestProposeCategory" type="button">Proposer une catégorie</button>
-<button class="back-btn" id="hesedContestAdminReview" type="button" hidden>Modérer les propositions</button>
+<section class="hesed-contest-category-contribution" aria-labelledby="hesedContestCategoryContributionTitle">
+  <div class="hesed-contest-category-contribution-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="5"/></svg>
+  </div>
+  <div class="hesed-contest-category-contribution-copy">
+    <span class="hesed-contest-category-eyebrow">Participation communautaire</span>
+    <h3 id="hesedContestCategoryContributionTitle">Une catégorie manque au catalogue ?</h3>
+    <p>Suggérez une nouvelle catégorie pour enrichir les concours et les préparations disponibles sur Hesed.</p>
+  </div>
+  <div class="hesed-contest-category-contribution-actions">
+    <button class="hesed-contest-category-propose-btn" id="hesedContestProposeCategory" type="button">
+      <span>Proposer une catégorie</span><span aria-hidden="true">→</span>
+    </button>
+    <button class="hesed-contest-category-admin-btn" id="hesedContestAdminReview" type="button" hidden>Modérer les propositions</button>
+  </div>
+</section>
+<div class="hesed-contest-category-modal-backdrop" id="hesedContestCategoryModal" hidden aria-hidden="true">
+  <section class="hesed-contest-category-modal" role="dialog" aria-modal="true" aria-labelledby="hesedContestCategoryModalTitle" aria-describedby="hesedContestCategoryModalDescription">
+    <div class="hesed-contest-category-modal-top">
+      <span class="hesed-contest-category-modal-icon" aria-hidden="true">＋</span>
+      <button class="hesed-contest-category-modal-close" id="hesedContestCategoryModalClose" type="button" aria-label="Fermer">×</button>
+    </div>
+    <span class="hesed-contest-category-eyebrow">Contribution communautaire</span>
+    <h3 id="hesedContestCategoryModalTitle">Suggérer une catégorie</h3>
+    <p id="hesedContestCategoryModalDescription">Partagez une catégorie utile à la préparation des concours. Votre suggestion sera ajoutée au catalogue et pourra être vérifiée par l’administration.</p>
+    <form id="hesedContestCategoryForm" novalidate>
+      <label for="hesedContestCategoryName">Nom de la catégorie</label>
+      <input id="hesedContestCategoryName" name="category_name" type="text" maxlength="120" minlength="2" required autocomplete="off" placeholder="Ex. : Concours directs et recrutements publics">
+      <label for="hesedContestCategoryDescription">Présentation <span>(facultative)</span></label>
+      <textarea id="hesedContestCategoryDescription" name="category_description" rows="3" maxlength="500" placeholder="Précisez les disciplines, le public concerné ou l’objectif."></textarea>
+      <p class="hesed-contest-category-modal-feedback" id="hesedContestCategoryFeedback" role="status" aria-live="polite">Une description courte aide les autres membres à comprendre le contenu de cette catégorie.</p>
+      <div class="hesed-contest-category-modal-actions">
+        <button class="hesed-contest-category-cancel" id="hesedContestCategoryCancel" type="button">Annuler</button>
+        <button class="hesed-contest-category-submit" id="hesedContestCategorySubmit" type="submit">Envoyer la proposition</button>
+      </div>
+    </form>
+  </section>
 </div>
 <div class="level-grid" id="levelGrid" style="display:none"></div>
 <div class="ad-slot ad-slot-alt" id="ad-home-2"></div>
