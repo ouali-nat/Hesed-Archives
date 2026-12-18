@@ -230,8 +230,12 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
     if(btn)btn.hidden=false;
   },5000);
-  // Aucun délai ne révèle automatiquement une interface incomplète.
-  // En cas de blocage, le bouton manuel apparaît après 5 secondes.
+  // Garde-fou : l’écran de démarrage ne doit jamais bloquer l’interface indéfiniment.
+  // Si les signaux de préparation (layout/auth) manquent, on libère le site après 8 s.
+  hardHandle=window.setTimeout(function(){
+    if(!dismissed)dismiss('startup-timeout');
+  },8000);
+  // Le bouton manuel reste disponible après 5 secondes; ce délai automatique est le dernier recours.
 
   // Actualisation mobile par glissement vers le bas, avec indicateur visible.
   var pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
