@@ -1,0 +1,61 @@
+(function(){
+  'use strict';
+  let sequence=0;
+  const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function makeSkeleton(variant,count){
+    const n=Math.max(1,Math.min(12,Number(count)||4));
+    const item=variant==='rows'
+      ? '<div class="hesed-skeleton-row"><span class="hesed-skeleton-block hesed-skeleton-icon"></span><span class="hesed-skeleton-copy"><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i></span></div>'
+      : variant==='tiles'
+      ? '<div class="hesed-skeleton-tile"><i class="hesed-skeleton-line short"></i><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i></div>'
+      : '<div class="hesed-skeleton-card"><i class="hesed-skeleton-block hesed-skeleton-symbol"></i><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i></div>';
+    return '<div class="hesed-skeleton-grid '+(variant==='rows'?'is-rows':variant==='tiles'?'is-tiles':'')+'" aria-hidden="true">'+Array.from({length:n},()=>item).join('')+'</div>';
+  }
+  function show(target,options){
+    if(typeof target==='string')target=document.querySelector(target);
+    if(!target)return null;
+    const opts=options||{},id=String(++sequence);
+    target.dataset.hesedLoadingId=id;
+    target.dataset.hesedLoading='true';
+    target.setAttribute('aria-busy','true');
+    target.innerHTML=makeSkeleton(opts.variant||'cards',opts.count||4);
+    if(opts.label)target.setAttribute('aria-label',opts.label);
+    return id;
+  }
+  function isCurrent(target,id){
+    if(typeof target==='string')target=document.querySelector(target);
+    return !!target&&!!id&&target.dataset.hesedLoadingId===String(id);
+  }
+  function finish(target,id){
+    if(typeof target==='string')target=document.querySelector(target);
+    if(!target||!isCurrent(target,id))return false;
+    delete target.dataset.hesedLoading;
+    delete target.dataset.hesedLoadingId;
+    target.removeAttribute('aria-busy');
+    return true;
+  }
+  function fail(target,id,options){
+    if(typeof target==='string')target=document.querySelector(target);
+    if(!target||!isCurrent(target,id))return false;
+    const opts=options||{};
+    const box=document.createElement('div');
+    box.className='hesed-loading-error';
+    const title=document.createElement('strong');
+    title.textContent=opts.title||'Chargement impossible';
+    const detail=document.createElement('p');
+    detail.textContent=opts.message||'Le contenu n’a pas pu être récupéré. Vérifiez votre connexion puis réessayez.';
+    box.append(title,detail);
+    if(typeof opts.retry==='function'){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='hesed-loading-retry';
+      button.textContent='Réessayer';
+      button.addEventListener('click',opts.retry,{once:true});
+      box.append(button);
+    }
+    target.replaceChildren(box);
+    finish(target,id);
+    return true;
+  }
+  window.HesedLoading={show,finish,fail,isCurrent};
+})();
