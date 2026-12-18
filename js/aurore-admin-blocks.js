@@ -96,7 +96,10 @@
   }
   arrange();
   const observer=new MutationObserver(()=>arrange());
-  observer.observe(grid,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  // Ne pas observer l'attribut hidden : syncVisibility() le modifie lui-même.
+  // L'observer provoquait une boucle MutationObserver -> arrange -> syncVisibility
+  // qui gelait tout le tableau de bord dès qu'un bloc était masqué.
+  observer.observe(grid,{childList:true,subtree:true});
   document.addEventListener('click',e=>{if(!e.target.closest('.admin-category-item')){grid.querySelectorAll('.admin-block-menu').forEach(m=>m.hidden=true);grid.querySelectorAll('.admin-block-menu-trigger').forEach(b=>b.setAttribute('aria-expanded','false'));}});
   window.addEventListener('storage',e=>{if(e.key!==KEY)return;try{const v=JSON.parse(e.newValue||'{}');state={order:Array.isArray(v.order)?v.order:[],hidden:Array.isArray(v.hidden)?v.hidden:[]};hiddenSet.clear();state.hidden.forEach(k=>hiddenSet.add(k));arrange();}catch(_){}});
 })();
