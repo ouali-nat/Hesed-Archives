@@ -322,7 +322,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     afficherProgressionPull(delta);
     // Une fois le geste clairement orienté vers le bas, empêcher le scroll natif
     // pour garder l'indicateur synchronisé avec le doigt.
-    if(delta>=8&&event.cancelable)event.preventDefault();
+    if(delta>=4&&event.cancelable)event.preventDefault();
   },{passive:false});
   function terminerGlissement(){
     if(!pullTracking)return;
