@@ -10,14 +10,30 @@
   var states=new WeakMap();
   var activeHomeHosts=new Set();
   var homeStarted=false;
+  var homeRevealStarted=false;
+  var domReady=document.readyState!=='loading';
+  var authReady=!!window.__hesedAuthReady;
 
-  function dismissLegacyOverlay(){
-    var root=document.documentElement;
-    root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready');
-    var overlay=document.getElementById('auroreBootOverlay');
-    if(overlay){overlay.hidden=true;overlay.setAttribute('aria-hidden','true');overlay.style.display='none';}
-    window.dispatchEvent(new CustomEvent('aurore:boot-ready',{detail:{reason:'home-local-skeletons'}}));
+  function signalLayoutReady(){
+    if(!domReady||!authReady)return;
+    prepareHomeOnce();
+    if(homeRevealStarted)return;
+    homeRevealStarted=true;
+    var now=Date.now();
+    activeHomeHosts.forEach(function(el){
+      var state=states.get(el);
+      if(!state)return;
+      state.startedAt=now;
+      state.lastChange=now;
+      check(el);
+    });
+    window.dispatchEvent(new CustomEvent('aurore:layout-skeleton-ready'));
   }
+
+  window.addEventListener('aurore:auth-ready',function(){
+    authReady=true;
+    signalLayoutReady();
+  });
 
   function isHomeVisible(){
     var home=document.getElementById('screen-home');
@@ -59,7 +75,7 @@
 
   function check(el){
     var state=states.get(el);
-    if(!state||state.timer)return;
+    if(!state||state.timer||!homeRevealStarted)return;
     var remaining=Math.max(0,HOME_MINIMUM_MS-(Date.now()-state.startedAt));
     var quiet=Math.max(0,QUIET_MS-(Date.now()-state.lastChange));
     if(remaining>0||quiet>0||!resourcesReady(el)){
@@ -74,8 +90,8 @@
     var computed=window.getComputedStyle(el);
     var changedPosition=computed.position==='static';
     var state={
-      startedAt:Date.now(),
-      lastChange:Date.now(),
+      startedAt:0,
+      lastChange:0,
       timer:null,
       changedPosition:changedPosition,
       originalInlinePosition:el.style.position
@@ -145,15 +161,19 @@
     });
   }
 
-  dismissLegacyOverlay();
   lockPalette();
-  prepareHomeOnce();
-
-  document.addEventListener('DOMContentLoaded',function(){
-    dismissLegacyOverlay();
-    lockPalette();
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){
+      domReady=true;
+      lockPalette();
+      prepareHomeOnce();
+      signalLayoutReady();
+    },{once:true});
+  }else{
+    domReady=true;
     prepareHomeOnce();
-  },{once:true});
+    signalLayoutReady();
+  }
 
   // Observe uniquement la fin de chargement des blocs d'accueil déjà animés.
   // Aucun nouveau squelette n'est injecté lors d'un changement de rubrique.
@@ -172,7 +192,6 @@
   });
 
   window.addEventListener('pageshow',function(){
-    dismissLegacyOverlay();
     lockPalette();
   });
 })();
