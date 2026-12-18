@@ -15,7 +15,7 @@
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
 }
-html,body{overscroll-behavior-y:none!important;}
+html,body{overscroll-behavior-y:auto!important;}
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
 html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
@@ -295,7 +295,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       pullTracking=false;
       return;
     }
-    pullTracking=true;
+    // Priorité au défilement natif : aucun geste tactile global n'est capturé.
+    pullTracking=false;
     pullStartY=event.touches[0].clientY;
     pullStartX=event.touches[0].clientX;
     pullDistance=0;
