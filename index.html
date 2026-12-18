@@ -23,12 +23,6 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
   background:#f7f7fb
 }
-html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{
-  content:"";position:fixed;left:calc(50% - 23px);top:clamp(84px,18vh,155px);
-  z-index:2147483601;width:46px;height:46px;box-sizing:border-box;border:3px solid color-mix(in srgb,var(--aurore-spinner-accent) 18%,transparent);border-top-color:var(--aurore-spinner-accent);border-radius:50%;
-  pointer-events:none;filter:drop-shadow(0 2px 8px var(--aurore-spinner-shadow));
-  animation:none
-}
 
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
 #hesedPullRefresh{
@@ -267,6 +261,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia')){
       pullTracking=false;
       pullDistance=0;
+      reinitialiserIndicateurPull();
       return;
     }
     if(!event.touches||event.touches.length!==1||scrollTopActuel()>1||pullRefreshing){
@@ -288,8 +283,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     }
     if(!pullTracking||pullRefreshing||!event.touches||event.touches.length!==1)return;
     var delta=event.touches[0].clientY-pullStartY;
-    if(delta<=0){pullDistance=0;root.classList.remove('aurore-pull-refreshing');return;}
-    if(scrollTopActuel()>1){pullTracking=false;root.classList.remove('aurore-pull-refreshing');return;}
+    if(delta<=0){pullDistance=0;reinitialiserIndicateurPull();return;}
+    if(scrollTopActuel()>1){pullTracking=false;reinitialiserIndicateurPull();return;}
     pullDistance=delta;
     // La mascotte grandit et descend progressivement pendant le geste.
     // Le seuil de déclenchement reste indépendant : seul le relâchement à 132 px actualise.
