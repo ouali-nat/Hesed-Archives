@@ -1537,6 +1537,12 @@
 
   // ---------- LIVRES ET ROMANS ----------
   async function allerLivres() {
+    const grid = document.getElementById('genreGrid');
+    const loadingId = window.HesedLoading?.show(grid, {variant:'tiles', count:6, label:'Chargement des rayons de la bibliothèque'});
+    etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
+    document.getElementById('breadcrumb').innerHTML = '';
+    afficherEcran('screen-livres');
+
     // Charge le référentiel partagé : les nouveaux genres ajoutés par l'administration
     // apparaissent sans modifier le code ni reconnecter le connecteur.
     try {
@@ -1564,19 +1570,16 @@
     } catch (error) { console.warn('[Hesed Bibliothèque] Référentiel des genres indisponible, liste locale conservée.', error); }
     // Prépare pdf.js pendant que l’utilisateur choisit le genre.
     if (typeof chargerPdfJs === 'function') chargerPdfJs().catch(() => {});
-    etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
-    const grid = document.getElementById('genreGrid');
     grid.innerHTML = '';
     GENRES.forEach(g => {
       const card = document.createElement('button');
       card.className = 'matiere-card';
       card.style.setProperty('--accent', COULEURS.violet);
-      card.innerHTML = `<div class="mono">${g.mono}</div><div class="nom">${g.nom}</div><span class="badge">…</span>`;
+      card.innerHTML = `<div class="mono">${g.mono}</div><div class="nom">${g.nom}</div><span class="badge"><span class="hesed-inline-skeleton" aria-label="Compteur en chargement"></span></span>`;
       card.onclick = () => allerDocumentsLivre(g);
       grid.appendChild(card);
     });
-    document.getElementById('breadcrumb').innerHTML = '';
-    afficherEcran('screen-livres');
+    if (loadingId) window.HesedLoading?.finish(grid, loadingId);
 
     // NB : nécessite que la colonne "Genre" existe dans Document (voir migration
     // SQL fournie : ALTER TABLE "Document" ADD COLUMN IF NOT EXISTS "Genre" text;).
