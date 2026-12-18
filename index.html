@@ -25,11 +25,14 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
 #hesedPullRefresh{
   position:fixed;left:50%;top:clamp(70px,15vh,130px);
-  transform:translate(-50%,var(--pull-y,-12px)) scale(var(--pull-scale,.55));z-index:2147483647;
+  transform:translate3d(-50%,var(--pull-y,-12px),0) scale(var(--pull-scale,.68));
+  transform-origin:50% 50%;z-index:2147483647;
   width:68px;height:68px;display:grid;place-items:center;opacity:var(--pull-opacity,0);
-  pointer-events:none;transition:opacity .12s linear,transform .12s linear;
+  pointer-events:none;transition:opacity .06s linear,transform .06s linear;
+  will-change:transform,opacity;contain:layout paint;
   color:var(--theme-primary,#8b5cf6);
-  filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--theme-primary,#8b5cf6) 32%,transparent))
+  filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--theme-primary,#8b5cf6) 32%,transparent));
+  animation:none!important
 }
 #hesedPullRefresh::before{
   content:"";position:absolute;inset:5px;border:2px solid currentColor;
@@ -48,7 +51,7 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   animation:none!important;transform:none!important
 }
 html.aurore-pull-tracking #hesedPullRefresh{transition:none}
-html.aurore-pull-refreshing #hesedPullRefresh{opacity:1;transform:translate(-50%,0) scale(1);--pull-opacity:1;--pull-y:0px;--pull-scale:1}
+html.aurore-pull-refreshing #hesedPullRefresh{opacity:1!important;transform:translate3d(-50%,0,0) scale(1)!important;--pull-opacity:1;--pull-y:0px;--pull-scale:1;transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){#hesedPullRefresh{transition:none}}
 /* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
 #auroreBootOverlay{
@@ -103,7 +106,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     var el=document.createElement('div');
     el.id='hesedPullRefresh';el.setAttribute('aria-hidden','true');
     el.innerHTML='<img class="hesed-pull-mascot" src="./icon-512-1.png" alt="" loading="eager" decoding="async">';
-    (document.body||document.documentElement).appendChild(el);
+    function inserer(){if(!document.getElementById('hesedPullRefresh'))(document.body||document.documentElement).appendChild(el);}
+    if(document.body)inserer();
+    else document.addEventListener('DOMContentLoaded',inserer,{once:true});
   }
   function configurerMasquageHero(){
     var hero=document.getElementById('hesedHomeHero'),btn=document.getElementById('hesedHeroToggle');
@@ -227,18 +232,32 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 
   // Actualisation mobile par glissement vers le bas, avec indicateur visible.
   var pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
-  function scrollTopActuel(){
-    return Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
+  function scrollTopActuel(target){
+    var top=Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
+    var node=target;
+    while(node&&node!==document.body&&node!==document.documentElement){
+      if(node.nodeType===1){
+        var style=window.getComputedStyle(node);
+        var overflowY=style.overflowY;
+        if((overflowY==='auto'||overflowY==='scroll'||overflowY==='overlay')&&node.scrollHeight>node.clientHeight+1){
+          top=Math.max(top,node.scrollTop||0);
+          break;
+        }
+      }
+      node=node.parentElement;
+    }
+    return top;
   }
   function afficherProgressionPull(distance){
     var el=document.getElementById('hesedPullRefresh');
     if(!el)return;
     // La boule ne devient visible qu'après un vrai début de tirage.
     var progress=Math.max(0,Math.min(1,(distance-12)/120));
-    el.style.setProperty('--pull-opacity',String(Math.min(1,progress*1.15)));
-    el.style.setProperty('--pull-scale',String(.58+.42*progress));
-    // Elle descend avec le doigt au lieu de rester collée à sa position initiale.
-    el.style.setProperty('--pull-y',Math.min(42,Math.max(0,distance*.32))+'px');
+    // Visibilité franche dès 12 px, puis croissance régulière jusqu'au seuil.
+    el.style.setProperty('--pull-opacity',String(Math.min(1,.42+.58*progress)));
+    el.style.setProperty('--pull-scale',String(.68+.32*progress));
+    // Le déplacement vertical suit le doigt sans oscillation ni dépassement.
+    el.style.setProperty('--pull-y',Math.min(58,Math.max(0,distance*.44))+'px');
     root.classList.add('aurore-pull-tracking');
   }
   function reinitialiserProgressionPull(){
@@ -278,7 +297,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
       return;
     }
-    if(!event.touches||event.touches.length!==1||scrollTopActuel()>1||pullRefreshing){
+    if(!event.touches||event.touches.length!==1||scrollTopActuel(event.target)>1||pullRefreshing){
       pullTracking=false;
       return;
     }
@@ -287,7 +306,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     pullStartX=event.touches[0].clientX;
     pullDistance=0;
     reinitialiserProgressionPull();
-  },{passive:true});
+  },{passive:true,capture:true});
   window.addEventListener('touchmove',function(event){
     // Une capture du pointeur peut démarrer le drag juste après touchstart.
     // Dans ce cas, annuler toute détection de pull-to-refresh avant le seuil.
@@ -307,23 +326,24 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
       return;
     }
-    if(scrollTopActuel()>1){
+    if(scrollTopActuel(event.target)>1){
       pullTracking=false;
       pullDistance=0;
       reinitialiserProgressionPull();
       return;
     }
-    // Ignorer les micro-mouvements : le geste doit être clairement engagé.
+    // Bloquer le scroll natif dès le premier mouvement vertical vers le bas.
+    // Sinon Android fait défiler la page avant 12 px et annule le geste personnalisé.
+    if(event.cancelable)event.preventDefault();
+    // Les 12 premiers pixels servent à neutraliser le scroll natif, sans afficher la boule.
     if(delta<12){
       pullDistance=0;
       reinitialiserProgressionPull();
       return;
     }
     pullDistance=delta;
-    // La boule apparaît et grandit au rythme du doigt, bien avant le seuil de reload.
     afficherProgressionPull(delta);
-    if(event.cancelable)event.preventDefault();
-  },{passive:false});
+  },{passive:false,capture:true});
   function terminerGlissement(){
     if(!pullTracking)return;
     pullTracking=false;
@@ -341,13 +361,13 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
     }
   }
-  window.addEventListener('touchend',terminerGlissement,{passive:true});
+  window.addEventListener('touchend',terminerGlissement,{passive:true,capture:true});
   window.addEventListener('touchcancel',function(){
     pullTracking=false;
     pullDistance=0;
     root.classList.remove('aurore-pull-refreshing');
     reinitialiserProgressionPull();
-  },{passive:true});
+  },{passive:true,capture:true});
   window.addEventListener('load',function(){checkReady();},{once:true});
 
   window.addEventListener('pagehide',function(){
