@@ -311,7 +311,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       actualiserAffichageChargement();
       // Laisser le navigateur peindre la roue avant de lancer la navigation.
       window.requestAnimationFrame(function(){
-        window.setTimeout(function(){window.location.reload();},90);
+        window.setTimeout(function(){window.location.reload();},520);
       });
     }else{
       root.classList.remove('aurore-pull-refreshing');
