@@ -159,6 +159,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   root.classList.add('hesed-progressive-boot');
   var dismissed=false;
   var overlay=null,pollHandle=null,slowHandle=null,hardHandle=null,buttonBound=false,domReadyAt=0;
+  var layoutReady=false,authReady=!!window.__hesedAuthReady;
 
   function getOverlay(){return document.getElementById('auroreBootOverlay');}
 
@@ -198,27 +199,34 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     },420);
   }
 
+  function tryReleaseWhenReady(){
+    if(dismissed||!domReadyAt||!layoutReady||!authReady)return;
+    dismiss('application-ready');
+  }
+
+  window.addEventListener('aurore:layout-skeleton-ready',function(){
+    layoutReady=true;
+    tryReleaseWhenReady();
+  });
+  window.addEventListener('aurore:auth-ready',function(){
+    authReady=true;
+    tryReleaseWhenReady();
+  });
+
   function checkReady(){
     if(dismissed)return;
     bindOverlay();
-    if(document.readyState==='complete' && domReadyAt && Date.now()-domReadyAt>=900){
-      dismiss('window-load');
-      return;
-    }
-    pollHandle=window.setTimeout(checkReady,250);
+    tryReleaseWhenReady();
+    if(!dismissed)pollHandle=window.setTimeout(checkReady,250);
   }
 
-  // Ouvrir Hesed dès que le DOM et les scripts defer sont initialisés.
-  // Ne pas attendre les images, polices ou autres ressources secondaires.
+  // Le premier écran reste masqué jusqu'à la préparation du squelette et
+  // à la restauration de la session. Les scripts defer sont déjà exécutés ici.
   document.addEventListener('DOMContentLoaded',function(){
     if(dismissed)return;
     domReadyAt=Date.now();
     bindOverlay();
-    // Les quatre points restent une transition brève, puis les squelettes
-    // prennent le relais pendant la révélation progressive des blocs.
-    window.setTimeout(function(){
-      if(!dismissed)dismiss('dom-content-loaded');
-    },900);
+    tryReleaseWhenReady();
   },{once:true});
 
   function ouvrirAuDOMInteractif(){
@@ -240,9 +248,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
     if(btn)btn.hidden=false;
   },5000);
-  // Filet de sécurité : si DOMContentLoaded ne survient pas, libérer l'écran
-  // après 12 secondes. Les ressources restantes continuent leur chargement.
-  hardHandle=window.setTimeout(function(){dismiss('startup-timeout');},12000);
+  // Aucun délai ne révèle automatiquement une interface incomplète.
+  // En cas de blocage, le bouton manuel apparaît après 5 secondes.
 
   // Actualisation mobile par glissement vers le bas, avec indicateur visible.
   var pullStartY=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
@@ -795,7 +802,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-independent-navigation.css?v=20261211-independent-workspace2">
 <link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 <link rel="stylesheet" href="./css/hesed-progressive-loading.css?v=20261218-progressive-loading1">
-  <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261218-four-second-independent-skeletons">
+  <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261218-no-flash-bootstrap1">
 </head>
 <body class="site-locked">
 <div class="aurore-boot-overlay" id="auroreBootOverlay" role="status" aria-live="polite" aria-label="Chargement d’Hesed" aria-hidden="false">
@@ -4061,10 +4068,19 @@ body:not(.site-locked) #accessLock{display:none!important;}
     }
     if (typeof window.auroreCacherVeuillezPatienter === 'function') window.auroreCacherVeuillezPatienter();
   }
+  function signalHesedAuthReady(){
+    window.__hesedAuthReady=true;
+    window.dispatchEvent(new CustomEvent('aurore:auth-ready'));
+  }
+  function startHesedAuthInitialization(){
+    Promise.resolve(auroreInitAuth())
+      .catch(error=>console.error('[Hesed auth init]',error))
+      .finally(signalHesedAuthReady);
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', auroreInitAuth);
+    document.addEventListener('DOMContentLoaded', startHesedAuthInitialization, {once:true});
   } else {
-    auroreInitAuth();
+    startHesedAuthInitialization();
   }
 
   // ---------- ICÔNES SOBRES (SVG en ligne, pas d'emoji) ----------
@@ -5466,7 +5482,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 </script>
 <script defer src="js/hesed-progressive-loading.js?v=20261218-four-second-independent-skeletons"></script>
-<script defer src="js/hesed-site-progressive.js?v=20261218-four-second-independent-skeletons"></script>
+<script defer src="js/hesed-site-progressive.js?v=20261218-no-flash-bootstrap1"></script>
 <script defer src="js/aurore-documents.js?v=20261217-contest-library-card1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>

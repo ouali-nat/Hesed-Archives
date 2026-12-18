@@ -1,6 +1,5 @@
 /* Hesed — squelette d'accueil sans modification des dimensions ni du positionnement existant. */
 html.aurore-boot-pending::before,html.aurore-boot-pending::after{display:none!important;content:none!important}
-#auroreBootOverlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 .screen{overflow-anchor:auto}
 
 /* Seuls les blocs d'accueil reçoivent le masque. On ne force ni overflow,
