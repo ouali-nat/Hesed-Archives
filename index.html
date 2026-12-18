@@ -5,6 +5,10 @@
 <html lang="fr">
 <head>
 <style id="aurore-boot-overlay-critical-css">
+/* La palette de couleurs est strictement à la demande : aucun flash au démarrage. */
+#colorThemeFlyout:not(.open){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#colorThemeFlyout.open[aria-hidden="false"]{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+
 /* Indicateur Hesed : quatre points animés, teintés par la palette du site. */
 :root{
   --aurore-spinner-accent:var(--theme-primary,#8b5cf6);
@@ -152,8 +156,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   installerIndicateurPull();
   // Visibility and resizing are handled by the shared Hesed hero controls.
   root.classList.add('aurore-boot-pending');
+  root.classList.add('hesed-progressive-boot');
   var dismissed=false;
-  var overlay=null,pollHandle=null,slowHandle=null,hardHandle=null,buttonBound=false;
+  var overlay=null,pollHandle=null,slowHandle=null,hardHandle=null,buttonBound=false,domReadyAt=0;
 
   function getOverlay(){return document.getElementById('auroreBootOverlay');}
 
@@ -196,7 +201,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   function checkReady(){
     if(dismissed)return;
     bindOverlay();
-    if(document.readyState==='complete'){
+    if(document.readyState==='complete' && domReadyAt && Date.now()-domReadyAt>=900){
       dismiss('window-load');
       return;
     }
@@ -207,8 +212,13 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   // Ne pas attendre les images, polices ou autres ressources secondaires.
   document.addEventListener('DOMContentLoaded',function(){
     if(dismissed)return;
+    domReadyAt=Date.now();
     bindOverlay();
-    dismiss('dom-content-loaded');
+    // Les quatre points restent une transition brève, puis les squelettes
+    // prennent le relais pendant la révélation progressive des blocs.
+    window.setTimeout(function(){
+      if(!dismissed)dismiss('dom-content-loaded');
+    },900);
   },{once:true});
 
   function ouvrirAuDOMInteractif(){
@@ -301,7 +311,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       actualiserAffichageChargement();
       // Laisser le navigateur peindre la roue avant de lancer la navigation.
       window.requestAnimationFrame(function(){
-        window.setTimeout(function(){window.location.reload();},90);
+        window.setTimeout(function(){window.location.reload();},520);
       });
     }else{
       root.classList.remove('aurore-pull-refreshing');
@@ -785,6 +795,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-independent-navigation.css?v=20261211-independent-workspace2">
 <link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 <link rel="stylesheet" href="./css/hesed-progressive-loading.css?v=20261218-progressive-loading1">
+  <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261218-site-progressive1">
 </head>
 <body class="site-locked">
 <div class="aurore-boot-overlay" id="auroreBootOverlay" role="status" aria-live="polite" aria-label="Chargement d’Hesed" aria-hidden="false">
@@ -5455,6 +5466,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 </script>
 <script defer src="js/hesed-progressive-loading.js?v=20261218-progressive-loading1"></script>
+<script defer src="js/hesed-site-progressive.js?v=20261218-site-progressive1"></script>
 <script defer src="js/aurore-documents.js?v=20261217-contest-library-card1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>

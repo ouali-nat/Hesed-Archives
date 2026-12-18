@@ -1,0 +1,45 @@
+/* Hesed — skeletons progressifs pour les blocs structurels de toutes les vues. */
+[data-hesed-boot-skeleton="true"]{position:relative!important;isolation:isolate!important}
+[data-hesed-boot-skeleton="true"]::before{
+  content:"";position:absolute;inset:0;z-index:80;display:block;pointer-events:auto;
+  border-radius:inherit;background-color:color-mix(in srgb,var(--papier,#fff) 92%,var(--theme-primary,#8b5cf6) 8%);
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 17%,transparent) 0 0),
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 13%,transparent) 0 0),
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 13%,transparent) 0 0),
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 10%,transparent) 0 0);
+  background-repeat:no-repeat;
+  background-size:min(42%,220px) 10px,min(78%,520px) 8px,min(61%,400px) 8px,min(88%,620px) 8px;
+  background-position:20px 22px,20px 44px,20px 64px,20px 88px;
+}
+[data-hesed-boot-skeleton="true"]::after{
+  content:"";position:absolute;inset:0;z-index:81;display:block;pointer-events:none;
+  border-radius:inherit;transform:translateX(-110%);
+  background:linear-gradient(105deg,transparent 28%,color-mix(in srgb,var(--papier,#fff) 52%,transparent) 48%,transparent 68%);
+  animation:hesed-site-skeleton-shimmer 1.15s ease-in-out infinite;
+}
+body>header.hesed-organic-site-header[data-hesed-boot-skeleton="true"]::before{
+  background-size:90px 9px,34% 8px,22% 8px,70% 8px;
+  background-position:18px 18px,130px 18px,130px 38px,18px 65px;
+}
+#screen-home .hero[data-hesed-boot-skeleton="true"]::before{
+  background-size:80px 8px,min(64%,480px) 20px,min(42%,330px) 12px,min(70%,520px) 38px;
+  background-position:28px 28px,28px 58px,28px 91px,28px 125px;
+}
+#screen-home .hesed-hero-controls[data-hesed-boot-skeleton="true"]::before{
+  background-size:36px 28px;background-position:right center;
+}
+[data-hesed-boot-skeleton="true"]>*{pointer-events:none!important}
+@keyframes hesed-site-skeleton-shimmer{to{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){[data-hesed-boot-skeleton="true"]::after{animation:none;transform:none;opacity:.22}}
+
+/* Le geste d'actualisation utilise le même indicateur à quatre points que l'ouverture. */
+#hesedPullRefresh .hesed-pull-mascot{display:none!important}
+#hesedPullRefresh::before{
+  inset:8px!important;border:0!important;border-radius:50%!important;opacity:1!important;
+  background:var(--aurore-spinner-face)!important;
+  animation:aurore-spinner-rotation .9s linear infinite!important;
+}
+#hesedPullRefresh::after{display:none!important}
+
+@media(prefers-reduced-motion:reduce){#hesedPullRefresh::before{animation:none!important}}
