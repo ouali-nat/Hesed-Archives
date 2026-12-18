@@ -283,87 +283,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     // Le rafraîchissement ne masque jamais le contenu déjà affiché.
     root.classList.add('aurore-pull-refreshing');
   }
-  window.addEventListener('touchstart',function(event){
-    // Les gestes commencés sur un élément flottant sont réservés au drag.
-    // Ne jamais les interpréter comme un pull-to-refresh global.
-    var cible=event.target;
-    // La conversation Hesed possède son propre conteneur défilant.
-    // Aucun geste commencé dans l'écran IA ne doit déclencher le rechargement global.
-    if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia')){
-      pullTracking=false;
-      pullDistance=0;
-      reinitialiserProgressionPull();
-      return;
-    }
-    if(!event.touches||event.touches.length!==1||scrollTopActuel(event.target)>0||pullRefreshing){
-      pullTracking=false;
-      return;
-    }
-    // Page tout en haut, un seul doigt : on suit le geste de tirage.
-    pullTracking=true;
-    pullStartY=event.touches[0].clientY;
-    pullStartX=event.touches[0].clientX;
-    pullDistance=0;
-    reinitialiserProgressionPull();
-  },{passive:true,capture:true});
-  window.addEventListener('touchmove',function(event){
-    // Une capture du pointeur peut démarrer le drag juste après touchstart.
-    // Dans ce cas, annuler toute détection de pull-to-refresh avant le seuil.
-    if(document.querySelector('#auroreFloatingHome.dragging,#auroreFloatingAI.dragging')){
-      pullTracking=false;
-      pullDistance=0;
-      root.classList.remove('aurore-pull-refreshing','aurore-pull-tracking');
-      reinitialiserProgressionPull();
-      return;
-    }
-    if(!pullTracking||pullRefreshing||!event.touches||event.touches.length!==1)return;
-    var delta=event.touches[0].clientY-pullStartY;
-    var deltaX=event.touches[0].clientX-pullStartX;
-    // Ignorer les gestes horizontaux : seul un vrai mouvement vertical est suivi.
-    if(delta<=0||Math.abs(deltaX)>Math.max(10,delta*0.8)){
-      pullDistance=0;
-      reinitialiserProgressionPull();
-      return;
-    }
-    if(scrollTopActuel(event.target)>0){
-      pullTracking=false;
-      pullDistance=0;
-      reinitialiserProgressionPull();
-      return;
-    }
-    // Bloquer uniquement le pull natif vers le bas lorsque la page est déjà en haut.
-    // Les mouvements horizontaux et les gestes commencés plus bas restent natifs.
-    if(event.cancelable)event.preventDefault();
-    pullDistance=delta;
-    afficherProgressionPull(delta);
-  },{passive:false,capture:true});
-  function terminerGlissement(){
-    if(!pullTracking)return;
-    pullTracking=false;
-    if(pullDistance>=70&&!pullRefreshing){
-      pullRefreshing=true;
-      root.classList.remove('aurore-pull-tracking','aurore-pull-ready');
-      root.classList.add('aurore-pull-refreshing');
-      actualiserAffichageChargement();
-      // L'indicateur tourne pendant que la page reste visible, puis s'efface avant le rechargement.
-      window.requestAnimationFrame(function(){
-        window.setTimeout(function(){
-          root.classList.add('aurore-pull-refresh-fading');
-          window.setTimeout(function(){window.location.reload();},220);
-        },650);
-      });
-    }else{
-      root.classList.remove('aurore-pull-refreshing');
-      reinitialiserProgressionPull();
-    }
-  }
-  window.addEventListener('touchend',terminerGlissement,{passive:true,capture:true});
-  window.addEventListener('touchcancel',function(){
-    pullTracking=false;
-    pullDistance=0;
-    root.classList.remove('aurore-pull-refreshing','aurore-pull-ready','aurore-pull-refresh-fading');
-    reinitialiserProgressionPull();
-  },{passive:true,capture:true});
+  // Le rafraîchissement gestuel global est désactivé : il interceptait les gestes tactiles
+  // au sommet de la page et pouvait empêcher le défilement natif sur Android/WebView.
+  // Le navigateur conserve son comportement normal de défilement; aucun touchend ne recharge la page.
   window.addEventListener('load',function(){checkReady();},{once:true});
 
   window.addEventListener('pagehide',function(){
