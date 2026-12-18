@@ -196,15 +196,20 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   function checkReady(){
     if(dismissed)return;
     bindOverlay();
-    // Ne pas attendre DOMContentLoaded : il attend l'exécution de tous les
-    // scripts defer, y compris ceux ralentis par un CDN. Le document est prêt
-    // à présenter l'interface dès l'état interactive si l'écran initial existe.
     if(document.readyState==='complete'){
       dismiss('window-load');
       return;
     }
-    pollHandle=window.setTimeout(checkReady,100);
+    pollHandle=window.setTimeout(checkReady,250);
   }
+
+  // Ouvrir Hesed dès que le DOM et les scripts defer sont initialisés.
+  // Ne pas attendre les images, polices ou autres ressources secondaires.
+  document.addEventListener('DOMContentLoaded',function(){
+    if(dismissed)return;
+    bindOverlay();
+    dismiss('dom-content-loaded');
+  },{once:true});
 
   function ouvrirAuDOMInteractif(){
     if(document.readyState==='loading')return;
@@ -225,8 +230,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
     if(btn)btn.hidden=false;
   },5000);
-  // Aucun masquage automatique avant document.readyState === 'complete'.
-  // Le bouton de secours reste disponible si le chargement est vraiment bloqué.
+  // Filet de sécurité : si DOMContentLoaded ne survient pas, libérer l'écran
+  // après 12 secondes. Les ressources restantes continuent leur chargement.
+  hardHandle=window.setTimeout(function(){dismiss('startup-timeout');},12000);
 
   // Actualisation mobile par glissement vers le bas, avec indicateur visible.
   var pullStartY=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
