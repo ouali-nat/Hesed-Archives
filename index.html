@@ -784,7 +784,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link href="./css/aurora-attachments.css?aurore_release=20261206-share-images-gemini1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link href="./css/aurora-content-factory.css?v=20260920-3&aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-admin-parcours.css?v=20261002-parcours2&aurore_release=20261010-temporary-no-cache1">
-<link rel="stylesheet" href="./css/hesed-community-subjects.css?v=20261217-contest-proposal-design1">
+<link rel="stylesheet" href="./css/hesed-community-subjects.css?v=20261218-contest-deposit-compact1">
 <link rel="stylesheet" href="./css/aurore-glass.css?v=20261004-glass2&aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/aurore-edition-assistee.css?v=20261101-font-render-fix1">
 <link rel="stylesheet" href="./css/aurore-dashboard-layout.css?v=20261102-dashboard-layout1">
@@ -1220,15 +1220,16 @@ body:not(.site-locked) #accessLock{display:none!important;}
   <form class="hesed-contest-proposal-panel" id="hesedContestProposalForm" novalidate>
     <div class="hesed-contest-proposal-panel-heading">
       <span>Contribution communautaire</span>
-      <strong>Proposer un concours ou une sélection</strong>
-      <p>Votre proposition sera ajoutée immédiatement à cette catégorie, puis vérifiée par l’équipe Hesed.</p>
+      <strong>Proposer un concours</strong>
+      <p>Contribuez à enrichir le catalogue Hesed.</p>
     </div>
     <label for="hesedContestProposalName">Nom du concours ou de la sélection</label>
     <input id="hesedContestProposalName" name="contest_name" type="text" maxlength="140" minlength="2" required autocomplete="off" placeholder="Ex. : Olympiades nationales de mathématiques" />
-    <label for="hesedContestProposalDescription">Présentation <span>(facultative)</span></label>
-    <textarea id="hesedContestProposalDescription" name="contest_description" rows="3" maxlength="600" placeholder="Précisez les disciplines, le public concerné ou l'objectif."></textarea>
+    <label for="hesedContestProposalDescription">Présentation</label>
+    <textarea id="hesedContestProposalDescription" name="contest_description" rows="1" maxlength="600" placeholder="Disciplines, public concerné ou objectif…"></textarea>
+    <p class="hesed-contest-proposal-hint">La zone de texte s’agrandit automatiquement pendant la saisie.</p>
     <button class="hesed-contest-proposal-submit" id="hesedContestProposeContest" type="submit">Ajouter au catalogue</button>
-    <p class="hesed-contest-proposal-feedback" id="hesedContestProposalFeedback" role="status" aria-live="polite">L’ajout est immédiat. L’administration pourra ensuite conserver ou retirer la proposition après vérification.</p>
+    <p class="hesed-contest-proposal-feedback" id="hesedContestProposalFeedback" role="status" aria-live="polite">Vérification ultérieure par Hesed.</p>
   </form>
   <div class="sublevel-grid" id="hesedContestsGrid"></div>
   <button class="back-btn" id="hesedContestsBack" type="button">Retour aux catégories</button>
@@ -1245,7 +1246,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <section class="screen" id="screen-contest-resources">
   <h2 class="section-title" id="hesedContestResourcesTitle"></h2>
   <div class="hesed-contest-resource-actions">
-    <button class="hesed-contextual-deposit-btn" id="hesedContestDepositBtn" type="button">Déposer une ressource</button>
+    <div class="hesed-contest-deposit-card">
+      <strong id="hesedContestDepositTitle">Déposer un document</strong>
+      <button class="hesed-contextual-deposit-btn" id="hesedContestDepositBtn" type="button">Déposer le document</button>
+    </div>
   </div>
   <div id="hesedContestResourcesList"></div>
   <button class="back-btn" id="hesedContestResourcesBack" type="button">Retour au concours</button>
