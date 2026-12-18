@@ -85,3 +85,112 @@
   .hesed-contest-proposal-review-heading{display:grid}
   .hesed-contest-proposal-review-actions>*{flex:1 1 140px}
 }
+
+
+/* Hesed — formulaires de concours compacts et champs auto-extensibles. */
+#screen-contests .hesed-contest-proposal-panel{
+  gap:8px;
+}
+#screen-contests .hesed-contest-proposal-panel-heading{
+  gap:4px;
+  margin-bottom:3px;
+}
+#screen-contests .hesed-contest-proposal-panel-heading>span{
+  letter-spacing:.04em;
+  text-transform:none;
+  font-size:.68rem;
+}
+#screen-contests .hesed-contest-proposal-panel-heading strong{
+  font-size:1rem;
+}
+#screen-contests .hesed-contest-proposal-panel-heading p{
+  font-size:.68rem;
+}
+#screen-contests .hesed-contest-proposal-panel>label{
+  margin:4px 0 0;
+  font-size:.68rem;
+}
+#screen-contests .hesed-contest-proposal-panel input,
+#screen-contests .hesed-contest-proposal-panel textarea{
+  border:1px solid transparent;
+  border-radius:17px;
+  padding:13px 15px;
+  background:color-mix(in srgb,var(--theme-primary,#6D28D9) 5%,var(--fond,#fff));
+  font-size:.78rem;
+  box-shadow:none;
+}
+#screen-contests .hesed-contest-proposal-panel input:focus,
+#screen-contests .hesed-contest-proposal-panel textarea:focus{
+  border-color:color-mix(in srgb,var(--theme-primary,#6D28D9) 42%,transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-primary,#6D28D9) 10%,transparent);
+}
+#screen-contests .hesed-contest-proposal-panel textarea{
+  min-height:48px;
+  height:48px;
+  overflow-y:hidden;
+  resize:none;
+}
+#screen-contests .hesed-contest-proposal-hint{
+  margin:-3px 2px 1px;
+  color:var(--encre-secondaire,#898394);
+  font-size:.61rem;
+  line-height:1.4;
+}
+#screen-contests .hesed-contest-proposal-feedback{
+  margin-top:0;
+  font-size:.62rem;
+}
+#screen-contests .hesed-contest-proposal-submit{
+  border-radius:14px;
+  box-shadow:none;
+}
+
+/* Bloc autonome de dépôt : une seule action, sans sélecteur de fichier intégré. */
+#screen-contest-resources .hesed-contest-resource-actions{
+  margin:12px 0 18px;
+}
+#screen-contest-resources .hesed-contest-deposit-card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:15px;
+  border:1px solid color-mix(in srgb,var(--theme-primary,#6D28D9) 18%,var(--bordure,transparent));
+  border-radius:18px;
+  background:color-mix(in srgb,var(--theme-primary,#6D28D9) 5%,var(--fond,#fff));
+}
+#screen-contest-resources .hesed-contest-deposit-card>strong{
+  min-width:0;
+  color:var(--encre,currentColor);
+  font-size:.82rem;
+  font-weight:800;
+}
+#screen-contest-resources .hesed-contextual-deposit-btn{
+  flex:0 0 auto;
+  min-height:42px;
+  padding:10px 16px;
+  border:0;
+  border-radius:13px;
+  background:var(--theme-primary,#6D28D9);
+  color:#fff;
+  font:inherit;
+  font-size:.7rem;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:none;
+}
+#screen-contest-resources .hesed-contextual-deposit-btn:focus-visible{
+  outline:2px solid var(--theme-primary,#6D28D9);
+  outline-offset:3px;
+}
+@media(max-width:560px){
+  #screen-contest-resources .hesed-contest-deposit-card{
+    align-items:stretch;
+    flex-direction:column;
+    gap:11px;
+    padding:13px;
+  }
+  #screen-contest-resources .hesed-contextual-deposit-btn{
+    width:100%;
+  }
+}
