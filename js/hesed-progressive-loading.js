@@ -14,10 +14,13 @@
     if(typeof target==='string')target=document.querySelector(target);
     if(!target)return null;
     const opts=options||{},id=String(++sequence);
+    const alreadyLoading=target.dataset.hesedLoading==='true';
+    const hadLabel=alreadyLoading?target.dataset.hesedLoadingHadLabel:(target.hasAttribute('aria-label')?'1':'0');
+    const previousLabel=alreadyLoading?(target.dataset.hesedLoadingPreviousLabel||''):(target.getAttribute('aria-label')||'');
     target.dataset.hesedLoadingId=id;
     target.dataset.hesedLoading='true';
-    target.dataset.hesedLoadingHadLabel=target.hasAttribute('aria-label')?'1':'0';
-    if(target.hasAttribute('aria-label'))target.dataset.hesedLoadingPreviousLabel=target.getAttribute('aria-label')||'';
+    target.dataset.hesedLoadingHadLabel=hadLabel;
+    if(hadLabel==='1')target.dataset.hesedLoadingPreviousLabel=previousLabel;
     target.setAttribute('aria-busy','true');
     target.innerHTML=makeSkeleton(opts.variant||'cards',opts.count||4);
     if(opts.label)target.setAttribute('aria-label',opts.label);
