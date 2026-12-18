@@ -27,7 +27,7 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{
   content:"";position:fixed;left:calc(50% - 23px);top:clamp(84px,18vh,155px);
   z-index:2147483601;width:46px;height:46px;box-sizing:border-box;border:3px solid color-mix(in srgb,var(--aurore-spinner-accent) 18%,transparent);border-top-color:var(--aurore-spinner-accent);border-radius:50%;
   pointer-events:none;filter:drop-shadow(0 2px 8px var(--aurore-spinner-shadow));
-  animation:aurore-spinner-breathe 2.4s ease-in-out infinite
+  animation:none
 }
 
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
@@ -94,7 +94,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 #auroreBootOverlay .aurore-boot-mark-stage::before{display:none}
 #auroreBootOverlay .aurore-boot-breathing-ring{display:grid;place-items:center;width:64px;height:64px}
 #auroreBootOverlay .aurore-boot-breathing-ring svg{display:block;width:64px;height:64px;overflow:visible}
-#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{transform-box:fill-box;transform-origin:center;animation:aurore-spinner-breathe 2.4s ease-in-out infinite}
+#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{transform-box:fill-box;transform-origin:center;animation:none!important;transform:none!important;opacity:1!important}
 @media(prefers-reduced-motion:reduce){
   html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{animation:none}
   #auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none;opacity:1;transform:none}
@@ -104,6 +104,10 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   #auroreBootOverlay{transition:none}
   /* L'anneau reste statique lorsque l'utilisateur réduit les animations. */
 }
+
+/* L'anneau du premier écran reste strictement immobile, sans pulsation ni rotation. */
+#auroreBootOverlay .aurore-boot-breathing-ring svg animate{display:none!important}
+#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none!important;transform:none!important;opacity:1!important}
 </style>
 <script id="aurore-boot-overlay-early">
 (function(){
@@ -290,15 +294,15 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(delta<=0){pullDistance=0;root.classList.remove('aurore-pull-refreshing');return;}
     if(scrollTopActuel()>1){pullTracking=false;root.classList.remove('aurore-pull-refreshing');return;}
     pullDistance=delta;
-    if(delta>12){
-      if(event.cancelable)event.preventDefault();
-      root.classList.add('aurore-pull-refreshing');
-    }
+    // Le retour visuel reste discret pendant un petit mouvement naturel.
+    // On ne bloque le défilement qu'après un geste volontaire et ample.
+    if(delta>=44)root.classList.add('aurore-pull-refreshing');
+    if(delta>=132&&event.cancelable)event.preventDefault();
   },{passive:false});
   function terminerGlissement(){
     if(!pullTracking)return;
     pullTracking=false;
-    if(pullDistance>=76&&!pullRefreshing){
+    if(pullDistance>=132&&!pullRefreshing){
       pullRefreshing=true;
       actualiserAffichageChargement();
       // Laisser le navigateur peindre la roue avant de lancer la navigation.
