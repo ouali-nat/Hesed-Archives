@@ -18,6 +18,7 @@
     const hadLabel=alreadyLoading?target.dataset.hesedLoadingHadLabel:(target.hasAttribute('aria-label')?'1':'0');
     const previousLabel=alreadyLoading?(target.dataset.hesedLoadingPreviousLabel||''):(target.getAttribute('aria-label')||'');
     target.dataset.hesedLoadingId=id;
+    target.dataset.hesedLoadingStartedAt=String(Date.now());
     target.dataset.hesedLoading='true';
     target.dataset.hesedLoadingHadLabel=hadLabel;
     if(hadLabel==='1')target.dataset.hesedLoadingPreviousLabel=previousLabel;
@@ -35,6 +36,7 @@
     if(!target||!isCurrent(target,id))return false;
     delete target.dataset.hesedLoading;
     delete target.dataset.hesedLoadingId;
+    delete target.dataset.hesedLoadingStartedAt;
     target.removeAttribute('aria-busy');
     if(target.dataset.hesedLoadingHadLabel==='1')target.setAttribute('aria-label',target.dataset.hesedLoadingPreviousLabel||'');
     else target.removeAttribute('aria-label');
