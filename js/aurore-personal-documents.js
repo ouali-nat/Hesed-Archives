@@ -15,13 +15,27 @@
     const welcome=document.getElementById('personalWelcomeName');
     if(welcome) welcome.textContent=name.split(' ')[0]||'vous';
 
+    const loadingIds=Object.create(null);
     const loading=(id,text)=>{
       const el=document.getElementById(id);
-      if(el) el.innerHTML=`<div class="activity-loading"><span></span><span>${escapeTextePersonnel(text)}</span></div>`;
+      if(!el)return;
+      if(window.HesedLoading && ['personalDocumentsList','personalBooksList'].includes(id)){
+        loadingIds[id]=window.HesedLoading.show(el,{variant:'rows',count:3,label:text});
+      }else{
+        el.innerHTML=`<div class="activity-loading"><span></span><span>${escapeTextePersonnel(text)}</span></div>`;
+      }
+    };
+    const finishLoading=id=>{
+      const el=document.getElementById(id);
+      if(el&&loadingIds[id])window.HesedLoading?.finish(el,loadingIds[id]);
     };
     const error=(id,text)=>{
       const el=document.getElementById(id);
       if(!el)return;
+      if(loadingIds[id]){
+        window.HesedLoading?.fail(el,loadingIds[id],{title:text,message:'Vos données personnelles ne sont pas disponibles pour le moment.',retry:()=>chargerDonneesEspacePersonnel()});
+        return;
+      }
       el.innerHTML=`<div class="personal-empty activity-error"><strong>${escapeTextePersonnel(text)}</strong><br><button type="button" class="personal-action" data-activity-retry>Réessayer</button></div>`;
       el.querySelector('[data-activity-retry]')?.addEventListener('click',()=>chargerDonneesEspacePersonnel());
     };
@@ -95,6 +109,8 @@
     // 4. Rendu des dépôts AVANT toutes les autres ressources.
     rendreDocumentsPersonnels();
     rendreLivresPersonnels();
+    finishLoading('personalDocumentsList');
+    finishLoading('personalBooksList');
     actualiserCompteursPersonnels();
 
     if(!MES_DOCUMENTS_PERSONNELS.length && rpcError){
@@ -306,7 +322,8 @@
     const ids=[...new Set(favoris().map(v=>String(v).trim()).filter(Boolean))];
     actualiserCompteursPersonnels();
     if(!ids.length){list.innerHTML='<div class="personal-empty">Aucun favori pour le moment. Utilisez « Favori » sur un document du site.</div>';return;}
-    list.innerHTML='<div class="personal-empty">Chargement de vos favoris…</div>';
+    const loadingId=window.HesedLoading?.show(list,{variant:'rows',count:3,label:'Chargement de vos favoris'});
+    if(!loadingId)list.innerHTML='<div class="personal-empty">Chargement de vos favoris…</div>';
     try{
       const cacheKey=ids.join(',');
       const cached=favorisDocumentsCache.get(userKey());
@@ -329,6 +346,7 @@
         docs=Array.isArray(data)?data:[];
         favorisDocumentsCache.set(userKey(),{key:cacheKey,docs:[...docs],at:Date.now()});
       }
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
       const order=new Map(ids.map((id,i)=>[String(id),i]));
       docs.sort((a,b)=>(order.get(String(a.id))??9999)-(order.get(String(b.id))??9999));
       // Le compteur doit représenter les favoris réellement disponibles dans Aurore,
@@ -341,7 +359,7 @@
       }
       actualiserCompteursPersonnels();
       list.innerHTML='';
-      if(!docs.length){list.innerHTML='<div class="personal-empty">Vos favoris ne sont plus disponibles publiquement.</div>';return;}
+      if(!docs.length){list.innerHTML='<div class="personal-empty">Vos favoris ne sont plus disponibles publiquement.</div>';if(loadingId)window.HesedLoading?.finish(list,loadingId);return;}
       docs.forEach(doc=>{
         const row=document.createElement('article');row.className='personal-doc';
         row.innerHTML=`<div class="personal-doc-main"><div class="personal-doc-title">${escapeTextePersonnel(doc.Titre||'Document')}</div><div class="personal-doc-meta">${escapeTextePersonnel([doc.Niveau,doc['Matière']||doc.Genre].filter(Boolean).join(' · ')||'Document')}</div>${tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)}</div></div><div class="personal-doc-actions"><button type="button" class="personal-action" data-read>Voir</button><button type="button" class="personal-action" data-telecharger-favori>Télécharger maintenant</button><button type="button" class="personal-action is-active" data-remove>♥ Favori</button><button type="button" class="personal-action doc-action-folder" data-case-fav>▣ Case</button></div>`;
@@ -355,10 +373,14 @@
         list.appendChild(row);
         if (doc.Fichier_url && typeof appliquerCouvertureSiLivre === 'function') appliquerCouvertureSiLivre(row,doc);
       });
+      if(loadingId)window.HesedLoading?.finish(list,loadingId);
     }catch(e){
       console.error('[Favoris] chargement impossible',e);
-      list.innerHTML=`<div class="personal-empty activity-error"><strong>Impossible de charger vos favoris pour le moment.</strong><br><span style="font-size:.72rem;opacity:.75">${escapeTextePersonnel(e?.message||'Erreur inconnue')}</span><br><button type="button" class="personal-action" data-favoris-retry>Réessayer</button></div>`;
-      list.querySelector('[data-favoris-retry]')?.addEventListener('click',()=>rendreFavorisPersonnels());
+      if(loadingId)window.HesedLoading?.fail(list,loadingId,{title:'Favoris indisponibles',message:'Impossible de récupérer vos favoris pour le moment.',retry:()=>rendreFavorisPersonnels()});
+      else{
+        list.innerHTML=`<div class="personal-empty activity-error"><strong>Impossible de charger vos favoris pour le moment.</strong><br><span style="font-size:.72rem;opacity:.75">${escapeTextePersonnel(e?.message||'Erreur inconnue')}</span><br><button type="button" class="personal-action" data-favoris-retry>Réessayer</button></div>`;
+        list.querySelector('[data-favoris-retry]')?.addEventListener('click',()=>rendreFavorisPersonnels());
+      }
     }
   }
 
