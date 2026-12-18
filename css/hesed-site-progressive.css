@@ -41,3 +41,5 @@ body>header.hesed-organic-site-header[data-hesed-boot-skeleton="true"]::before{
   animation:aurore-spinner-rotation .9s linear infinite!important;
 }
 #hesedPullRefresh::after{display:none!important}
+
+@media(prefers-reduced-motion:reduce){#hesedPullRefresh::before{animation:none!important}}
