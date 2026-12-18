@@ -3,110 +3,116 @@
   if(window.__hesedSiteProgressiveReady)return;
   window.__hesedSiteProgressiveReady=true;
 
-  var MINIMUM_MS=4000;
-  var QUIET_MS=650;
+  // Les quatre secondes ne concernent que le premier affichage de l'accueil.
+  // Les changements d'écran internes ne sont jamais retardés par ce module.
+  var HOME_MINIMUM_MS=4000;
+  var QUIET_MS=180;
   var states=new WeakMap();
-  var timers=new WeakMap();
-  var selector=[
-    'body>header.hesed-organic-site-header','#breadcrumb','#hesedHomeHero',
-    '#screen-home .hesed-hero-controls','.hero','.home-annonce','.home-promise',
-    '.home-promo-card','.home-five-level','.home-recents-cta','.home-promise-grid',
-    '.home-promo-section','.home-five-levels','.admin-category-card','.admin-card',
-    '.admin-panel','.doc-row','.level-card','.matiere-card','.cat-card',
-    '.personal-space-compact-card','.contest-category-card','.contest-resource-card',
-    '.service-client-link','[class*="dashboard-card"]','[class*="admin-block"]',
-    '[class*="content-panel"]','[class*="section-card"]',
-    'main>*,section>*,article>*,aside>*,nav>*,footer>*',
-    '[role="menu"],[role="dialog"],[role="tabpanel"],.profile-card,.profile-panel,.user-profile,.hesed-profile',
-    '.hesed-organic-site-header img','.hesed-organic-site-header [class*="logo"]',
-    '.hesed-logo','.hesed-brand','.site-logo','.brand-logo','.logo-container'
-  ].join(',');
+  var activeHomeHosts=new Set();
+  var homeStarted=false;
 
-  function libererEcranGlobal(){
+  function dismissLegacyOverlay(){
     var root=document.documentElement;
     root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready');
     var overlay=document.getElementById('auroreBootOverlay');
     if(overlay){overlay.hidden=true;overlay.setAttribute('aria-hidden','true');overlay.style.display='none';}
-    window.dispatchEvent(new CustomEvent('aurore:boot-ready',{detail:{reason:'local-component-skeletons'}}));
+    window.dispatchEvent(new CustomEvent('aurore:boot-ready',{detail:{reason:'home-local-skeletons'}}));
+  }
+
+  function isHomeVisible(){
+    var home=document.getElementById('screen-home');
+    return !!home&&(home.classList.contains('active')||!document.querySelector('.screen.active'));
   }
 
   function usable(el){
-    if(!el||el.nodeType!==1)return false;
-    if(el.matches('script,style,template,button,input,select,textarea,option,[hidden],[aria-hidden="true"],[data-hesed-loading="true"]'))return false;
-    if(el.closest('#colorThemeFlyout,.color-theme-flyout,.theme-switch,.color-theme-picker,#hesedPullRefresh'))return false;
-    if(el.dataset.hesedBootSkeleton==='true')return false;
-    if(el.getClientRects().length===0)return false;
-    return true;
+    return !!el&&el.nodeType===1&&el.getClientRects().length>0&&
+      !el.matches('[hidden],[aria-hidden="true"],script,style,template')&&
+      !el.closest('#colorThemeFlyout,.color-theme-flyout,.theme-switch,.color-theme-picker,#hesedPullRefresh');
   }
 
-  function ressourcesPretes(el){
+  function resourcesReady(el){
     if(el.matches('img')&&!el.complete)return false;
     var images=el.querySelectorAll('img');
-    for(var i=0;i<images.length;i++){if(images[i].loading!=='lazy'&&!images[i].complete)return false;}
+    for(var i=0;i<images.length;i++){
+      if(images[i].loading!=='lazy'&&!images[i].complete)return false;
+    }
     var media=el.querySelectorAll('video,audio');
-    for(var j=0;j<media.length;j++){var hasSource=!!(media[j].currentSrc||media[j].getAttribute('src')||media[j].querySelector('source[src]'));if(hasSource&&media[j].readyState===0&&!media[j].error)return false;}
+    for(var j=0;j<media.length;j++){
+      var hasSource=!!(media[j].currentSrc||media[j].getAttribute('src')||media[j].querySelector('source[src]'));
+      if(hasSource&&media[j].readyState===0&&!media[j].error)return false;
+    }
     if(el.getAttribute('aria-busy')==='true')return false;
     if(el.querySelector('[aria-busy="true"],[data-hesed-loading="true"],[data-loading="true"],[data-state="loading"],[data-status="loading"]'))return false;
     return true;
   }
 
-  function schedule(el){
+  function restoreHost(el,state){
+    el.removeAttribute('data-hesed-boot-skeleton');
+    el.classList.remove('hesed-skeleton-host');
+    if(state.changedPosition){
+      if(state.originalInlinePosition)el.style.position=state.originalInlinePosition;
+      else el.style.removeProperty('position');
+    }
+    states.delete(el);
+    activeHomeHosts.delete(el);
+  }
+
+  function check(el){
     var state=states.get(el);
     if(!state||state.timer)return;
-    var now=Date.now();
-    var remaining=Math.max(0,MINIMUM_MS-(now-state.startedAt));
-    var quietRemaining=Math.max(0,QUIET_MS-(now-state.lastChange));
-    if(remaining>0||quietRemaining>0||!ressourcesPretes(el)){
-      state.timer=setTimeout(function(){state.timer=null;schedule(el);},Math.max(100,Math.min(250,remaining||quietRemaining||200)));
+    var remaining=Math.max(0,HOME_MINIMUM_MS-(Date.now()-state.startedAt));
+    var quiet=Math.max(0,QUIET_MS-(Date.now()-state.lastChange));
+    if(remaining>0||quiet>0||!resourcesReady(el)){
+      state.timer=setTimeout(function(){state.timer=null;check(el);},Math.max(80,Math.min(200,remaining||quiet||160)));
       return;
     }
-    delete el.dataset.hesedBootSkeleton;
-    states.delete(el);
-    timers.delete(el);
+    restoreHost(el,state);
   }
 
-  function start(el){
-    if(!usable(el))return;
-    el.dataset.hesedBootSkeleton='true';
-    var now=Date.now();
-    states.set(el,{startedAt:now,lastChange:now,timer:null});
-    schedule(el);
+  function startHomeBlock(el){
+    if(!usable(el)||states.has(el))return;
+    var computed=window.getComputedStyle(el);
+    var changedPosition=computed.position==='static';
+    var state={
+      startedAt:Date.now(),
+      lastChange:Date.now(),
+      timer:null,
+      changedPosition:changedPosition,
+      originalInlinePosition:el.style.position
+    };
+    // Ne jamais écraser fixed, sticky ou absolute : c'était la source du
+    // déplacement du header et de ses éléments lors de l'ancien squelette.
+    if(changedPosition)el.style.position='relative';
+    states.set(el,state);
+    activeHomeHosts.add(el);
+    el.classList.add('hesed-skeleton-host');
+    el.setAttribute('data-hesed-boot-skeleton','true');
+    check(el);
   }
 
-  function markMutation(node){
+  function noteMutation(node){
     var el=node&&node.nodeType===1?node:node&&node.parentElement;
     while(el&&el!==document.body){
       var state=states.get(el);
       if(state){
         state.lastChange=Date.now();
         if(state.timer){clearTimeout(state.timer);state.timer=null;}
-        schedule(el);
+        check(el);
       }
       el=el.parentElement;
     }
   }
 
-  function collect(root){
-    if(!root)return;
-    if(root.nodeType===1&&root.matches&&root.matches(selector))start(root);
-    if(root.querySelectorAll){
-      try{root.querySelectorAll(selector).forEach(start);}catch(_){}
-    }
-  }
-
-  function prepare(){
-    var header=document.querySelector('body>header.hesed-organic-site-header');
-    var crumb=document.getElementById('breadcrumb');
-    var hero=document.getElementById('hesedHomeHero');
-    var controls=document.querySelector('#screen-home .hesed-hero-controls');
-    [header,crumb,hero,controls].forEach(start);
-    document.querySelectorAll('.screen.active').forEach(function(screen){
-      Array.prototype.forEach.call(screen.children,function(el){start(el);});
-      collect(screen);
+  function clearHomeSkeletons(){
+    activeHomeHosts.forEach(function(el){
+      var state=states.get(el);
+      if(state&&state.timer)clearTimeout(state.timer);
+      if(state)restoreHost(el,state);
     });
+    activeHomeHosts.clear();
   }
 
-  function verrouillerPalette(){
+  function lockPalette(){
     var flyout=document.getElementById('colorThemeFlyout');
     var button=document.getElementById('colorThemeBtn');
     if(!flyout||!button)return;
@@ -114,54 +120,59 @@
     button.setAttribute('aria-expanded',flyout.classList.contains('open')?'true':'false');
   }
 
-  // Les composants utilisant HesedLoading gardent leur état "busy" réel
-  // jusqu'à la fin de leur chargement et au terme des 4 secondes minimales.
-  function prolongerHesedLoading(){
-    var api=window.HesedLoading;
-    if(!api||api.__minimumDurationBound||typeof api.finish!=='function')return;
-    var original=api.finish;
-    var pending=new WeakMap();
-    api.finish=function(target,id){
-      if(typeof target==='string')target=document.querySelector(target);
-      if(!target||!api.isCurrent(target,id))return false;
-      var started=Number(target.dataset.hesedLoadingStartedAt)||Date.now();
-      var wait=MINIMUM_MS-(Date.now()-started);
-      if(wait>0){
-        if(pending.has(target))return true;
-        var timer=setTimeout(function(){pending.delete(target);original(target,id);},wait);
-        pending.set(target,timer);
-        return true;
-      }
-      return original(target,id);
-    };
-    api.__minimumDurationBound=true;
+  function prepareHomeOnce(){
+    if(homeStarted||!isHomeVisible())return;
+    homeStarted=true;
+    var selectors=[
+      'body>header.hesed-organic-site-header',
+      '#breadcrumb',
+      '#hesedHomeHero',
+      '#screen-home .hesed-hero-controls',
+      '#screen-home .home-annonce',
+      '#screen-home .home-promise',
+      '#screen-home .home-promo-card',
+      '#screen-home .home-five-level',
+      '#screen-home .home-recents-cta',
+      '#screen-home .home-promise-grid',
+      '#screen-home .home-promo-section',
+      '#screen-home .home-five-levels'
+    ];
+    var seen=new Set();
+    selectors.forEach(function(selector){
+      document.querySelectorAll(selector).forEach(function(el){
+        if(!seen.has(el)){seen.add(el);startHomeBlock(el);}
+      });
+    });
   }
 
-  libererEcranGlobal();
-  verrouillerPalette();
-  prepare();
-  prolongerHesedLoading();
+  dismissLegacyOverlay();
+  lockPalette();
+  prepareHomeOnce();
 
   document.addEventListener('DOMContentLoaded',function(){
-    libererEcranGlobal();prepare();prolongerHesedLoading();
+    dismissLegacyOverlay();
+    lockPalette();
+    prepareHomeOnce();
   },{once:true});
 
+  // Observe uniquement la fin de chargement des blocs d'accueil déjà animés.
+  // Aucun nouveau squelette n'est injecté lors d'un changement de rubrique.
   var observer=new MutationObserver(function(records){
     records.forEach(function(record){
-      if(record.type==='childList'){
-        markMutation(record.target);
-        record.addedNodes.forEach(function(node){if(node.nodeType===1)collect(node);});
-      }else if(record.type==='attributes'){
-        markMutation(record.target);
-        if(record.attributeName==='class'&&record.target.classList&&record.target.classList.contains('screen')&&record.target.classList.contains('active')){
-          collect(record.target);
-          Array.prototype.forEach.call(record.target.children,start);
-        }
+      if(record.type==='childList')noteMutation(record.target);
+      else if(record.type==='attributes'){
+        noteMutation(record.target);
+        if(record.target.id==='screen-home'&&record.attributeName==='class'&&!record.target.classList.contains('active'))clearHomeSkeletons();
       }
     });
   });
-  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','aria-busy','hidden','data-loading','data-state','data-status']});
+  observer.observe(document.documentElement,{
+    subtree:true,childList:true,attributes:true,
+    attributeFilter:['class','aria-busy','hidden','data-loading','data-state','data-status']
+  });
 
-  window.addEventListener('pageshow',function(){libererEcranGlobal();prepare();prolongerHesedLoading();});
-  window.addEventListener('load',function(){document.querySelectorAll('[data-hesed-boot-skeleton="true"]').forEach(function(el){markMutation(el);});},{once:true});
+  window.addEventListener('pageshow',function(){
+    dismissLegacyOverlay();
+    lockPalette();
+  });
 })();

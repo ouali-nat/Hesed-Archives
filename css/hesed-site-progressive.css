@@ -1,12 +1,16 @@
-/* Hesed — même squelette à traits prolongés, indépendant par composant. */
+/* Hesed — squelette d'accueil sans modification des dimensions ni du positionnement existant. */
 html.aurore-boot-pending::before,html.aurore-boot-pending::after{display:none!important;content:none!important}
 #auroreBootOverlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-html,body{scroll-behavior:auto}
 .screen{overflow-anchor:auto}
-[data-hesed-boot-skeleton="true"]{position:relative!important;isolation:isolate!important;overflow:hidden}
-[data-hesed-boot-skeleton="true"]::before{
-  content:"";position:absolute;inset:0;z-index:80;display:block;pointer-events:auto;
-  border-radius:inherit;background-color:color-mix(in srgb,var(--papier,#fff) 92%,var(--theme-primary,#8b5cf6) 8%);
+
+/* Seuls les blocs d'accueil reçoivent le masque. On ne force ni overflow,
+   ni isolation, ni position : fixed/sticky/absolute restent intacts. */
+.hesed-skeleton-host{--hesed-skeleton-radius:inherit}
+.hesed-skeleton-host::before{
+  content:"";position:absolute;inset:0;z-index:20;display:block;
+  border-radius:var(--hesed-skeleton-radius);
+  pointer-events:none;
+  background-color:color-mix(in srgb,var(--papier,#fff) 92%,var(--theme-primary,#8b5cf6) 8%);
   background-image:
     linear-gradient(color-mix(in srgb,var(--gris,#999) 18%,transparent) 0 0),
     linear-gradient(color-mix(in srgb,var(--gris,#999) 14%,transparent) 0 0),
@@ -16,21 +20,23 @@ html,body{scroll-behavior:auto}
   background-size:min(42%,220px) 10px,min(82%,560px) 8px,min(66%,440px) 8px,min(88%,620px) 8px;
   background-position:18px 18px,18px 40px,18px 62px,18px 84px;
 }
-[data-hesed-boot-skeleton="true"]::after{
-  content:"";position:absolute;inset:0;z-index:81;display:block;pointer-events:none;
-  border-radius:inherit;transform:translateX(-110%);
+.hesed-skeleton-host::after{
+  content:"";position:absolute;inset:0;z-index:21;display:block;
+  border-radius:var(--hesed-skeleton-radius);pointer-events:none;
+  transform:translateX(-110%);
   background:linear-gradient(105deg,transparent 28%,color-mix(in srgb,var(--papier,#fff) 55%,transparent) 48%,transparent 68%);
   animation:hesed-site-skeleton-shimmer 1.15s ease-in-out infinite;
 }
-body>header.hesed-organic-site-header[data-hesed-boot-skeleton="true"]::before{
+body>header.hesed-organic-site-header.hesed-skeleton-host::before{
   background-size:90px 9px,34% 8px,22% 8px,70% 8px;
   background-position:18px 18px,130px 18px,130px 38px,18px 65px;
 }
-#screen-home .hero[data-hesed-boot-skeleton="true"]::before,#hesedHomeHero[data-hesed-boot-skeleton="true"]::before{
+#screen-home .hero.hesed-skeleton-host::before,#hesedHomeHero.hesed-skeleton-host::before{
   background-size:80px 8px,min(64%,480px) 20px,min(42%,330px) 12px,min(70%,520px) 38px;
   background-position:28px 28px,28px 58px,28px 91px,28px 125px;
 }
-#screen-home .hesed-hero-controls[data-hesed-boot-skeleton="true"]::before{background-size:36px 28px;background-position:right center}
+#screen-home .hesed-hero-controls.hesed-skeleton-host::before{background-size:36px 28px;background-position:right center}
+.hesed-skeleton-host>*{pointer-events:none!important}
 .hesed-skeleton-grid{gap:12px}
 .hesed-skeleton-card,.hesed-skeleton-tile,.hesed-skeleton-row{
   position:relative;overflow:hidden;background:color-mix(in srgb,var(--papier,#fff) 92%,var(--theme-primary,#8b5cf6) 8%);
@@ -43,10 +49,9 @@ body>header.hesed-organic-site-header[data-hesed-boot-skeleton="true"]::before{
 .hesed-skeleton-line,.hesed-skeleton-block{background:color-mix(in srgb,var(--gris,#999) 17%,transparent)}
 .hesed-skeleton-line{height:9px;border-radius:8px}
 .hesed-skeleton-block::after,.hesed-skeleton-line::after{display:none}
-[data-hesed-boot-skeleton="true"]>*{pointer-events:none!important}
 @keyframes hesed-site-skeleton-shimmer{to{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){
-  [data-hesed-boot-skeleton="true"]::after,.hesed-skeleton-card::after,.hesed-skeleton-tile::after,.hesed-skeleton-row::after{animation:none;transform:none;opacity:.22}
+  .hesed-skeleton-host::after,.hesed-skeleton-card::after,.hesed-skeleton-tile::after,.hesed-skeleton-row::after{animation:none;transform:none;opacity:.22}
 }
 #hesedPullRefresh .hesed-pull-mascot{display:none!important}
 #hesedPullRefresh::before{
