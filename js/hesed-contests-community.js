@@ -19,18 +19,52 @@ function refreshAdminAccess(){const enabled=isAdmin();const b=$('parcoursContest
 function errorBox(el,e){const x=document.createElement('div');x.className='doc-empty friendly-empty';x.textContent=e?.message||'Une erreur est survenue.';el.replaceChildren(x);}
 function card(titleText,description,cls='sublevel-card'){const b=document.createElement('button');b.type='button';b.className=cls;const t=document.createElement('strong');t.textContent=titleText;const d=document.createElement('span');d.textContent=description||'';b.append(t,d);return b;}
 function categoryCard(c){const b=document.createElement('button');b.type='button';b.className='home-five-level';const copy=document.createElement('span');copy.className='home-door-copy';const k=document.createElement('span');k.className='home-door-kicker';k.textContent='Concours et préparations';const t=document.createElement('strong');t.textContent=c.name;const d=document.createElement('span');d.textContent=c.description||'Préparations et sujets proposés par la communauté.';copy.append(k,t,d);const cover=document.createElement('span');cover.className='home-door-cover-stack';const f=document.createElement('span');f.className='home-door-cover home-door-cover-front';f.textContent=c.symbol||'✦';cover.append(f);b.append(copy,cover);b.onclick=()=>openCategory(c);return b;}
-async function loadCategories(){const grid=$('homeContestCards');if(!grid)return;grid.replaceChildren();try{state.categories=await api('hesed_contest_categories?select=id,slug,name,description,symbol,sort_order&active=eq.true&order=sort_order.asc,name.asc');if(!state.categories.length){const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent='Aucune catégorie publiée pour le moment.';grid.append(e);}else state.categories.forEach(c=>grid.append(categoryCard(c)));}catch(e){errorBox(grid,e);}}
-async function openCategory(c){state.category=c;state.contest=null;$('hesedContestsTitle').textContent=c.name;$('hesedContestsDescription').textContent=c.description||'Choisissez un concours ou proposez-en un.';const grid=$('hesedContestsGrid');grid.replaceChildren();afficherEcran('screen-contests');try{const rows=await api('hesed_contests?select=id,name,description,organizer,country,sort_order&category_id=eq.'+encodeURIComponent(c.id)+'&active=eq.true&order=sort_order.asc,name.asc');if(!rows.length){const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent='Aucun concours détaillé. Proposez-en un ou utilisez les ressources générales.';grid.append(e);}rows.forEach(r=>{const b=card(r.name,r.description||'Documents de préparation et sujets de concours.');b.onclick=()=>openContest(r);grid.append(b);});}catch(e){errorBox(grid,e);}}
+async function loadCategories(){
+ const grid=$('homeContestCards');if(!grid)return;
+ const loadId=window.HesedLoading?.show(grid,{variant:'cards',count:6,label:'Chargement des catégories de concours'});
+ try{
+  const rows=await api('hesed_contest_categories?select=id,slug,name,description,symbol,sort_order&active=eq.true&order=sort_order.asc,name.asc');
+  if(loadId&&!window.HesedLoading?.isCurrent(grid,loadId))return;
+  state.categories=Array.isArray(rows)?rows:[];
+  grid.replaceChildren();
+  if(!state.categories.length){const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent='Aucune catégorie publiée pour le moment.';grid.append(e);}
+  else state.categories.forEach(c=>grid.append(categoryCard(c)));
+  if(loadId)window.HesedLoading?.finish(grid,loadId);
+ }catch(e){
+  if(loadId)window.HesedLoading?.fail(grid,loadId,{title:'Catégories indisponibles',message:'Les catégories de concours ne peuvent pas être chargées pour le moment.',retry:loadCategories});
+  else errorBox(grid,e);
+ }
+}
+async function openCategory(c){
+ state.category=c;state.contest=null;
+ $('hesedContestsTitle').textContent=c.name;
+ $('hesedContestsDescription').textContent=c.description||'Choisissez un concours ou proposez-en un.';
+ const grid=$('hesedContestsGrid');afficherEcran('screen-contests');
+ const loadId=window.HesedLoading?.show(grid,{variant:'cards',count:4,label:'Chargement des concours'});
+ try{
+  const rows=await api('hesed_contests?select=id,name,description,organizer,country,sort_order&category_id=eq.'+encodeURIComponent(c.id)+'&active=eq.true&order=sort_order.asc,name.asc');
+  if(loadId&&!window.HesedLoading?.isCurrent(grid,loadId))return;
+  grid.replaceChildren();
+  if(!rows.length){const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent='Aucun concours détaillé. Proposez-en un ou utilisez les ressources générales.';grid.append(e);}
+  rows.forEach(r=>{const b=card(r.name,r.description||'Documents de préparation et sujets de concours.');b.onclick=()=>openContest(r);grid.append(b);});
+  if(loadId)window.HesedLoading?.finish(grid,loadId);
+ }catch(e){
+  if(loadId)window.HesedLoading?.fail(grid,loadId,{title:'Concours indisponibles',message:'Cette liste n’a pas pu être récupérée.',retry:()=>openCategory(c)});
+  else errorBox(grid,e);
+ }
+}
 function openContest(c){state.contest=c;$('hesedContestTitle').textContent=c.name;$('hesedContestDescription').textContent=c.description||'Consultez les documents de préparation ou les sujets de concours.';afficherEcran('screen-contest');}
 async function openResources(type){
  state.resourceType=type;
- const list=$('hesedContestResourcesList');list.replaceChildren();
+ const list=$('hesedContestResourcesList');
+ const loadId=window.HesedLoading?.show(list,{variant:'rows',count:4,label:'Chargement des ressources'});
  $('hesedContestResourcesTitle').textContent=(type==='Sujet'?'Sujets de concours — ':'Documents de préparation — ')+state.contest.name;
  $('hesedContestDepositBtn').textContent=type==='Sujet'?'Proposer / déposer un sujet':'Déposer un document de préparation';
  afficherEcran('screen-contest-resources');
  try{
   const rows=await api('rpc/hesed_list_contest_resources',{method:'POST',body:JSON.stringify({p_contest_id:state.contest.id,p_resource_type:type})});
-  if(!rows?.length){const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent=type==='Sujet'?'Aucun sujet publié. Les membres peuvent proposer des sujets.':'Aucun document de préparation publié.';list.append(e);return;}
+  if(loadId&&!window.HesedLoading?.isCurrent(list,loadId))return;
+  if(!rows?.length){const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent=type==='Sujet'?'Aucun sujet publié. Les membres peuvent proposer des sujets.':'Aucun document de préparation publié.';list.replaceChildren(e);if(loadId)window.HesedLoading?.finish(list,loadId);return;}
   const wrap=document.createElement('div');wrap.className='doc-list hesed-contest-library-grid';
   rows.forEach(r=>{
    const doc={...r,id:r.document_id??r.id??r.resource_id,Titre:r.title||r.Titre||'Document sans titre',Auteur:r.author||r.Auteur||'Hesed',Fichier_url:r.file_url||r.Fichier_url||'',Telechargement_autorise:r.download_allowed!==false&&r.Telechargement_autorise!==false,Publie:true};
@@ -40,7 +74,8 @@ async function openResources(type){
     const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent='Le composant de la Bibliothèque est en cours de chargement. Actualisez la page.';wrap.append(e);
    }
   });
-  list.append(wrap);
+  list.replaceChildren(wrap);
+  if(loadId)window.HesedLoading?.finish(list,loadId);
   if(!document.getElementById('hesed-contest-library-cards-style')){
    const style=document.createElement('style');style.id='hesed-contest-library-cards-style';
    style.textContent=`
@@ -61,7 +96,10 @@ async function openResources(type){
    `;
    document.head.append(style);
   }
- }catch(e){errorBox(list,e);}
+ }catch(e){
+  if(loadId)window.HesedLoading?.fail(list,loadId,{title:'Ressources indisponibles',message:'Les documents de cette rubrique n’ont pas pu être chargés.',retry:()=>openResources(type)});
+  else errorBox(list,e);
+ }
 }
 async function submitContestProposal(event){event.preventDefault();if(!state.category)return;const name=$('hesedContestProposalName'),description=$('hesedContestProposalDescription'),feedback=$('hesedContestProposalFeedback'),button=$('hesedContestProposeContest');const value=name.value.trim();if(value.length<2){feedback.textContent='Renseignez le nom du concours ou de la sélection (au moins 2 caractères).';name.focus();return;}button.disabled=true;feedback.textContent='Création du concours…';try{if(!await token())throw new Error('Connectez-vous pour envoyer une proposition.');await api('rpc/hesed_submit_contest_proposal',{method:'POST',body:JSON.stringify({p_proposal_type:'contest',p_category_id:state.category.id,p_name:value,p_description:description.value.trim()})});name.value='';description.value='';await openCategory(state.category);feedback.textContent='Concours ajouté immédiatement au catalogue. L’administration a reçu la proposition et pourra le conserver ou le retirer après vérification.';}catch(e){feedback.textContent=e.message||'Impossible de créer ce concours.';}finally{button.disabled=false;}}
 async function loadAdmin(inline=false){const list=$(inline?'hesedContestAdminProposalsInline':'hesedContestAdminProposals');if(!list)return;const inlineHost=inline?$('hesedContestAdminInline'):null;if(inlineHost)inlineHost.hidden=false;list.replaceChildren();if(!inline)afficherEcran('screen-contest-admin');try{const rows=await api('hesed_contest_proposals?select=id,proposal_type,name,description,category_id&status=eq.pending&order=created_at.asc');if(!rows.length){const e=document.createElement('div');e.className='doc-empty friendly-empty';e.textContent='Aucune proposition en attente.';list.append(e);}for(const r of rows){const c=document.createElement('article');c.className='hesed-contest-proposal-review-card';const heading=document.createElement('div');heading.className='hesed-contest-proposal-review-heading';const title=document.createElement('strong');title.textContent=(r.proposal_type==='category'?'Nouvelle catégorie':'Concours proposé')+' · '+r.name;const status=document.createElement('span');status.className='hesed-contest-proposal-review-status';status.textContent='Déjà visible dans le catalogue';heading.append(title,status);const desc=document.createElement('p');desc.textContent=r.description||'Aucune présentation fournie.';const actions=document.createElement('div');actions.className='hesed-contest-proposal-review-actions';for(const action of ['approve','reject']){const b=document.createElement('button');b.type='button';b.className='hesed-community-action '+(action==='approve'?'keep':'remove');b.textContent=action==='approve'?'Conserver dans le catalogue':'Retirer du catalogue';b.onclick=async()=>{b.disabled=true;try{await api('rpc/hesed_review_contest_proposal',{method:'POST',body:JSON.stringify({p_proposal_id:r.id,p_action:action})});await loadAdmin(inline);await loadCategories();}catch(e){b.disabled=false;alert(e.message);}};actions.append(b);}c.append(heading,desc,actions);list.append(c);}}catch(e){errorBox(list,e);}}
