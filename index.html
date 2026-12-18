@@ -15,7 +15,7 @@
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
 }
-html,body{overscroll-behavior-y:auto!important;}
+html,body{overscroll-behavior-y:none!important;}
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
 html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
@@ -28,7 +28,7 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   transform:translate3d(-50%,var(--pull-y,-10px),0) scale(var(--pull-scale,.78));
   transform-origin:50% 50%;z-index:2147483647;
   width:60px;height:60px;display:grid;place-items:center;opacity:var(--pull-opacity,0);
-  pointer-events:none;transition:opacity .06s linear,transform .06s linear;
+  pointer-events:none;transition:opacity .22s ease,transform .22s ease;
   will-change:transform,opacity;contain:layout paint;
   color:#ff3048;
   filter:drop-shadow(0 5px 14px rgba(255,48,72,.38));
@@ -295,8 +295,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       pullTracking=false;
       return;
     }
-    // Priorité au défilement natif : aucun geste tactile global n'est capturé.
-    pullTracking=false;
+    // Page tout en haut, un seul doigt : on suit le geste de tirage.
+    pullTracking=true;
     pullStartY=event.touches[0].clientY;
     pullStartX=event.touches[0].clientX;
     pullDistance=0;
@@ -997,8 +997,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="wrap header-inner">
 <div class="brand">
 <div aria-hidden="true" class="brand-logo" id="brandLogo">
-</div>
-<div class="brand-text">
+</div><div class="brand-text">
 <div class="site-name">Hesed Archives</div>
 <div class="site-tag">Bibliothèque numérique d'Hesed</div>
 </div>
@@ -1997,8 +1996,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div class="diag-actions">
 <button class="admin-btn primary" id="diagRunFull" type="button">Lancer un diagnostic complet</button>
-<button class="admin-btn ghost" id="diagRunBonjour" type="button">Test Hesed réel</button>
-<button class="admin-btn ghost" id="diagRunDeepseek" type="button">Tester DeepSeek</button>
+<button class="admin-btn ghost" id="diagRunBonjour" type="button">Test Hesed réel</button><button class="admin-btn ghost" id="diagRunDeepseek" type="button">Tester DeepSeek</button>
 <button class="admin-btn ghost" id="diagToggleLog" type="button">Voir le journal technique</button>
 </div>
 <div class="form-msg" id="diagRunMsg" style="display:none;"></div>
@@ -2997,8 +2995,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 
   // Réseau : une seule notification, avec vérification réelle de l'accès Internet.
-  // Les événements online/offline seuls ne suffisent pas sur Android/WebView.
-  (function initialiserNotificationsReseau(){
+  // Les événements online/offline seuls ne suffisent pas sur Android/WebView.  (function initialiserNotificationsReseau(){
     const toast=document.getElementById('auroreNetworkStatus');
     const titre=document.getElementById('auroreNetworkStatusTitle');
     const texte=document.getElementById('auroreNetworkStatusText');
@@ -3998,7 +3995,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
       }
       return;
     }
-
     // 3. Compatibilité avec un ancien retour OAuth implicite contenant les jetons dans le fragment.
     if (window.location.hash.includes('access_token')) {
       // L'utilisateur revient de Google : afficher immédiatement le même écran
@@ -4997,8 +4993,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
           formationUniversitaireAnnees('lic-agro-psa','Production et Santé Animales', { L1: matieresDe('Zootechnie générale','Anatomie et physiologie animale','Nutrition et alimentation animale','Reproduction animale'), L2: matieresDe('Pathologie et santé animale','Génétique animale','Systèmes d\'élevage'), L3: matieresDe('Hygiène et prophylaxie','Économie de l\'élevage','Technologie des produits animaux','Stage professionnel','Projet de fin d’études') }),
           formationUniversitaireAnnees('lic-agro-agroeco','Agroéconomie', { L1: matieresDe('Microéconomie','Macroéconomie','Économie agricole','Statistiques et économétrie'), L2: matieresDe('Comptabilité et gestion','Analyse des marchés agricoles','Politiques agricoles'), L3: matieresDe('Gestion des exploitations agricoles','Filières et chaînes de valeur agricoles','Développement rural','Stage professionnel','Projet de fin d’études') }),
           formationUniversitaireAnnees('lic-agro-addt','Aménagement et Développement Durable du Territoire', { L1: matieresDe('Aménagement du territoire','Géographie rurale','Cartographie et SIG'), L2: matieresDe('Gestion des ressources naturelles','Développement local','Environnement et développement durable'), L3: matieresDe('Foncier rural','Planification territoriale','Diagnostic territorial','Stage professionnel','Projet de fin d’études') }),
-          formationUniversitaireAnnees('lic-agro-mqia','Management de la Qualité en Industrie Agroalimentaire', { L1: matieresDe('Technologie alimentaire','Microbiologie alimentaire','Hygiène et sécurité sanitaire des aliments','Contrôle qualité'), L2: matieresDe('Normes et certification (HACCP, ISO)','Gestion de la qualité','Chimie et biochimie alimentaire'), L3: matieresDe('Conditionnement et emballage','Génie agroalimentaire','Traçabilité','Stage professionnel','Projet de fin d’études') })
-        ]},
+          formationUniversitaireAnnees('lic-agro-mqia','Management de la Qualité en Industrie Agroalimentaire', { L1: matieresDe('Technologie alimentaire','Microbiologie alimentaire','Hygiène et sécurité sanitaire des aliments','Contrôle qualité'), L2: matieresDe('Normes et certification (HACCP, ISO)','Gestion de la qualité','Chimie et biochimie alimentaire'), L3: matieresDe('Conditionnement et emballage','Génie agroalimentaire','Traçabilité','Stage professionnel','Projet de fin d’études') })        ]},
         { id:'lic-eco-gestion', nom:'Économie et gestion', enfants:[
           formationUniversitaireAnnees('lic-eco-eedd','Économie de l\u2019Environnement et du Développement Durable (EEDD)', ECO_GESTION_EEDD),
           formationUniversitaireAnnees('lic-eco-easa','Économie Agricole et Sécurité Alimentaire (EASA)', ECO_GESTION_EASA),
