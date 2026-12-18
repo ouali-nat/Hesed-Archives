@@ -15,7 +15,7 @@
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
 }
-html,body{overscroll-behavior-y:none!important;}
+html{overscroll-behavior-y:contain!important;} body{overscroll-behavior-y:auto!important;}
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
 html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
@@ -335,13 +335,11 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
       return;
     }
-    // Bloquer le scroll natif dès le premier mouvement vertical vers le bas.
-    // Sinon Android fait défiler la page avant 12 px et annule le geste personnalisé.
-    if(event.cancelable)event.preventDefault();
-    // Le cercle apparaît dès le premier déplacement vertical vers le bas.
+    // Suivre le geste sans annuler le défilement natif : les zones de contenu restent utilisables.
+    // Le navigateur conserve son comportement vertical normal ; seul le geste de tirage en haut est suivi visuellement.
     pullDistance=delta;
     afficherProgressionPull(delta);
-  },{passive:false,capture:true});
+  },{passive:true,capture:true});
   function terminerGlissement(){
     if(!pullTracking)return;
     pullTracking=false;
