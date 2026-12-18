@@ -300,7 +300,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
       return;
     }
-    if(!event.touches||event.touches.length!==1||scrollTopActuel(event.target)>1||pullRefreshing){
+    if(!event.touches||event.touches.length!==1||scrollTopActuel(event.target)>0||pullRefreshing){
       pullTracking=false;
       return;
     }
@@ -329,7 +329,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
       return;
     }
-    if(scrollTopActuel(event.target)>1){
+    if(scrollTopActuel(event.target)>0){
       pullTracking=false;
       pullDistance=0;
       reinitialiserProgressionPull();
