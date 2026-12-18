@@ -251,39 +251,8 @@
 (function(){
   'use strict';
 
-  // 1) Plus de « tirer pour recharger ».
-  function positionHaut(){
-    var se=document.scrollingElement||document.documentElement;
-    return ((window.pageYOffset||0)<=1)&&((se&&se.scrollTop||0)<=1);
-  }
-  function ancetreDefilableVersLeHaut(el){
-    // Un conteneur interne déjà défilé vers le bas doit pouvoir remonter normalement.
-    var n=el;
-    while(n&&n!==document.body&&n!==document.documentElement&&n.nodeType===1){
-      try{
-        var cs=getComputedStyle(n);
-        var oy=cs.overflowY;
-        if((oy==='auto'||oy==='scroll')&&n.scrollHeight>n.clientHeight&&n.scrollTop>0)return true;
-      }catch(e){}
-      n=n.parentElement;
-    }
-    return false;
-  }
-  var debutEnHaut=false,derniereY=0;
-  document.addEventListener('touchstart',function(e){
-    if(!e.touches||e.touches.length!==1){debutEnHaut=false;return;}
-    derniereY=e.touches[0].clientY;
-    debutEnHaut=positionHaut()&&!ancetreDefilableVersLeHaut(e.target);
-  },{passive:true});
-  document.addEventListener('touchmove',function(e){
-    if(!debutEnHaut||!e.touches||e.touches.length!==1)return;
-    var y=e.touches[0].clientY;
-    var versLeBas=y>derniereY;
-    derniereY=y;
-    if(versLeBas&&positionHaut()&&e.cancelable)e.preventDefault();
-  },{passive:false});
-  document.addEventListener('touchend',function(){debutEnHaut=false;},{passive:true});
-  document.addEventListener('touchcancel',function(){debutEnHaut=false;},{passive:true});
+  // Le défilement vertical reste entièrement natif sur mobile.
+  // Aucun gestionnaire touchmove non-passif ne doit appeler preventDefault().
 
   // 2) Mise à jour discrète au retour du réseau.
   var CLE='aurore-reco-reload';
