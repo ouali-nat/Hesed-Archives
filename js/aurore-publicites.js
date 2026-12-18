@@ -19,16 +19,19 @@
   async function chargerPublicitesAdmin(){
     const list=document.getElementById('pubAdminList');
     if(!list)return;
-    list.innerHTML='<div class="pub-admin-empty">Chargement des campagnes…</div>';
+    const loadingId=window.HesedLoading?.show(list,{variant:'tiles',count:4,label:'Chargement des campagnes publicitaires'});
     try{
       const res=await fetch(`${SUPABASE_URL}/rest/v1/${PUB_TABLE}?select=*&order=updated_at.desc,slide_order.asc`,{headers:headersAdmin()});
       if(!res.ok)throw new Error('Impossible de charger les publicités (HTTP '+res.status+'). '+await res.text().catch(()=> ''));
       PUBLICITES_ADMIN=await res.json();
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
       rendreListeAdminPublicites(PUBLICITES_ADMIN);
+      if(loadingId)window.HesedLoading?.finish(list,loadingId);
       const tabCount=document.getElementById('tabCountPubs');
       if(tabCount)tabCount.textContent=String(grouperPublicitesAdmin(PUBLICITES_ADMIN).length);
     }catch(e){
-      list.innerHTML=`<div class="pub-admin-empty">${echapperHtmlPub(messageErreurPublicite(e,'liste admin'))}</div>`;
+      if(loadingId)window.HesedLoading?.fail(list,loadingId,{title:'Campagnes indisponibles',message:'Les campagnes publicitaires n’ont pas pu être chargées.',retry:chargerPublicitesAdmin});
+      else list.innerHTML=`<div class="pub-admin-empty">${echapperHtmlPub(messageErreurPublicite(e,'liste admin'))}</div>`;
     }
   }
 
