@@ -2995,7 +2995,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 
   // Réseau : une seule notification, avec vérification réelle de l'accès Internet.
-  // Les événements online/offline seuls ne suffisent pas sur Android/WebView.  (function initialiserNotificationsReseau(){
+  // Les événements online/offline seuls ne suffisent pas sur Android/WebView.
+  (function initialiserNotificationsReseau(){
     const toast=document.getElementById('auroreNetworkStatus');
     const titre=document.getElementById('auroreNetworkStatusTitle');
     const texte=document.getElementById('auroreNetworkStatusText');
