@@ -8,6 +8,7 @@
   var HOME_MINIMUM_MS=4000;
   var QUIET_MS=180;
   var states=new WeakMap();
+  var activeHomeHosts=new Set();
   var homeStarted=false;
 
   function dismissLegacyOverlay(){
@@ -53,6 +54,7 @@
       else el.style.removeProperty('position');
     }
     states.delete(el);
+    activeHomeHosts.delete(el);
   }
 
   function check(el){
@@ -82,6 +84,7 @@
     // déplacement du header et de ses éléments lors de l'ancien squelette.
     if(changedPosition)el.style.position='relative';
     states.set(el,state);
+    activeHomeHosts.add(el);
     el.classList.add('hesed-skeleton-host');
     el.setAttribute('data-hesed-boot-skeleton','true');
     check(el);
@@ -98,6 +101,15 @@
       }
       el=el.parentElement;
     }
+  }
+
+  function clearHomeSkeletons(){
+    activeHomeHosts.forEach(function(el){
+      var state=states.get(el);
+      if(state&&state.timer)clearTimeout(state.timer);
+      if(state)restoreHost(el,state);
+    });
+    activeHomeHosts.clear();
   }
 
   function lockPalette(){
@@ -148,12 +160,15 @@
   var observer=new MutationObserver(function(records){
     records.forEach(function(record){
       if(record.type==='childList')noteMutation(record.target);
-      else if(record.type==='attributes')noteMutation(record.target);
+      else if(record.type==='attributes'){
+        noteMutation(record.target);
+        if(record.target.id==='screen-home'&&record.attributeName==='class'&&!record.target.classList.contains('active'))clearHomeSkeletons();
+      }
     });
   });
   observer.observe(document.documentElement,{
     subtree:true,childList:true,attributes:true,
-    attributeFilter:['aria-busy','hidden','data-loading','data-state','data-status']
+    attributeFilter:['class','aria-busy','hidden','data-loading','data-state','data-status']
   });
 
   window.addEventListener('pageshow',function(){
