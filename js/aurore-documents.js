@@ -1405,7 +1405,7 @@
     afficherEcran('screen-docs');
 
     const content = document.getElementById('docsContent');
-    content.innerHTML = '<p style="color:var(--gris); font-size:0.9rem;">Chargement des documents…</p>';
+    const loadingId = window.HesedLoading?.show(content, {variant:'rows', count:5, label:'Chargement des documents'});
 
     // Une série peut momentanément être sélectionnée sans classe (notamment
     // après restauration/navigation). Dans ce cas on ne fabrique jamais
@@ -1473,6 +1473,7 @@
         docsPageCourante = 1;
         if (document.getElementById('docsSearch')) document.getElementById('docsSearch').value = '';
         afficherDocumentsPublicsAvecOutils();
+        if (loadingId) window.HesedLoading?.finish(content, loadingId);
         return;
       }
 
@@ -1496,9 +1497,18 @@
       docsPageCourante = 1;
       if(document.getElementById('docsSearch')) document.getElementById('docsSearch').value = '';
       afficherDocumentsPublicsAvecOutils();
+      if (loadingId) window.HesedLoading?.finish(content, loadingId);
     } catch (err) {
       console.warn('[Aurore] Chargement documents public impossible:', err);
-      content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      if (loadingId) {
+        window.HesedLoading?.fail(content, loadingId, {
+          title:'Impossible de charger les documents',
+          message:'Le contenu n’a pas pu être récupéré. Vérifiez votre connexion puis réessayez.',
+          retry:()=>allerDocuments(matiere)
+        });
+      } else {
+        content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      }
     }
   }
 
@@ -1591,7 +1601,7 @@
     afficherEcran('screen-docs');
 
     const content = document.getElementById('docsContent');
-    content.innerHTML = '<p style="color:var(--gris); font-size:0.9rem;">Chargement des documents…</p>';
+    const loadingId = window.HesedLoading?.show(content, {variant:'rows', count:5, label:'Chargement des livres'});
 
     const query = `${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent('Livres')}&Genre=eq.${encodeURIComponent(genre.nom)}&Publie=eq.true`;
     try {
@@ -1601,8 +1611,17 @@
       // Les résultats utilisent eux aussi la première page comme couverture.
       COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
       rendreListeDocuments(content, data, true);
+      if (loadingId) window.HesedLoading?.finish(content, loadingId);
     } catch (err) {
-      content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      if (loadingId) {
+        window.HesedLoading?.fail(content, loadingId, {
+          title:'Impossible de charger les documents',
+          message:'La liste de la bibliothèque est momentanément indisponible.',
+          retry:()=>allerDocumentsLivre(genre)
+        });
+      } else {
+        content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      }
     }
   }
 
