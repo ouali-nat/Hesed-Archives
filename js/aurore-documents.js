@@ -1405,7 +1405,8 @@
     afficherEcran('screen-docs');
 
     const content = document.getElementById('docsContent');
-    content.innerHTML = '<p style="color:var(--gris); font-size:0.9rem;">Chargement des documents…</p>';
+    const loadingId = window.HesedLoading?.show(content, {variant:'rows', count:5, label:'Chargement des documents'});
+    if (!loadingId) content.innerHTML = '<p style="color:var(--gris);font-size:.9rem;">Chargement des documents…</p>';
 
     // Une série peut momentanément être sélectionnée sans classe (notamment
     // après restauration/navigation). Dans ce cas on ne fabrique jamais
@@ -1468,11 +1469,13 @@
           throw new Error('Lecture des emplacements impossible (HTTP ' + placementResponse.status + ').');
         }
         const placedDocuments = await placementResponse.json();
+        if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
         documentsCourants = Array.isArray(placedDocuments) ? placedDocuments : [];
         actualiserTriPublicDocuments(documentsCourants);
         docsPageCourante = 1;
         if (document.getElementById('docsSearch')) document.getElementById('docsSearch').value = '';
         afficherDocumentsPublicsAvecOutils();
+        if (loadingId) window.HesedLoading?.finish(content, loadingId);
         return;
       }
 
@@ -1490,15 +1493,25 @@
       // plus dans le dépôt et provoquait un ReferenceError, ce qui envoyait
       // l'interface dans « Impossible de charger les documents » même quand
       // Supabase avait correctement répondu.
+      if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
       const data = Array.isArray(brutes) ? brutes : [];
       documentsCourants = Array.isArray(data) ? data : [];
       actualiserTriPublicDocuments(documentsCourants);
       docsPageCourante = 1;
       if(document.getElementById('docsSearch')) document.getElementById('docsSearch').value = '';
       afficherDocumentsPublicsAvecOutils();
+      if (loadingId) window.HesedLoading?.finish(content, loadingId);
     } catch (err) {
       console.warn('[Aurore] Chargement documents public impossible:', err);
-      content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      if (loadingId) {
+        window.HesedLoading?.fail(content, loadingId, {
+          title:'Impossible de charger les documents',
+          message:'Le contenu n’a pas pu être récupéré. Vérifiez votre connexion puis réessayez.',
+          retry:()=>allerDocuments(matiere)
+        });
+      } else {
+        content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      }
     }
   }
 
@@ -1527,6 +1540,13 @@
 
   // ---------- LIVRES ET ROMANS ----------
   async function allerLivres() {
+    const grid = document.getElementById('genreGrid');
+    const loadingId = window.HesedLoading?.show(grid, {variant:'tiles', count:6, label:'Chargement des rayons de la bibliothèque'});
+    if (!loadingId) grid.innerHTML = '<p style="color:var(--gris);">Chargement de la bibliothèque…</p>';
+    etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
+    document.getElementById('breadcrumb').innerHTML = '';
+    afficherEcran('screen-livres');
+
     // Charge le référentiel partagé : les nouveaux genres ajoutés par l'administration
     // apparaissent sans modifier le code ni reconnecter le connecteur.
     try {
@@ -1552,21 +1572,19 @@
         }
       }
     } catch (error) { console.warn('[Hesed Bibliothèque] Référentiel des genres indisponible, liste locale conservée.', error); }
+    if (loadingId && !window.HesedLoading?.isCurrent(grid, loadingId)) return;
     // Prépare pdf.js pendant que l’utilisateur choisit le genre.
     if (typeof chargerPdfJs === 'function') chargerPdfJs().catch(() => {});
-    etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
-    const grid = document.getElementById('genreGrid');
     grid.innerHTML = '';
     GENRES.forEach(g => {
       const card = document.createElement('button');
       card.className = 'matiere-card';
       card.style.setProperty('--accent', COULEURS.violet);
-      card.innerHTML = `<div class="mono">${g.mono}</div><div class="nom">${g.nom}</div><span class="badge">…</span>`;
+      card.innerHTML = `<div class="mono">${g.mono}</div><div class="nom">${g.nom}</div><span class="badge"><span class="hesed-inline-skeleton" aria-label="Compteur en chargement"></span></span>`;
       card.onclick = () => allerDocumentsLivre(g);
       grid.appendChild(card);
     });
-    document.getElementById('breadcrumb').innerHTML = '';
-    afficherEcran('screen-livres');
+    if (loadingId) window.HesedLoading?.finish(grid, loadingId);
 
     // NB : nécessite que la colonne "Genre" existe dans Document (voir migration
     // SQL fournie : ALTER TABLE "Document" ADD COLUMN IF NOT EXISTS "Genre" text;).
@@ -1591,18 +1609,29 @@
     afficherEcran('screen-docs');
 
     const content = document.getElementById('docsContent');
-    content.innerHTML = '<p style="color:var(--gris); font-size:0.9rem;">Chargement des documents…</p>';
+    const loadingId = window.HesedLoading?.show(content, {variant:'rows', count:5, label:'Chargement des livres'});
+    if (!loadingId) content.innerHTML = '<p style="color:var(--gris);font-size:.9rem;">Chargement des livres…</p>';
 
     const query = `${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent('Livres')}&Genre=eq.${encodeURIComponent(genre.nom)}&Publie=eq.true`;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&${query}`, { headers: HEADERS });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
       const data = await res.json();
+      if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
       // Les résultats utilisent eux aussi la première page comme couverture.
       COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
       rendreListeDocuments(content, data, true);
+      if (loadingId) window.HesedLoading?.finish(content, loadingId);
     } catch (err) {
-      content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      if (loadingId) {
+        window.HesedLoading?.fail(content, loadingId, {
+          title:'Impossible de charger les documents',
+          message:'La liste de la bibliothèque est momentanément indisponible.',
+          retry:()=>allerDocumentsLivre(genre)
+        });
+      } else {
+        content.innerHTML = `<div class="doc-empty"><div class="icon-wrap">${ICONS.warning}</div><h3>Impossible de charger les documents</h3><p>Le contenu n’a pas pu être récupéré pour le moment. Veuillez réessayer dans quelques instants.</p></div>`;
+      }
     }
   }
 

@@ -1,0 +1,25 @@
+/* Chargement progressif Hesed : squelettes locaux, sans dépendance externe. */
+.hesed-skeleton-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;width:100%;min-width:0}
+.hesed-skeleton-grid.is-rows{grid-template-columns:1fr;gap:10px}
+.hesed-skeleton-grid.is-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.hesed-skeleton-card,.hesed-skeleton-tile,.hesed-skeleton-row{min-width:0;border:1px solid var(--bordure,rgba(128,128,128,.18));border-radius:16px;background:color-mix(in srgb,var(--papier,#fff) 88%,var(--theme-primary,#8b5cf6) 4%);padding:15px;overflow:hidden}
+.hesed-skeleton-card{min-height:126px;display:flex;flex-direction:column;gap:11px}
+.hesed-skeleton-tile{min-height:104px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hesed-skeleton-row{display:flex;align-items:center;gap:13px;min-height:76px}
+.hesed-skeleton-copy{display:flex;flex:1;flex-direction:column;gap:9px;min-width:0}
+.hesed-skeleton-block,.hesed-skeleton-line{display:block;position:relative;overflow:hidden;background:color-mix(in srgb,var(--gris,#999) 18%,transparent);border-radius:8px}
+.hesed-skeleton-symbol{width:38px;height:38px;border-radius:12px}
+.hesed-skeleton-icon{width:46px;height:46px;flex:0 0 46px;border-radius:12px}
+.hesed-skeleton-line{height:10px;width:72%}
+.hesed-skeleton-line.wide{width:88%}
+.hesed-skeleton-line.medium{width:58%}
+.hesed-skeleton-line.short{width:32%}
+.hesed-skeleton-block::after,.hesed-skeleton-line::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--papier,#fff) 65%,transparent),transparent);animation:hesed-skeleton-shimmer 1.25s ease-in-out infinite}
+@keyframes hesed-skeleton-shimmer{to{transform:translateX(100%)}}
+[data-hesed-loading="true"]{min-height:64px}
+.hesed-loading-error{display:grid;justify-items:start;gap:8px;padding:18px;border:1px solid color-mix(in srgb,#dc6b6b 32%,var(--bordure));border-radius:14px;background:color-mix(in srgb,var(--papier,#fff) 92%,#dc6b6b 5%);color:var(--encre,inherit)}
+.hesed-loading-error p{font-size:.88rem;color:var(--gris,inherit);line-height:1.5}
+.hesed-loading-retry{border:0;border-radius:999px;padding:9px 15px;background:var(--theme-primary,#6d28d9);color:#fff;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+.hesed-inline-skeleton{display:inline-block;width:52px;height:10px;vertical-align:middle;border-radius:99px;background:color-mix(in srgb,var(--gris,#999) 22%,transparent);position:relative;overflow:hidden}
+.hesed-inline-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--papier,#fff) 70%,transparent),transparent);animation:hesed-skeleton-shimmer 1.25s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.hesed-skeleton-block::after,.hesed-skeleton-line::after,.hesed-inline-skeleton::after{animation:none;transform:none;opacity:.35}}

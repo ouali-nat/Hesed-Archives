@@ -1,6 +1,8 @@
   async function chargerDepotsEnAttente() {
     const list = document.getElementById('adminList');
-    list.innerHTML = '<p class="admin-empty">Chargement…</p>';
+    if(!list)return;
+    const loadingId=window.HesedLoading?.show(list,{variant:'rows',count:5,label:'Chargement des dépôts en attente'});
+    if(!loadingId)list.innerHTML = '<p class="admin-empty">Chargement…</p>';
     try {
       // Deux circuits doivent apparaître dans « Documents en attente » :
       // 1) les dépôts communautaires classiques (table Document) ;
@@ -11,6 +13,7 @@
         fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&Publie=eq.false&order=id.desc`, { headers: headersAdmin() }),
         fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_list_aurora_generated_documents`, { method: 'POST', headers: { ...headersAdmin(), 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
       ]);
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
 
       // Les deux circuits sont indépendants : une erreur sur les dépôts
       // communautaires ne doit jamais masquer les documents Aurore.
@@ -53,6 +56,7 @@
       if ((!data || data.length === 0) && (!dataAurore || dataAurore.length === 0)) {
         list.innerHTML = '<p class="admin-empty">Aucun document en attente. Tout est à jour.</p>';
         actualiserOutilsAdminApresChargement('attente', ADMIN_COLLECTION_CONFIG.attente, {niveaux:[],classes:[],matieres:[],categories:[]});
+        if(loadingId)window.HesedLoading?.finish(list,loadingId);
         return;
       }
 
@@ -65,6 +69,7 @@
         }
       }
 
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
       list.innerHTML = '';
 
       // Documents déposés par la communauté : comportement historique inchangé.
@@ -280,9 +285,11 @@
         matieres:(data || []).map(d=>d['Matière'] || d.Genre).concat((dataAurore || []).map(d=>d.subject || d.matiere)),
         categories:(data || []).map(d=>d['Catégorie']).concat((dataAurore || []).map(()=>'Hesed — Content Factory'))
       });
+      if(loadingId)window.HesedLoading?.finish(list,loadingId);
     } catch (err) {
       console.error('[ADMIN][ATTENTE] Échec du chargement des documents en attente :', err);
-      list.innerHTML = '<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>';
+      if(loadingId)window.HesedLoading?.fail(list,loadingId,{title:'Dépôts en attente indisponibles',message:'La liste des dépôts n’a pas pu être récupérée.',retry:chargerDepotsEnAttente});
+      else list.innerHTML = '<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>';
     }
   }
 
@@ -397,21 +404,25 @@
   async function chargerDocumentsPublies() {
     const list = document.getElementById('adminListPublies');
     if (!list) return;
-    list.innerHTML = '<p class="admin-empty">Chargement…</p>';
+    const loadingId=window.HesedLoading?.show(list,{variant:'rows',count:5,label:'Chargement des documents publiés'});
+    if(!loadingId)list.innerHTML = '<p class="admin-empty">Chargement…</p>';
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&Publie=eq.true&order=id.desc`, { headers: HEADERS, cache: 'no-store' });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
       const data = await res.json();
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
       majCompteurOnglet('tabCountPublies', data ? data.length : 0);
       actualiserResumeDepotsPublies(data);
 
       if (!data || data.length === 0) {
         list.innerHTML = '<p class="admin-empty">Aucun document publié pour l\'instant.</p>';
         actualiserOutilsAdminApresChargement('publies', ADMIN_COLLECTION_CONFIG.publies, {niveaux:[],classes:[],matieres:[]});
+        if(loadingId)window.HesedLoading?.finish(list,loadingId);
         return;
       }
 
       const deposants = await recupererDeposants(data.map(d => d.id));
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
       // Une carte par fichier PDF ; chaque ligne catalogue reste disponible dans la gestion des emplacements.
       const publishedGroupsByFile = new Map();
       const publishedFileKey = doc => {
@@ -579,9 +590,11 @@
       actualiserOutilsAdminApresChargement('publies', ADMIN_COLLECTION_CONFIG.publies, {
         niveaux:data.map(d=>d.Niveau),classes:data.map(d=>d.Classe),matieres:data.map(d=>d['Matière']||d.Genre),categories:data.map(d=>d['Catégorie'])
       });
+      if(loadingId)window.HesedLoading?.finish(list,loadingId);
     } catch (err) {
       console.error('[ADMIN][PUBLIÉS] Échec du chargement :',err);
-      list.innerHTML = '<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>';
+      if(loadingId)window.HesedLoading?.fail(list,loadingId,{title:'Documents publiés indisponibles',message:'La liste des documents publiés n’a pas pu être récupérée.',retry:chargerDocumentsPublies});
+      else list.innerHTML = '<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>';
     }
   }
 
@@ -924,7 +937,9 @@
   // uniquement via la fonction is_admin()).
   async function chargerReclamationsAdmin() {
     const list = document.getElementById('adminListReclamations');
-    list.innerHTML = '<p class="admin-empty">Chargement…</p>';
+    if(!list)return;
+    const loadingId=window.HesedLoading?.show(list,{variant:'rows',count:4,label:'Chargement des réclamations'});
+    if(!loadingId)list.innerHTML = '<p class="admin-empty">Chargement…</p>';
     try {
       // On n'affiche que les réclamations non traitées : dès qu'un signalement
       // est marqué "traité", il disparaît de cette liste (mais reste en base).
@@ -933,15 +948,18 @@
         if (res.status === 404 || res.status === 400) {
           list.innerHTML = '<p class="admin-empty">Aucune réclamation pour l\'instant.</p>';
           majCompteurOnglet('tabCountReclamations', 0);
+          if(loadingId)window.HesedLoading?.finish(list,loadingId);
           return;
         }
         throw new Error("Statut HTTP " + res.status);
       }
       const data = await res.json();
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
       majCompteurOnglet('tabCountReclamations', data ? data.length : 0);
       if (!data || data.length === 0) {
         list.innerHTML = '<p class="admin-empty">Aucune réclamation pour l\'instant.</p>';
         actualiserOutilsAdminApresChargement('reclamations', ADMIN_COLLECTION_CONFIG.reclamations, {statuts:[]});
+        if(loadingId)window.HesedLoading?.finish(list,loadingId);
         return;
       }
       list.innerHTML = '';
@@ -1019,8 +1037,10 @@
         list.appendChild(card);
       });
       actualiserOutilsAdminApresChargement('reclamations', ADMIN_COLLECTION_CONFIG.reclamations, {statuts:data.map(r=>r.statut)});
+      if(loadingId)window.HesedLoading?.finish(list,loadingId);
     } catch (err) {
-      list.innerHTML = `<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>`;
+      if(loadingId)window.HesedLoading?.fail(list,loadingId,{title:'Réclamations indisponibles',message:'Les signalements n’ont pas pu être récupérés.',retry:chargerReclamationsAdmin});
+      else list.innerHTML = `<p class="admin-empty">Impossible de charger ces éléments pour le moment. Veuillez réessayer dans quelques instants.</p>`;
     }
   }
 

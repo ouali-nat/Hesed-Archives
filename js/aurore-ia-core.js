@@ -640,16 +640,23 @@
       return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
     }catch(e){return '';}
   }
+  let historiqueChargementSequence=0;
   async function rendreListeHistorique(){
     if(!historyList)return;
-    historyList.innerHTML='<p class="aurore-ia-history-empty">Chargement…</p>';
+    const sequence=++historiqueChargementSequence;
+    const loadingId=window.HesedLoading?.show(historyList,{variant:'rows',count:4,label:'Chargement de l’historique'});
+    if(!loadingId)historyList.innerHTML='<p class="aurore-ia-history-empty">Chargement…</p>';
+    try{
     const liste=await chargerHistoriqueDistant();
+    if(sequence!==historiqueChargementSequence)return;
+    if(loadingId&&!window.HesedLoading?.isCurrent(historyList,loadingId))return;
     auroreHistoriqueCache=liste;
     const idsVisibles=new Set(liste.map(c=>String(c.id)));
     [...conversationsSelectionnees].forEach(id=>{if(!idsVisibles.has(id))conversationsSelectionnees.delete(id);});
     if(!liste.length){
       historyList.innerHTML='<div class="aurore-history-empty-card"><span class="aurore-history-empty-dot"></span><strong>Vos discussions apparaîtront ici</strong><small>Commencez une conversation avec Hesed et elle restera disponible dans cet espace.</small></div>';
       actualiserCommandesHistorique();
+      if(loadingId)window.HesedLoading?.finish(historyList,loadingId);
       return;
     }
     historyList.innerHTML=liste.map(c=>{
@@ -663,6 +670,12 @@
     }).join('');
     actualiserCommandesHistorique();
     appliquerLogoAurora();
+    if(loadingId)window.HesedLoading?.finish(historyList,loadingId);
+    }catch(error){
+      if(loadingId)window.HesedLoading?.fail(historyList,loadingId,{title:'Historique indisponible',message:'Vos discussions n’ont pas pu être chargées pour le moment.',retry:()=>rendreListeHistorique()});
+      else historyList.innerHTML='<p class="aurore-ia-history-empty">Impossible de charger l’historique. Réessayez.</p>';
+      console.warn('[Hesed] historique indisponible:',error);
+    }
   }
   const historySelectAll=document.getElementById('auroreIAHistorySelectAll');
   const historyDeleteSelected=document.getElementById('auroreIAHistoryDeleteSelected');
