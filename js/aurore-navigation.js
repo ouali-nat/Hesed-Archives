@@ -707,7 +707,7 @@
         <div class="level-badge">${n.sigle}</div>
         <h3>${n.nom}</h3>
         <p>${n.desc}</p>
-        <p class="level-stats" style="margin-top:10px; font-size:0.78rem; color:var(--gris);">Chargement…</p>
+        <p class="level-stats" style="margin-top:10px; font-size:0.78rem; color:var(--gris);"><span class="hesed-inline-skeleton" aria-label="Statistiques en chargement"></span></p>
         <div class="go">Explorer</div>
       `;
       card.onclick = () => allerNiveau(n.id);
@@ -1094,7 +1094,7 @@
       card.innerHTML = `
         <div class="mono">${m.mono}</div>
         <div class="nom">${m.nom}</div>
-        <span class="badge">…</span>
+        <span class="badge"><span class="hesed-inline-skeleton" aria-label="Compteur en chargement"></span></span>
       `;
       card.onclick = () => allerDocuments(m);
       grid.appendChild(card);
