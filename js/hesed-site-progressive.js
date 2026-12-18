@@ -191,6 +191,17 @@
     attributeFilter:['class','aria-busy','hidden','data-loading','data-state','data-status']
   });
 
+  // Si le démarrage est libéré par le délai de sécurité ou par l'action manuelle,
+  // ne jamais laisser les squelettes neutraliser les interactions de la page.
+  window.addEventListener('aurore:boot-ready',function(event){
+    if(homeRevealStarted)return;
+    var reason=event&&event.detail&&event.detail.reason;
+    if(reason==='startup-timeout'||reason==='manual'){
+      homeRevealStarted=true;
+      clearHomeSkeletons();
+    }
+  });
+
   window.addEventListener('pageshow',function(){
     lockPalette();
   });
