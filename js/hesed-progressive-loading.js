@@ -1,7 +1,6 @@
 (function(){
   'use strict';
   let sequence=0;
-  const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function makeSkeleton(variant,count){
     const n=Math.max(1,Math.min(12,Number(count)||4));
     const item=variant==='rows'
@@ -17,6 +16,8 @@
     const opts=options||{},id=String(++sequence);
     target.dataset.hesedLoadingId=id;
     target.dataset.hesedLoading='true';
+    target.dataset.hesedLoadingHadLabel=target.hasAttribute('aria-label')?'1':'0';
+    if(target.hasAttribute('aria-label'))target.dataset.hesedLoadingPreviousLabel=target.getAttribute('aria-label')||'';
     target.setAttribute('aria-busy','true');
     target.innerHTML=makeSkeleton(opts.variant||'cards',opts.count||4);
     if(opts.label)target.setAttribute('aria-label',opts.label);
@@ -32,6 +33,10 @@
     delete target.dataset.hesedLoading;
     delete target.dataset.hesedLoadingId;
     target.removeAttribute('aria-busy');
+    if(target.dataset.hesedLoadingHadLabel==='1')target.setAttribute('aria-label',target.dataset.hesedLoadingPreviousLabel||'');
+    else target.removeAttribute('aria-label');
+    delete target.dataset.hesedLoadingHadLabel;
+    delete target.dataset.hesedLoadingPreviousLabel;
     return true;
   }
   function fail(target,id,options){
