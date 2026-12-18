@@ -95,7 +95,11 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 #auroreBootOverlay .aurore-boot-breathing-ring{display:grid;place-items:center;width:64px;height:64px}
 #auroreBootOverlay .aurore-boot-breathing-ring svg{display:block;width:64px;height:64px;overflow:visible}
 #auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{transform-box:fill-box;transform-origin:center;animation:aurore-spinner-breathe 2.4s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{animation:none}
+  #auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none;opacity:1;transform:none}
+  #auroreBootOverlay .aurore-boot-breathing-ring animate{display:none}
+}
 @media(prefers-reduced-motion:reduce){
   #auroreBootOverlay{transition:none}
   /* L'anneau reste statique lorsque l'utilisateur réduit les animations. */
