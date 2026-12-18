@@ -38,12 +38,7 @@
   -webkit-tap-highlight-color:transparent;
 }
 
-#screen-home #homeContestCards > .home-five-level:nth-child(1),
-#screen-home #homeContestCards > .home-five-level:nth-child(2),
-#screen-home #homeContestCards > .home-five-level:nth-child(3),
-#screen-home #homeContestCards > .home-five-level:nth-child(4),
-#screen-home #homeContestCards > .home-five-level:nth-child(5),
-#screen-home #homeContestCards > .home-five-level:nth-child(6){
+#screen-home #homeContestCards > .home-five-level{
   grid-column:auto !important;
 }
 
