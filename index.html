@@ -16,18 +16,10 @@
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
 }
 html{overscroll-behavior-y:contain}
-@keyframes aurore-spinner-breathe{0%,100%{transform:scale(.78);opacity:.55}50%{transform:scale(1.08);opacity:1}}
-
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
 html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
   background:#f7f7fb
-}
-html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{
-  content:"";position:fixed;left:calc(50% - 23px);top:clamp(84px,18vh,155px);
-  z-index:2147483601;width:46px;height:46px;box-sizing:border-box;border:3px solid color-mix(in srgb,var(--aurore-spinner-accent) 18%,transparent);border-top-color:var(--aurore-spinner-accent);border-radius:50%;
-  pointer-events:none;filter:drop-shadow(0 2px 8px var(--aurore-spinner-shadow));
-  animation:none
 }
 
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
@@ -241,10 +233,12 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   function afficherProgressionPull(distance){
     var el=document.getElementById('hesedPullRefresh');
     if(!el)return;
-    var progress=Math.max(0,Math.min(1,distance/132));
+    // La boule ne devient visible qu'après un vrai début de tirage.
+    var progress=Math.max(0,Math.min(1,(distance-12)/120));
     el.style.setProperty('--pull-opacity',String(Math.min(1,progress*1.15)));
-    el.style.setProperty('--pull-scale',String(.55+.45*progress));
-    el.style.setProperty('--pull-y',( -12+12*progress )+'px');
+    el.style.setProperty('--pull-scale',String(.58+.42*progress));
+    // Elle descend avec le doigt au lieu de rester collée à sa position initiale.
+    el.style.setProperty('--pull-y',Math.min(42,Math.max(0,distance*.32))+'px');
     root.classList.add('aurore-pull-tracking');
   }
   function reinitialiserProgressionPull(){
@@ -281,6 +275,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(cible&&cible.closest&&cible.closest('#auroreFloatingHome,#auroreFloatingAI,#screen-aurore-ia')){
       pullTracking=false;
       pullDistance=0;
+      reinitialiserProgressionPull();
       return;
     }
     if(!event.touches||event.touches.length!==1||scrollTopActuel()>1||pullRefreshing){
@@ -299,7 +294,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(document.querySelector('#auroreFloatingHome.dragging,#auroreFloatingAI.dragging')){
       pullTracking=false;
       pullDistance=0;
-      root.classList.remove('aurore-pull-refreshing');
+      root.classList.remove('aurore-pull-refreshing','aurore-pull-tracking');
+      reinitialiserProgressionPull();
       return;
     }
     if(!pullTracking||pullRefreshing||!event.touches||event.touches.length!==1)return;
@@ -317,12 +313,16 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
       return;
     }
+    // Ignorer les micro-mouvements : le geste doit être clairement engagé.
+    if(delta<12){
+      pullDistance=0;
+      reinitialiserProgressionPull();
+      return;
+    }
     pullDistance=delta;
-    // La boule apparaît et grandit au rythme du doigt, avant tout rechargement.
+    // La boule apparaît et grandit au rythme du doigt, bien avant le seuil de reload.
     afficherProgressionPull(delta);
-    // Une fois le geste clairement orienté vers le bas, empêcher le scroll natif
-    // pour garder l'indicateur synchronisé avec le doigt.
-    if(delta>=4&&event.cancelable)event.preventDefault();
+    if(event.cancelable)event.preventDefault();
   },{passive:false});
   function terminerGlissement(){
     if(!pullTracking)return;
@@ -354,7 +354,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(pollHandle)clearTimeout(pollHandle);
     if(slowHandle)clearTimeout(slowHandle);
     if(hardHandle)clearTimeout(hardHandle);
-    root.classList.remove('aurore-pull-refreshing');
+    root.classList.remove('aurore-pull-refreshing','aurore-pull-tracking');
+    reinitialiserProgressionPull();
   },{once:true});
 })();
 </script>
