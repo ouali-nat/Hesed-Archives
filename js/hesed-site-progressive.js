@@ -17,6 +17,7 @@
     '.service-client-link','[class*="dashboard-card"]','[class*="admin-block"]',
     '[class*="content-panel"]','[class*="section-card"]',
     'main>*,section>*,article>*,aside>*,nav>*,footer>*',
+    '[role="menu"],[role="dialog"],[role="tabpanel"],.profile-card,.profile-panel,.user-profile,.hesed-profile',
     '.hesed-organic-site-header img','.hesed-organic-site-header [class*="logo"]',
     '.hesed-logo','.hesed-brand','.site-logo','.brand-logo','.logo-container'
   ].join(',');
@@ -41,9 +42,9 @@
   function ressourcesPretes(el){
     if(el.matches('img')&&!el.complete)return false;
     var images=el.querySelectorAll('img');
-    for(var i=0;i<images.length;i++){if(!images[i].complete)return false;}
+    for(var i=0;i<images.length;i++){if(images[i].loading!=='lazy'&&!images[i].complete)return false;}
     var media=el.querySelectorAll('video,audio');
-    for(var j=0;j<media.length;j++){if(media[j].readyState===0&&!media[j].error)return false;}
+    for(var j=0;j<media.length;j++){var hasSource=!!(media[j].currentSrc||media[j].getAttribute('src')||media[j].querySelector('source[src]'));if(hasSource&&media[j].readyState===0&&!media[j].error)return false;}
     if(el.getAttribute('aria-busy')==='true')return false;
     if(el.querySelector('[aria-busy="true"],[data-hesed-loading="true"],[data-loading="true"],[data-state="loading"],[data-status="loading"]'))return false;
     return true;
