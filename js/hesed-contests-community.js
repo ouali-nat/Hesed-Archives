@@ -22,6 +22,7 @@ function categoryCard(c){const b=document.createElement('button');b.type='button
 async function loadCategories(){
  const grid=$('homeContestCards');if(!grid)return;
  const loadId=window.HesedLoading?.show(grid,{variant:'cards',count:6,label:'Chargement des catégories de concours'});
+ if(!loadId)grid.textContent='Chargement des catégories…';
  try{
   const rows=await api('hesed_contest_categories?select=id,slug,name,description,symbol,sort_order&active=eq.true&order=sort_order.asc,name.asc');
   if(loadId&&!window.HesedLoading?.isCurrent(grid,loadId))return;
@@ -41,6 +42,7 @@ async function openCategory(c){
  $('hesedContestsDescription').textContent=c.description||'Choisissez un concours ou proposez-en un.';
  const grid=$('hesedContestsGrid');afficherEcran('screen-contests');
  const loadId=window.HesedLoading?.show(grid,{variant:'cards',count:4,label:'Chargement des concours'});
+ if(!loadId)grid.textContent='Chargement des concours…';
  try{
   const rows=await api('hesed_contests?select=id,name,description,organizer,country,sort_order&category_id=eq.'+encodeURIComponent(c.id)+'&active=eq.true&order=sort_order.asc,name.asc');
   if(loadId&&!window.HesedLoading?.isCurrent(grid,loadId))return;
@@ -58,6 +60,7 @@ async function openResources(type){
  state.resourceType=type;
  const list=$('hesedContestResourcesList');
  const loadId=window.HesedLoading?.show(list,{variant:'rows',count:4,label:'Chargement des ressources'});
+ if(!loadId)list.textContent='Chargement des ressources…';
  $('hesedContestResourcesTitle').textContent=(type==='Sujet'?'Sujets de concours — ':'Documents de préparation — ')+state.contest.name;
  $('hesedContestDepositBtn').textContent=type==='Sujet'?'Proposer / déposer un sujet':'Déposer un document de préparation';
  afficherEcran('screen-contest-resources');
