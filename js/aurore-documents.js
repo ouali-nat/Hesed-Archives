@@ -1406,6 +1406,7 @@
 
     const content = document.getElementById('docsContent');
     const loadingId = window.HesedLoading?.show(content, {variant:'rows', count:5, label:'Chargement des documents'});
+    if (!loadingId) content.innerHTML = '<p style="color:var(--gris);font-size:.9rem;">Chargement des documents…</p>';
 
     // Une série peut momentanément être sélectionnée sans classe (notamment
     // après restauration/navigation). Dans ce cas on ne fabrique jamais
@@ -1468,6 +1469,7 @@
           throw new Error('Lecture des emplacements impossible (HTTP ' + placementResponse.status + ').');
         }
         const placedDocuments = await placementResponse.json();
+        if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
         documentsCourants = Array.isArray(placedDocuments) ? placedDocuments : [];
         actualiserTriPublicDocuments(documentsCourants);
         docsPageCourante = 1;
@@ -1491,6 +1493,7 @@
       // plus dans le dépôt et provoquait un ReferenceError, ce qui envoyait
       // l'interface dans « Impossible de charger les documents » même quand
       // Supabase avait correctement répondu.
+      if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
       const data = Array.isArray(brutes) ? brutes : [];
       documentsCourants = Array.isArray(data) ? data : [];
       actualiserTriPublicDocuments(documentsCourants);
@@ -1539,6 +1542,7 @@
   async function allerLivres() {
     const grid = document.getElementById('genreGrid');
     const loadingId = window.HesedLoading?.show(grid, {variant:'tiles', count:6, label:'Chargement des rayons de la bibliothèque'});
+    if (!loadingId) grid.innerHTML = '<p style="color:var(--gris);">Chargement de la bibliothèque…</p>';
     etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
     document.getElementById('breadcrumb').innerHTML = '';
     afficherEcran('screen-livres');
@@ -1568,6 +1572,7 @@
         }
       }
     } catch (error) { console.warn('[Hesed Bibliothèque] Référentiel des genres indisponible, liste locale conservée.', error); }
+    if (loadingId && !window.HesedLoading?.isCurrent(grid, loadingId)) return;
     // Prépare pdf.js pendant que l’utilisateur choisit le genre.
     if (typeof chargerPdfJs === 'function') chargerPdfJs().catch(() => {});
     grid.innerHTML = '';
@@ -1605,12 +1610,14 @@
 
     const content = document.getElementById('docsContent');
     const loadingId = window.HesedLoading?.show(content, {variant:'rows', count:5, label:'Chargement des livres'});
+    if (!loadingId) content.innerHTML = '<p style="color:var(--gris);font-size:.9rem;">Chargement des livres…</p>';
 
     const query = `${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent('Livres')}&Genre=eq.${encodeURIComponent(genre.nom)}&Publie=eq.true`;
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&${query}`, { headers: HEADERS });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
       const data = await res.json();
+      if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
       // Les résultats utilisent eux aussi la première page comme couverture.
       COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
       rendreListeDocuments(content, data, true);
