@@ -15,7 +15,7 @@
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
 }
-html{overscroll-behavior-y:contain!important;} body{overscroll-behavior-y:auto!important;}
+html,body{overscroll-behavior-y:none!important;}
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
 html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
@@ -51,6 +51,8 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
 }
 html.aurore-pull-tracking #hesedPullRefresh{transition:none}
 html.aurore-pull-refreshing #hesedPullRefresh{opacity:1!important;transform:translate3d(-50%,0,0) scale(1)!important;--pull-opacity:1;--pull-y:0px;--pull-scale:1;transition:opacity .22s ease!important;animation:none!important}
+html.aurore-pull-ready #hesedPullRefresh::before{border-color:rgba(255,48,72,.7);border-top-color:#ff3048;filter:drop-shadow(0 0 7px rgba(255,48,72,.65));}
+html.aurore-pull-refresh-fading #hesedPullRefresh{opacity:0!important;transition:opacity .22s ease!important;}
 html.aurore-pull-refreshing #hesedPullRefresh::before{animation:hesedPullSpin .8s linear infinite!important}
 @keyframes hesedPullSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#hesedPullRefresh{transition:none}}
@@ -252,8 +254,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   function afficherProgressionPull(distance){
     var el=document.getElementById('hesedPullRefresh');
     if(!el)return;
-    // La boule ne devient visible qu'après un vrai début de tirage.
+    // La boule suit le doigt dès le premier mouvement ; le seuil marque l'état prêt.
     var progress=Math.max(0,Math.min(1,distance/70));
+    root.classList.toggle('aurore-pull-ready',distance>=70);
     // L'indicateur apparaît dès le premier mouvement, puis se remplit jusqu'au seuil.
     el.style.setProperty('--pull-opacity',String(.28+.72*progress));
     el.style.setProperty('--pull-scale',String(.78+.22*progress));
@@ -264,7 +267,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   }
   function reinitialiserProgressionPull(){
     var el=document.getElementById('hesedPullRefresh');
-    root.classList.remove('aurore-pull-tracking');
+    root.classList.remove('aurore-pull-tracking','aurore-pull-ready','aurore-pull-refresh-fading');
     if(el){
       el.style.setProperty('--pull-opacity','0');
       el.style.setProperty('--pull-scale','.78');
@@ -273,19 +276,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     }
   }
   function actualiserAffichageChargement(){
-    // Afficher le tracé lunaire sans déplacer le logo ni masquer la page.
-    dismissed=true;
-    if(pollHandle)clearTimeout(pollHandle);
-    if(slowHandle)clearTimeout(slowHandle);
-    if(hardHandle)clearTimeout(hardHandle);
-    root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready');
-    overlay=getOverlay();
-    if(overlay){
-      overlay.classList.add('is-leaving');
-      overlay.setAttribute('aria-hidden','true');
-      overlay.hidden=true;
-      overlay.style.display='none';
-    }
+    // Le rafraîchissement ne masque jamais le contenu déjà affiché.
     root.classList.add('aurore-pull-refreshing');
   }
   window.addEventListener('touchstart',function(event){
@@ -335,24 +326,25 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
       reinitialiserProgressionPull();
       return;
     }
-    // Suivre le geste sans annuler le défilement natif : les zones de contenu restent utilisables.
-    // Le navigateur conserve son comportement vertical normal ; seul le geste de tirage en haut est suivi visuellement.
+    // Bloquer uniquement le pull natif vers le bas lorsque la page est déjà en haut.
+    // Les mouvements horizontaux et les gestes commencés plus bas restent natifs.
+    if(event.cancelable)event.preventDefault();
     pullDistance=delta;
     afficherProgressionPull(delta);
-  },{passive:true,capture:true});
+  },{passive:false,capture:true});
   function terminerGlissement(){
     if(!pullTracking)return;
     pullTracking=false;
     if(pullDistance>=70&&!pullRefreshing){
       pullRefreshing=true;
-      root.classList.remove('aurore-pull-tracking');
+      root.classList.remove('aurore-pull-tracking','aurore-pull-ready');
       root.classList.add('aurore-pull-refreshing');
       actualiserAffichageChargement();
       // L'indicateur tourne pendant que la page reste visible, puis s'efface avant le rechargement.
       window.requestAnimationFrame(function(){
         window.setTimeout(function(){
           var indicator=document.getElementById('hesedPullRefresh');
-          if(indicator)indicator.style.opacity='0';
+          root.classList.add('aurore-pull-refresh-fading');
           window.setTimeout(function(){window.location.reload();},220);
         },650);
       });
@@ -365,7 +357,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   window.addEventListener('touchcancel',function(){
     pullTracking=false;
     pullDistance=0;
-    root.classList.remove('aurore-pull-refreshing');
+    root.classList.remove('aurore-pull-refreshing','aurore-pull-ready','aurore-pull-refresh-fading');
     reinitialiserProgressionPull();
   },{passive:true,capture:true});
   window.addEventListener('load',function(){checkReady();},{once:true});
