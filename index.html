@@ -248,9 +248,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
     if(btn)btn.hidden=false;
   },5000);
-  // Filet de sécurité : si DOMContentLoaded ne survient pas, libérer l'écran
-  // après 12 secondes. Les ressources restantes continuent leur chargement.
-  hardHandle=window.setTimeout(function(){dismiss('startup-timeout');},12000);
+  // Aucun délai ne révèle automatiquement une interface incomplète.
+  // En cas de blocage, le bouton manuel apparaît après 5 secondes.
 
   // Actualisation mobile par glissement vers le bas, avec indicateur visible.
   var pullStartY=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
@@ -4074,7 +4073,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
     window.dispatchEvent(new CustomEvent('aurore:auth-ready'));
   }
   function startHesedAuthInitialization(){
-    Promise.resolve(auroreInitAuth()).finally(signalHesedAuthReady);
+    Promise.resolve(auroreInitAuth())
+      .catch(error=>console.error('[Hesed auth init]',error))
+      .finally(signalHesedAuthReady);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', startHesedAuthInitialization, {once:true});
