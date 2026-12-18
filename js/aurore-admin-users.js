@@ -388,6 +388,7 @@
     if(!session||!['admin','admin_limite'].includes(String(session.role||''))){list.innerHTML='<div class="admin-user-empty">Cette action est réservée aux administrateurs.</div>';return;}
     if(session.role==='admin_limite'&&!((window.auroreAdminPermissions||[]).includes('users'))){list.innerHTML='<div class="admin-user-empty">La consultation des utilisateurs ne vous a pas été accordée.</div>';return;}
     const loadingId=window.HesedLoading?.show(list,{variant:'rows',count:5,label:'Chargement des utilisateurs'});
+    if(!loadingId)list.innerHTML='<div class="admin-user-loading">Chargement des utilisateurs…</div>';
     afficherMessageUtilisateurs('');
     try{
       const res=await fetch(`${SUPABASE_URL}/rest/v1/rpc/lister_profils_admin_activite`,{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json'},body:'{}'});
@@ -398,6 +399,7 @@
       if(!profils.length){list.innerHTML='<div class="admin-user-empty">Aucun utilisateur inscrit pour le moment.</div>';if(loadingId)window.HesedLoading?.finish(list,loadingId);return;}
       let bans=new Map();
       try{const br=await fetch(`${SUPABASE_URL}/rest/v1/rpc/lister_statuts_bannissement_admin`,{method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json'},body:'{}'});if(br.ok){const b=await br.json().catch(()=>[]);(Array.isArray(b)?b:[]).forEach(x=>bans.set(String(x.id),x.banni===true));}}catch(_){ }
+      if(loadingId&&!window.HesedLoading?.isCurrent(list,loadingId))return;
       const proprietaire=estProprietaireAdmin(); list.innerHTML='';
       profils.forEach(p=>{
         const card=document.createElement('article'); card.className='admin-user-card';
