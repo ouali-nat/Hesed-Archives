@@ -32,3 +32,12 @@ body>header.hesed-organic-site-header[data-hesed-boot-skeleton="true"]::before{
 [data-hesed-boot-skeleton="true"]>*{pointer-events:none!important}
 @keyframes hesed-site-skeleton-shimmer{to{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){[data-hesed-boot-skeleton="true"]::after{animation:none;transform:none;opacity:.22}}
+
+/* Le geste d'actualisation utilise le même indicateur à quatre points que l'ouverture. */
+#hesedPullRefresh .hesed-pull-mascot{display:none!important}
+#hesedPullRefresh::before{
+  inset:8px!important;border:0!important;border-radius:50%!important;opacity:1!important;
+  background:var(--aurore-spinner-face)!important;
+  animation:aurore-spinner-rotation .9s linear infinite!important;
+}
+#hesedPullRefresh::after{display:none!important}
