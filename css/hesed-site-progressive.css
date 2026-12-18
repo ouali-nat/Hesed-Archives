@@ -1,4 +1,9 @@
-/* Hesed — skeletons progressifs pour les blocs structurels de toutes les vues. */
+/* Hesed — skeletons progressifs, indépendants par composant. */
+html.aurore-boot-pending::before,
+html.aurore-boot-pending::after{display:none!important;content:none!important}
+#auroreBootOverlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html,body{scroll-behavior:auto}
+.screen{overflow-anchor:auto}
 [data-hesed-boot-skeleton="true"]{position:relative!important;isolation:isolate!important}
 [data-hesed-boot-skeleton="true"]::before{
   content:"";position:absolute;inset:0;z-index:80;display:block;pointer-events:auto;
@@ -32,8 +37,7 @@ body>header.hesed-organic-site-header[data-hesed-boot-skeleton="true"]::before{
 [data-hesed-boot-skeleton="true"]>*{pointer-events:none!important}
 @keyframes hesed-site-skeleton-shimmer{to{transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){[data-hesed-boot-skeleton="true"]::after{animation:none;transform:none;opacity:.22}}
-
-/* Le geste d'actualisation utilise le même indicateur à quatre points que l'ouverture. */
+/* Pull-to-refresh remains a local gesture indicator; it is not a page boot overlay. */
 #hesedPullRefresh .hesed-pull-mascot{display:none!important}
 #hesedPullRefresh::before{
   inset:8px!important;border:0!important;border-radius:50%!important;opacity:1!important;
@@ -41,5 +45,4 @@ body>header.hesed-organic-site-header[data-hesed-boot-skeleton="true"]::before{
   animation:aurore-spinner-rotation .9s linear infinite!important;
 }
 #hesedPullRefresh::after{display:none!important}
-
 @media(prefers-reduced-motion:reduce){#hesedPullRefresh::before{animation:none!important}}
