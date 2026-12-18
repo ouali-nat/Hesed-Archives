@@ -33,9 +33,9 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
 #hesedPullRefresh{
   position:fixed;left:50%;top:clamp(70px,15vh,130px);
-  transform:translate(-50%,-12px) scale(.82);z-index:2147483647;
-  width:68px;height:68px;display:grid;place-items:center;opacity:0;
-  pointer-events:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1);
+  transform:translate(-50%,var(--pull-y,-12px)) scale(var(--pull-scale,.55));z-index:2147483647;
+  width:68px;height:68px;display:grid;place-items:center;opacity:var(--pull-opacity,0);
+  pointer-events:none;transition:opacity .12s linear,transform .12s linear;
   color:var(--theme-primary,#8b5cf6);
   filter:drop-shadow(0 5px 14px color-mix(in srgb,var(--theme-primary,#8b5cf6) 32%,transparent))
 }
@@ -47,25 +47,17 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{
   content:"";position:absolute;right:2px;top:3px;width:9px;height:9px;
   border-radius:50%;background:var(--theme-secondary,#c084fc);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--theme-secondary,#c084fc) 18%,transparent);
-  animation:hesedMascotSparkle .75s ease-in-out infinite alternate
+  animation:none!important
 }
 #hesedPullRefresh .hesed-pull-mascot{
   position:relative;z-index:1;width:56px;height:56px;object-fit:contain;
   border-radius:50%;background:#fff;border:2px solid color-mix(in srgb,currentColor 28%,#fff);
   box-shadow:0 5px 16px rgba(30,18,48,.16);
-  animation:hesedMascotFloat .72s ease-in-out infinite alternate
+  animation:none!important;transform:none!important
 }
-@keyframes hesedMascotFloat{
-  from{transform:rotate(-7deg) scale(.95) translateY(1px)}
-  to{transform:rotate(7deg) scale(1.03) translateY(-2px)}
-}
-@keyframes hesedMascotSparkle{from{opacity:.35;transform:scale(.75)}to{opacity:1;transform:scale(1.12)}}
-html.aurore-pull-refreshing #hesedPullRefresh{opacity:1;transform:translate(-50%,0) scale(1)}
-@media(prefers-reduced-motion:reduce){
-  #hesedPullRefresh{transition:none}
-  html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-mascot,
-  #hesedPullRefresh::after{animation:none}
-}
+html.aurore-pull-tracking #hesedPullRefresh{transition:none}
+html.aurore-pull-refreshing #hesedPullRefresh{opacity:1;transform:translate(-50%,0) scale(1);--pull-opacity:1;--pull-y:0px;--pull-scale:1}
+@media(prefers-reduced-motion:reduce){#hesedPullRefresh{transition:none}}
 /* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
 #auroreBootOverlay{
   display:none;position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
@@ -88,13 +80,14 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   border:0;border-radius:0;background:#f7f7fb;box-shadow:none;backdrop-filter:none
 }
 #auroreBootOverlay .aurore-boot-mark-stage{
-  position:absolute;left:50%;top:clamp(84px,18vh,155px);transform:translateX(-50%);
-  display:grid;place-items:center;width:56px;height:56px;margin:0
+  position:absolute;left:50%;top:clamp(84px,18vh,155px);transform:translateX(-50%)!important;
+  display:grid;place-items:center;width:64px;height:64px;min-width:64px;min-height:64px;
+  flex:0 0 64px;box-sizing:border-box;margin:0
 }
 #auroreBootOverlay .aurore-boot-mark-stage::before{display:none}
-#auroreBootOverlay .aurore-boot-breathing-ring{display:grid;place-items:center;width:64px;height:64px}
-#auroreBootOverlay .aurore-boot-breathing-ring svg{display:block;width:64px;height:64px;overflow:visible}
-#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{transform-box:fill-box;transform-origin:center;animation:none!important;transform:none!important;opacity:1!important}
+#auroreBootOverlay .aurore-boot-breathing-ring{display:grid;place-items:center;width:64px;height:64px;min-width:64px;min-height:64px;flex:0 0 64px}
+#auroreBootOverlay .aurore-boot-breathing-ring svg{display:block!important;width:64px!important;height:64px!important;min-width:64px;min-height:64px;max-width:none;max-height:none;flex:0 0 64px;overflow:visible;transform:none!important}
+#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none!important;transform:none!important;opacity:1!important}
 @media(prefers-reduced-motion:reduce){
   html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{animation:none}
   #auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none;opacity:1;transform:none}
@@ -241,9 +234,27 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   // En cas de blocage, le bouton manuel apparaît après 5 secondes.
 
   // Actualisation mobile par glissement vers le bas, avec indicateur visible.
-  var pullStartY=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
+  var pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false;
   function scrollTopActuel(){
     return Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
+  }
+  function afficherProgressionPull(distance){
+    var el=document.getElementById('hesedPullRefresh');
+    if(!el)return;
+    var progress=Math.max(0,Math.min(1,distance/132));
+    el.style.setProperty('--pull-opacity',String(Math.min(1,progress*1.15)));
+    el.style.setProperty('--pull-scale',String(.55+.45*progress));
+    el.style.setProperty('--pull-y',( -12+12*progress )+'px');
+    root.classList.add('aurore-pull-tracking');
+  }
+  function reinitialiserProgressionPull(){
+    var el=document.getElementById('hesedPullRefresh');
+    root.classList.remove('aurore-pull-tracking');
+    if(el){
+      el.style.setProperty('--pull-opacity','0');
+      el.style.setProperty('--pull-scale','.55');
+      el.style.setProperty('--pull-y','-12px');
+    }
   }
   function actualiserAffichageChargement(){
     // Afficher le tracé lunaire sans déplacer le logo ni masquer la page.
@@ -278,7 +289,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     }
     pullTracking=true;
     pullStartY=event.touches[0].clientY;
+    pullStartX=event.touches[0].clientX;
     pullDistance=0;
+    reinitialiserProgressionPull();
   },{passive:true});
   window.addEventListener('touchmove',function(event){
     // Une capture du pointeur peut démarrer le drag juste après touchstart.
@@ -291,26 +304,41 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     }
     if(!pullTracking||pullRefreshing||!event.touches||event.touches.length!==1)return;
     var delta=event.touches[0].clientY-pullStartY;
-    if(delta<=0){pullDistance=0;root.classList.remove('aurore-pull-refreshing');return;}
-    if(scrollTopActuel()>1){pullTracking=false;root.classList.remove('aurore-pull-refreshing');return;}
+    var deltaX=event.touches[0].clientX-pullStartX;
+    // Ignorer les gestes horizontaux : seul un vrai mouvement vertical est suivi.
+    if(delta<=0||Math.abs(deltaX)>Math.max(10,delta*0.8)){
+      pullDistance=0;
+      reinitialiserProgressionPull();
+      return;
+    }
+    if(scrollTopActuel()>1){
+      pullTracking=false;
+      pullDistance=0;
+      reinitialiserProgressionPull();
+      return;
+    }
     pullDistance=delta;
-    // Le retour visuel reste discret pendant un petit mouvement naturel.
-    // On ne bloque le défilement qu'après un geste volontaire et ample.
-    if(delta>=44)root.classList.add('aurore-pull-refreshing');
-    if(delta>=132&&event.cancelable)event.preventDefault();
+    // La boule apparaît et grandit au rythme du doigt, avant tout rechargement.
+    afficherProgressionPull(delta);
+    // Une fois le geste clairement orienté vers le bas, empêcher le scroll natif
+    // pour garder l'indicateur synchronisé avec le doigt.
+    if(delta>=8&&event.cancelable)event.preventDefault();
   },{passive:false});
   function terminerGlissement(){
     if(!pullTracking)return;
     pullTracking=false;
     if(pullDistance>=132&&!pullRefreshing){
       pullRefreshing=true;
+      root.classList.remove('aurore-pull-tracking');
+      root.classList.add('aurore-pull-refreshing');
       actualiserAffichageChargement();
-      // Laisser le navigateur peindre la roue avant de lancer la navigation.
+      // La boule reste visible un court instant avant de lancer le rechargement.
       window.requestAnimationFrame(function(){
         window.setTimeout(function(){window.location.reload();},520);
       });
     }else{
       root.classList.remove('aurore-pull-refreshing');
+      reinitialiserProgressionPull();
     }
   }
   window.addEventListener('touchend',terminerGlissement,{passive:true});
@@ -318,6 +346,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     pullTracking=false;
     pullDistance=0;
     root.classList.remove('aurore-pull-refreshing');
+    reinitialiserProgressionPull();
   },{passive:true});
   window.addEventListener('load',function(){checkReady();},{once:true});
 
@@ -797,7 +826,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="aurore-boot-overlay" id="auroreBootOverlay" role="status" aria-live="polite" aria-label="Chargement d’Hesed" aria-hidden="false">
   <div class="aurore-boot-orb" aria-hidden="true"></div>
   <div class="aurore-boot-card">
-    <div class="aurore-boot-mark-stage" aria-hidden="true"><span class="aurore-boot-breathing-ring"><svg viewBox="0 0 64 64" role="presentation" focusable="false"><circle cx="32" cy="32" r="24" fill="none" stroke="var(--aurore-spinner-accent)" stroke-opacity=".16" stroke-width="3"/><circle class="ring-pulse" cx="32" cy="32" r="19" fill="none" stroke="var(--aurore-spinner-accent)" stroke-width="3.5" stroke-linecap="round"><animate attributeName="r" values="17;23;17" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;1;.55" dur="2.4s" repeatCount="indefinite"/></circle></svg></span></div>
+    <div class="aurore-boot-mark-stage" aria-hidden="true"><span class="aurore-boot-breathing-ring"><svg width="64" height="64" viewBox="0 0 64 64" role="presentation" focusable="false"><circle cx="32" cy="32" r="24" fill="none" stroke="var(--aurore-spinner-accent)" stroke-opacity=".16" stroke-width="3"/><circle class="ring-pulse" cx="32" cy="32" r="19" fill="none" stroke="var(--aurore-spinner-accent)" stroke-width="3.5" stroke-linecap="round"/></svg></span></div>
     <p class="aurore-boot-brand">HESED<span>ARCHIVES</span></p>
     <h1 class="aurore-boot-title">Préparation de votre espace</h1>
     <p class="aurore-boot-message" id="auroreBootMessage">Nous ouvrons l’interface. Votre session et les données se chargent ensuite.</p>
