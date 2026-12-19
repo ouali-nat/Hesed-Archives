@@ -24,13 +24,12 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
 
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
 #hesedPullRefresh{
-  position:fixed;left:50%;top:50%;
-  transform:translate3d(-50%,-50%,0) scale(var(--pull-scale,.72));
-  transform-origin:50% 50%;z-index:2147483647;
+  position:fixed!important;left:50%!important;top:calc(env(safe-area-inset-top,0px) + 14px)!important;
+  transform:translateX(-50%)!important;transform-origin:top center;z-index:2147483647;
   width:124px;height:94px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;
   opacity:var(--pull-opacity,0);pointer-events:none;
-  transition:opacity .16s ease,transform .16s ease;
-  will-change:opacity,transform;contain:layout paint;
+  transition:opacity .16s ease!important;
+  will-change:opacity;contain:layout paint;
   color:#ff3048;filter:drop-shadow(0 7px 18px rgba(255,48,72,.24));
   animation:none!important
 }
@@ -65,7 +64,7 @@ html.aurore-pull-refreshing body::after{
   box-shadow:0 4px 14px rgba(0,0,0,.28);animation:none!important;transform:none!important
 }
 html.aurore-pull-tracking #hesedPullRefresh{transition:none}
-html.aurore-pull-refreshing #hesedPullRefresh{opacity:1!important;transform:translate3d(-50%,-50%,0) scale(1)!important;--pull-opacity:1;--pull-scale:1;transition:opacity .2s ease!important;animation:none!important}
+html.aurore-pull-refreshing #hesedPullRefresh{position:fixed!important;left:50%!important;top:calc(env(safe-area-inset-top,0px) + 14px)!important;transform:translateX(-50%)!important;opacity:1!important;--pull-opacity:1;transition:opacity .2s ease!important;animation:none!important}
 html.aurore-pull-ready #hesedPullRefresh .hesed-pull-orb::before{border-color:rgba(255,48,72,.7);border-top-color:#ff3048;filter:drop-shadow(0 0 7px rgba(255,48,72,.65))}
 html.aurore-pull-ready #hesedPullRefresh .hesed-pull-label{background:#ff3048;border-color:#ff3048;color:#fff}
 html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-orb::before{animation:hesedPullSpin .8s linear infinite!important}
@@ -127,7 +126,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     var el=document.createElement('div');
     el.id='hesedPullRefresh';el.setAttribute('aria-hidden','true');
     el.innerHTML='<span class="hesed-pull-orb"><img class="hesed-pull-mascot" src="./icon-512-1.png" alt="" loading="eager" decoding="async"></span><span class="hesed-pull-label">Tirez pour actualiser</span>';
-    function inserer(){if(!document.getElementById('hesedPullRefresh'))(document.body||document.documentElement).appendChild(el);}
+    function inserer(){if(!document.getElementById('hesedPullRefresh'))document.documentElement.appendChild(el);}
     if(document.body)inserer();
     else document.addEventListener('DOMContentLoaded',inserer,{once:true});
   }
@@ -284,7 +283,6 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(label)label.textContent=pret?'Relâchez pour actualiser':'Tirez pour actualiser';
     // L'indicateur apparaît dès le premier mouvement et reste fixe au centre.
     el.style.setProperty('--pull-opacity',String(.34+.66*progress));
-    el.style.setProperty('--pull-scale',String(.76+.24*progress));
     root.classList.add('aurore-pull-tracking');
   }
   function reinitialiserProgressionPull(){
@@ -292,7 +290,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     root.classList.remove('aurore-pull-tracking','aurore-pull-ready','aurore-pull-refresh-fading');
     if(el){
       el.style.setProperty('--pull-opacity','0');
-      el.style.setProperty('--pull-scale','.72');
+      
       var label=el.querySelector('.hesed-pull-label');
       if(label)label.textContent='Tirez pour actualiser';
     }
@@ -302,7 +300,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     root.classList.remove('aurore-pull-tracking','aurore-pull-ready');
     root.classList.add('aurore-pull-refreshing');
     var el=document.getElementById('hesedPullRefresh');
-    if(el){el.style.setProperty('--pull-opacity','1');el.style.setProperty('--pull-scale','1');var label=el.querySelector('.hesed-pull-label');if(label)label.textContent='Actualisation en cours…';}
+    if(el){el.style.setProperty('--pull-opacity','1');var label=el.querySelector('.hesed-pull-label');if(label)label.textContent='Actualisation en cours…';}
   }
   function ignorerCiblePull(target){
     return !!(target&&target.closest&&target.closest('input,textarea,select,[contenteditable="true"],#pdfViewerOverlay,.pdf-viewer'));
