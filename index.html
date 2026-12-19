@@ -70,7 +70,10 @@ html.aurore-pull-ready #hesedPullRefresh .hesed-pull-orb::before{border-color:rg
 html.aurore-pull-ready #hesedPullRefresh .hesed-pull-label{background:#ff3048;border-color:#ff3048;color:#fff}
 html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-orb::before{animation:hesedPullSpin .8s linear infinite!important}
 @keyframes hesedPullSpin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#hesedPullRefresh{transition:none}}
+@media(prefers-reduced-motion:reduce){
+  #hesedPullRefresh{transition:none}
+  #hesedPullRefresh .hesed-pull-orb::before{animation:none!important}
+}
 /* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
 #auroreBootOverlay{
   display:none;position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
