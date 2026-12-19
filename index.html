@@ -290,6 +290,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(el){
       el.style.setProperty('--pull-opacity','0');
       el.style.setProperty('--pull-scale','.72');
+      var label=el.querySelector('.hesed-pull-label');
+      if(label)label.textContent='Tirez pour actualiser';
     }
     pullTracking=false;pullDistance=0;pullCanStart=false;pullTarget=null;
   }
