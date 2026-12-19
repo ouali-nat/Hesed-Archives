@@ -18,12 +18,6 @@
   --hesed-pull-accent-soft:color-mix(in srgb,var(--hesed-pull-accent) 22%,transparent);
 }
 html,body{overscroll-behavior-y:auto!important}
-/* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
-html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
-  content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
-  background:#090607
-}
-
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
 #hesedPullRefresh{
   position:fixed!important;inset-block-start:max(env(safe-area-inset-top,0px),8px)!important;
@@ -79,49 +73,6 @@ html.aurore-pull-refreshing #hesedPullRefresh{will-change:auto!important}
   #hesedPullRefresh{transition:none}
   #hesedPullRefresh .hesed-pull-orb::before{animation:none!important}
 }
-/* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
-#auroreBootOverlay{
-  display:none;position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
-  align-items:center;justify-content:center;overflow:hidden;padding:0;
-  color:#f5eeee;text-align:center;isolation:isolate;
-  opacity:1;visibility:visible;pointer-events:auto;background:#090607;
-  transition:opacity .22s ease,visibility .22s ease
-}
-html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
-#auroreBootOverlay.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-#auroreBootOverlay .aurore-boot-orb,
-#auroreBootOverlay .aurore-boot-brand,
-#auroreBootOverlay .aurore-boot-title,
-#auroreBootOverlay .aurore-boot-message,
-#auroreBootOverlay .aurore-boot-progress-track,
-#auroreBootOverlay .aurore-boot-status,
-#auroreBootOverlay .aurore-boot-continue{display:none!important}
-#auroreBootOverlay .aurore-boot-card{
-  position:relative;width:100%;height:100%;box-sizing:border-box;margin:0;padding:0;
-  border:0;border-radius:0;background:#090607;box-shadow:none;backdrop-filter:none
-}
-#auroreBootOverlay .aurore-boot-mark-stage{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)!important;
-  display:grid;place-items:center;width:64px;height:64px;min-width:64px;min-height:64px;
-  flex:0 0 64px;box-sizing:border-box;margin:0
-}
-#auroreBootOverlay .aurore-boot-mark-stage::before{display:none}
-#auroreBootOverlay .aurore-boot-breathing-ring{display:grid;place-items:center;width:64px;height:64px;min-width:64px;min-height:64px;flex:0 0 64px}
-#auroreBootOverlay .aurore-boot-breathing-ring svg{display:block!important;width:64px!important;height:64px!important;min-width:64px;min-height:64px;max-width:none;max-height:none;flex:0 0 64px;overflow:visible;transform:none!important}
-#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none!important;transform:none!important;opacity:1!important}
-@media(prefers-reduced-motion:reduce){
-  html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::after{animation:none}
-  #auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none;opacity:1;transform:none}
-  #auroreBootOverlay .aurore-boot-breathing-ring animate{display:none}
-}
-@media(prefers-reduced-motion:reduce){
-  #auroreBootOverlay{transition:none}
-  /* L'anneau reste statique lorsque l'utilisateur réduit les animations. */
-}
-
-/* L'anneau du premier écran reste strictement immobile, sans pulsation ni rotation. */
-#auroreBootOverlay .aurore-boot-breathing-ring svg animate{display:none!important}
-#auroreBootOverlay .aurore-boot-breathing-ring .ring-pulse{animation:none!important;transform:none!important;opacity:1!important}
 </style>
 <script id="aurore-boot-overlay-early">
 (function(){
@@ -160,101 +111,18 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   }
   installerIndicateurPull();
   // Visibility and resizing are handled by the shared Hesed hero controls.
-  root.classList.add('aurore-boot-pending');
-  root.classList.add('hesed-progressive-boot');
-  var dismissed=false;
-  var overlay=null,pollHandle=null,slowHandle=null,hardHandle=null,buttonBound=false,domReadyAt=0;
-  var layoutReady=false,authReady=!!window.__hesedAuthReady;
-
-  function getOverlay(){return document.getElementById('auroreBootOverlay');}
-
-  function bindOverlay(){
-    overlay=getOverlay();
-    if(!overlay)return false;
-    if(!root.classList.contains('aurore-boot-overlay-ready'))root.classList.add('aurore-boot-overlay-ready');
-    var logo=document.getElementById('auroreBootLogo');
-    var fallback=document.getElementById('auroreBootLogoFallback');
-    if(logo&&fallback&&!logo.__auroreFallbackBound){
-      logo.__auroreFallbackBound=true;
-      logo.addEventListener('error',function(){logo.hidden=true;fallback.hidden=false;});
-      if(logo.complete&&logo.naturalWidth===0){logo.hidden=true;fallback.hidden=false;}
-    }
-    if(!buttonBound){
-      var btn=document.getElementById('auroreBootContinue');
-      if(btn){buttonBound=true;btn.addEventListener('click',function(){dismiss('manual');});}
-    }
-    return true;
-  }
-
-  function dismiss(reason){
-    if(dismissed)return;
-    dismissed=true;
-    if(pollHandle)clearTimeout(pollHandle);
-    if(slowHandle)clearTimeout(slowHandle);
-    if(hardHandle)clearTimeout(hardHandle);
-    overlay=getOverlay();
-    if(overlay){
-      overlay.classList.add('is-leaving');
-      overlay.setAttribute('aria-hidden','true');
-    }
-    window.setTimeout(function(){
-      root.classList.remove('aurore-boot-pending','aurore-boot-overlay-ready');
-      if(overlay){overlay.hidden=true;overlay.style.display='none';}
-      window.dispatchEvent(new CustomEvent('aurore:boot-ready',{detail:{reason:reason||'ready'}}));
-    },420);
-  }
-
-  function tryReleaseWhenReady(){
-    if(dismissed||!domReadyAt||!layoutReady||!authReady)return;
-    dismiss('application-ready');
-  }
-
-  window.addEventListener('aurore:layout-skeleton-ready',function(){
-    layoutReady=true;
-    tryReleaseWhenReady();
-  });
-  window.addEventListener('aurore:auth-ready',function(){
-    authReady=true;
-    tryReleaseWhenReady();
-  });
-
-  function checkReady(){
-    if(dismissed)return;
-    bindOverlay();
-    tryReleaseWhenReady();
-    if(!dismissed)pollHandle=window.setTimeout(checkReady,250);
-  }
-
-  // Le premier écran reste masqué jusqu'à la préparation du squelette et
-  // à la restauration de la session. Les scripts defer sont déjà exécutés ici.
-  document.addEventListener('DOMContentLoaded',function(){
-    if(dismissed)return;
-    domReadyAt=Date.now();
-    bindOverlay();
-    tryReleaseWhenReady();
-  },{once:true});
-
-  function ouvrirAuDOMInteractif(){
-    if(document.readyState==='loading')return;
-    document.removeEventListener('readystatechange',ouvrirAuDOMInteractif);
-    checkReady();
+  // L'écran de démarrage global est supprimé : les composants gèrent
+  // désormais leur propre chargement avec HesedLoading.
+  var pollHandle=null,slowHandle=null,hardHandle=null;
+  function checkReady(){}
+  function signalerOuverture(){
+    window.dispatchEvent(new CustomEvent('aurore:boot-ready',{detail:{reason:'overlay-removed'}}));
   }
   if(document.readyState==='loading'){
-    document.addEventListener('readystatechange',ouvrirAuDOMInteractif);
+    document.addEventListener('DOMContentLoaded',signalerOuverture,{once:true});
+  }else{
+    signalerOuverture();
   }
-  checkReady();
-
-  slowHandle=window.setTimeout(function(){
-    if(dismissed)return;
-    var status=document.getElementById('auroreBootStatus');
-    var message=document.getElementById('auroreBootMessage');
-    var btn=document.getElementById('auroreBootContinue');
-    if(status)status.textContent='La préparation prend plus de temps que prévu.';
-    if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
-    if(btn)btn.hidden=false;
-  },5000);
-  // Aucun délai de secours ne libère l’interface : le site reste masqué
-  // jusqu’à la confirmation réelle du chargement de la mise en page et de la session.
 
   // Pull-to-refresh : interception uniquement au sommet, sans bloquer le défilement normal.
   var pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false,pullCanStart=false,pullTarget=null;
@@ -817,33 +685,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-independent-navigation.css?v=20261211-independent-workspace2">
 <link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 <link rel="stylesheet" href="./css/hesed-progressive-loading.css?v=20261218-progressive-loading1">
-  <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261219-independent-reveal2">
-
-<link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261218-light-theme-contests-pullfix1">
+  <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261218-light-theme-contests-pullfix1">
 </head>
 <body class="site-locked">
-<div class="aurore-boot-overlay" id="auroreBootOverlay" role="status" aria-live="polite" aria-label="Chargement d’Hesed" aria-hidden="false">
-  <div class="aurore-boot-orb" aria-hidden="true"></div>
-  <div class="aurore-boot-card">
-    <div class="aurore-boot-mark-stage" aria-hidden="true"><span class="aurore-boot-breathing-ring"><svg width="64" height="64" viewBox="0 0 64 64" role="presentation" focusable="false"><circle cx="32" cy="32" r="24" fill="none" stroke="var(--aurore-spinner-accent)" stroke-opacity=".16" stroke-width="3"/><circle class="ring-pulse" cx="32" cy="32" r="19" fill="none" stroke="var(--aurore-spinner-accent)" stroke-width="3.5" stroke-linecap="round"/></svg></span></div>
-    <p class="aurore-boot-brand">HESED<span>ARCHIVES</span></p>
-    <h1 class="aurore-boot-title">Préparation de votre espace</h1>
-    <p class="aurore-boot-message" id="auroreBootMessage">Nous ouvrons l’interface. Votre session et les données se chargent ensuite.</p>
-    <div class="aurore-boot-progress-track" aria-hidden="true"><span></span></div>
-    <small class="aurore-boot-status" id="auroreBootStatus">Initialisation sécurisée…</small>
-    <button class="aurore-boot-continue" id="auroreBootContinue" type="button" hidden>Continuer malgré tout</button>
-  </div>
-</div>
-<script>document.documentElement.classList.add('aurore-boot-overlay-ready');</script>
-<script id="aurore-known-access-unlock-early">
-(function(){
-  try{
-    const logout=localStorage.getItem('aurore_explicit_logout')==='1';
-    const known=!!localStorage.getItem('lsnb_session')||localStorage.getItem('aurore_visitor_mode')==='1';
-    if(known&&!logout) document.body.classList.remove('site-locked');
-  }catch(_){}
-})();
-</script>
 <!-- ===== PORTAIL D'ACCÈS ===== -->
 <div class="access-lock" id="accessLock">
 <div class="access-card access-card-redesign">
@@ -5499,7 +5343,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 </script>
 <script defer src="js/hesed-progressive-loading.js?v=20261218-four-second-independent-skeletons"></script>
-<script defer src="js/hesed-site-progressive.js?v=20261219-independent-reveal2"></script>
 <script defer src="js/aurore-documents.js?v=20261217-contest-library-card1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>
