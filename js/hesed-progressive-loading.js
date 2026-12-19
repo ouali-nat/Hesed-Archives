@@ -1,6 +1,7 @@
 (function(){
   'use strict';
   let sequence=0;
+  const finishObservers=new WeakMap();
   function makeSkeleton(variant,count){
     const n=Math.max(1,Math.min(12,Number(count)||4));
     const item=variant==='rows'
@@ -17,6 +18,8 @@
     const alreadyLoading=target.dataset.hesedLoading==='true';
     const hadLabel=alreadyLoading?target.dataset.hesedLoadingHadLabel:(target.hasAttribute('aria-label')?'1':'0');
     const previousLabel=alreadyLoading?(target.dataset.hesedLoadingPreviousLabel||''):(target.getAttribute('aria-label')||'');
+    const previousObserver=finishObservers.get(target);
+    if(previousObserver){previousObserver.disconnect();finishObservers.delete(target);}
     target.dataset.hesedLoadingId=id;
     target.dataset.hesedLoadingStartedAt=String(Date.now());
     target.dataset.hesedLoading='true';
@@ -34,16 +37,32 @@
   function finish(target,id){
     if(typeof target==='string')target=document.querySelector(target);
     if(!target||!isCurrent(target,id))return false;
-    /* Ne jamais retirer le skeleton tant que le contenu réel ne l’a pas remplacé. */
-    if(target.querySelector('.hesed-skeleton-grid'))return false;
-    delete target.dataset.hesedLoading;
-    delete target.dataset.hesedLoadingId;
-    delete target.dataset.hesedLoadingStartedAt;
-    target.removeAttribute('aria-busy');
-    if(target.dataset.hesedLoadingHadLabel==='1')target.setAttribute('aria-label',target.dataset.hesedLoadingPreviousLabel||'');
-    else target.removeAttribute('aria-label');
-    delete target.dataset.hesedLoadingHadLabel;
-    delete target.dataset.hesedLoadingPreviousLabel;
+    const complete=()=>{
+      if(!isCurrent(target,id))return false;
+      /* L’animation reste tant que le vrai contenu n’a pas remplacé le skeleton. */
+      if(target.querySelector('.hesed-skeleton-grid')||target.childNodes.length===0)return false;
+      const observer=finishObservers.get(target);
+      if(observer){observer.disconnect();finishObservers.delete(target);}
+      delete target.dataset.hesedLoading;
+      delete target.dataset.hesedLoadingId;
+      delete target.dataset.hesedLoadingStartedAt;
+      target.removeAttribute('aria-busy');
+      if(target.dataset.hesedLoadingHadLabel==='1')target.setAttribute('aria-label',target.dataset.hesedLoadingPreviousLabel||'');
+      else target.removeAttribute('aria-label');
+      delete target.dataset.hesedLoadingHadLabel;
+      delete target.dataset.hesedLoadingPreviousLabel;
+      return true;
+    };
+    if(complete())return true;
+    /* Si finish() arrive avant le rendu du contenu, attendre le remplacement réel. */
+    if(typeof MutationObserver==='function'&&!finishObservers.has(target)){
+      const observer=new MutationObserver(()=>{
+        if(!isCurrent(target,id)){observer.disconnect();finishObservers.delete(target);return;}
+        complete();
+      });
+      finishObservers.set(target,observer);
+      observer.observe(target,{childList:true,subtree:true});
+    }
     return true;
   }
   function fail(target,id,options){
