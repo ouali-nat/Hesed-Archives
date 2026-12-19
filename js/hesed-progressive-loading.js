@@ -4,10 +4,10 @@
   function makeSkeleton(variant,count){
     const n=Math.max(1,Math.min(12,Number(count)||4));
     const item=variant==='rows'
-      ? '<div class="hesed-skeleton-row"><span class="hesed-skeleton-block hesed-skeleton-icon"></span><span class="hesed-skeleton-copy"><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i></span></div>'
+      ? '<div class="hesed-skeleton-row"><span class="hesed-skeleton-avatar"></span><span class="hesed-skeleton-copy"><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i></span><i class="hesed-skeleton-row-action"></i></div>'
       : variant==='tiles'
-      ? '<div class="hesed-skeleton-tile"><i class="hesed-skeleton-line short"></i><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i></div>'
-      : '<div class="hesed-skeleton-card"><i class="hesed-skeleton-block hesed-skeleton-symbol"></i><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i></div>';
+      ? '<div class="hesed-skeleton-tile"><span class="hesed-skeleton-tile-icon"></span><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line short"></i></div>'
+      : '<div class="hesed-skeleton-card"><i class="hesed-skeleton-cover"></i><i class="hesed-skeleton-line wide"></i><i class="hesed-skeleton-line medium"></i><i class="hesed-skeleton-line short"></i></div>';
     return '<div class="hesed-skeleton-grid '+(variant==='rows'?'is-rows':variant==='tiles'?'is-tiles':'')+'" aria-hidden="true">'+Array.from({length:n},()=>item).join('')+'</div>';
   }
   function show(target,options){
