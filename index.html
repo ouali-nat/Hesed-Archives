@@ -15,7 +15,7 @@
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
 }
-html,body{overscroll-behavior-y:contain!important}
+html,body{overscroll-behavior-y:auto!important}
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
 html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
@@ -303,7 +303,9 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(Math.abs(dx)>Math.abs(dy)*.8){pullCanStart=false;return;}
     if(dy<=0){if(pullTracking){event.preventDefault();reinitialiserProgressionPull();}return;}
     if(scrollTopActuel(pullTarget)>1){pullCanStart=false;return;}
-    // On annule seulement le geste descendant au sommet; les autres gestes restent natifs.
+    // Laisse passer les micro-mouvements et confirme d'abord un vrai geste vertical.
+    // Seul le tirage descendant volontaire, au sommet de la page, est intercepté.
+    if(dy<8)return;
     event.preventDefault();
     pullDistance=Math.min(120,dy);
     pullTracking=true;
