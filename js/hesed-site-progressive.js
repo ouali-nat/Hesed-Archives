@@ -3,9 +3,9 @@
   if(window.__hesedSiteProgressiveReady)return;
   window.__hesedSiteProgressiveReady=true;
 
-  // Les quatre secondes ne concernent que le premier affichage de l'accueil.
-  // Les changements d'écran internes ne sont jamais retardés par ce module.
-  var HOME_MINIMUM_MS=4000;
+  // Chaque bloc de l'accueil dispose de son propre cycle minimal de cinq secondes.
+  // Les autres écrans conservent leurs chargements locaux indépendants.
+  var HOME_MINIMUM_MS=5000;
   var QUIET_MS=180;
   var states=new WeakMap();
   var activeHomeHosts=new Set();

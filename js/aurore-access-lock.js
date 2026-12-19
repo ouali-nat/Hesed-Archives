@@ -48,52 +48,43 @@
   const authWait=document.getElementById('auroreAuthWait');
   const authWaitText=document.getElementById('auroreAuthWaitText');
   let auroreAuthWaitSafetyTimer=null;
-  let auroreAuthWaitDelayTimer=null;
   function afficherVeuillezPatienter(texte='Hesed prépare votre espace…'){
     if(authWaitText)authWaitText.textContent=texte;
-    clearTimeout(auroreAuthWaitDelayTimer);
     clearTimeout(auroreAuthWaitSafetyTimer);
-    // Ne jamais masquer le site pendant son rendu : le panneau n'apparaît
-    // que si l'attente de connexion est toujours réelle après 1,5 seconde.
-    auroreAuthWaitDelayTimer=setTimeout(()=>{
-      auroreAuthWaitDelayTimer=null;
-      if(!authWait)return;
-      authWait.classList.add('show');
-      authWait.setAttribute('aria-hidden','false');
-      // Filet de sécurité limité à l'attente réellement affichée.
-      auroreAuthWaitSafetyTimer=setTimeout(()=>{
-        if(authWait.classList.contains('show')){
-          cacherVeuillezPatienter();
-          const googleBtn=document.getElementById('accessGoogleBtn');
-          if(googleBtn){
-            googleBtn.classList.remove('is-loading');
-            googleBtn.disabled=false;
-            googleBtn.removeAttribute('aria-busy');
-            const label=googleBtn.querySelector('strong');
-            if(label)label.textContent='Continuer avec Google';
-          }
-          const idBtn=document.getElementById('accessAuroreIdBtn');
-          if(idBtn){
-            idBtn.classList.remove('is-loading');
-            idBtn.disabled=false;
-            idBtn.removeAttribute('aria-busy');
-            const label=idBtn.querySelector('strong');
-            if(label)label.textContent='Continuer avec Hesed ID';
-          }
-          const m=document.getElementById('accessMessage');
-          if(m){
-            m.textContent='La connexion n’a pas abouti. Votre compte et vos données n’ont pas été modifiés. Réessayez ou choisissez Hesed ID.';
-            m.className='access-message err';
-            m.style.display='block';
-          }
+    if(!authWait)return;
+    // Cet indicateur ne concerne que les actions de connexion, jamais le démarrage du site.
+    authWait.classList.add('show');
+    authWait.setAttribute('aria-hidden','false');
+    auroreAuthWaitSafetyTimer=setTimeout(()=>{
+      if(authWait.classList.contains('show')){
+        cacherVeuillezPatienter();
+        const googleBtn=document.getElementById('accessGoogleBtn');
+        if(googleBtn){
+          googleBtn.classList.remove('is-loading');
+          googleBtn.disabled=false;
+          googleBtn.removeAttribute('aria-busy');
+          const label=googleBtn.querySelector('strong');
+          if(label)label.textContent='Continuer avec Google';
         }
-      },12000);
-    },1500);
+        const idBtn=document.getElementById('accessAuroreIdBtn');
+        if(idBtn){
+          idBtn.classList.remove('is-loading');
+          idBtn.disabled=false;
+          idBtn.removeAttribute('aria-busy');
+          const label=idBtn.querySelector('strong');
+          if(label)label.textContent='Continuer avec Hesed ID';
+        }
+        const m=document.getElementById('accessMessage');
+        if(m){
+          m.textContent='La connexion n’a pas abouti. Votre compte et vos données n’ont pas été modifiés. Réessayez ou choisissez Hesed ID.';
+          m.className='access-message err';
+          m.style.display='block';
+        }
+      }
+    },12000);
   }
   function cacherVeuillezPatienter(){
-    clearTimeout(auroreAuthWaitDelayTimer);
     clearTimeout(auroreAuthWaitSafetyTimer);
-    auroreAuthWaitDelayTimer=null;
     auroreAuthWaitSafetyTimer=null;
     if(authWait){authWait.classList.remove('show');authWait.setAttribute('aria-hidden','true');}
   }
