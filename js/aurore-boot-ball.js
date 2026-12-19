@@ -9,7 +9,7 @@
     '.aurore-boot-ring{position:absolute;inset:0;border:0;border-radius:50%;',
     '  background:radial-gradient(circle at 34% 30%,#f3e8ff 0%,#a78bfa 38%,#6d28d9 100%);',
     '  box-shadow:0 0 26px rgba(139,92,246,.5),inset -6px -8px 14px rgba(40,10,90,.45);',
-    '  animation:aurore-boot-spin 1.4s linear infinite}',
+    '  animation:none!important;transform:none!important;will-change:auto}',
     '.aurore-boot-ring::after{display:none}',
     '.aurore-boot-ring i{position:absolute;width:12px;height:12px;border-radius:50%;',
     '  background:#0d0b1f;box-shadow:inset 0 2px 3px rgba(0,0,0,.7)}',
@@ -25,7 +25,9 @@
   style.textContent = css;
   document.head.appendChild(style);
 
-  /* Les 4 trous tournent avec la boule. */
+  /* La boule et ses quatre repères restent strictement immobiles. */
+  ring.style.setProperty('animation','none','important');
+  ring.style.setProperty('transform','none','important');
   for(var i = 0; i < 4; i++){
     ring.appendChild(document.createElement('i'));
   }
