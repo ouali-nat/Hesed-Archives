@@ -14,6 +14,8 @@
   --aurore-spinner-accent:var(--theme-primary,#8b5cf6);
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
+  --hesed-pull-accent:var(--theme-primary,var(--aurore-spinner-accent,#8b5cf6));
+  --hesed-pull-accent-soft:color-mix(in srgb,var(--hesed-pull-accent) 22%,transparent);
 }
 html,body{overscroll-behavior-y:auto!important}
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
@@ -33,17 +35,17 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   opacity:var(--pull-opacity,0);pointer-events:none;
   transition:opacity .16s ease!important;
   will-change:opacity;contain:layout paint;
-  color:#ff3048;filter:drop-shadow(0 7px 18px rgba(255,48,72,.24));
+  color:var(--hesed-pull-accent);filter:drop-shadow(0 7px 18px var(--hesed-pull-accent-soft));
   animation:none!important
 }
 #hesedPullRefresh .hesed-pull-orb{
   position:relative;flex:0 0 60px;width:60px;height:60px;display:grid;place-items:center;
-  border-radius:50%;background:rgba(12,10,13,.94);
-  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.24)
+  border-radius:50%;background:color-mix(in srgb,var(--papier,#fff) 91%,var(--hesed-pull-accent) 9%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--hesed-pull-accent) 28%,transparent),0 8px 24px rgba(0,0,0,.24)
 }
 #hesedPullRefresh .hesed-pull-label{
-  display:block;max-width:124px;padding:4px 9px;border:1px solid rgba(255,255,255,.12);
-  border-radius:999px;background:rgba(12,10,13,.94);color:#fff;
+  display:block;max-width:124px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--hesed-pull-accent) 24%,var(--bordure,transparent));
+  border-radius:999px;background:var(--papier,#fff);color:var(--texte,var(--text-color,#171717));
   font:600 10px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.015em;
   text-align:center;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18)
 }
@@ -53,23 +55,23 @@ html.aurore-pull-refreshing body::after{
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)
 }
 #hesedPullRefresh .hesed-pull-orb::before{
-  content:"";position:absolute;inset:2px;border:3px solid rgba(255,48,72,.22);
+  content:"";position:absolute;inset:2px;border:3px solid color-mix(in srgb,var(--hesed-pull-accent) 22%,transparent);
   border-top-color:currentColor;border-radius:50%;opacity:.95;transform:rotate(var(--pull-rotation,0deg))
 }
 #hesedPullRefresh .hesed-pull-orb::after{
   content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;
-  border-radius:50%;background:#ff3048;box-shadow:0 0 0 4px rgba(255,48,72,.18);
+  border-radius:50%;background:currentColor;box-shadow:0 0 0 4px var(--hesed-pull-accent-soft);
   animation:none!important
 }
 #hesedPullRefresh .hesed-pull-mascot{
   position:relative;z-index:1;width:42px;height:42px;object-fit:contain;
-  border-radius:50%;background:#090607;border:2px solid rgba(255,48,72,.28);
+  border-radius:50%;background:var(--papier,#fff);border:2px solid color-mix(in srgb,var(--hesed-pull-accent) 48%,transparent);
   box-shadow:0 4px 14px rgba(0,0,0,.28);animation:none!important;transform:none!important
 }
 html.aurore-pull-tracking #hesedPullRefresh{transition:none}
 html.aurore-pull-refreshing #hesedPullRefresh{position:fixed!important;inset-block-start:max(env(safe-area-inset-top,0px),8px)!important;inset-inline-start:50%!important;inset-inline-end:auto!important;inset-block-end:auto!important;left:50%!important;right:auto!important;top:max(env(safe-area-inset-top,0px),8px)!important;bottom:auto!important;margin:0!important;translate:none!important;rotate:none!important;scale:none!important;transform:translate3d(-50%,0,0)!important;opacity:1!important;--pull-opacity:1;transition:opacity .2s ease!important;animation:none!important}
-html.aurore-pull-ready #hesedPullRefresh .hesed-pull-orb::before{border-color:rgba(255,48,72,.7);border-top-color:#ff3048;filter:drop-shadow(0 0 7px rgba(255,48,72,.65))}
-html.aurore-pull-ready #hesedPullRefresh .hesed-pull-label{background:#ff3048;border-color:#ff3048;color:#fff}
+html.aurore-pull-ready #hesedPullRefresh .hesed-pull-orb::before{border-color:color-mix(in srgb,var(--hesed-pull-accent) 72%,transparent);border-top-color:var(--hesed-pull-accent);filter:drop-shadow(0 0 7px var(--hesed-pull-accent-soft))}
+html.aurore-pull-ready #hesedPullRefresh .hesed-pull-label{background:color-mix(in srgb,var(--papier,#fff) 84%,var(--hesed-pull-accent) 16%);border-color:var(--hesed-pull-accent);color:var(--theme-strong,var(--hesed-pull-accent))}
 html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-orb::before{animation:hesedPullSpin .8s linear infinite!important}
 @keyframes hesedPullSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){
@@ -259,7 +261,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
 
   // Pull-to-refresh : interception uniquement au sommet, sans bloquer le défilement normal.
   var pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false,pullCanStart=false,pullTarget=null;
-  var PULL_THRESHOLD=72;
+  var PULL_THRESHOLD=136;
   function scrollTopActuel(target){
     var top=Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
     var node=target;
@@ -280,12 +282,13 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     var el=document.getElementById('hesedPullRefresh');
     if(!el)return;
     var progress=Math.max(0,Math.min(1,distance/PULL_THRESHOLD));
+    var visibility=.04+.96*Math.pow(progress,1.45);
     var pret=distance>=PULL_THRESHOLD;
     root.classList.toggle('aurore-pull-ready',pret);
     var label=el.querySelector('.hesed-pull-label');
     if(label)label.textContent=pret?'Relâchez pour actualiser':'Tirez pour actualiser';
     // L'indicateur apparaît dès le premier mouvement et reste fixe au centre.
-    el.style.setProperty('--pull-opacity',String(.34+.66*progress));
+    el.style.setProperty('--pull-opacity',String(visibility));
     root.classList.add('aurore-pull-tracking');
   }
   function reinitialiserProgressionPull(){
@@ -324,7 +327,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(scrollTopActuel(pullTarget)>1){pullCanStart=false;return;}
     // Affiche immédiatement le repère, même pendant les premiers pixels du geste.
     // L'interception du scroll natif ne commence qu'après confirmation du mouvement vertical.
-    pullDistance=Math.min(120,dy);
+    pullDistance=Math.min(176,dy);
     pullTracking=true;
     afficherProgressionPull(pullDistance);
     if(dy<8)return;
