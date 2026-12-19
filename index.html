@@ -15,7 +15,7 @@
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
   --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
 }
-html,body{overscroll-behavior-y:auto!important}
+html,body{overscroll-behavior-y:contain!important}
 /* Premier rendu : masquer l'interface incomplète et montrer la boule en haut. */
 html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
   content:"";position:fixed;inset:0;z-index:2147483600;pointer-events:none;
@@ -64,7 +64,7 @@ html.aurore-pull-refreshing #hesedPullRefresh::before{animation:hesedPullSpin .8
 /* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
 #auroreBootOverlay{
   display:none;position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
-  align-items:flex-start;justify-content:center;overflow:hidden;padding:0;
+  align-items:center;justify-content:center;overflow:hidden;padding:0;
   color:#f5eeee;text-align:center;isolation:isolate;
   opacity:1;visibility:visible;pointer-events:auto;background:#090607;
   transition:opacity .22s ease,visibility .22s ease
@@ -83,7 +83,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
   border:0;border-radius:0;background:#090607;box-shadow:none;backdrop-filter:none
 }
 #auroreBootOverlay .aurore-boot-mark-stage{
-  position:absolute;left:50%;top:clamp(84px,18vh,155px);transform:translateX(-50%)!important;
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)!important;
   display:grid;place-items:center;width:64px;height:64px;min-width:64px;min-height:64px;
   flex:0 0 64px;box-sizing:border-box;margin:0
 }
@@ -287,7 +287,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(el){el.style.setProperty('--pull-opacity','1');el.style.setProperty('--pull-scale','1');}
   }
   function ignorerCiblePull(target){
-    return !!(target&&target.closest&&target.closest('input,textarea,select,button,a,[contenteditable="true"],#pdfViewerOverlay,.pdf-viewer'));
+    return !!(target&&target.closest&&target.closest('input,textarea,select,[contenteditable="true"],#pdfViewerOverlay,.pdf-viewer'));
   }
   document.addEventListener('touchstart',function(event){
     if(pullRefreshing||!event.touches||event.touches.length!==1)return;
@@ -305,7 +305,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(scrollTopActuel(pullTarget)>1){pullCanStart=false;return;}
     // On annule seulement le geste descendant au sommet; les autres gestes restent natifs.
     event.preventDefault();
-    pullDistance=Math.min(120,dy*.58);
+    pullDistance=Math.min(120,dy);
     pullTracking=true;
     afficherProgressionPull(pullDistance);
   },{passive:false,capture:true});
@@ -796,7 +796,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-independent-navigation.css?v=20261211-independent-workspace2">
 <link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 <link rel="stylesheet" href="./css/hesed-progressive-loading.css?v=20261218-progressive-loading1">
-  <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261218-no-flash-bootstrap1">
+  <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261219-independent-reveal2">
 
 <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261218-light-theme-contests-pullfix1">
 </head>
@@ -5478,7 +5478,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 </script>
 <script defer src="js/hesed-progressive-loading.js?v=20261218-four-second-independent-skeletons"></script>
-<script defer src="js/hesed-site-progressive.js?v=20261218-no-flash-bootstrap1"></script>
+<script defer src="js/hesed-site-progressive.js?v=20261219-independent-reveal2"></script>
 <script defer src="js/aurore-documents.js?v=20261217-contest-library-card1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>
