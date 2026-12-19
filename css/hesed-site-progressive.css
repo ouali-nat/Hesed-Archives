@@ -1,4 +1,21 @@
 /* Hesed — squelette d'accueil sans modification des dimensions ni du positionnement existant. */
+/* Chaque bloc sort de son masque indépendamment, sans déplacer sa boîte. */
+.hesed-skeleton-host{
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+}
+.hesed-skeleton-host>*{visibility:hidden!important}
+.hesed-reveal-enter{
+  animation:hesed-block-reveal .34s ease-out var(--hesed-reveal-delay,0ms) both;
+}
+@keyframes hesed-block-reveal{
+  from{opacity:0;filter:blur(3px)}
+  to{opacity:1;filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hesed-reveal-enter{animation:none!important;opacity:1;filter:none}
+}
+
 html.aurore-boot-pending::before,html.aurore-boot-pending::after{display:none!important;content:none!important}
 .screen{overflow-anchor:auto}
 
