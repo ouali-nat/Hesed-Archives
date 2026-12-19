@@ -62,12 +62,29 @@
     return true;
   }
 
-  function restoreHost(el,state){
+  var revealSequence=0;
+  function restoreHost(el,state,animate){
     el.removeAttribute('data-hesed-boot-skeleton');
     el.classList.remove('hesed-skeleton-host');
     if(state.changedPosition){
       if(state.originalInlinePosition)el.style.position=state.originalInlinePosition;
       else el.style.removeProperty('position');
+    }
+    if(animate){
+      var delay=Math.min(revealSequence++*55,385);
+      el.style.setProperty('--hesed-reveal-delay',delay+'ms');
+      el.classList.add('hesed-reveal-enter');
+      var finished=false;
+      function finishReveal(event){
+        if(finished)return;
+        if(event&&(event.target!==el||event.animationName!=='hesed-block-reveal'))return;
+        finished=true;
+        el.classList.remove('hesed-reveal-enter');
+        el.style.removeProperty('--hesed-reveal-delay');
+        el.removeEventListener('animationend',finishReveal);
+      }
+      el.addEventListener('animationend',finishReveal);
+      window.setTimeout(finishReveal,900);
     }
     states.delete(el);
     activeHomeHosts.delete(el);
@@ -82,7 +99,7 @@
       state.timer=setTimeout(function(){state.timer=null;check(el);},Math.max(80,Math.min(200,remaining||quiet||160)));
       return;
     }
-    restoreHost(el,state);
+    restoreHost(el,state,true);
   }
 
   function startHomeBlock(el){
@@ -123,7 +140,7 @@
     activeHomeHosts.forEach(function(el){
       var state=states.get(el);
       if(state&&state.timer)clearTimeout(state.timer);
-      if(state)restoreHost(el,state);
+      if(state)restoreHost(el,state,false);
     });
     activeHomeHosts.clear();
   }
