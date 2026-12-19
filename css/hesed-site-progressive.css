@@ -9,8 +9,8 @@
   animation:hesed-block-reveal .34s ease-out var(--hesed-reveal-delay,0ms) both;
 }
 @keyframes hesed-block-reveal{
-  from{opacity:0;filter:blur(3px)}
-  to{opacity:1;filter:blur(0)}
+  from{opacity:0}
+  to{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
   .hesed-reveal-enter{animation:none!important;opacity:1;filter:none}
