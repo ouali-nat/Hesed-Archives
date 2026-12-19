@@ -87,10 +87,10 @@
   .modal-secondary-link:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(167,139,250,.55);box-shadow:0 10px 24px rgba(55,36,82,.10)}
   .modal-secondary-link:disabled{cursor:not-allowed;opacity:.72}
   .modal-secondary-link.is-counting{font-variant-numeric:tabular-nums}
-  .aurore-auth-wait{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(7,6,11,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .aurore-auth-wait{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:20px;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
   .aurore-auth-wait.show{display:flex}
   .aurore-auth-wait-card{width:min(390px,calc(100vw - 36px));padding:28px 24px;border:1px solid var(--bordure,rgba(216,180,254,.16));border-radius:24px;background:var(--surface,#111019);box-shadow:0 24px 70px rgba(0,0,0,.28);text-align:center;color:var(--texte,#F8F7FF)}
-  [data-theme="light"] .aurore-auth-wait{background:rgba(248,247,252,.58)}
+  [data-theme="light"] .aurore-auth-wait{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
   [data-theme="light"] .aurore-auth-wait-card{background:#fff;box-shadow:0 24px 70px rgba(65,45,90,.16)}
   .aurore-auth-wait-icon{width:58px;height:58px;margin:0 auto 15px;border-radius:18px;display:grid;place-items:center;background:rgba(139,92,246,.12);color:var(--violet,#8B5CF6);border:1px solid rgba(139,92,246,.18)}
   .aurore-auth-wait-icon svg{width:27px;height:27px;animation:auroreWaitSpin 1.05s linear infinite}
