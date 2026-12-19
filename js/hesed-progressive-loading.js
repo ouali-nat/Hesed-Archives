@@ -34,6 +34,8 @@
   function finish(target,id){
     if(typeof target==='string')target=document.querySelector(target);
     if(!target||!isCurrent(target,id))return false;
+    /* Ne jamais retirer le skeleton tant que le contenu réel ne l’a pas remplacé. */
+    if(target.querySelector('.hesed-skeleton-grid'))return false;
     delete target.dataset.hesedLoading;
     delete target.dataset.hesedLoadingId;
     delete target.dataset.hesedLoadingStartedAt;
