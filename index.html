@@ -25,25 +25,36 @@ html.aurore-boot-pending:not(.aurore-boot-overlay-ready)::before{
 /* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
 #hesedPullRefresh{
   position:fixed;left:50%;top:50%;
-  transform:translate3d(-50%,-50%,0) scale(var(--pull-scale,.78));
+  transform:translate3d(-50%,-50%,0) scale(var(--pull-scale,.72));
   transform-origin:50% 50%;z-index:2147483647;
-  width:60px;height:60px;display:grid;place-items:center;opacity:var(--pull-opacity,0);
-  pointer-events:none;transition:opacity .22s ease,transform .22s ease;
+  width:124px;height:94px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;
+  opacity:var(--pull-opacity,0);pointer-events:none;
+  transition:opacity .16s ease,transform .16s ease;
   will-change:opacity,transform;contain:layout paint;
-  color:#ff3048;
-  filter:drop-shadow(0 5px 14px rgba(255,48,72,.38));
+  color:#ff3048;filter:drop-shadow(0 7px 18px rgba(255,48,72,.24));
   animation:none!important
+}
+#hesedPullRefresh .hesed-pull-orb{
+  position:relative;flex:0 0 60px;width:60px;height:60px;display:grid;place-items:center;
+  border-radius:50%;background:rgba(12,10,13,.94);
+  box-shadow:0 0 0 1px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.24)
+}
+#hesedPullRefresh .hesed-pull-label{
+  display:block;max-width:124px;padding:4px 9px;border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;background:rgba(12,10,13,.94);color:#fff;
+  font:600 10px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.015em;
+  text-align:center;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18)
 }
 html.aurore-pull-refreshing body::after{
   content:"";position:fixed;inset:0;z-index:2147483645;pointer-events:none;
   background:rgba(8,8,12,.12);
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)
 }
-#hesedPullRefresh::before{
-  content:"";position:absolute;inset:3px;border:3px solid rgba(255,48,72,.22);
+#hesedPullRefresh .hesed-pull-orb::before{
+  content:"";position:absolute;inset:2px;border:3px solid rgba(255,48,72,.22);
   border-top-color:currentColor;border-radius:50%;opacity:.95;transform:rotate(var(--pull-rotation,0deg))
 }
-#hesedPullRefresh::after{
+#hesedPullRefresh .hesed-pull-orb::after{
   content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;
   border-radius:50%;background:#ff3048;box-shadow:0 0 0 4px rgba(255,48,72,.18);
   animation:none!important
@@ -51,16 +62,18 @@ html.aurore-pull-refreshing body::after{
 #hesedPullRefresh .hesed-pull-mascot{
   position:relative;z-index:1;width:42px;height:42px;object-fit:contain;
   border-radius:50%;background:#090607;border:2px solid rgba(255,48,72,.28);
-  box-shadow:0 4px 14px rgba(0,0,0,.28);
-  animation:none!important;transform:none!important
+  box-shadow:0 4px 14px rgba(0,0,0,.28);animation:none!important;transform:none!important
 }
 html.aurore-pull-tracking #hesedPullRefresh{transition:none}
-html.aurore-pull-refreshing #hesedPullRefresh{opacity:1!important;transform:translate3d(-50%,-50%,0) scale(1)!important;--pull-opacity:1;--pull-scale:1;transition:opacity .22s ease!important;animation:none!important}
-html.aurore-pull-ready #hesedPullRefresh::before{border-color:rgba(255,48,72,.7);border-top-color:#ff3048;filter:drop-shadow(0 0 7px rgba(255,48,72,.65));}
-html.aurore-pull-refresh-fading #hesedPullRefresh{opacity:0!important;transition:opacity .22s ease!important;}
-html.aurore-pull-refreshing #hesedPullRefresh::before{animation:hesedPullSpin .8s linear infinite!important}
+html.aurore-pull-refreshing #hesedPullRefresh{opacity:1!important;transform:translate3d(-50%,-50%,0) scale(1)!important;--pull-opacity:1;--pull-scale:1;transition:opacity .2s ease!important;animation:none!important}
+html.aurore-pull-ready #hesedPullRefresh .hesed-pull-orb::before{border-color:rgba(255,48,72,.7);border-top-color:#ff3048;filter:drop-shadow(0 0 7px rgba(255,48,72,.65))}
+html.aurore-pull-ready #hesedPullRefresh .hesed-pull-label{background:#ff3048;border-color:#ff3048;color:#fff}
+html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-orb::before{animation:hesedPullSpin .8s linear infinite!important}
 @keyframes hesedPullSpin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#hesedPullRefresh{transition:none}}
+@media(prefers-reduced-motion:reduce){
+  #hesedPullRefresh{transition:none}
+  #hesedPullRefresh .hesed-pull-orb::before{animation:none!important}
+}
 /* Écran de démarrage : fond uni pour cacher le CSS en cours, seule la boule reste visible. */
 #auroreBootOverlay{
   display:none;position:fixed;inset:0;z-index:2147483647;box-sizing:border-box;
@@ -113,7 +126,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(document.getElementById('hesedPullRefresh'))return;
     var el=document.createElement('div');
     el.id='hesedPullRefresh';el.setAttribute('aria-hidden','true');
-    el.innerHTML='<img class="hesed-pull-mascot" src="./icon-512-1.png" alt="" loading="eager" decoding="async">';
+    el.innerHTML='<span class="hesed-pull-orb"><img class="hesed-pull-mascot" src="./icon-512-1.png" alt="" loading="eager" decoding="async"></span><span class="hesed-pull-label">Tirez pour actualiser</span>';
     function inserer(){if(!document.getElementById('hesedPullRefresh'))(document.body||document.documentElement).appendChild(el);}
     if(document.body)inserer();
     else document.addEventListener('DOMContentLoaded',inserer,{once:true});
@@ -265,10 +278,13 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     var el=document.getElementById('hesedPullRefresh');
     if(!el)return;
     var progress=Math.max(0,Math.min(1,distance/PULL_THRESHOLD));
-    root.classList.toggle('aurore-pull-ready',distance>=PULL_THRESHOLD);
-    // La boule reste parfaitement centrée : seule son opacité et sa taille évoluent.
-    el.style.setProperty('--pull-opacity',String(.12+.88*progress));
-    el.style.setProperty('--pull-scale',String(.72+.28*progress));
+    var pret=distance>=PULL_THRESHOLD;
+    root.classList.toggle('aurore-pull-ready',pret);
+    var label=el.querySelector('.hesed-pull-label');
+    if(label)label.textContent=pret?'Relâchez pour actualiser':'Tirez pour actualiser';
+    // L'indicateur apparaît dès le premier mouvement et reste fixe au centre.
+    el.style.setProperty('--pull-opacity',String(.34+.66*progress));
+    el.style.setProperty('--pull-scale',String(.76+.24*progress));
     root.classList.add('aurore-pull-tracking');
   }
   function reinitialiserProgressionPull(){
@@ -277,6 +293,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(el){
       el.style.setProperty('--pull-opacity','0');
       el.style.setProperty('--pull-scale','.72');
+      var label=el.querySelector('.hesed-pull-label');
+      if(label)label.textContent='Tirez pour actualiser';
     }
     pullTracking=false;pullDistance=0;pullCanStart=false;pullTarget=null;
   }
@@ -284,7 +302,7 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     root.classList.remove('aurore-pull-tracking','aurore-pull-ready');
     root.classList.add('aurore-pull-refreshing');
     var el=document.getElementById('hesedPullRefresh');
-    if(el){el.style.setProperty('--pull-opacity','1');el.style.setProperty('--pull-scale','1');}
+    if(el){el.style.setProperty('--pull-opacity','1');el.style.setProperty('--pull-scale','1');var label=el.querySelector('.hesed-pull-label');if(label)label.textContent='Actualisation en cours…';}
   }
   function ignorerCiblePull(target){
     return !!(target&&target.closest&&target.closest('input,textarea,select,[contenteditable="true"],#pdfViewerOverlay,.pdf-viewer'));
@@ -303,13 +321,13 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(Math.abs(dx)>Math.abs(dy)*.8){pullCanStart=false;return;}
     if(dy<=0){if(pullTracking){event.preventDefault();reinitialiserProgressionPull();}return;}
     if(scrollTopActuel(pullTarget)>1){pullCanStart=false;return;}
-    // Laisse passer les micro-mouvements et confirme d'abord un vrai geste vertical.
-    // Seul le tirage descendant volontaire, au sommet de la page, est intercepté.
-    if(dy<8)return;
-    event.preventDefault();
+    // Affiche immédiatement le repère, même pendant les premiers pixels du geste.
+    // L'interception du scroll natif ne commence qu'après confirmation du mouvement vertical.
     pullDistance=Math.min(120,dy);
     pullTracking=true;
     afficherProgressionPull(pullDistance);
+    if(dy<8)return;
+    event.preventDefault();
   },{passive:false,capture:true});
   function terminerPull(){
     if(pullRefreshing)return;
