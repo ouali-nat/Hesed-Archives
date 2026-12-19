@@ -72,8 +72,9 @@ html.aurore-pull-tracking #hesedPullRefresh{transition:none}
 html.aurore-pull-refreshing #hesedPullRefresh{position:fixed!important;inset-block-start:max(env(safe-area-inset-top,0px),8px)!important;inset-inline-start:50%!important;inset-inline-end:auto!important;inset-block-end:auto!important;left:50%!important;right:auto!important;top:max(env(safe-area-inset-top,0px),8px)!important;bottom:auto!important;margin:0!important;translate:none!important;rotate:none!important;scale:none!important;transform:translate3d(-50%,0,0)!important;opacity:1!important;--pull-opacity:1;transition:opacity .2s ease!important;animation:none!important}
 html.aurore-pull-ready #hesedPullRefresh .hesed-pull-orb::before{border-color:color-mix(in srgb,var(--hesed-pull-accent) 72%,transparent);border-top-color:var(--hesed-pull-accent);filter:drop-shadow(0 0 7px var(--hesed-pull-accent-soft))}
 html.aurore-pull-ready #hesedPullRefresh .hesed-pull-label{background:color-mix(in srgb,var(--papier,#fff) 84%,var(--hesed-pull-accent) 16%);border-color:var(--hesed-pull-accent);color:var(--theme-strong,var(--hesed-pull-accent))}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-orb::before{animation:hesedPullSpin .8s linear infinite!important}
-@keyframes hesedPullSpin{to{transform:rotate(360deg)}}
+html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-orb::before{animation:none!important;transform:none!important}
+#hesedPullRefresh,#hesedPullRefresh *{animation:none!important;scroll-behavior:auto!important}
+html.aurore-pull-refreshing #hesedPullRefresh{will-change:auto!important}
 @media(prefers-reduced-motion:reduce){
   #hesedPullRefresh{transition:none}
   #hesedPullRefresh .hesed-pull-orb::before{animation:none!important}
@@ -252,12 +253,8 @@ html.aurore-boot-pending #auroreBootOverlay{display:flex!important}
     if(message)message.textContent='La connexion semble lente. Hesed terminera de charger les éléments restants en arrière-plan.';
     if(btn)btn.hidden=false;
   },5000);
-  // Garde-fou : l’écran de démarrage ne doit jamais bloquer l’interface indéfiniment.
-  // Si les signaux de préparation (layout/auth) manquent, on libère le site après 8 s.
-  hardHandle=window.setTimeout(function(){
-    if(!dismissed)dismiss('startup-timeout');
-  },8000);
-  // Le bouton manuel reste disponible après 5 secondes; ce délai automatique est le dernier recours.
+  // Aucun délai de secours ne libère l’interface : le site reste masqué
+  // jusqu’à la confirmation réelle du chargement de la mise en page et de la session.
 
   // Pull-to-refresh : interception uniquement au sommet, sans bloquer le défilement normal.
   var pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false,pullCanStart=false,pullTarget=null;
