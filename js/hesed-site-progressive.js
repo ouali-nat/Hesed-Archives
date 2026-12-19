@@ -116,9 +116,10 @@
     if(!usable(el)||states.has(el))return;
     var computed=window.getComputedStyle(el);
     var changedPosition=computed.position==='static';
+    var now=Date.now();
     var state={
-      startedAt:0,
-      lastChange:0,
+      startedAt:homeRevealStarted?now:0,
+      lastChange:homeRevealStarted?now:0,
       timer:null,
       changedPosition:changedPosition,
       originalInlinePosition:el.style.position
@@ -130,7 +131,7 @@
     activeHomeHosts.add(el);
     el.classList.add('hesed-skeleton-host');
     el.setAttribute('data-hesed-boot-skeleton','true');
-    check(el);
+    if(homeRevealStarted)check(el);
   }
 
   function noteMutation(node){
@@ -165,7 +166,6 @@
 
   function prepareHomeOnce(){
     if(homeStarted||!isHomeVisible())return;
-    homeStarted=true;
     var selectors=[
       'body>header.hesed-organic-site-header',
       '#breadcrumb',
@@ -181,11 +181,19 @@
       '#screen-home .home-five-levels'
     ];
     var seen=new Set();
+    var started=0;
     selectors.forEach(function(selector){
       document.querySelectorAll(selector).forEach(function(el){
-        if(!seen.has(el)){seen.add(el);startHomeBlock(el);}
+        if(!seen.has(el)){
+          seen.add(el);
+          startHomeBlock(el);
+          if(states.has(el))started++;
+        }
       });
     });
+    // Le portail d'accès masque les écrans avant authentification :
+    // ne marquer l'accueil comme préparé qu'après avoir trouvé des blocs visibles.
+    homeStarted=started>0;
   }
 
   lockPalette();
@@ -206,9 +214,18 @@
   // Aucun nouveau squelette n'est injecté lors d'un changement de rubrique.
   var observer=new MutationObserver(function(records){
     records.forEach(function(record){
-      if(record.type==='childList')noteMutation(record.target);
-      else if(record.type==='attributes'){
+      if(record.type==='childList'){
         noteMutation(record.target);
+        if(!homeStarted){
+          prepareHomeOnce();
+          if(domReady&&authReady)signalLayoutReady();
+        }
+      }else if(record.type==='attributes'){
+        noteMutation(record.target);
+        if(record.target===document.body&&record.attributeName==='class'&&!document.body.classList.contains('site-locked')){
+          prepareHomeOnce();
+          if(domReady&&authReady)signalLayoutReady();
+        }
         if(record.target.id==='screen-home'&&record.attributeName==='class'&&!record.target.classList.contains('active'))clearHomeSkeletons();
       }
     });
