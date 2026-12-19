@@ -1,7 +1,8 @@
 (function(){
   'use strict';
   let sequence=0;
-  const finishObservers=new WeakMap();
+  const finishStates=new WeakMap();
+  const MINIMUM_VISIBLE_MS=5000;
   function makeSkeleton(variant,count){
     const n=Math.max(1,Math.min(12,Number(count)||4));
     const item=variant==='rows'
@@ -18,8 +19,12 @@
     const alreadyLoading=target.dataset.hesedLoading==='true';
     const hadLabel=alreadyLoading?target.dataset.hesedLoadingHadLabel:(target.hasAttribute('aria-label')?'1':'0');
     const previousLabel=alreadyLoading?(target.dataset.hesedLoadingPreviousLabel||''):(target.getAttribute('aria-label')||'');
-    const previousObserver=finishObservers.get(target);
-    if(previousObserver){previousObserver.disconnect();finishObservers.delete(target);}
+    const previousState=finishStates.get(target);
+    if(previousState){
+      if(previousState.timer)clearTimeout(previousState.timer);
+      if(previousState.observer)previousState.observer.disconnect();
+      finishStates.delete(target);
+    }
     target.dataset.hesedLoadingId=id;
     target.dataset.hesedLoadingStartedAt=String(Date.now());
     target.dataset.hesedLoading='true';
@@ -34,15 +39,23 @@
     if(typeof target==='string')target=document.querySelector(target);
     return !!target&&!!id&&target.dataset.hesedLoadingId===String(id);
   }
-  function finish(target,id){
+  function finish(target,id,options){
     if(typeof target==='string')target=document.querySelector(target);
     if(!target||!isCurrent(target,id))return false;
-    const complete=()=>{
-      if(!isCurrent(target,id))return false;
-      /* L’animation reste tant que le vrai contenu n’a pas remplacé le skeleton. */
-      if(target.querySelector('.hesed-skeleton-grid')||target.childNodes.length===0)return false;
-      const observer=finishObservers.get(target);
-      if(observer){observer.disconnect();finishObservers.delete(target);}
+    const opts=options||{};
+    let state=finishStates.get(target);
+    if(!state){
+      state={observer:null,timer:null};
+      finishStates.set(target,state);
+    }
+    const nettoyer=()=>{
+      if(state.observer){state.observer.disconnect();state.observer=null;}
+      if(state.timer){clearTimeout(state.timer);state.timer=null;}
+      finishStates.delete(target);
+    };
+    const finaliser=()=>{
+      if(!isCurrent(target,id)){nettoyer();return false;}
+      nettoyer();
       delete target.dataset.hesedLoading;
       delete target.dataset.hesedLoadingId;
       delete target.dataset.hesedLoadingStartedAt;
@@ -53,15 +66,32 @@
       delete target.dataset.hesedLoadingPreviousLabel;
       return true;
     };
-    if(complete())return true;
-    /* Si finish() arrive avant le rendu du contenu, attendre le remplacement réel. */
-    if(typeof MutationObserver==='function'&&!finishObservers.has(target)){
-      const observer=new MutationObserver(()=>{
-        if(!isCurrent(target,id)){observer.disconnect();finishObservers.delete(target);return;}
-        complete();
+    const tenterFinalisation=()=>{
+      if(!isCurrent(target,id)){nettoyer();return false;}
+      /* Ne jamais retirer le squelette avant que le vrai contenu l'ait remplacé. */
+      if(target.querySelector('.hesed-skeleton-grid')||target.childNodes.length===0)return false;
+      const startedAt=Number(target.dataset.hesedLoadingStartedAt)||Date.now();
+      const remaining=opts.immediate?0:Math.max(0,MINIMUM_VISIBLE_MS-(Date.now()-startedAt));
+      if(remaining>0){
+        if(state.observer){state.observer.disconnect();state.observer=null;}
+        if(!state.timer){
+          state.timer=setTimeout(()=>{
+            state.timer=null;
+            finaliser();
+          },remaining);
+        }
+        return true;
+      }
+      return finaliser();
+    };
+    if(tenterFinalisation())return true;
+    /* Si finish() arrive avant le rendu du contenu, attendre son remplacement réel. */
+    if(typeof MutationObserver==='function'&&!state.observer){
+      state.observer=new MutationObserver(()=>{
+        if(!isCurrent(target,id)){nettoyer();return;}
+        tenterFinalisation();
       });
-      finishObservers.set(target,observer);
-      observer.observe(target,{childList:true,subtree:true});
+      state.observer.observe(target,{childList:true,subtree:true});
     }
     return true;
   }
@@ -85,7 +115,7 @@
       box.append(button);
     }
     target.replaceChildren(box);
-    finish(target,id);
+    finish(target,id,{immediate:true});
     return true;
   }
   window.HesedLoading={show,finish,fail,isCurrent};
