@@ -11,8 +11,15 @@
   var activeHomeHosts=new Set();
   var homeStarted=false;
   var homeRevealStarted=false;
+  var layoutReadyDispatched=false;
   var domReady=document.readyState!=='loading';
   var authReady=!!window.__hesedAuthReady;
+
+  function dispatchLayoutReadyWhenComplete(){
+    if(!homeRevealStarted||layoutReadyDispatched||activeHomeHosts.size>0)return;
+    layoutReadyDispatched=true;
+    window.dispatchEvent(new CustomEvent('aurore:layout-skeleton-ready'));
+  }
 
   function signalLayoutReady(){
     if(!domReady||!authReady)return;
@@ -27,7 +34,9 @@
       state.lastChange=now;
       check(el);
     });
-    window.dispatchEvent(new CustomEvent('aurore:layout-skeleton-ready'));
+    // L’écran noir ne disparaît qu’après la fin réelle de tous les blocs
+    // d’accueil surveillés, pas dès que leurs squelettes sont simplement posés.
+    dispatchLayoutReadyWhenComplete();
   }
 
   window.addEventListener('aurore:auth-ready',function(){
@@ -88,6 +97,7 @@
     }
     states.delete(el);
     activeHomeHosts.delete(el);
+    dispatchLayoutReadyWhenComplete();
   }
 
   function check(el){
@@ -208,16 +218,8 @@
     attributeFilter:['class','aria-busy','hidden','data-loading','data-state','data-status']
   });
 
-  // Si le démarrage est libéré par le délai de sécurité ou par l'action manuelle,
-  // ne jamais laisser les squelettes neutraliser les interactions de la page.
-  window.addEventListener('aurore:boot-ready',function(event){
-    if(homeRevealStarted)return;
-    var reason=event&&event.detail&&event.detail.reason;
-    if(reason==='startup-timeout'||reason==='manual'){
-      homeRevealStarted=true;
-      clearHomeSkeletons();
-    }
-  });
+  // Aucun contournement manuel ou temporisé : les blocs restent masqués
+  // jusqu’à ce que leurs ressources et leurs états de chargement soient prêts.
 
   window.addEventListener('pageshow',function(){
     lockPalette();
