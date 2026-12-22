@@ -401,11 +401,10 @@ async function pdfFirst(event, request, url) {
   const offlineCache = await caches.open(OFFLINE_PDF_CACHE);
   const offlineCopy = await offlineCache.match(key, { ignoreVary: true });
   const range = request.headers.get('range');
-  if (offlineCopy && self.navigator && self.navigator.onLine === false) return range ? sliceRange(offlineCopy, range) : offlineCopy;
+  if (offlineCopy) return range ? sliceRange(offlineCopy, range) : offlineCopy;
   const cache = await caches.open(PDF_CACHE);
   const cached = await cache.match(key, { ignoreVary: true });
   if (cached) return range ? sliceRange(cached, range) : cached;
-  if (offlineCopy) return range ? sliceRange(offlineCopy, range) : offlineCopy;
 
   const response = await fetch(request);
 
