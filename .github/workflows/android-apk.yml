@@ -168,14 +168,14 @@ jobs:
           cat > "$RES/values/hesed_launcher.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-            <color name="ic_launcher_background">#FFFFFFFF</color>
+            <color name="hesed_launcher_background">#FFFFFFFF</color>
           </resources>
           XML
           for file in ic_launcher ic_launcher_round; do
             cat > "$RES/mipmap-anydpi-v26/$file.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@color/ic_launcher_background"/>
+            <background android:drawable="@color/hesed_launcher_background"/>
             <foreground android:drawable="@drawable/ic_launcher_foreground"/>
             <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
           </adaptive-icon>
