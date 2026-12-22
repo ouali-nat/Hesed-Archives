@@ -539,7 +539,7 @@
       const cred=await navigator.credentials.get({publicKey:{
         challenge:nouveauChallenge(),rpId:location.hostname,
         allowCredentials:[{type:'public-key',id:base64UrlVersBytes(credentialBiometrique())}],
-        userVerification:'required',timeout:60000
+        userVerification:'required',timeout:15000,mediation:'optional'
       }});
       if(!cred||bytesVersBase64Url(cred.rawId)!==credentialBiometrique())throw new Error('Identifiant biométrique inattendu.');
       const options={...espaceOptions};closeCode();ouvrirEspaceInterne(options);
