@@ -12,3 +12,26 @@
 #personalSpace [data-save-offline][data-offline-state="saved"]{color:#16865b}
 #personalSpace [data-save-offline]:disabled{opacity:.65}
 @media(min-width:680px){#personalSpace .hesed-offline-actions{grid-column:auto;justify-content:flex-end}}
+
+/* Sauvegarde visible : animation et progression du transfert. */
+#personalSpace .hesed-offline-transfer{margin:0 0 14px;padding:13px 14px;border:1px solid var(--pf-line);border-radius:14px;background:var(--pf-card);color:var(--pf-text)}
+#personalSpace .hesed-offline-transfer[hidden]{display:none!important}
+#personalSpace .hesed-offline-transfer-head{display:flex;align-items:center;gap:11px;min-width:0}
+#personalSpace .hesed-offline-transfer-head>div{display:grid;gap:3px;flex:1;min-width:0}
+#personalSpace .hesed-offline-transfer-head strong{font-size:.82rem;font-weight:750}
+#personalSpace .hesed-offline-transfer-head small{font-size:.7rem;color:var(--pf-muted);overflow-wrap:anywhere}
+#personalSpace .hesed-offline-percent{font-size:.74rem;font-variant-numeric:tabular-nums}
+#personalSpace .hesed-offline-spinner{width:19px;height:19px;flex:0 0 19px;border:2px solid color-mix(in srgb,var(--theme-primary,#7c3aed) 22%,transparent);border-top-color:var(--theme-primary,#7c3aed);border-radius:50%;animation:hesed-offline-spin .75s linear infinite}
+#personalSpace .hesed-offline-progress{height:5px;margin-top:11px;border-radius:99px;background:color-mix(in srgb,var(--pf-muted,#888) 16%,transparent);overflow:hidden}
+#personalSpace .hesed-offline-progress i{display:block;height:100%;width:0;border-radius:inherit;background:var(--theme-primary,#7c3aed);transition:width .18s ease}
+#personalSpace .hesed-offline-progress.is-indeterminate i{width:38%!important;animation:hesed-offline-indeterminate 1.2s ease-in-out infinite}
+#personalSpace .hesed-offline-transfer.is-done .hesed-offline-spinner{border-color:#21966b;background:#21966b}
+#personalSpace .hesed-offline-transfer.is-error .hesed-offline-spinner{border-color:#d65b5b;background:#d65b5b;animation:none}
+#personalSpace .hesed-offline-transfer.is-done .hesed-offline-progress i{background:#21966b}
+#personalSpace .hesed-offline-transfer.is-error .hesed-offline-progress i{background:#d65b5b}
+#personalSpace .hesed-offline-document{margin-bottom:10px}
+#personalSpace .hesed-offline-document .doc-actions{max-height:min(70vh,520px);overflow-y:auto}
+#personalSpace .hesed-offline-document [data-remove-offline]{color:#d65b5b}
+@keyframes hesed-offline-spin{to{transform:rotate(360deg)}}
+@keyframes hesed-offline-indeterminate{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@media(prefers-reduced-motion:reduce){#personalSpace .hesed-offline-spinner,#personalSpace .hesed-offline-progress.is-indeterminate i{animation:none!important}}
