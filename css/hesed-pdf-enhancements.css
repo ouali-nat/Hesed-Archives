@@ -91,3 +91,14 @@
 }
 @keyframes hesedBookmarkFadeIn{to{opacity:1}}
 @keyframes hesedBookmarkRise{to{transform:translateY(0)}}
+
+
+/* Signets intégrés au lecteur PDF : le panneau reste dans l'overlay du lecteur. */
+#pdfViewerOverlay>.hesed-bookmark-overlay{
+  position:absolute;inset:0;z-index:10020;
+}
+.hesed-bookmark-sort-label{display:block;margin:0 0 5px;color:var(--gris,#aaa3b7);font-size:.65rem;font-weight:750}
+.hesed-bookmark-sort{width:100%;min-height:37px;margin:0 0 10px;padding:0 10px;border:1px solid var(--bordure,#494354);border-radius:10px;background:var(--fond,#211e29);color:var(--encre,#fff);font:inherit;font-size:.74rem}
+.hesed-bookmark-form>label{margin-top:9px}
+.hesed-bookmark-name-input{width:100%;height:40px;box-sizing:border-box;padding:0 11px;border:1px solid var(--bordure,#494354);border-radius:11px;background:var(--fond,#211e29);color:var(--encre,#fff);font:inherit;font-size:.82rem}
+.hesed-bookmark-form-row .hesed-bookmark-submit{min-width:104px}

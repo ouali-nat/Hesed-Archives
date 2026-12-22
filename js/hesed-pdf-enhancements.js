@@ -76,23 +76,31 @@
           '<div class="hesed-bookmark-heading"><span>REPÈRES DE LECTURE</span><h2 id="hesedBookmarkTitle">Signets du document</h2><p class="hesed-bookmark-document"></p></div>' +
           '<button class="hesed-bookmark-close" type="button" aria-label="Fermer">×</button>' +
         '</header>' +
-        '<div class="hesed-bookmark-current"><div><span>Page consultée</span><strong class="hesed-bookmark-current-page">—</strong></div><button class="hesed-bookmark-add-current" type="button">Ajouter cette page</button></div>' +
-        '<div class="hesed-bookmark-list-section"><div class="hesed-bookmark-list-heading"><h3>Mes signets</h3><span class="hesed-bookmark-count">0</span></div><div class="hesed-bookmark-list" aria-live="polite"></div></div>' +
-        '<form class="hesed-bookmark-form"><label for="hesedBookmarkPageInput">Ajouter un signet à une autre page</label><div class="hesed-bookmark-form-row"><input id="hesedBookmarkPageInput" type="number" inputmode="numeric" min="1" step="1" placeholder="N° de page"><button type="submit">Ajouter</button></div><p class="hesed-bookmark-message" role="status" aria-live="polite"></p></form>' +
+        '<div class="hesed-bookmark-current"><div><span>Page consultée</span><strong class="hesed-bookmark-current-page">—</strong></div><button class="hesed-bookmark-add-current" type="button">Enregistrer cette page</button></div>' +
+        '<div class="hesed-bookmark-list-section"><div class="hesed-bookmark-list-heading"><h3>Mes signets</h3><span class="hesed-bookmark-count">0</span></div><label class="hesed-bookmark-sort-label" for="hesedBookmarkSort">Trier par</label><select class="hesed-bookmark-sort" id="hesedBookmarkSort"><option value="page">Numéro de page</option><option value="name">Nom (A à Z)</option></select><div class="hesed-bookmark-list" aria-live="polite"></div></div>' +
+        '<form class="hesed-bookmark-form"><label for="hesedBookmarkNameInput">Nom du signet</label><input class="hesed-bookmark-name-input" id="hesedBookmarkNameInput" type="text" maxlength="80" placeholder="Ex. Définition importante" required><label for="hesedBookmarkPageInput">Numéro de page</label><div class="hesed-bookmark-form-row"><input id="hesedBookmarkPageInput" type="number" inputmode="numeric" min="1" step="1" placeholder="N° de page" required><button class="hesed-bookmark-submit" type="submit">Enregistrer</button></div><p class="hesed-bookmark-message" role="status" aria-live="polite"></p></form>' +
       '</section>';
-    document.body.appendChild(root);
+    var readerOverlay = document.getElementById('pdfViewerOverlay');
+    (readerOverlay || document.body).appendChild(root);
     root.querySelector('.hesed-bookmark-close').addEventListener('click', closeBookmarkDialog);
     root.addEventListener('click', function (event) {
       if (event.target === root) closeBookmarkDialog();
     });
     root.querySelector('.hesed-bookmark-add-current').addEventListener('click', function () {
-      addBookmark(activeBookmarkPage || currentPage());
+      var page = activeBookmarkPage || currentPage();
+      var nameField = root.querySelector('#hesedBookmarkNameInput');
+      var proposedName = nameField && nameField.value.trim();
+      if (!proposedName) proposedName = 'Page ' + page;
+      if (nameField) nameField.value = proposedName;
+      addBookmark(page, proposedName);
     });
     root.querySelector('.hesed-bookmark-form').addEventListener('submit', function (event) {
       event.preventDefault();
       var input = root.querySelector('#hesedBookmarkPageInput');
-      addBookmark(Number(input.value));
+      var nameInput = root.querySelector('#hesedBookmarkNameInput');
+      addBookmark(Number(input.value), nameInput.value);
     });
+    root.querySelector('#hesedBookmarkSort').addEventListener('change', renderBookmarkList);
     document.addEventListener('keydown', function (event) {
       if (!dialog || dialog.hidden || event.key !== 'Escape') return;
       event.preventDefault();
@@ -115,6 +123,14 @@
     var listElement = dialog.querySelector('.hesed-bookmark-list');
     var countElement = dialog.querySelector('.hesed-bookmark-count');
     var entries = bookmarksFor(activeBookmarkDocumentKey);
+    var sortMode = dialog.querySelector('#hesedBookmarkSort').value || 'page';
+    if (sortMode === 'name') {
+      entries.sort(function (a, b) {
+        return String(a.name || ('Page ' + a.page)).localeCompare(String(b.name || ('Page ' + b.page)), 'fr', { sensitivity: 'base', numeric: true });
+      });
+    } else {
+      entries.sort(function (a, b) { return Number(a.page) - Number(b.page); });
+    }
     listElement.replaceChildren();
     countElement.textContent = String(entries.length);
     if (!entries.length) {
@@ -131,12 +147,13 @@
       go.type = 'button';
       go.className = 'hesed-bookmark-go';
       go.innerHTML = '<span class="hesed-bookmark-page-mark"></span><span class="hesed-bookmark-page-copy"><strong></strong><small>Aller à cette page</small></span>';
-      go.querySelector('strong').textContent = 'Page ' + Number(item.page);
+      go.querySelector('strong').textContent = item.name || ('Page ' + Number(item.page));
+      go.querySelector('small').textContent = 'Page ' + Number(item.page) + ' · Aller à cette page';
       go.addEventListener('click', function () { navigateToPage(Number(item.page)); });
       var remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'hesed-bookmark-remove';
-      remove.setAttribute('aria-label', 'Supprimer le signet de la page ' + Number(item.page));
+      remove.setAttribute('aria-label', 'Supprimer le signet « ' + (item.name || ('Page ' + Number(item.page))) + ' »');
       remove.title = 'Supprimer ce signet';
       remove.textContent = '×';
       remove.addEventListener('click', function () { removeBookmark(Number(item.page)); });
@@ -157,6 +174,8 @@
     var input = root.querySelector('#hesedBookmarkPageInput');
     input.max = String(total);
     input.value = String(page);
+    root.querySelector('#hesedBookmarkNameInput').value = '';
+    root.querySelector('#hesedBookmarkSort').value = 'page';
     setBookmarkMessage('', false);
     renderBookmarkList();
     root.hidden = false;
@@ -172,10 +191,17 @@
     activeBookmarkPage = 1;
   }
 
-  function addBookmark(page) {
+  function addBookmark(page, name) {
     var total = totalPages();
     if (!activeBookmarkDocumentKey || !Number.isInteger(page) || page < 1 || page > total) {
       setBookmarkMessage(total ? 'Choisissez un numéro de page compris entre 1 et ' + total + '.' : 'Le document n’est pas prêt.', true);
+      return;
+    }
+    var cleanName = String(name || '').trim();
+    if (!cleanName) {
+      setBookmarkMessage('Donnez un nom à ce signet avant de l’enregistrer.', true);
+      var nameField = dialog.querySelector('#hesedBookmarkNameInput');
+      if (nameField) nameField.focus();
       return;
     }
     var store = readBookmarkStore();
@@ -184,7 +210,7 @@
       setBookmarkMessage('La page ' + page + ' possède déjà un signet.', false);
       return;
     }
-    entries.push({ page: page, createdAt: new Date().toISOString() });
+    entries.push({ page: page, name: cleanName, createdAt: new Date().toISOString() });
     entries.sort(function (a, b) { return Number(a.page) - Number(b.page); });
     store[activeBookmarkDocumentKey] = entries;
     if (!writeBookmarkStore(store)) {
@@ -193,7 +219,9 @@
     }
     var input = dialog.querySelector('#hesedBookmarkPageInput');
     if (input) input.value = String(page);
-    setBookmarkMessage('Signet ajouté à la page ' + page + '.', false);
+    var nameField = dialog.querySelector('#hesedBookmarkNameInput');
+    if (nameField) nameField.value = '';
+    setBookmarkMessage('Signet « ' + cleanName + ' » enregistré à la page ' + page + '.', false);
     renderBookmarkList();
   }
 
