@@ -847,13 +847,14 @@
         if (button && saved) { button.dataset.offlineState = "saved"; const label = button.querySelector("[data-offline-label]"); if (label) label.textContent = "Disponible hors ligne"; }
       }).catch(function(){});
     }
+    const ouvrirDocumentCarte = () => doc && doc._hesedOffline && window.HesedOffline?.open ? window.HesedOffline.open(doc).catch(err=>console.warn('[Hesed hors ligne]',err)) : ouvrirLecteurPDF(doc);
     row.querySelector('[data-ouvrir-pdf]')?.addEventListener('click',(e)=>{
       e.preventDefault();
       e.stopPropagation();
       fermerCarteActionsDocument(row);
-      ouvrirLecteurPDF(doc);
+      ouvrirDocumentCarte();
     });
-    row.querySelector('[data-lire]')?.addEventListener('click',()=>ouvrirLecteurPDF(doc));
+    row.querySelector('[data-lire]')?.addEventListener('click',ouvrirDocumentCarte);
     row.querySelector('[data-telecharger-maintenant]')?.addEventListener('click',()=>telechargerDocumentAvecProgression(doc));
     row.querySelector('[data-signaler]')?.addEventListener('click',()=>ouvrirSignalement(doc));
     row.querySelector('[data-favori]')?.addEventListener('click',()=>basculerFavoriDocument(doc,row.querySelector('[data-favori]')));
@@ -887,7 +888,7 @@
     // Un clic sur la carte ouvre directement le document dans le lecteur intégré.
     row.addEventListener('click', (e) => {
       if (e.target.closest('button, a, input, select, textarea, .doc-actions')) return;
-      ouvrirLecteurPDF(doc);
+      ouvrirDocumentCarte();
     });
   }
 
@@ -908,12 +909,12 @@
       '<div class="titre" title="' + echapperHtmlPub(titreDocument) + '">' + echapperHtmlPub(titreDocument) + '</div>' +
       '<div class="meta">Déposé par ' + echapperHtmlPub(doc.Auteur || 'anonyme') + (telechargementOk ? '' : ' · Lecture seule') + '</div>' +
       (contexte ? '<div class="doc-context">' + echapperHtmlPub(contexte) + '</div>' : '') +
-      tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true) + '</div></div>' +
+      (options.offlineSizeLabel ? '<div class="document-meta-badges"><span class="document-size-badge" data-size-state="ready" title="Taille du fichier"><span>' + echapperHtmlPub(options.offlineSizeLabel) + '</span></span></div>' : tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)) + '</div></div>' +
       boutonOuvrirCarteDocumentMarkup() + boutonPlusCarteDocumentMarkup() + panneauActionsCarteDocumentMarkup(telechargementOk);
     brancherActionsCarteDocument(row, doc);
     actualiserEtatActionsDocument(row, doc);
     actualiserTaillesDocumentsDans(row);
-    if (doc.Fichier_url) queueMicrotask(() => { if (row.isConnected) appliquerCouvertureSiLivre(row, doc); });
+    if (doc.Fichier_url) queueMicrotask(() => { if (row.isConnected) appliquerCouvertureSiLivre(row, options.offlineBlobUrl ? Object.assign({},doc,{Fichier_url:options.offlineBlobUrl}) : doc); });
     return row;
   };
 
