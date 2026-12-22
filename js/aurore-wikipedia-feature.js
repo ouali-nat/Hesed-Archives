@@ -43,6 +43,14 @@
     wikiChargementEnCours = false;
     const section = document.getElementById('wikiResultsSection');
     if(section){ section.style.display = 'none'; section.innerHTML = ''; }
+    const hesedSection = document.getElementById('hesedGlobalSearchResults');
+    if(hesedSection){ hesedSection.hidden = true; hesedSection.innerHTML = ''; }
+    ['docsToolbar','docsContent','docsPager','ad-docs-1','ad-docs-2'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) el.hidden=false;
+    });
+    const back=document.querySelector('#screen-docs .back-btn');
+    if(back){back.dataset.back='matieres';back.textContent='Retour aux matières';}
     const sub = document.getElementById('docsSubheading');
     if(sub) sub.style.display = 'none';
   };
@@ -169,23 +177,109 @@
   // La recherche d'accueil est gérée exclusivement par site-config.js.
   // Aucun écouteur Wikipédia n'est attaché pendant la frappe.
   // La recherche d'en-tête conserve son comportement de recherche progressive.
+  async function rechercherDocumentsHesedAvantWikipedia(terme, jeton){
+    const section=document.getElementById('hesedGlobalSearchResults');
+    const content=document.getElementById('docsContent');
+    if(!section||!content) return;
+    const propre=String(terme||'').replace(/[,*()%]/g,' ').replace(/\\s+/g,' ').trim();
+    if(propre.length<2) return;
+    section.hidden=false;
+    section.innerHTML='<div class="hesed-search-heading"><span>Bibliothèque Hesed</span><small>Recherche prioritaire dans les documents publiés</small></div><div class="hesed-search-loading"><span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Recherche des documents Hesed…</span></div>';
+    try{
+      const params=new URLSearchParams();
+      params.set('select','*');
+      params.set('Publie','eq.true');
+      params.set('or',`(Titre.ilike.*${propre}*,Auteur.ilike.*${propre}*,Niveau.ilike.*${propre}*,Classe.ilike.*${propre}*,Matière.ilike.*${propre}*,Genre.ilike.*${propre}*)`);
+      params.set('order','id.desc');
+      params.set('limit','40');
+      const response=await fetch(`${SUPABASE_URL}/rest/v1/Document?${params.toString()}`,{headers:HEADERS,cache:'no-store'});
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      const rows=await response.json();
+      if(jeton!==globalSearchSequence)return;
+      const q=normaliserWiki(propre);
+      const score=doc=>{
+        const title=normaliserWiki(doc.Titre||'');
+        if(title===q)return 0;
+        if(title.startsWith(q))return 1;
+        if(title.includes(q))return 2;
+        return 3;
+      };
+      rows.sort((a,b)=>score(a)-score(b)||(Number(b.id)||0)-(Number(a.id)||0));
+      afficherResultatsHesed(rows,propre,false);
+    }catch(error){
+      if(jeton!==globalSearchSequence)return;
+      const cached=new Map();
+      try{
+        for(let i=0;i<localStorage.length;i++){
+          const key=localStorage.key(i);
+          if(!key||!key.startsWith('hesed_public_documents_offline_v1:'))continue;
+          const rows=JSON.parse(localStorage.getItem(key)||'[]');
+          if(Array.isArray(rows)) rows.forEach(doc=>{if(doc&&doc.id!=null)cached.set(String(doc.id),doc);});
+        }
+      }catch(_){}
+      const q=normaliserWiki(propre);
+      const rows=[...cached.values()].filter(doc=>normaliserWiki([doc.Titre,doc.Auteur,doc.Niveau,doc.Classe,doc['Matière'],doc.Genre].filter(Boolean).join(' ')).includes(q));
+      rows.sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0));
+      afficherResultatsHesed(rows,propre,true);
+    }
+  }
+  function afficherResultatsHesed(rows,terme,horsLigne){
+    const section=document.getElementById('hesedGlobalSearchResults');
+    if(!section)return;
+    const head='<div class="hesed-search-heading"><span>Bibliothèque Hesed</span><small>'+rows.length+' résultat'+(rows.length>1?'s':'')+'</small></div>';
+    if(!rows.length){
+      section.innerHTML=head+'<p class="hesed-search-empty">'+(horsLigne?'Aucun document correspondant dans les documents déjà consultés sur cet appareil.':'Aucun document Hesed correspondant pour le moment.')+'</p>';
+      return;
+    }
+    const list=document.createElement('div');list.className='hesed-search-document-list';
+    rows.forEach(doc=>{
+      let card;
+      if(typeof window.auroreCreerCarteDocumentBibliotheque==='function'){
+        card=window.auroreCreerCarteDocumentBibliotheque(doc,{context:'Résultat de recherche Hesed'});
+      }else{
+        card=document.createElement('article');card.className='doc-row';
+        const title=document.createElement('strong');title.textContent=doc.Titre||'Document sans titre';card.append(title);
+      }
+      if(horsLigne){
+        const note=document.createElement('div');note.className='hesed-offline-doc-status';
+        note.innerHTML='<span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Connexion indisponible : résultats issus du cache local. Actualisation en attente.</span>';
+        card.appendChild(note);
+      }
+      list.appendChild(card);
+    });
+    section.replaceChildren();
+    const wrapper=document.createElement('div');wrapper.innerHTML=head;
+    section.append(wrapper,list);
+    if(horsLigne){
+      const note=document.createElement('p');note.className='hesed-search-offline-note';note.textContent='La connexion est momentanément indisponible. Les résultats locaux restent consultables.';
+      section.append(note);
+    }
+  }
+  let globalSearchSequence=0;
+  window.auroreRechercherAvecPrioriteHesed=async function(termeBrut){
+    const terme=String(termeBrut||'').trim();
+    if(terme.length<2)return;
+    const jeton=++globalSearchSequence;
+    clearTimeout(wikiDebounceTimer);
+    if(typeof afficherEcran==='function')afficherEcran('screen-docs');
+    const title=document.getElementById('docsTitle');
+    if(title)title.textContent='Recherche : '+terme;
+    const section=document.getElementById('hesedGlobalSearchResults');
+    if(section){section.hidden=false;section.innerHTML='';}
+    ['docsToolbar','docsContent','docsPager','ad-docs-1','ad-docs-2'].forEach(id=>{
+      const el=document.getElementById(id);if(el)el.hidden=true;
+    });
+    const back=document.querySelector('#screen-docs .back-btn');
+    if(back){back.dataset.back='home';back.textContent='Retour à l’accueil';}
+    await rechercherDocumentsHesedAvantWikipedia(terme,jeton);
+    if(jeton===globalSearchSequence) await auroreRechercherWikipedia(terme);
+  };
   const headerSearchInput = document.getElementById('headerSearchInput');
   if(headerSearchInput){
-    headerSearchInput.addEventListener('input', e => programmerRechercheWiki(e.target.value));
     headerSearchInput.addEventListener('keydown', e => {
-      if(e.key === 'Enter'){
-        clearTimeout(wikiDebounceTimer);
-        auroreRechercherWikipedia(e.target.value);
-      }
-    });
-  }
-  const homeSearchInput = document.getElementById('homeSearchInput');
-  if(homeSearchInput){
-    homeSearchInput.addEventListener('input', e => programmerRechercheWiki(e.target.value));
-    homeSearchInput.addEventListener('keydown', e => {
-      if(e.key === 'Enter'){
-        clearTimeout(wikiDebounceTimer);
-        auroreRechercherWikipedia(e.target.value);
+      if(e.key==='Enter'){
+        e.preventDefault();
+        window.auroreRechercherAvecPrioriteHesed?.(e.target.value);
       }
     });
   }
