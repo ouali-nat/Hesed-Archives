@@ -178,7 +178,7 @@
   const PDF_RECENTS_KEY='aurore_pdf_recents_v1';
   const PDF_RECENTS_MAX=8;
   function auroreLirePDFRecents(){try{const a=JSON.parse(localStorage.getItem(PDF_RECENTS_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
-  function auroreEcrirePDFRecents(a){try{localStorage.setItem(PDF_RECENTS_KEY,JSON.stringify(a.slice(0,PDF_RECENTS_MAX)));}catch(e){}}
+  function auroreEcrirePDFRecents(a){try{localStorage.setItem(PDF_RECENTS_KEY,JSON.stringify(a.slice(0,PDF_RECENTS_MAX)));window.dispatchEvent(new CustomEvent('hesed:pdf-recents-updated'));}catch(e){}}
   // Balayage gauche = document plus ancien dans l'historique ; droite = plus récent.
   async function ouvrirDocumentRecentAdjacent(direction){
     if(!DOC_EN_LECTURE) return false;

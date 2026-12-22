@@ -1,0 +1,93 @@
+/* Hesed PDF — signets et documents récemment ouverts */
+.hesed-bookmark-overlay[hidden],
+.hesed-home-opened[hidden]{display:none!important}
+.hesed-bookmark-overlay{
+  position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;
+  padding:18px;box-sizing:border-box;background:rgba(5,4,12,.68);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);opacity:0;animation:hesedBookmarkFadeIn .16s ease forwards;
+}
+.hesed-bookmark-dialog{
+  width:min(100%,470px);max-height:min(82vh,720px);overflow:auto;overscroll-behavior:contain;
+  border:1px solid color-mix(in srgb,var(--theme-primary,#8b5cf6) 25%,var(--bordure,#34303e));
+  border-radius:22px;background:var(--papier,#17151d);color:var(--encre,#f6f3fb);
+  box-shadow:0 24px 80px rgba(0,0,0,.42);padding:20px;box-sizing:border-box;
+  transform:translateY(8px);animation:hesedBookmarkRise .2s ease forwards;
+}
+.hesed-bookmark-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:17px}
+.hesed-bookmark-heading{min-width:0}
+.hesed-bookmark-heading>span{display:block;margin-bottom:5px;color:var(--theme-primary,#a78bfa);font-size:.62rem;font-weight:900;letter-spacing:.12em}
+.hesed-bookmark-heading h2{margin:0;font-size:1.16rem;line-height:1.25;font-weight:850;color:var(--encre,#f6f3fb)}
+.hesed-bookmark-document{margin:5px 0 0;color:var(--gris,#aaa3b7);font-size:.75rem;line-height:1.4;overflow-wrap:anywhere}
+.hesed-bookmark-close{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:color-mix(in srgb,var(--theme-primary,#8b5cf6) 11%,var(--fond,#211e29));color:var(--encre,#fff);font-size:1.45rem;line-height:1;cursor:pointer}
+.hesed-bookmark-current{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid color-mix(in srgb,var(--theme-primary,#8b5cf6) 24%,var(--bordure,#3c3748));border-radius:15px;background:color-mix(in srgb,var(--theme-primary,#8b5cf6) 9%,var(--fond,#211e29))}
+.hesed-bookmark-current>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hesed-bookmark-current span{font-size:.67rem;color:var(--gris,#b4adbf)}
+.hesed-bookmark-current strong{font-size:.92rem;color:var(--encre,#fff)}
+.hesed-bookmark-add-current,.hesed-bookmark-form-row button{
+  min-height:38px;padding:8px 12px;border:0;border-radius:11px;background:var(--theme-primary,#7c3aed);
+  color:#fff;font-size:.72rem;font-weight:850;cursor:pointer;white-space:nowrap
+}
+.hesed-bookmark-list-section{margin-top:19px}
+.hesed-bookmark-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.hesed-bookmark-list-heading h3{margin:0;font-size:.88rem;font-weight:850;color:var(--encre,#fff)}
+.hesed-bookmark-count{display:grid;place-items:center;min-width:25px;height:25px;padding:0 6px;border-radius:20px;background:color-mix(in srgb,var(--theme-primary,#8b5cf6) 13%,var(--fond,#211e29));color:var(--theme-primary,#a78bfa);font-size:.68rem;font-weight:900}
+.hesed-bookmark-list{display:flex;flex-direction:column;gap:7px}
+.hesed-bookmark-row{display:flex;align-items:center;gap:8px;min-width:0}
+.hesed-bookmark-go{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:10px 12px;border:1px solid var(--bordure,rgba(255,255,255,.1));border-radius:12px;background:var(--fond,#211e29);color:var(--encre,#fff);text-align:left;cursor:pointer}
+.hesed-bookmark-page-mark{flex:0 0 29px;width:29px;height:34px;border-radius:5px;background:color-mix(in srgb,var(--theme-primary,#8b5cf6) 17%,var(--papier,#18151f));border:1px solid color-mix(in srgb,var(--theme-primary,#8b5cf6) 36%,transparent);position:relative}
+.hesed-bookmark-page-mark:before,.hesed-bookmark-page-mark:after{content:"";position:absolute;left:7px;right:7px;height:1px;background:var(--theme-primary,#a78bfa);opacity:.7}
+.hesed-bookmark-page-mark:before{top:12px}.hesed-bookmark-page-mark:after{top:18px}
+.hesed-bookmark-page-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hesed-bookmark-page-copy strong{font-size:.79rem}.hesed-bookmark-page-copy small{font-size:.63rem;color:var(--gris,#aaa3b7)}
+.hesed-bookmark-remove{flex:0 0 36px;width:36px;height:36px;border:1px solid var(--bordure,rgba(255,255,255,.12));border-radius:11px;background:transparent;color:var(--gris,#aaa3b7);font-size:1.15rem;cursor:pointer}
+.hesed-bookmark-empty{margin:0;padding:15px;border:1px dashed var(--bordure,rgba(255,255,255,.16));border-radius:12px;color:var(--gris,#aaa3b7);font-size:.74rem;line-height:1.5}
+.hesed-bookmark-form{margin-top:18px;padding-top:16px;border-top:1px solid var(--bordure,rgba(255,255,255,.1))}
+.hesed-bookmark-form label{display:block;margin-bottom:8px;font-size:.72rem;font-weight:800;color:var(--encre,#fff)}
+.hesed-bookmark-form-row{display:flex;gap:8px}
+.hesed-bookmark-form-row input{flex:1;min-width:0;height:40px;box-sizing:border-box;padding:0 11px;border:1px solid var(--bordure,#494354);border-radius:11px;background:var(--fond,#211e29);color:var(--encre,#fff);font:inherit;font-size:.82rem}
+.hesed-bookmark-message{min-height:17px;margin:7px 0 0;color:var(--theme-primary,#a78bfa);font-size:.67rem}
+.hesed-bookmark-message.is-error{color:#e06b78}
+.hesed-home-opened{margin:24px 0 26px;min-width:0}
+.hesed-home-opened-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:13px}
+.hesed-home-opened-heading>div{min-width:0}
+.hesed-home-opened-kicker{display:block;margin-bottom:4px;color:var(--theme-primary,#8b5cf6);font-size:.62rem;font-weight:900;letter-spacing:.11em;text-transform:uppercase}
+.hesed-home-opened-heading .section-title{margin:0!important}
+.hesed-home-opened-heading p{margin:4px 0 0;color:var(--gris,#8d8798);font-size:.72rem;line-height:1.45}
+.hesed-home-opened-list{
+  display:flex!important;flex-direction:row!important;align-items:stretch;gap:14px!important;
+  width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;margin:0!important;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--theme-primary,#8b5cf6) 55%,transparent) transparent;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
+}
+.hesed-home-opened-list>.doc-row.hesed-home-opened-card{
+  position:relative!important;display:flex!important;flex:0 0 clamp(154px,43vw,190px)!important;
+  flex-direction:column!important;min-width:0!important;max-width:190px!important;height:auto!important;
+  margin:0!important;padding:0!important;overflow:visible!important;border-radius:16px!important;
+  background:var(--papier,#fff)!important;border:1px solid color-mix(in srgb,var(--theme-primary,#6d28d9) 12%,var(--bordure,#ddd))!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.06)!important;scroll-snap-align:start;
+}
+.hesed-home-opened-list>.doc-row>.info{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;width:100%!important}
+.hesed-home-opened-list>.doc-row .icon-wrap{
+  position:relative!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+  min-height:0!important;max-height:none!important;flex:0 0 auto!important;border-radius:16px 16px 8px 8px!important;
+  overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  background:color-mix(in srgb,var(--theme-primary,#6d28d9) 7%,var(--fond,#f7f5fb))!important
+}
+.hesed-home-opened-list>.doc-row .icon-wrap.a-couverture{background:#fff!important}
+.hesed-home-opened-list>.doc-row .doc-cover-img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+.hesed-home-opened-list>.doc-row .doc-main-info{min-width:0!important;padding:9px 10px 10px!important}
+.hesed-home-opened-list>.doc-row .titre{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;font-size:.76rem!important;line-height:1.28!important;font-weight:800!important}
+.hesed-home-opened-list>.doc-row .meta{margin-top:5px!important;font-size:.61rem!important;line-height:1.3!important}
+.hesed-home-opened-list>.doc-row .doc-context{font-size:.58rem!important;line-height:1.3!important;margin-top:3px!important}
+.hesed-home-opened-list>.doc-row .doc-size-badge{margin-top:5px!important}
+.hesed-home-opened-list>.doc-row>.doc-more-btn{position:absolute!important;z-index:5!important;top:8px!important;right:8px!important;width:32px!important;height:32px!important;border-radius:50%!important;backdrop-filter:blur(7px)!important;background:rgba(255,255,255,.9)!important;box-shadow:0 2px 8px rgba(0,0,0,.14)!important}
+.hesed-home-opened-list>.doc-row>.doc-actions{margin:0!important;width:100%!important;padding:0 9px 9px!important;box-sizing:border-box!important}
+@media(max-width:520px){
+  .hesed-bookmark-overlay{align-items:flex-end;padding:0}
+  .hesed-bookmark-dialog{width:100%;max-width:none;max-height:86vh;border-radius:22px 22px 0 0;padding:19px 17px calc(18px + env(safe-area-inset-bottom));transform:translateY(14px)}
+  .hesed-home-opened{margin:21px 0 24px}
+  .hesed-home-opened-list{gap:11px!important}
+  .hesed-home-opened-list>.doc-row.hesed-home-opened-card{flex-basis:clamp(148px,43vw,176px)!important}
+}
+@keyframes hesedBookmarkFadeIn{to{opacity:1}}
+@keyframes hesedBookmarkRise{to{transform:translateY(0)}}

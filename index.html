@@ -623,6 +623,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </style>
 <link rel="stylesheet" href="./css/pdf-reader.css?v=20260923-reader3&aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-pdf-reader-refonte.css?aurore_release=20261207-pdf-reader-fixes1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/hesed-pdf-enhancements.css?v=20261222-bookmarks-home-recent1">
 <link rel="stylesheet" href="./css/aurore-theme-light.css?aurore_release=20261016-depot-theme2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-admin-data-tools.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-admin-permissions.css?v=20261102-permissions1">
@@ -922,6 +923,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="home-annonce" id="homeAnnonceBlock" style="display:none;">
 <p id="homeAnnonceTexte"></p>
 </div>
+<section aria-labelledby="hesedHomeOpenedTitle" class="hesed-home-opened" id="hesedHomeOpenedPdfs" hidden>
+  <div class="hesed-home-opened-heading">
+    <div><span class="hesed-home-opened-kicker">Votre lecture</span><h2 class="section-title" id="hesedHomeOpenedTitle">Documents récemment ouverts</h2><p>Reprenez facilement vos lectures précédentes.</p></div>
+  </div>
+  <div aria-label="Documents récemment ouverts" class="hesed-home-opened-list" id="hesedHomeOpenedList"></div>
+</section>
 <section aria-label="Vidéo d'accueil" class="home-video-section" id="homeVideoSection" style="display:none;">
 <div class="home-video-heading">
 <p class="eyebrow">À découvrir</p>
@@ -5351,6 +5358,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-admin-claims.js?aurore_fresh=20261101-location-remove-font-render-fix1"></script>
 <script defer src="js/aurore-publicites.js?v=20261213-r2-auth1"></script>
 <script defer src="js/aurore-pdf-reader.js?v=20261211-bidirectional-navigation1"></script>
+<script defer src="js/hesed-pdf-enhancements.js?v=20261222-bookmarks-home-recent1"></script>
 <script defer src="js/aurore-navigation.js?v=20261213-multiplacement-public1"></script>
 <script defer src="js/hesed-contests-community.js?v=20261217-contest-proposal-design1"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
