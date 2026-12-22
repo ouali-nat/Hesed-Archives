@@ -682,7 +682,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 <link rel="stylesheet" href="./css/hesed-progressive-loading.css?v=20261218-progressive-loading1">
 <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261219-home-five-second-loading">
-  <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261218-light-theme-contests-pullfix1">
+  <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261222-contest-card-unified-v1">
 <link rel="stylesheet" href="./css/hesed-offline-documents.css?v=20261222-offline-v2">
 <link rel="stylesheet" href="css/hesed-reader-enhancements.css?v=20261222-reader-ux-v2">
 </head>
@@ -947,8 +947,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="home-recents-kicker">Nouveautés</span>
 <h2 class="section-title">Explorer les documents récemment publiés</h2>
 <p>Découvrez une sélection des derniers documents mis en ligne sur Hesed Archives.</p>
+<span class="home-recents-action">Parcourir les nouveautés <span aria-hidden="true">→</span></span>
 </div>
-
+<span class="home-recents-mark" aria-hidden="true">H</span>
 </div>
 <h2 class="section-title">Explorez par niveau</h2>
 <p class="home-hierarchy-note">Choisissez une grande porte pour accéder directement à son parcours pédagogique.</p>
@@ -1063,6 +1064,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </section>
 <section class="screen" id="screen-docs">
 <h2 class="section-title" id="docsTitle"></h2>
+<section aria-live="polite" aria-label="Résultats Hesed" class="hesed-global-search-results" id="hesedGlobalSearchResults" hidden></section>
 <div aria-live="polite" class="wiki-results-section" id="wikiResultsSection" style="display:none;"></div>
 <h3 class="wiki-docs-subheading" id="docsSubheading" style="display:none;">Documents Hesed</h3>
 <div class="ad-slot" id="ad-docs-1"></div>
@@ -5366,7 +5368,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-pdf-reader.js?v=20261222-offline-reader-v2"></script>
 <script defer src="js/hesed-pdf-enhancements.js?v=20261222-bookmarks-compact-recent-hide3"></script>
 <script defer src="js/aurore-navigation.js?v=20261222-offline-structure-v2"></script>
-<script defer src="js/hesed-contests-community.js?v=20261217-contest-proposal-design1"></script>
+<script defer src="js/hesed-contests-community.js?v=20261222-contest-card-unified-v1"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
@@ -5517,7 +5519,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
      ICONS, echapperHtmlPub, creerSnapshotNavigation, navigationParPopState,
      history) et ses propres écouteurs "input" sur les champs de recherche
      existants, sans modifier la recherche interne aux documents Hesed. -->
-<script defer src="js/aurore-wikipedia-feature.js?aurore_fresh=20261010-temporary-no-cache1"></script>
+<script defer src="js/aurore-wikipedia-feature.js?v=20261222-hesed-first-search-v1"></script>
 <!-- =============================================================
      AURORE IA — ÉTAPE 2 : connexion sécurisée au modèle IA
      La clé API reste côté serveur dans Supabase Edge Functions. Le navigateur appelle uniquement la fonction sécurisée « aurore-ia ».
