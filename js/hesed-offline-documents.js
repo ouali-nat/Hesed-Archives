@@ -81,7 +81,7 @@
       });
     }catch(e){list.innerHTML='<div class="personal-empty">Le stockage hors ligne est momentanément indisponible. Réessayez après avoir actualisé l’application.</div>';console.warn('[Hesed hors ligne]',e);}
   }
-  async function estSauvegarde(url){try{var c=await caches.open(CACHE_NAME);return !!(await c.match(url));}catch(e){return false;}}
+  async function estSauvegarde(url){try{var absolute=new URL(String(url||''),location.href).href,c=await caches.open(CACHE_NAME);return !!(await c.match(absolute));}catch(e){return false;}}
   document.addEventListener('click',async function(event){
     var btn=event.target.closest&&event.target.closest('[data-save-offline]');if(!btn)return;
     event.preventDefault();
