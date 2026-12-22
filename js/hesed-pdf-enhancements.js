@@ -4,6 +4,7 @@
   window.__hesedPdfEnhancementsReady = true;
 
   var RECENTS_KEY = 'aurore_pdf_recents_v1';
+  var RECENTS_EXPANDED_KEY = 'hesed_pdf_recents_expanded_v1';
   var BOOKMARKS_PREFIX = 'hesed_pdf_bookmarks_v1:';
   var LONG_PRESS_MS = 560;
   var MOVE_CANCEL_PX = 14;
@@ -73,12 +74,12 @@
     root.innerHTML =
       '<section class="hesed-bookmark-dialog" role="dialog" aria-modal="true" aria-labelledby="hesedBookmarkTitle">' +
         '<header class="hesed-bookmark-header">' +
-          '<div class="hesed-bookmark-heading"><span>REPÈRES DE LECTURE</span><h2 id="hesedBookmarkTitle">Signets du document</h2><p class="hesed-bookmark-document"></p></div>' +
+          '<div class="hesed-bookmark-heading"><span>REPÈRES DE LECTURE</span><h2 id="hesedBookmarkTitle">Signets</h2><p class="hesed-bookmark-document"></p></div>' +
           '<button class="hesed-bookmark-close" type="button" aria-label="Fermer">×</button>' +
         '</header>' +
-        '<div class="hesed-bookmark-current"><div><span>Page consultée</span><strong class="hesed-bookmark-current-page">—</strong></div><button class="hesed-bookmark-add-current" type="button">Enregistrer cette page</button></div>' +
-        '<div class="hesed-bookmark-list-section"><div class="hesed-bookmark-list-heading"><h3>Mes signets</h3><span class="hesed-bookmark-count">0</span></div><label class="hesed-bookmark-sort-label" for="hesedBookmarkSort">Trier par</label><select class="hesed-bookmark-sort" id="hesedBookmarkSort"><option value="page">Numéro de page</option><option value="name">Nom (A à Z)</option></select><div class="hesed-bookmark-list" aria-live="polite"></div></div>' +
-        '<form class="hesed-bookmark-form"><label for="hesedBookmarkNameInput">Nom du signet</label><input class="hesed-bookmark-name-input" id="hesedBookmarkNameInput" type="text" maxlength="80" placeholder="Ex. Définition importante" required><label for="hesedBookmarkPageInput">Numéro de page</label><div class="hesed-bookmark-form-row"><input id="hesedBookmarkPageInput" type="number" inputmode="numeric" min="1" step="1" placeholder="N° de page" required><button class="hesed-bookmark-submit" type="submit">Enregistrer</button></div><p class="hesed-bookmark-message" role="status" aria-live="polite"></p></form>' +
+        '<div class="hesed-bookmark-current"><div><span>Position actuelle</span><strong class="hesed-bookmark-current-page">—</strong></div><button class="hesed-bookmark-add-current" type="button" aria-label="Ajouter un signet à la page actuelle">+ Signeter</button></div>' +
+        '<div class="hesed-bookmark-list-section"><div class="hesed-bookmark-list-heading"><h3>Mes repères</h3><span class="hesed-bookmark-count">0</span></div><div class="hesed-bookmark-list-tools"><label class="hesed-bookmark-sort-label" for="hesedBookmarkSort">Trier</label><select class="hesed-bookmark-sort" id="hesedBookmarkSort"><option value="page">Pages</option><option value="name">A → Z</option></select></div><div class="hesed-bookmark-list" aria-live="polite"></div></div>' +
+        '<form class="hesed-bookmark-form"><div class="hesed-bookmark-form-title">Nouveau repère</div><div class="hesed-bookmark-form-fields"><input aria-label="Nom du signet" class="hesed-bookmark-name-input" id="hesedBookmarkNameInput" type="text" maxlength="80" placeholder="Nom du signet · ex. Définition" required><div class="hesed-bookmark-form-row"><input aria-label="Numéro de page" id="hesedBookmarkPageInput" type="number" inputmode="numeric" min="1" step="1" placeholder="Page" required><button class="hesed-bookmark-submit" type="submit">Ajouter</button></div></div><p class="hesed-bookmark-message" role="status" aria-live="polite"></p></form>' +
       '</section>';
     var readerOverlay = document.getElementById('pdfViewerOverlay');
     (readerOverlay || document.body).appendChild(root);
@@ -302,7 +303,7 @@
     var docs = [];
     try {
       var stored = JSON.parse(localStorage.getItem(RECENTS_KEY) || '[]');
-      if (Array.isArray(stored)) docs = stored.filter(function (doc) { return doc && doc.id != null && doc.Fichier_url; }).slice(0, 8);
+      if (Array.isArray(stored)) docs = stored.filter(function (doc) { return doc && doc.id != null && doc.Fichier_url; }).slice(0, 30);
     } catch (e) { docs = []; }
     list.replaceChildren();
     if (!docs.length || typeof window.auroreCreerCarteDocumentBibliotheque !== 'function') {
@@ -315,10 +316,31 @@
       card.classList.add('hesed-home-opened-card');
       list.appendChild(card);
     });
+    var expanded = localStorage.getItem(RECENTS_EXPANDED_KEY) === '1';
+    list.classList.toggle('is-expanded', expanded);
+    var toggle = section.querySelector('.hesed-home-opened-toggle');
+    if (toggle) {
+      toggle.textContent = expanded ? 'Réduire' : 'Tout afficher';
+      toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      toggle.hidden = list.childElementCount <= 3;
+    }
+    var count = section.querySelector('.hesed-home-opened-total');
+    if (count) count.textContent = String(list.childElementCount);
     section.hidden = list.childElementCount === 0;
   }
 
   installLongPress();
+  document.addEventListener('click', function (event) {
+    var toggle = event.target.closest && event.target.closest('.hesed-home-opened-toggle');
+    if (!toggle) return;
+    var list = document.getElementById('hesedHomeOpenedList');
+    if (!list) return;
+    var expanded = !list.classList.contains('is-expanded');
+    list.classList.toggle('is-expanded', expanded);
+    try { localStorage.setItem(RECENTS_EXPANDED_KEY, expanded ? '1' : '0'); } catch (e) {}
+    toggle.textContent = expanded ? 'Réduire' : 'Tout afficher';
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  });
   window.addEventListener('hesed:pdf-recents-updated', renderHomeRecentlyOpened);
   window.addEventListener('storage', function (event) {
     if (event.key === RECENTS_KEY) renderHomeRecentlyOpened();
