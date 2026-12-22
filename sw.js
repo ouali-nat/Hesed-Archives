@@ -397,6 +397,8 @@ async function enregistrerPdf(key, response) {
 }
 
 async function pdfFirst(event, request, url) {
+  // La sauvegarde explicite demande une réponse réseau fraîche, sans reprendre le cache automatique.
+  if (request.cache === 'no-store') return fetch(request);
   const key = pdfKey(url);
   const offlineCache = await caches.open(OFFLINE_PDF_CACHE);
   const offlineCopy = await offlineCache.match(key, { ignoreVary: true });
