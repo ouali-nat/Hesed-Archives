@@ -284,3 +284,43 @@
     linear-gradient(145deg,#FFFFFF 0%,#F5EFFD 58%,#EEE7F8 100%) !important;
   border-color:#A78BFA !important;box-shadow:0 14px 34px rgba(55,36,82,.14) !important;
 }
+
+
+/* Cartes de concours : même géométrie et même hiérarchie visuelle que « Explorez par niveau ». */
+#screen-home #homeContestCards.home-five-levels{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+#screen-home #homeContestCards>.home-five-level{
+  container-type:normal!important;min-height:138px!important;height:auto!important;min-width:0!important;
+  padding:20px 17px!important;border:1px solid #292238!important;border-radius:22px!important;
+  background:#12101A!important;box-shadow:var(--ombre)!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+}
+#screen-home #homeContestCards>.home-five-level:hover{transform:translateY(-4px)!important;border-color:#7C3AED!important;background:#181420!important;box-shadow:var(--ombre-hover)!important}
+#screen-home #homeContestCards .home-door-copy{padding:0!important;gap:10px!important;justify-content:flex-start!important}
+#screen-home #homeContestCards .home-door-kicker{display:block!important;color:#9F97AE!important;font-size:.7rem!important;line-height:1.3!important;text-transform:uppercase!important;letter-spacing:.1em!important}
+#screen-home #homeContestCards .home-door-copy>strong{font-size:1rem!important;line-height:1.25!important;color:#fff!important}
+#screen-home #homeContestCards .home-door-copy>span:last-child{font-size:.77rem!important;line-height:1.45!important;color:#8F879D!important}
+@media(max-width:900px){#screen-home #homeContestCards.home-five-levels{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:560px){#screen-home #homeContestCards.home-five-levels{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}#screen-home #homeContestCards>.home-five-level{min-height:150px!important;padding:16px 13px!important;border-radius:20px!important}}
+@media(prefers-reduced-motion:reduce){#screen-home #homeContestCards>.home-five-level{transition:none!important}}
+
+
+/* Recherche globale Hesed : catalogue propriétaire toujours avant Wikipédia. */
+.hesed-global-search-results{margin:12px 0 18px}
+.hesed-global-search-results[hidden]{display:none!important}
+.hesed-search-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--theme-border,rgba(139,92,246,.24))}
+.hesed-search-heading span{font-size:1rem;font-weight:800;color:var(--theme-strong,var(--texte,#fff))}
+.hesed-search-heading small{font-size:.72rem;color:var(--gris,#8f879d)}
+.hesed-search-loading{display:flex;align-items:center;gap:10px;padding:14px 12px;border-radius:12px;background:rgba(128,110,180,.08);color:var(--gris,#999);font-size:.82rem}
+.hesed-search-document-list{display:grid;gap:10px}
+.hesed-search-empty,.hesed-search-offline-note{padding:12px 14px;border-radius:12px;background:rgba(128,110,180,.08);color:var(--gris,#999);font-size:.82rem;line-height:1.5}
+#homeRecentsCta.home-recents-cta{position:relative;overflow:hidden;min-height:154px;padding:22px 24px;border-radius:24px;border:1px solid color-mix(in srgb,var(--theme-primary,#8b5cf6) 34%,#30283f);background:radial-gradient(circle at 92% 10%,rgba(168,85,247,.2),transparent 36%),linear-gradient(120deg,#171323 0%,#12101a 62%,#191329 100%);box-shadow:0 14px 36px rgba(0,0,0,.2);align-items:center}
+#homeRecentsCta .home-recents-cta-text{position:relative;z-index:1;max-width:640px;gap:8px}
+#homeRecentsCta .home-recents-kicker{display:inline-flex;width:max-content;padding:5px 9px;border:1px solid rgba(192,132,252,.28);border-radius:999px;background:rgba(139,92,246,.12);color:#d8b4fe;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+#homeRecentsCta .section-title{margin:2px 0;color:#fff;font-size:clamp(1.1rem,3vw,1.45rem);line-height:1.2}
+#homeRecentsCta p{margin:0;color:#aaa2b8;font-size:.83rem;line-height:1.55}
+#homeRecentsCta .home-recents-action{display:inline-flex;align-items:center;gap:9px;margin-top:7px;color:#e9d5ff;font-size:.8rem;font-weight:750}
+#homeRecentsCta .home-recents-action span{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#8b5cf6;color:#fff;font-size:1rem;transition:transform .18s ease}
+#homeRecentsCta:hover .home-recents-action span{transform:translateX(3px)}
+#homeRecentsCta .home-recents-mark{position:absolute;right:22px;bottom:-34px;font-size:clamp(8rem,20vw,12rem);line-height:1;font-weight:900;color:rgba(192,132,252,.055);pointer-events:none;user-select:none}
+@media(max-width:640px){#homeRecentsCta.home-recents-cta{min-height:0;padding:18px 17px;align-items:flex-start}#homeRecentsCta .home-recents-mark{right:12px;bottom:-20px;font-size:8rem}}
+@media(prefers-reduced-motion:reduce){#homeRecentsCta .home-recents-action span{transition:none}}
