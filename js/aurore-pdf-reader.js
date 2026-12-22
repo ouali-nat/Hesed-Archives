@@ -30,6 +30,8 @@
     return PDFJS_CHARGEMENT;
   }
   let DOC_EN_LECTURE = null;
+    window.HesedPDFReaderDocument=null;
+    window.HesedPDFReaderCurrentDocument=null;
   let PDF_EN_COURS = null;      // instance PDFDocumentProxy de PDF.js
   let PDF_OCTETS_COURANTS = null; // ArrayBuffer déjà téléchargé, réutilisé pour l'impression
   let PDF_PAGE_ACTUELLE = 1;
@@ -497,6 +499,9 @@
       if (jeton !== PDF_JETON_OUVERTURE) return;
       diagLog('→ PDF.js a chargé le document : '+pdf.numPages+' page(s).'+(sourceRapide?' Source Range/URL.':' Source mémoire.'));
       PDF_EN_COURS=pdf;
+      window.HesedPDFReaderDocument=pdf;
+      window.HesedPDFReaderCurrentDocument=doc;
+      window.HesedPDFReaderCurrentPage=()=>PDF_PAGE_ACTUELLE;
 
       // Dès que PDF.js possède assez d'informations pour servir les pages, on
       // retire l'écran de chargement. La première page devient prioritaire ;
