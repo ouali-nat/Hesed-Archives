@@ -14,12 +14,12 @@
 @media(min-width:680px){#personalSpace .hesed-offline-actions{grid-column:auto;justify-content:flex-end}}
 
 /* Sauvegarde visible : animation et progression du transfert. */
-.hesed-offline-transfer{position:fixed;z-index:10050;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100vw - 28px));margin:0;padding:13px 14px;border:1px solid var(--pf-line);border-radius:14px;background:var(--pf-card);color:var(--pf-text);box-shadow:0 12px 38px rgba(0,0,0,.2)}
+.hesed-offline-transfer{position:fixed;z-index:10050;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100vw - 28px));margin:0;padding:13px 14px;border:1px solid var(--pf-line,rgba(128,128,128,.25));border-radius:14px;background:var(--pf-card,var(--papier,#fff));color:var(--pf-text,var(--encre,#222));box-shadow:0 12px 38px rgba(0,0,0,.2)}
 .hesed-offline-transfer[hidden]{display:none!important}
 .hesed-offline-transfer-head{display:flex;align-items:center;gap:11px;min-width:0}
 .hesed-offline-transfer-head>div{display:grid;gap:3px;flex:1;min-width:0}
 .hesed-offline-transfer-head strong{font-size:.82rem;font-weight:750}
-.hesed-offline-transfer-head small{font-size:.7rem;color:var(--pf-muted);overflow-wrap:anywhere}
+.hesed-offline-transfer-head small{font-size:.7rem;color:var(--pf-muted,var(--gris,#687080));overflow-wrap:anywhere}
 .hesed-offline-percent{font-size:.74rem;font-variant-numeric:tabular-nums}
 .hesed-offline-spinner{width:19px;height:19px;flex:0 0 19px;border:2px solid color-mix(in srgb,var(--theme-primary,#7c3aed) 22%,transparent);border-top-color:var(--theme-primary,#7c3aed);border-radius:50%;animation:hesed-offline-spin .75s linear infinite}
 .hesed-offline-progress{height:5px;margin-top:11px;border-radius:99px;background:color-mix(in srgb,var(--pf-muted,#888) 16%,transparent);overflow:hidden}
