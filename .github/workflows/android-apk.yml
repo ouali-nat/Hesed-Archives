@@ -7,7 +7,6 @@ on:
     branches: [main]
     paths:
       - 'android-app/**'
-      - '!android-app/icon.png'
       - 'js/aurore-auth-bootstrap.js'
       - 'js/aurore-personal-actions.js'
       - 'js/aurore-pdf-reader.js'
@@ -44,6 +43,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Vérifier la clé de signature permanente
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KS_B64 KS_PASS KS_ALIAS KS_KEY_PASS; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Secret GitHub manquant : ${name/KS_B64/ANDROID_KEYSTORE_BASE64}"
+              case "$name" in
+                KS_PASS) echo "::error::Configurer ANDROID_KEYSTORE_PASSWORD";;
+                KS_ALIAS) echo "::error::Configurer ANDROID_KEY_ALIAS";;
+                KS_KEY_PASS) echo "::error::Configurer ANDROID_KEY_PASSWORD";;
+              esac
+              exit 1
+            fi
+          done
+          printf '%s' "$KS_B64" | base64 --decode > "$RUNNER_TEMP/hesed-release.p12"
+          keytool -list -keystore "$RUNNER_TEMP/hesed-release.p12" -storetype PKCS12 \
+            -storepass "$KS_PASS" -alias "$KS_ALIAS" >/dev/null
+          rm -f "$RUNNER_TEMP/hesed-release.p12"
+          echo "Clé de publication persistante vérifiée."
 
       - name: Composants Android SDK
         run: |
@@ -121,25 +145,47 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
-      - name: Icône et écran de démarrage aux couleurs de Hesed
+      - name: Icône adaptative Hesed et écran de démarrage
         working-directory: android-app
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
           RES=android/app/src/main/res
           IM=$(command -v magick || command -v convert)
           ICON="$GITHUB_WORKSPACE/android-app/icon.png"
-          if [ ! -f "$ICON" ]; then
-            ICON="$GITHUB_WORKSPACE/icon-512-1.png"
-          fi
-          test -f "$ICON" || { echo "Icône Hesed introuvable : $ICON"; exit 1; }
-          echo "Icône source : $ICON"
-          rm -rf "$RES/mipmap-anydpi-v26"
+          test -s "$ICON" || { echo "::error::android-app/icon.png introuvable."; exit 1; }
+          mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26" "$RES/values"
+          # L'icône source est le logo Hesed violet sur fond blanc.
+          # On isole le symbole, le réduit dans la zone de sécurité Android et conserve l'alpha.
+          "$IM" "$ICON" -fuzz 4% -transparent white -trim +repage \
+            -resize 66%x66% -gravity center -background none -extent 1024x1024 \
+            "$RES/drawable-nodpi/ic_launcher_foreground.png"
+          "$IM" "$RES/drawable-nodpi/ic_launcher_foreground.png" -alpha extract \
+            "$RUNNER_TEMP/hesed-icon-alpha.png"
+          "$IM" -size 1024x1024 xc:white "$RUNNER_TEMP/hesed-icon-alpha.png" \
+            -compose CopyOpacity -composite "$RES/drawable-nodpi/ic_launcher_monochrome.png"
+          cat > "$RES/values/hesed_launcher.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <color name="ic_launcher_background">#FFFFFFFF</color>
+          </resources>
+          XML
+          for file in ic_launcher ic_launcher_round; do
+            cat > "$RES/mipmap-anydpi-v26/$file.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_background"/>
+            <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+            <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
+          </adaptive-icon>
+          XML
+          done
           for entry in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             name="${entry%%:*}"; size="${entry##*:}"
             mkdir -p "$RES/mipmap-$name"
             "$IM" "$ICON" -resize "${size}x${size}" "$RES/mipmap-$name/ic_launcher.png"
             cp "$RES/mipmap-$name/ic_launcher.png" "$RES/mipmap-$name/ic_launcher_round.png"
-            rm -f "$RES/mipmap-$name/ic_launcher_foreground.png"
           done
           find "$RES" -name 'splash.png' -delete
           mkdir -p "$RES/drawable"
@@ -150,7 +196,6 @@ jobs:
             <item android:gravity="center"><bitmap android:gravity="center" android:src="@mipmap/ic_launcher"/></item>
           </layer-list>
           XML
-          sed -i 's/^ *//' "$RES/drawable/splash.xml"
 
       - name: Numero de version
         working-directory: android-app
@@ -163,46 +208,37 @@ jobs:
         working-directory: android-app/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease --no-daemon --max-workers=2
 
-      - name: Signature de l'APK
+      - name: Signature stable de l'APK Hesed
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          UNSIGNED="$(find android-app/android/app/build/outputs -name '*-unsigned.apk' | head -1)"
-          echo "APK non signe : $UNSIGNED"
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks.jks"
-            ALIAS="${KS_ALIAS:-aurore}"; PASS="$KS_PASS"; KEYPASS="${KS_KEY_PASS:-$KS_PASS}"
-            echo "CLE=stable" >> "$GITHUB_ENV"
-          else
-            ALIAS=aurore; PASS="$(openssl rand -hex 16)"; KEYPASS="$PASS"
-            keytool -genkeypair -keystore "$RUNNER_TEMP/ks.jks" -storetype PKCS12 -alias "$ALIAS" \
-              -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" \
-              -dname "CN=Hesed, O=Hesed, C=BF"
-            echo "CLE=temporaire" >> "$GITHUB_ENV"
-          fi
-          "$BT/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/ks.jks" --ks-key-alias "$ALIAS" \
-            --ks-pass "pass:$PASS" --key-pass "pass:$KEYPASS" \
-            --out Hesed.apk "$RUNNER_TEMP/aligned.apk"
-          "$BT/apksigner" verify --print-certs Hesed.apk | head -3
-          rm -f "$RUNNER_TEMP/ks.jks"
+          UNSIGNED="$(find android-app/android/app/build/outputs -name '*-unsigned.apk' -print -quit)"
+          test -n "$UNSIGNED" || { echo "::error::APK release non signé introuvable."; exit 1; }
+          printf '%s' "$KS_B64" | base64 --decode > "$RUNNER_TEMP/hesed-release.p12"
+          trap 'rm -f "$RUNNER_TEMP/hesed-release.p12" "$RUNNER_TEMP/hesed-aligned.apk"' EXIT
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" "$RUNNER_TEMP/hesed-aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/hesed-release.p12" --ks-type PKCS12 \
+            --ks-key-alias "$KS_ALIAS" --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KS_KEY_PASS" --out Hesed.apk "$RUNNER_TEMP/hesed-aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs Hesed.apk
+          echo "CLE=stable" >> "$GITHUB_ENV"
 
       - name: Resume
         run: |
           {
             echo "## APK Hesed (Capacitor)"
             echo ""
-            echo "- Signature : **$CLE**"
-            if [ "$CLE" = "temporaire" ]; then
-              echo "- Cle generee pour cette compilation uniquement : cet APK ne pourra PAS etre mis a jour par un APK suivant (il faudra le desinstaller avant). Pour une cle stable, ajouter les secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS."
-            fi
-            echo "- Telechargement direct : Releases > apk-latest > Hesed.apk"
+            echo "- Signature : **clé permanente vérifiée**"
+            echo "- Identifiant Android conservé pour préserver la compatibilité des mises à jour."
+            echo "- Icônes adaptatives et monochromes incluses."
+            echo "- Téléchargement : Releases > apk-latest > Hesed.apk"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
@@ -216,6 +252,6 @@ jobs:
         with:
           tag_name: apk-latest
           name: Hesed - APK (dernière version)
-          body: "APK Android de Hesed (Capacitor). Signature : ${{ env.CLE }}. Compilation n°${{ github.run_number }}."
+          body: "APK Android Hesed (Capacitor), signée avec la clé permanente. Compilation n°${{ github.run_number }}."
           files: Hesed.apk
           prerelease: true
