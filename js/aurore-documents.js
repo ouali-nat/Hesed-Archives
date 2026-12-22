@@ -839,7 +839,8 @@
   // d'actions donné, puis referme la carte après toute action choisie.
   function brancherActionsCarteDocument(row, doc) {
     row._auroreDocument = doc;
-    if (doc && doc.Fichier_url && window.HesedOffline) {
+    if (!doc || !doc.Fichier_url || doc.Telechargement_autorise === false) row.querySelector('[data-save-offline]')?.remove();
+    if (doc && doc.Fichier_url && doc.Telechargement_autorise !== false && window.HesedOffline) {
       window.HesedOffline.isSaved(doc.Fichier_url).then(function(saved) {
         if (!row.isConnected) return;
         const button = row.querySelector("[data-save-offline]");
