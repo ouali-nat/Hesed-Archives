@@ -683,6 +683,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-progressive-loading.css?v=20261218-progressive-loading1">
 <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261219-home-five-second-loading">
   <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261218-light-theme-contests-pullfix1">
+<link rel="stylesheet" href="./css/hesed-offline-documents.css?v=20261222-offline-v1">
 </head>
 <body class="site-locked">
 <!-- ===== PORTAIL D'ACCÈS ===== -->
@@ -2047,7 +2048,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="personal-folder-docs" hidden="" id="personalFolderDocs"></div>
 </section>
 <div aria-label="Mon activité" class="activity-stats" role="tablist">
-<button aria-controls="personalPanelDocuments" aria-selected="true" class="activity-stat is-active" data-personal-tab="documents" role="tab" type="button">
+<button aria-controls="personalPanelOffline" aria-selected="true" class="activity-stat is-active" data-personal-tab="offline" role="tab" type="button"><span><b id="hesedOfflineCount">0</b><small>Hors ligne</small></span></button>
+<button aria-controls="personalPanelDocuments" aria-selected="false" class="activity-stat" data-personal-tab="documents" role="tab" type="button">
 <span><b id="personalDocsCount">0</b><small>Mes documents</small></span>
 </button>
 <button aria-controls="personalPanelBooks" aria-selected="false" class="activity-stat" data-personal-tab="books" role="tab" type="button">
@@ -2061,7 +2063,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </button>
 </div>
 <div class="activity-content">
-<section class="personal-panel active" data-personal-panel="documents" id="personalPanelDocuments" role="tabpanel">
+<section class="personal-panel active" data-personal-panel="offline" id="personalPanelOffline" role="tabpanel"><div class="activity-panel-title"><div><span>Sur cet appareil</span><h4>Documents hors ligne</h4></div><strong id="hesedOfflineCountPanel">0</strong></div><div class="hesed-offline-summary"><strong id="hesedOfflineSize">0 o</strong><span>Stockage local · visible uniquement sur cet appareil</span></div><div class="personal-list activity-list" id="hesedOfflineList"><div class="personal-empty">Chargement des documents hors ligne…</div></div></section>
+<section class="personal-panel" data-personal-panel="documents" hidden="" id="personalPanelDocuments" role="tabpanel">
 <div class="activity-panel-title"><div><span>Vos dépôts</span><h4>Mes documents</h4></div><strong id="personalDocsBadge">0</strong></div>
 <p>Chaque dépôt apparaît ici avec son statut de publication.</p>
 <div class="personal-list activity-list" id="personalDocumentsList"><div class="personal-empty">Chargement de vos documents…</div></div>
@@ -5348,7 +5351,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </script>
 <script defer src="js/hesed-progressive-loading.js?v=20261218-four-second-independent-skeletons"></script>
 <script defer src="js/hesed-site-progressive.js?v=20261219-home-five-second-loading"></script>
-<script defer src="js/aurore-documents.js?v=20261217-contest-library-card1"></script>
+<script defer src="js/aurore-documents.js?v=20261222-offline-save-v1"></script>
+<script defer src="js/hesed-offline-documents.js?v=20261222-offline-v1"></script>
 <script defer src="js/aurore-travaux.js?v=20261113-private-document-works1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>
 <script defer src="js/aurore-admin-users.js?v=20261217-structures-permission1"></script>
