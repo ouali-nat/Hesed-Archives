@@ -31,7 +31,7 @@
     section.style.display = 'block';
     section.innerHTML = `<div class="wiki-results-heading"><span class="wiki-globe-icon">${ICONE_GLOBE}</span><strong>Wikipédia</strong></div>` + html;
     const sub = document.getElementById('docsSubheading');
-    if(sub) sub.style.display = 'block';
+    if(sub) sub.style.display = 'none';
   }
 
   window.auroreReinitialiserSectionWikipedia = function(){
@@ -181,7 +181,7 @@
     const section=document.getElementById('hesedGlobalSearchResults');
     const content=document.getElementById('docsContent');
     if(!section||!content) return;
-    const propre=String(terme||'').replace(/[,*()%]/g,' ').replace(/\\s+/g,' ').trim();
+    const propre=String(terme||'').replace(/[,*()%]/g,' ').replace(/\s+/g,' ').trim();
     if(propre.length<2) return;
     section.hidden=false;
     section.innerHTML='<div class="hesed-search-heading"><span>Bibliothèque Hesed</span><small>Recherche prioritaire dans les documents publiés</small></div><div class="hesed-search-loading"><span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Recherche des documents Hesed…</span></div>';
