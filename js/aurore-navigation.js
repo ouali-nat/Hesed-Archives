@@ -1132,7 +1132,7 @@
       } catch (err) {
         console.warn('[Hesed] Compteurs multi-emplacements indisponibles:', err);
         grid.querySelectorAll('.matiere-card .badge').forEach(badge => {
-          badge.textContent = 'En attente du réseau';
+          badge.innerHTML = '<span class="hesed-inline-skeleton" aria-label="Actualisation en attente du réseau"></span>'; badge.title = 'Les compteurs et documents seront actualisés dès que la connexion sera rétablie.';
         });
       }
       return;
