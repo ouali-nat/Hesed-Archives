@@ -311,7 +311,7 @@
   async function ouvrirLecteurPDF(doc) {
     if (!doc || !doc.Fichier_url) return;
     const lecteurDejaOuvert = document.getElementById('pdfViewerOverlay')?.style.display === 'block';
-    auroreEnregistrerPDFRecent(doc);
+    auroreEnregistrerPDFRecent(doc._hesedOriginalFichierUrl ? Object.assign({},doc,{Fichier_url:doc._hesedOriginalFichierUrl}) : doc);
     DOC_EN_LECTURE = doc;
     if (PDF_EN_COURS && PDF_EN_COURS.destroy) { try { PDF_EN_COURS.destroy(); } catch(e){} }
     PDF_EN_COURS = null;
