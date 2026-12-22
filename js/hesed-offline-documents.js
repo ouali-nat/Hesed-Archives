@@ -24,7 +24,7 @@ function progress(title,received,total,state,message){
 async function readStream(response,onProgress){var total=Number(response.headers.get('content-length')||0);if(!response.body||!response.body.getReader){var b=await response.blob();onProgress(b.size,total);return b;}var reader=response.body.getReader(),parts=[],n=0;while(true){var p=await reader.read();if(p.done)break;parts.push(p.value);n+=p.value.byteLength;onProgress(n,total);}return new Blob(parts,{type:response.headers.get('content-type')||'application/pdf'});}
 async function save(doc,btn){
  var url=urlOf(doc);if(!url)throw Error('Fichier introuvable.');if(!('caches'in window))throw Error('Stockage hors ligne non pris en charge.');if(!navigator.onLine)throw Error('Reconnectez-vous pour sauvegarder ce document.');
- buttonState(btn,'loading');active=url;progress(doc.Titre||'Document',0,0,'loading','Connexion au fichier…');
+ if(active)throw Error('Une autre sauvegarde est déjà en cours. Attendez sa fin.');buttonState(btn,'loading');active=url;progress(doc.Titre||'Document',0,0,'loading','Connexion au fichier…');
  try{
   var old=await get(url),cache=await caches.open(CACHE);if(old&&await cache.match(url)){buttonState(btn,'saved');progress('',1,1,'done','Déjà conservé sur cet appareil.');setTimeout(()=>progress('',0,0,'hide'),1800);return old;}
   if(navigator.storage&&navigator.storage.estimate){var q=await navigator.storage.estimate();if(q.quota&&(q.quota-q.usage)<5*1024*1024)throw Error('Espace insuffisant sur cet appareil. Libérez du stockage.');}
