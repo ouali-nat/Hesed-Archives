@@ -22,7 +22,8 @@ const STATIC_CACHE = 'aurore-static';
 const LIB_CACHE = 'aurore-libs';
 const COVER_CACHE = 'aurore-covers';
 const PDF_CACHE = 'aurore-pdf-ouverts';
-const KEEP_CACHES = [PAGE_CACHE, STATIC_CACHE, LIB_CACHE, COVER_CACHE, PDF_CACHE];
+const OFFLINE_PDF_CACHE = 'hesed-documents-offline-v1';
+const KEEP_CACHES = [PAGE_CACHE, STATIC_CACHE, LIB_CACHE, COVER_CACHE, PDF_CACHE, OFFLINE_PDF_CACHE];
 
 const MARGE_STOCKAGE = 8 * 1024 * 1024;
 // Au-delà de ce délai (réseau réellement très lent), on sert la copie locale pendant que le réseau continue.
@@ -396,11 +397,15 @@ async function enregistrerPdf(key, response) {
 }
 
 async function pdfFirst(event, request, url) {
-  const cache = await caches.open(PDF_CACHE);
   const key = pdfKey(url);
-  const cached = await cache.match(key, { ignoreVary: true });
+  const offlineCache = await caches.open(OFFLINE_PDF_CACHE);
+  const offlineCopy = await offlineCache.match(key, { ignoreVary: true });
   const range = request.headers.get('range');
+  if (offlineCopy && self.navigator && self.navigator.onLine === false) return range ? sliceRange(offlineCopy, range) : offlineCopy;
+  const cache = await caches.open(PDF_CACHE);
+  const cached = await cache.match(key, { ignoreVary: true });
   if (cached) return range ? sliceRange(cached, range) : cached;
+  if (offlineCopy) return range ? sliceRange(offlineCopy, range) : offlineCopy;
 
   const response = await fetch(request);
 
