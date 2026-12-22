@@ -1,5 +1,24 @@
 // ---------- DOCUMENTS (connecté à Supabase) ----------
   let documentsCourants = [];
+  const CLE_CACHE_DOCUMENTS_PUBLICS='hesed_public_documents_offline_v1:';
+  function cleCacheDocumentsPublics(matiere,genre){
+    const parts=[etat?.categorie?.nom,etat?.classe?.nom,etat?.feuilleArbre?.nom,etat?.sousNiveau?.nom,etat?.filiere,etat?.division,matiere?.nom,genre?.nom].map(v=>String(v||'').trim());
+    return CLE_CACHE_DOCUMENTS_PUBLICS+encodeURIComponent(parts.join('|'));
+  }
+  function memoriserDocumentsPublicsHorsLigne(cle,lignes){
+    try{if(cle&&Array.isArray(lignes)&&lignes.length)localStorage.setItem(cle,JSON.stringify(lignes.slice(0,120)));}catch(e){console.warn('[Hesed hors ligne] Cache des documents non enregistré.',e);}
+  }
+  function lireDocumentsPublicsHorsLigne(cle){
+    try{const v=JSON.parse(localStorage.getItem(cle)||'null');return Array.isArray(v)?v:null;}catch(_){return null;}
+  }
+  function signalerActualisationDocumentsHorsLigne(content){
+    content?.querySelectorAll('.doc-row').forEach(row=>{
+      if(row.querySelector('.hesed-offline-doc-status'))return;
+      const note=document.createElement('div');note.className='hesed-offline-doc-status';
+      note.innerHTML='<span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Actualisation en attente : le réseau est momentanément indisponible. Merci de votre patience.</span>';
+      row.appendChild(note);
+    });
+  }
 
   const SITE_PUBLIC_PAGE_SIZE = 10;
   function normaliserRechercheSite(v){
@@ -1482,6 +1501,7 @@
         const placedDocuments = await placementResponse.json();
         if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
         documentsCourants = Array.isArray(placedDocuments) ? placedDocuments : [];
+        memoriserDocumentsPublicsHorsLigne(cleCacheDocumentsPublics(matiere),documentsCourants);
         actualiserTriPublicDocuments(documentsCourants);
         docsPageCourante = 1;
         if (document.getElementById('docsSearch')) document.getElementById('docsSearch').value = '';
@@ -1507,6 +1527,7 @@
       if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
       const data = Array.isArray(brutes) ? brutes : [];
       documentsCourants = Array.isArray(data) ? data : [];
+      memoriserDocumentsPublicsHorsLigne(cleCacheDocumentsPublics(matiere),documentsCourants);
       actualiserTriPublicDocuments(documentsCourants);
       docsPageCourante = 1;
       if(document.getElementById('docsSearch')) document.getElementById('docsSearch').value = '';
@@ -1514,6 +1535,16 @@
       if (loadingId) window.HesedLoading?.finish(content, loadingId);
     } catch (err) {
       console.warn('[Aurore] Chargement documents public impossible:', err);
+      const cacheLocal=lireDocumentsPublicsHorsLigne(cleCacheDocumentsPublics(matiere));
+      if(cacheLocal&&cacheLocal.length){
+        documentsCourants=cacheLocal;
+        actualiserTriPublicDocuments(documentsCourants);
+        docsPageCourante=1;
+        afficherDocumentsPublicsAvecOutils();
+        signalerActualisationDocumentsHorsLigne(content);
+        if(loadingId)window.HesedLoading?.finish(content,loadingId);
+        return;
+      }
       if (loadingId) {
         window.HesedLoading?.fail(content, loadingId, {
           title:'Impossible de charger les documents',
@@ -1557,6 +1588,10 @@
     etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
     document.getElementById('breadcrumb').innerHTML = '';
     afficherEcran('screen-livres');
+    try{
+      const genresEnCache=JSON.parse(localStorage.getItem('hesed_library_genres_offline_v1')||'null');
+      if(Array.isArray(genresEnCache)&&genresEnCache.length)GENRES.splice(0,GENRES.length,...genresEnCache);
+    }catch(_){}
 
     // Charge le référentiel partagé : les nouveaux genres ajoutés par l'administration
     // apparaissent sans modifier le code ni reconnecter le connecteur.
@@ -1569,6 +1604,7 @@
             nom: String(row.name || '').trim(),
             mono: String(row.name || '').trim().split(/\\s+/).map(part => part[0] || '').join('').slice(0,2).toUpperCase() || 'Li'
           })).filter(row => row.nom));
+          try{localStorage.setItem('hesed_library_genres_offline_v1',JSON.stringify(GENRES));}catch(_){}
           const genreSelect = document.getElementById('f_genre');
           if (genreSelect) {
             const selected = genreSelect.value;
@@ -1624,6 +1660,7 @@
     if (!loadingId) content.innerHTML = '<p style="color:var(--gris);font-size:.9rem;">Chargement des livres…</p>';
 
     const query = `${encodeURIComponent('Catégorie')}=eq.${encodeURIComponent('Livres')}&Genre=eq.${encodeURIComponent(genre.nom)}&Publie=eq.true`;
+    const cacheDocsKey=cleCacheDocumentsPublics(null,genre);
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/Document?select=*&${query}`, { headers: HEADERS });
       if (!res.ok) throw new Error("Statut HTTP " + res.status);
@@ -1631,9 +1668,17 @@
       if (loadingId && !window.HesedLoading?.isCurrent(content, loadingId)) return;
       // Les résultats utilisent eux aussi la première page comme couverture.
       COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
+      memoriserDocumentsPublicsHorsLigne(cacheDocsKey,data);
       rendreListeDocuments(content, data, true);
       if (loadingId) window.HesedLoading?.finish(content, loadingId);
     } catch (err) {
+      const cacheLocal=lireDocumentsPublicsHorsLigne(cacheDocsKey);
+      if(cacheLocal&&cacheLocal.length){
+        rendreListeDocuments(content,cacheLocal,true);
+        signalerActualisationDocumentsHorsLigne(content);
+        if(loadingId)window.HesedLoading?.finish(content,loadingId);
+        return;
+      }
       if (loadingId) {
         window.HesedLoading?.fail(content, loadingId, {
           title:'Impossible de charger les documents',
