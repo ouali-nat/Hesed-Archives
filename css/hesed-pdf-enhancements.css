@@ -158,3 +158,5 @@
   .hesed-home-opened-heading{align-items:center}
   .hesed-home-opened-toggle{min-height:30px;padding:5px 9px}
 }
+
+.hesed-home-opened-list.is-hidden{display:none!important}
