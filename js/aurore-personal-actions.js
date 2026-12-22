@@ -471,6 +471,8 @@
     return pluginBiometrieNativePromise;
   }
   function biometrieDisponible(){return plateformeNative()||!!(window.isSecureContext&&navigator.credentials&&window.PublicKeyCredential&&navigator.credentials.create&&navigator.credentials.get);}
+  // Précharger le pont natif dès que Capacitor est prêt : l'invite biométrique ne doit pas attendre l'import au moment d'ouvrir l'espace.
+  (function prechargerPontBiometrique(){let essais=0;const timer=setInterval(()=>{if(plateformeNative()){clearInterval(timer);obtenirPluginBiometrieNative().catch(()=>{});return;}if(++essais>=50)clearInterval(timer);},100);})();
   function bytesVersBase64Url(bytes){let b='';new Uint8Array(bytes).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
   function base64UrlVersBytes(value){const b64=String(value).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(b64+'='.repeat((4-b64.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
   function nouveauChallenge(){const b=new Uint8Array(32);crypto.getRandomValues(b);return b;}
