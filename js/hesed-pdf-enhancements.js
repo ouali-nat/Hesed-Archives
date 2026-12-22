@@ -4,7 +4,7 @@
   window.__hesedPdfEnhancementsReady = true;
 
   var RECENTS_KEY = 'aurore_pdf_recents_v1';
-  var RECENTS_EXPANDED_KEY = 'hesed_pdf_recents_expanded_v1';
+  var RECENTS_VIEW_KEY = 'hesed_pdf_recents_view_v1';
   var BOOKMARKS_PREFIX = 'hesed_pdf_bookmarks_v1:';
   var LONG_PRESS_MS = 560;
   var MOVE_CANCEL_PX = 14;
@@ -316,13 +316,15 @@
       card.classList.add('hesed-home-opened-card');
       list.appendChild(card);
     });
-    var expanded = localStorage.getItem(RECENTS_EXPANDED_KEY) === '1';
-    list.classList.toggle('is-expanded', expanded);
+    var view = localStorage.getItem(RECENTS_VIEW_KEY) || (localStorage.getItem('hesed_pdf_recents_expanded_v1') === '1' ? 'all' : 'compact');
+    if (['compact', 'all', 'hidden'].indexOf(view) < 0) view = 'compact';
+    list.classList.toggle('is-expanded', view === 'all');
+    list.classList.toggle('is-hidden', view === 'hidden');
     var toggle = section.querySelector('.hesed-home-opened-toggle');
     if (toggle) {
-      toggle.textContent = expanded ? 'Réduire' : 'Tout afficher';
-      toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-      toggle.hidden = list.childElementCount <= 3;
+      toggle.textContent = view === 'compact' ? 'Tout afficher' : (view === 'all' ? 'Masquer' : 'Afficher les récents');
+      toggle.setAttribute('aria-expanded', view === 'all' ? 'true' : 'false');
+      toggle.hidden = view === 'compact' && list.childElementCount <= 3;
     }
     var count = section.querySelector('.hesed-home-opened-total');
     if (count) count.textContent = String(list.childElementCount);
@@ -335,11 +337,12 @@
     if (!toggle) return;
     var list = document.getElementById('hesedHomeOpenedList');
     if (!list) return;
-    var expanded = !list.classList.contains('is-expanded');
-    list.classList.toggle('is-expanded', expanded);
-    try { localStorage.setItem(RECENTS_EXPANDED_KEY, expanded ? '1' : '0'); } catch (e) {}
-    toggle.textContent = expanded ? 'Réduire' : 'Tout afficher';
-    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    var view = list.classList.contains('is-hidden') ? 'all' : (list.classList.contains('is-expanded') ? 'hidden' : 'all');
+    list.classList.toggle('is-expanded', view === 'all');
+    list.classList.toggle('is-hidden', view === 'hidden');
+    try { localStorage.setItem(RECENTS_VIEW_KEY, view); } catch (e) {}
+    toggle.textContent = view === 'all' ? 'Masquer' : (view === 'hidden' ? 'Afficher les récents' : 'Tout afficher');
+    toggle.setAttribute('aria-expanded', view === 'all' ? 'true' : 'false');
   });
   window.addEventListener('hesed:pdf-recents-updated', renderHomeRecentlyOpened);
   window.addEventListener('storage', function (event) {
