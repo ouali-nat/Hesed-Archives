@@ -294,7 +294,7 @@
     function appliquerLogo(url, mimeType) {
       const type = mimeType || LOGO_MIME_DEFAULT;
       const version = Date.now();
-      const urlVersionnee = url + (url.includes('?') ? '&' : '?') + 'v=' + version;
+      const urlVersionnee = url;
       // Source commune pour les images HTML et les logos en arrière-plan.
       // Le paramètre de version évite les anciennes copies mises en cache.
       document.documentElement.style.setProperty('--hesed-logo-image', 'url("' + urlVersionnee.replace(/"/g, '%22') + '")');
