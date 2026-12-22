@@ -823,6 +823,7 @@
     return `<div class="doc-actions" role="menu">
       <button type="button" class="dl" data-lire="1" role="menuitem"><span class="share-icon">${ICONS.eye || '▶'}</span><span>Lire</span></button>
       ${telechargementOk?`<button type="button" class="dl" data-telecharger-maintenant="1" role="menuitem"><span class="share-icon">⬇</span><span>Télécharger maintenant</span></button>`:''}
+      <button type="button" class="dl" data-save-offline="1" role="menuitem"><span class="share-icon">⇩</span><span data-offline-label>Sauvegarder hors ligne</span></button>
       <button type="button" class="dl" data-favori="1" aria-pressed="false" role="menuitem"><span class="share-icon">♡</span><span>Favori</span></button>
       <button type="button" class="dl" data-plus-tard="1" role="menuitem"><span class="share-icon">＋</span><span>Plus tard</span></button>
       <button type="button" class="dl" data-case="1" role="menuitem"><span class="share-icon">▣</span><span>Ranger dans une case</span></button>
@@ -837,6 +838,14 @@
   // Case, Signaler, Partager, Partager WhatsApp, Copier le lien) sur un panneau
   // d'actions donné, puis referme la carte après toute action choisie.
   function brancherActionsCarteDocument(row, doc) {
+    row._auroreDocument = doc;
+    if (doc && doc.Fichier_url && window.HesedOffline) {
+      window.HesedOffline.isSaved(doc.Fichier_url).then(function(saved) {
+        if (!row.isConnected) return;
+        const button = row.querySelector("[data-save-offline]");
+        if (button && saved) { button.dataset.offlineState = "saved"; const label = button.querySelector("[data-offline-label]"); if (label) label.textContent = "Disponible hors ligne"; }
+      }).catch(function(){});
+    }
     row.querySelector('[data-ouvrir-pdf]')?.addEventListener('click',(e)=>{
       e.preventDefault();
       e.stopPropagation();
