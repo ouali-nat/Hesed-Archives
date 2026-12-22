@@ -246,9 +246,7 @@
     const input = document.getElementById('homeSearchInput');
     if (input) {
       input.addEventListener('input', () => {
-        if (typeof window.programmerRechercheWiki === 'function') {
-          window.programmerRechercheWiki(input.value);
-        }
+        // La recherche globale se lance à validation : les documents Hesed sont prioritaires.
       });
       input.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter') return;
@@ -256,8 +254,8 @@
         e.stopPropagation();
         const query = input.value.trim();
         if (!query) return;
-        if (typeof window.auroreRechercherWikipedia === 'function') {
-          window.auroreRechercherWikipedia(query);
+        if (typeof window.auroreRechercherAvecPrioriteHesed === 'function') {
+          window.auroreRechercherAvecPrioriteHesed(query);
           return;
         }
         lancerRecherche(query);
