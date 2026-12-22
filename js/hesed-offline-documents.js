@@ -84,7 +84,7 @@
   async function estSauvegarde(url){try{var c=await caches.open(CACHE_NAME);return !!(await c.match(url));}catch(e){return false;}}
   document.addEventListener('click',async function(event){
     var btn=event.target.closest&&event.target.closest('[data-save-offline]');if(!btn)return;
-    event.preventDefault();event.stopPropagation();
+    event.preventDefault();
     var row=btn.closest('.doc-row,.aurore-personal-document-row'),doc=row&&(row._auroreDocument||row.__auroreDocumentCouverture);
     if(!doc){toast('Impossible d’identifier ce document.');return;}
     try{await sauvegarder(doc,btn);toast('Document disponible hors ligne sur cet appareil.');actualiser();}catch(e){boutonEtat(btn,'ready');toast(e.message||'La sauvegarde a échoué.');}
