@@ -2,7 +2,18 @@
   'use strict';
 
   let token='';
-  try { token=new URLSearchParams(location.search).get('sectionShare')||''; } catch(_) {}
+  try {
+    token=new URLSearchParams(location.search).get('sectionShare')||'';
+    if(!token){
+      const match=location.pathname.match(/^\/s\/([a-f0-9]+)$/i);
+      if(match) token=match[1];
+    }
+    // Compatibilité avec les anciens liens : les convertir immédiatement
+    // en URL courte afin que tout nouveau partage reste propre.
+    if(token && location.search){
+      history.replaceState(null,'',location.origin+'/s/'+encodeURIComponent(token));
+    }
+  } catch(_) {}
   if(!token) return;
 
   window.__auroreSharedSectionRoute=true;
@@ -111,7 +122,7 @@
     const downloadableCount=docs.filter(d=>d.download_allowed===true).length;
     const expiresIso=share.expires_at||data.expires_at||'';
     const expiresLabel=expiresIso?formatExpiryCountdown(expiresIso):'';
-    const shareUrl=location.href;
+    const shareUrl=location.origin+'/s/'+encodeURIComponent(token);
 
     r.innerHTML=`
       <div class="aurore-shared-section-page">
