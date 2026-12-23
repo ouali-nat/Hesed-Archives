@@ -221,14 +221,8 @@ jobs:
             cp "$RES/mipmap-$name/ic_launcher.png" "$RES/mipmap-$name/ic_launcher_round.png"
           done
 
-          # Splash pré-Android 12 : même dessin vectoriel, sur le fond demandé.
-          cat > "$RES/drawable/splash.xml" <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:drawable="@color/hesed_fond"/>
-              <item android:drawable="@drawable/ic_splash" android:gravity="center"/>
-          </layer-list>
-          XML
+          # Capacitor fournit déjà drawable/splash.png pour les versions antérieures à Android 12.
+          # Ne pas créer drawable/splash.xml : cela provoquerait un doublon de ressource Android.
 
           # Android 12+ : le style de lancement existant conserve son thème après le splash.
           cat > "$RES/values-v31/themes.xml" <<'XML'
