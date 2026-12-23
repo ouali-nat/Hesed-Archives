@@ -145,77 +145,129 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
-      - name: Icône adaptative Hesed et écran de démarrage
+      - name: Ressources vectorielles Hesed (icône et écran de démarrage)
         working-directory: android-app
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq imagemagick
           RES=android/app/src/main/res
-          IM=$(command -v magick || command -v convert)
           ICON="$GITHUB_WORKSPACE/android-app/icon.png"
           test -s "$ICON" || { echo "::error::android-app/icon.png introuvable."; exit 1; }
-          mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26" "$RES/values"
-          # Le splash utilise le PNG original, sans redessin, rognage ni déformation.
-          cp "$ICON" "$RES/drawable-nodpi/hesed_splash.png"
-          "$IM" "$ICON" -fuzz 4% -transparent white -trim +repage \
-            -resize 66%x66% -gravity center -background none -extent 1024x1024 \
-            "$RES/drawable-nodpi/ic_launcher_foreground.png"
-          "$IM" "$RES/drawable-nodpi/ic_launcher_foreground.png" -alpha extract \
-            "$RUNNER_TEMP/hesed-icon-alpha.png"
-          "$IM" -size 1024x1024 xc:white "$RUNNER_TEMP/hesed-icon-alpha.png" \
-            -compose CopyOpacity -composite "$RES/drawable-nodpi/ic_launcher_monochrome.png"
-          cat > "$RES/values/hesed_launcher.xml" <<'XML'
+          mkdir -p "$RES/values" "$RES/values-v31" "$RES/drawable" "$RES/mipmap-anydpi-v26"
+
+          cat > "$RES/values/hesed_colors.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-            <color name="hesed_launcher_background">#FFFFFFFF</color>
+              <color name="hesed_fond">#EDE4F7</color>
           </resources>
           XML
+
+          cat > "$RES/drawable/ic_splash.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="288dp" android:height="288dp"
+              android:viewportWidth="1088" android:viewportHeight="1088">
+              <group android:translateX="244" android:translateY="244">
+                  <path android:fillColor="#7B2FBE" android:pathData="M240,170Q240,130 280,130L320,130Q360,130 360,170L360,200Q360,240 400,240L430,240Q470,240 470,280L470,320Q470,360 430,360L400,360Q360,360 360,400L360,430Q360,470 320,470L280,470Q240,470 240,430L240,400Q240,360 200,360L170,360Q130,360 130,320L130,280Q130,240 170,240L200,240Q240,240 240,200Z"/>
+                  <path android:fillColor="#FFFFFF" android:pathData="M249.5,273.5H291.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z M249.5,303.5H320.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z M249.5,333.5H350.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z"/>
+              </group>
+          </vector>
+          XML
+
+          cat > "$RES/drawable/ic_launcher_fg.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="734" android:viewportHeight="734">
+              <group android:translateX="67" android:translateY="67">
+                  <path android:fillColor="#7B2FBE" android:pathData="M240,170Q240,130 280,130L320,130Q360,130 360,170L360,200Q360,240 400,240L430,240Q470,240 470,280L470,320Q470,360 430,360L400,360Q360,360 360,400L360,430Q360,470 320,470L280,470Q240,470 240,430L240,400Q240,360 200,360L170,360Q130,360 130,320L130,280Q130,240 170,240L200,240Q240,240 240,200Z"/>
+                  <path android:fillColor="#FFFFFF" android:pathData="M249.5,273.5H291.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z M249.5,303.5H320.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z M249.5,333.5H350.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z"/>
+              </group>
+          </vector>
+          XML
+
+          cat > "$RES/drawable/ic_launcher_mono.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="734" android:viewportHeight="734">
+              <group android:translateX="67" android:translateY="67">
+                  <path
+                      android:fillColor="#FFFFFF"
+                      android:fillType="evenOdd"
+                      android:pathData="M240,170Q240,130 280,130L320,130Q360,130 360,170L360,200Q360,240 400,240L430,240Q470,240 470,280L470,320Q470,360 430,360L400,360Q360,360 360,400L360,430Q360,470 320,470L280,470Q240,470 240,430L240,400Q240,360 200,360L170,360Q130,360 130,320L130,280Q130,240 170,240L200,240Q240,240 240,200Z M249.5,273.5H291.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z M249.5,303.5H320.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z M249.5,333.5H350.5a8.5,8.5 0 0 1 0,17H249.5a8.5,8.5 0 0 1 0,-17Z"/>
+              </group>
+          </vector>
+          XML
+
           for file in ic_launcher ic_launcher_round; do
             cat > "$RES/mipmap-anydpi-v26/$file.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-            <background android:drawable="@color/hesed_launcher_background"/>
-            <foreground android:drawable="@drawable/ic_launcher_foreground"/>
-            <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
+              <background android:drawable="@color/hesed_fond"/>
+              <foreground android:drawable="@drawable/ic_launcher_fg"/>
+              <monochrome android:drawable="@drawable/ic_launcher_mono"/>
           </adaptive-icon>
           XML
           done
+
+          # Icône raster de compatibilité pour les versions Android antérieures à 8.
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          IM=$(command -v magick || command -v convert)
           for entry in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             name="${entry%%:*}"; size="${entry##*:}"
             mkdir -p "$RES/mipmap-$name"
             "$IM" "$ICON" -resize "${size}x${size}" "$RES/mipmap-$name/ic_launcher.png"
             cp "$RES/mipmap-$name/ic_launcher.png" "$RES/mipmap-$name/ic_launcher_round.png"
           done
-          find "$RES" -name 'splash.png' -delete
-          mkdir -p "$RES/drawable"
+
+          # Splash pré-Android 12 : même dessin vectoriel, sur le fond demandé.
           cat > "$RES/drawable/splash.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-            <item><shape android:shape="rectangle"><solid android:color="#E6E6E6"/></shape></item>
-            <item android:gravity="center"><bitmap android:gravity="center" android:src="@drawable/hesed_splash"/></item>
+              <item android:drawable="@color/hesed_fond"/>
+              <item android:drawable="@drawable/ic_splash" android:gravity="center"/>
           </layer-list>
           XML
 
-      - name: Splash screen Android 12+ avec le logo PNG original
-        working-directory: android-app
-        run: |
-          set -euo pipefail
-          RES=android/app/src/main/res
-          mkdir -p "$RES/values-v31"
-          # Android 12+ reçoit le même PNG original que les versions précédentes.
-          # Pas de tracé vectoriel approximatif : le dessin source reste intact.
-          cat > "$RES/values-v31/styles.xml" <<'XML'
+          # Android 12+ : le style de lancement existant conserve son thème après le splash.
+          cat > "$RES/values-v31/themes.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-            <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-              <item name="windowSplashScreenBackground">#E6E6E6</item>
-              <item name="windowSplashScreenAnimatedIcon">@drawable/hesed_splash</item>
-              <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
-            </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:windowSplashScreenBackground">@color/hesed_fond</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>
           </resources>
           XML
-          echo "Splash : PNG original Hesed utilisé sans modification graphique."
+
+          # Vérifie explicitement l'icône déclarée par l'application.
+          python3 - android/app/src/main/AndroidManifest.xml <<'PY'
+          import re, sys
+          path = sys.argv[1]
+          xml = open(path, encoding="utf-8").read()
+          match = re.search(r'<application\b[^>]*>', xml)
+          if not match:
+              raise SystemExit("Balise <application> introuvable dans AndroidManifest.xml")
+          tag = match.group(0)
+          if re.search(r'android:icon="[^"]*"', tag):
+              tag = re.sub(r'android:icon="[^"]*"', 'android:icon="@mipmap/ic_launcher"', tag)
+          else:
+              tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher">'
+          xml = xml[:match.start()] + tag + xml[match.end():]
+          open(path, 'w', encoding='utf-8').write(xml)
+          if 'android:icon="@mipmap/ic_launcher"' not in tag:
+              raise SystemExit("L'icône Hesed n'est pas déclarée correctement.")
+          print("AndroidManifest.xml : android:icon=@mipmap/ic_launcher")
+          PY
+
+          test -s "$RES/drawable/ic_splash.xml"
+          test -s "$RES/drawable/ic_launcher_fg.xml"
+          test -s "$RES/drawable/ic_launcher_mono.xml"
+          test -s "$RES/values/hesed_colors.xml"
+          echo "Ressources vectorielles Hesed créées et vérifiées."
 
       - name: Numero de version
         working-directory: android-app
