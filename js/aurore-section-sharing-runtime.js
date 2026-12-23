@@ -28,7 +28,8 @@
   function root(){return document.getElementById('sharedSectionContent');}
 
   function goHome(){
-    const clean=location.pathname+location.hash;
+    const isShortRoute=/^\/s\/[a-f0-9]+$/i.test(location.pathname);
+    const clean=(isShortRoute?'/':location.pathname)+location.hash;
     try{history.replaceState(null,'',clean);}catch(_){location.href=clean;return;}
     window.__auroreSharedSectionRoute=false;
     document.documentElement.classList.remove('aurore-shared-route');
