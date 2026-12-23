@@ -72,7 +72,9 @@
     // navigation interne (accueil, recherche, publicité, profil, etc.) ne doit
     // pouvoir remplacer son écran pendant son chargement.
     try {
-      if (new URLSearchParams(location.search).has('sectionShare') && id !== 'screen-shared-section') {
+      const ancienLien = new URLSearchParams(location.search).has('sectionShare');
+      const lienCourt = /^\/s\/[a-f0-9]+$/i.test(location.pathname);
+      if ((window.__auroreSharedSectionRoute === true || ancienLien || lienCourt) && id !== 'screen-shared-section') {
         id = 'screen-shared-section';
       }
     } catch (_) {}
