@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function(){
           const created=await rpc('create_section_share',{p_section_id:f.id,p_allow_open:true,p_allow_download:true,p_expires_at:defaultExpiresAt});
           currentShare=Array.isArray(created)?created[0]:created;
         }
-        const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('sectionShare',currentShare.token);
+        const url=new URL('/s/'+encodeURIComponent(currentShare.token),location.origin);
         body.innerHTML=`<div class="aurore-section-share-success"><div class="aurore-share-check">✓</div><strong>Section prête à être partagée</strong><span>Les visiteurs ne verront que les documents publiés de cette section.</span><div class="aurore-section-share-link"><input readonly value="${esc(url.href)}"><button type="button" data-copy>Copier</button></div><div class="aurore-section-share-options"><label><input type="checkbox" data-open ${currentShare.allow_open!==false?'checked':''}> Autoriser l’ouverture des documents</label><label><input type="checkbox" data-download ${currentShare.allow_download!==false?'checked':''}> Autoriser les téléchargements</label><label class="aurore-section-share-expiry-row">Expiration du lien<select data-expiry class="aurore-section-share-expiry-select"><option value="7">7 jours</option><option value="30">1 mois</option><option value="90">3 mois</option><option value="never">Jamais</option></select></label><small data-expiry-info class="aurore-section-share-expiry-info"></small></div></div>`;
         actions.style.display='flex';
         const expirySelect=body.querySelector('[data-expiry]');
