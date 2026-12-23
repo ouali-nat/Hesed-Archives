@@ -269,10 +269,6 @@ jobs:
           test -s "$RES/values/hesed_colors.xml"
           echo "Ressources vectorielles Hesed créées et vérifiées."
 
-      - name: Splash screen Android 12+ avec le logo PNG original
-        if: false
-        run: echo "Remplacé par les ressources vectorielles Hesed ci-dessus."
-
       - name: Numero de version
         working-directory: android-app
         run: |
