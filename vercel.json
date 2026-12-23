@@ -150,6 +150,10 @@
       "dest": "/index.html"
     },
     {
+      "src": "^/s/([A-Fa-f0-9]+)$",
+      "dest": "/index.html"
+    },
+    {
       "src": "^/(.*)$",
       "dest": "/$1"
     }
