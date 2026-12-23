@@ -282,6 +282,11 @@ html.aurore-pull-refreshing #hesedPullRefresh{will-change:auto!important}
      en tâche de fond sans qu'il s'applique (donc sans bloquer le rendu),
      puis onload bascule sur media="all" une fois prêt. -->
   <link rel="stylesheet" href="css/hesed-palette-dodecagon.css?v=20261107-dodecagon-v2">
+<style id="hesed-home-brand-only">
+#hesedHomeHero .hero-inner.hero-brand-only{display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;min-height:0;padding:clamp(18px,3vw,30px);width:100%}
+#hesedHomeHero .hero-inner.hero-brand-only .eyebrow{margin:0;text-align:left}
+#homeRecentsCta{width:100%;text-align:left;cursor:pointer}
+</style>
 <!-- CDN de secours : sur ce réseau, cdn.jsdelivr.net s'est révélé bloqué,
      donc onerror ne suffit pas ici — il faut un vrai second fournisseur.
      Si jsdelivr échoue, on rebascule sur unpkg (voir script juste après). -->
@@ -385,7 +390,7 @@ html.aurore-pull-refreshing #hesedPullRefresh{will-change:auto!important}
 
 <link href="./css/aurora-ui.css?v=20261213-hesed-two-orbs1" rel="stylesheet"/>
 <script id="aurore-shared-route-early">
-(function(){try{if(new URLSearchParams(location.search).has('sectionShare'))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
+(function(){try{if(new URLSearchParams(location.search).has('sectionShare')||/^\/s\/[a-f0-9]+$/i.test(location.pathname))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
 </script>
 <link rel="stylesheet" href="./css/aurora-ia.css?v=20261213-hesed-line-reveal-share1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurora-attachments.css?v=20261213-hesed-attachments-editor1" media="print" onload="this.media='all'">
@@ -907,16 +912,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="hero-motif"></div>
 <div class="hero-glow g1"></div>
 <div class="hero-glow g2"></div>
-<div class="hero-inner">
-<div class="hero-rule"></div>
+<div class="hero-inner hero-brand-only">
 <p class="eyebrow">Hesed Archives</p>
-<h1>Le savoir, <span class="accentword">tout simplement.</span></h1>
-<p class="sub">Bienvenue dans la section Archives d'Hesed.</p>
-<form class="auraster-home-search" id="homeSearchForm" role="search">
-<span id="homeSearchIcon" class="home-search-icon" aria-hidden="true"></span>
-<input autocomplete="off" id="homeSearchInput" placeholder="Rechercher une matière, un niveau ou un document…" type="search"/>
-<button class="home-search-submit" id="homeSearchSubmit" type="submit">Rechercher</button>
-</form>
 </div>
 </div>
 <!-- Bloc d'annonce administrable — masqué par défaut, n'apparaît que si un
@@ -942,15 +939,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </section>
 <div class="home-promise-grid" id="presentationGrid"></div>
 <div class="ad-slot" id="ad-home-1"></div>
-<div aria-label="Explorer les documents récemment publiés" class="home-recents-cta" id="homeRecentsCta" role="link" tabindex="0">
-<div class="home-recents-cta-text">
-<span class="home-recents-kicker">Nouveautés</span>
-<h2 class="section-title">Explorer les documents récemment publiés</h2>
-<p>Découvrez une sélection des derniers documents mis en ligne sur Hesed Archives.</p>
-<span class="home-recents-action">Parcourir les nouveautés <span aria-hidden="true">→</span></span>
+<button class="livres-banner" id="homeRecentsCta" type="button" aria-label="Documents récemment publiés">
+<div class="icon-wrap"></div>
+<div class="livres-banner-text">
+<h3>Documents récemment publiés</h3>
 </div>
-<span class="home-recents-mark" aria-hidden="true">H</span>
-</div>
+</button>
 <h2 class="section-title">Explorez par niveau</h2>
 <p class="home-hierarchy-note">Choisissez une grande porte pour accéder directement à son parcours pédagogique.</p>
 <div aria-label="Grandes portes pédagogiques" class="home-five-levels" id="homeFiveLevels"></div>
