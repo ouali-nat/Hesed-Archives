@@ -156,8 +156,8 @@ jobs:
           ICON="$GITHUB_WORKSPACE/android-app/icon.png"
           test -s "$ICON" || { echo "::error::android-app/icon.png introuvable."; exit 1; }
           mkdir -p "$RES/drawable-nodpi" "$RES/mipmap-anydpi-v26" "$RES/values"
-          # L'icône source est le logo Hesed violet sur fond blanc.
-          # On isole le symbole, le réduit dans la zone de sécurité Android et conserve l'alpha.
+          # Le splash utilise le PNG original, sans redessin, rognage ni déformation.
+          cp "$ICON" "$RES/drawable-nodpi/hesed_splash.png"
           "$IM" "$ICON" -fuzz 4% -transparent white -trim +repage \
             -resize 66%x66% -gravity center -background none -extent 1024x1024 \
             "$RES/drawable-nodpi/ic_launcher_foreground.png"
@@ -193,66 +193,29 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
             <item><shape android:shape="rectangle"><solid android:color="#E6E6E6"/></shape></item>
-            <item android:gravity="center"><bitmap android:gravity="center" android:src="@mipmap/ic_launcher"/></item>
+            <item android:gravity="center"><bitmap android:gravity="center" android:src="@drawable/hesed_splash"/></item>
           </layer-list>
           XML
 
-      - name: Splash screen Hesed animé (Android 12+) et fond gris
+      - name: Splash screen Android 12+ avec le logo PNG original
         working-directory: android-app
         run: |
           set -euo pipefail
           RES=android/app/src/main/res
-          mkdir -p "$RES/drawable" "$RES/animator" "$RES/values-v31"
-          cat > "$RES/drawable/ic_splash_base.xml" <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp"
-              android:viewportWidth="108" android:viewportHeight="108">
-            <group android:name="hesedMark" android:pivotX="54" android:pivotY="54"
-                android:scaleX="0.78" android:scaleY="0.78" android:alpha="0">
-              <path android:fillColor="#7B2FC1"
-                  android:pathData="M54,11 C65,11 69,20 69,31 L69,39 L77,39 C88,39 97,47 97,58 C97,69 88,77 77,77 L69,77 L69,87 C69,94 64,97 54,97 C44,97 39,94 39,87 L39,69 L31,69 C20,69 11,64 11,54 C11,44 20,39 31,39 L39,39 L39,31 C39,20 43,11 54,11 Z"/>
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M42,47 L65,47 C68,47 68,54 65,54 L42,54 C39,54 39,47 42,47 Z"/>
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M42,55 L59,55 C62,55 62,62 59,62 L42,62 C39,62 39,55 42,55 Z"/>
-              <path android:fillColor="#FFFFFF"
-                  android:pathData="M42,63 L65,63 C68,63 68,70 65,70 L42,70 C39,70 39,63 42,63 Z"/>
-            </group>
-          </vector>
-          XML
-          cat > "$RES/animator/hesed_splash_enter.xml" <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <set xmlns:android="http://schemas.android.com/apk/res/android">
-            <objectAnimator android:propertyName="scaleX" android:valueFrom="0.78"
-                android:valueTo="1" android:duration="750"
-                android:interpolator="@android:interpolator/decelerate_cubic"/>
-            <objectAnimator android:propertyName="scaleY" android:valueFrom="0.78"
-                android:valueTo="1" android:duration="750"
-                android:interpolator="@android:interpolator/decelerate_cubic"/>
-            <objectAnimator android:propertyName="alpha" android:valueFrom="0"
-                android:valueTo="1" android:duration="420"/>
-          </set>
-          XML
-          cat > "$RES/drawable/ic_splash.xml" <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:drawable="@drawable/ic_splash_base">
-            <target android:name="hesedMark" android:animation="@animator/hesed_splash_enter"/>
-          </animated-vector>
-          XML
+          mkdir -p "$RES/values-v31"
+          # Android 12+ reçoit le même PNG original que les versions précédentes.
+          # Pas de tracé vectoriel approximatif : le dessin source reste intact.
           cat > "$RES/values-v31/styles.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
             <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
               <item name="windowSplashScreenBackground">#E6E6E6</item>
-              <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
-              <item name="windowSplashScreenAnimationDuration">750</item>
+              <item name="windowSplashScreenAnimatedIcon">@drawable/hesed_splash</item>
               <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
             </style>
           </resources>
           XML
-          echo "Splash Android 12+ : logo Hesed animé et fond gris #E6E6E6."
+          echo "Splash : PNG original Hesed utilisé sans modification graphique."
 
       - name: Numero de version
         working-directory: android-app
