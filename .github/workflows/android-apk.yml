@@ -248,7 +248,7 @@ jobs:
           import re, sys
           path = sys.argv[1]
           xml = open(path, encoding="utf-8").read()
-          match = re.search(r'<application\\b[^>]*>', xml)
+          match = re.search(r'<application\b[^>]*>', xml)
           if not match:
               raise SystemExit("Balise <application> introuvable dans AndroidManifest.xml")
           tag = match.group(0)
