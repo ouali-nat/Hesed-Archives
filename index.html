@@ -184,7 +184,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
     // Observation passive du geste : ne jamais intercepter le défilement natif Android.
     // Le navigateur conserve la main sur le scroll ; le pull-to-refresh personnalisé
     // ne doit pas appeler preventDefault() sur touchmove.
-  },{passive:false,capture:true});
+  },{passive:true,capture:true});
   function terminerPull(){
     if(pullRefreshing){return;}
     var doitActualiser=pullTracking&&pullDistance>=PULL_THRESHOLD;
