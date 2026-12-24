@@ -125,7 +125,6 @@
       '<main class="etw-stage" id="etw-stage">' +
         '<div class="etw-content">' +
           '<section class="etw-context"><span class="etw-kicker">Espace collaboratif</span><h1 id="etw-doc-title">Travaux sur le document</h1><p id="etw-doc-subtitle"></p></section>' +
-          '' +
           '<details class="etw-owner-panel" id="etw-owner-panel" hidden><summary class="etw-owner-summary"><span><strong>Gestion et modération</strong><small>Signalements et contributions à examiner</small></span><span class="etw-owner-count" id="etw-owner-report-count">0 signalement</span></summary><div class="etw-owner-body" id="etw-owner-reports"><div class="etw-state">Chargement de votre espace de gestion…</div></div></details>' +
           '<section class="etw-contributions"><div class="etw-section-head"><div><h2>Contributions</h2><span class="etw-count" id="etw-count"></span></div><button type="button" class="etw-primary etw-add-contribution" id="etw-add-contribution"><span aria-hidden="true">+</span> Proposer une contribution</button></div><div class="etw-work-list" id="etw-work-list"><div class="etw-state">Chargement des contributions…</div></div></section>' +
         '</div>' +
@@ -327,11 +326,9 @@
     state.works.forEach(work => {
       const card = create('article', 'etw-work-card' + (work.statut === 'masque' ? ' is-masked' : ''));
       const header = create('div', 'etw-work-card-head');
-      const avatar = null;
       const titleWrap = create('div', 'etw-work-card-titles');
       titleWrap.appendChild(create('h3', '', work.titre));
       titleWrap.appendChild(create('div', 'etw-meta', (work.auteur_nom || 'Contributeur') + ' · ' + formatDate(work.created_at)));
-      /* Avatar décoratif retiré pour alléger la fiche. */
       header.appendChild(titleWrap);
       header.appendChild(create('span', 'etw-type', typeLabel(work.type)));
       card.appendChild(header);
