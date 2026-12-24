@@ -12,7 +12,7 @@
   const KEY='aurore_floating_home_position_v1';
   const el=document.getElementById('auroreFloatingHome');
   if(!el)return;
-  let dragging=false,startX=0,startY=0,startLeft=0,startTop=0,moved=false;
+  let dragging=false,startX=0,startY=0,startLeft=0,startTop=0,dragWidth=0,dragHeight=0,moved=false,suppressNextClick=false;
   function clamp(){
     const r=el.getBoundingClientRect();
     const maxX=Math.max(4,innerWidth-r.width-4),maxY=Math.max(4,innerHeight-r.height-4);
@@ -42,6 +42,9 @@
       if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){
         requestAnimationFrame(()=>{
           el.classList.add('is-positioned');
+          // Les coordonnées left/top sont des coordonnées de coin supérieur gauche.
+          // Neutraliser le translate(-50%, -50%) initial évite le saut au premier drag.
+          el.style.transform='none';
           const r=el.getBoundingClientRect();
           el.style.left=Math.round(p.x*innerWidth)+'px';
           el.style.top=Math.round(p.y*innerHeight)+'px';
@@ -78,22 +81,54 @@
   }
   el.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
-    dragging=true;moved=false;el.classList.add('dragging');el.setPointerCapture?.(e.pointerId);
-    const r=el.getBoundingClientRect();startX=e.clientX;startY=e.clientY;startLeft=r.left;startTop=r.top;e.preventDefault();
+    // Normaliser la position AVANT de mesurer le bouton : le CSS initial le
+    // centre avec translate(-50%, -50%), ce qui ne doit jamais entrer dans le drag.
+    el.classList.add('is-positioned');
+    el.style.transform='none';
+    const r=el.getBoundingClientRect();
+    el.style.left=Math.round(r.left)+'px';
+    el.style.top=Math.round(r.top)+'px';
+    el.style.right='auto';el.style.bottom='auto';
+    startX=e.clientX;startY=e.clientY;startLeft=r.left;startTop=r.top;
+    dragWidth=r.width;dragHeight=r.height;
+    dragging=true;moved=false;
+    el.classList.add('dragging');
+    try{el.setPointerCapture?.(e.pointerId);}catch(_){}
+    e.preventDefault();
   });
   el.addEventListener('pointermove',e=>{
     if(!dragging)return;
     const dx=e.clientX-startX,dy=e.clientY-startY;
-    if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
-    el.style.left=Math.round(startLeft+dx)+'px';el.style.top=Math.round(startTop+dy)+'px';el.style.right='auto';el.style.bottom='auto';clamp();
+    if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
+    // Bornes calculées avec les dimensions capturées au départ : pas de
+    // getBoundingClientRect() ni de reflow forcé à chaque mouvement du doigt.
+    const maxX=Math.max(4,innerWidth-dragWidth-4);
+    const maxY=Math.max(4,innerHeight-dragHeight-4);
+    const x=Math.min(maxX,Math.max(4,startLeft+dx));
+    const y=Math.min(maxY,Math.max(4,startTop+dy));
+    el.style.left=Math.round(x)+'px';
+    el.style.top=Math.round(y)+'px';
+    e.preventDefault();
   });
   const end=e=>{
-    if(!dragging)return;dragging=false;el.classList.remove('dragging');
-    try{el.releasePointerCapture?.(e.pointerId);}catch(_){}
-    if(moved)save();
+    if(!dragging)return;
+    dragging=false;el.classList.remove('dragging');
+    try{if(el.hasPointerCapture?.(e.pointerId))el.releasePointerCapture(e.pointerId);}catch(_){}
+    if(moved){
+      save();
+      suppressNextClick=true;
+      setTimeout(()=>{suppressNextClick=false;},450);
+    }
   };
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
-  el.addEventListener('click',e=>{if(moved){moved=false;return;}goHome();});
+  el.addEventListener('pointerup',end);
+  el.addEventListener('pointercancel',end);
+  el.addEventListener('lostpointercapture',e=>{if(dragging)end(e);});
+  el.addEventListener('click',e=>{
+    if(suppressNextClick){
+      suppressNextClick=false;e.preventDefault();e.stopPropagation();return;
+    }
+    goHome();
+  });
   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome();}});
   let lastCenteredSessionId='';
   function sessionId(){
