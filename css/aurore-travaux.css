@@ -364,3 +364,10 @@
 .etw-primary{border-radius:10px!important}
 @media(max-width:640px){.etw-stage{padding:22px 16px calc(32px + env(safe-area-inset-bottom))!important}.etw-section-head{align-items:flex-start!important;flex-direction:column!important}.etw-add-contribution{width:100%;justify-content:center}.etw-work-card{padding:15px 0!important}.etw-work-card-head{flex-direction:row!important}.etw-composer{inset:68px 8px 8px!important;padding:14px!important;max-height:none!important}.etw-owner-summary{padding:13px}}
 @media(prefers-reduced-motion:reduce){.etw-root.is-open{animation:none!important}}
+
+.etw-actions-disclosure{position:relative;display:flex;justify-content:flex-end;margin-top:10px}
+.etw-actions-disclosure>summary{display:grid;place-items:center;width:36px;height:32px;border:1px solid var(--etw-line);border-radius:9px;color:var(--etw-muted);font-size:1.15rem;line-height:1;cursor:pointer;list-style:none}
+.etw-actions-disclosure>summary::-webkit-details-marker{display:none}
+.etw-actions-disclosure[open] .etw-work-actions{display:flex}
+.etw-actions-disclosure .etw-work-actions{display:none;position:absolute;right:0;top:38px;z-index:3;min-width:150px;flex-direction:column;align-items:stretch;gap:4px;padding:7px!important;border:1px solid var(--etw-line)!important;border-radius:12px;background:var(--etw-panel);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.etw-actions-disclosure .etw-small-btn{text-align:left;justify-content:flex-start}
