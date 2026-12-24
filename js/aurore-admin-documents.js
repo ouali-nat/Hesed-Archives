@@ -1490,7 +1490,7 @@
     const pageIndex=Math.max(0,AD_PAGES.indexOf(String(container.id||'').replace(/^ad-/,'').replace(/-\d+$/,'')));
     const slotIndex=Math.max(0,Number(String(container.id||'').match(/-(\d+)$/)?.[1]||1)-1);
 
-    function afficherDiapo(){
+    function afficherDiapo(imagePreloaded=false){
       const diapo=campagne.slides[diapoIndex];
       if(!diapo || !diapo.image_url){container.style.display='none';container.innerHTML='';return;}
       const titre=diapo.alt_text||'';
@@ -1508,11 +1508,11 @@
         : '';
       const debutChargement=Date.now();
       container.innerHTML=`
-        <div class="ad-slot-card is-loading">
-          <div class="hesed-ad-loader" role="status" aria-label="Chargement de la publicité">
+        <div class="ad-slot-card${imagePreloaded?'':' is-loading'}">
+          ${imagePreloaded?'':`<div class="hesed-ad-loader" role="status" aria-label="Chargement de la publicité">
             <span class="hesed-ad-loader-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          </div>
-          <img class="ad-slot-img" src="${echapperHtmlPub(diapo.image_url)}" alt="${echapperHtmlPub(titre||'Publicité Hesed')}" loading="lazy" decoding="async">
+          </div>`}
+          <img class="ad-slot-img" src="${echapperHtmlPub(diapo.image_url)}" alt="${echapperHtmlPub(titre||'Publicité Hesed')}" loading="eager" decoding="async">
           ${controlesCarrousel}
         </div>
         <div class="ad-slot-body">
@@ -1565,10 +1565,31 @@
           action.style.setProperty('box-sizing','border-box','important');
         });
       }
-      const allerAImage=(index)=>{
+      let navigationImageToken=0;
+      const allerAImage=async(index)=>{
         if(campagne.slides.length<2)return;
-        diapoIndex=(index+campagne.slides.length)%campagne.slides.length;
-        afficherDiapo();
+        const prochainIndex=(index+campagne.slides.length)%campagne.slides.length;
+        if(prochainIndex===diapoIndex)return;
+        const token=++navigationImageToken;
+        const prochaine=campagne.slides[prochainIndex];
+        // Précharger et décoder la prochaine image avant de remplacer la carte.
+        // L’image actuelle reste visible pendant toute l’attente réseau.
+        const preload=new Image();
+        preload.decoding='async';
+        preload.src=prochaine.image_url;
+        try{
+          if(typeof preload.decode==='function')await preload.decode();
+          else await new Promise((resolve,reject)=>{
+            if(preload.complete&&preload.naturalWidth>0){resolve();return;}
+            preload.onload=resolve;preload.onerror=()=>reject(new Error('Image publicitaire indisponible.'));
+          });
+        }catch(error){
+          if(token===navigationImageToken)console.warn('[Publicité] image suivante non décodable; image actuelle conservée.',error);
+          return;
+        }
+        if(token!==navigationImageToken)return;
+        diapoIndex=prochainIndex;
+        afficherDiapo(true);
       };
       container.querySelector('[data-ad-carousel-prev]')?.addEventListener('click',()=>allerAImage(diapoIndex-1));
       container.querySelector('[data-ad-carousel-next]')?.addEventListener('click',()=>allerAImage(diapoIndex+1));
@@ -1589,7 +1610,8 @@
       },{passive:true});
       media?.addEventListener('pointercancel',()=>{swipeStartX=null;},{passive:true});
       container.querySelector('[data-ad-action="skip"]')?.addEventListener('click',()=>{
-        if(diapoIndex<campagne.slides.length-1){diapoIndex++;afficherDiapo();return;}
+        if(diapoIndex<campagne.slides.length-1){void allerAImage(diapoIndex+1);return;}
+        navigationImageToken++;
         campagnesIgnorees.add(campagne.id);
         const suivantes=campagnesPublicitesVisibles().filter(c=>!campagnesIgnorees.has(c.id));
         if(!suivantes.length){container.style.display='none';container.innerHTML='';return;}
@@ -1612,6 +1634,12 @@
     }
 
     afficherDiapo();
+    // Préchauffe les autres images de cette campagne pour rendre les retours
+    // (notamment la dernière vers la première) instantanés lorsque possible.
+    campagne.slides.forEach((slide,index)=>{
+      if(index===diapoIndex||!slide.image_url)return;
+      const preload=new Image();preload.decoding='async';preload.src=slide.image_url;
+    });
     return true;
   }
 
