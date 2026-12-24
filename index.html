@@ -9,64 +9,55 @@
 #colorThemeFlyout:not(.open){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 #colorThemeFlyout.open[aria-hidden="false"]{visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 
-/* Indicateur Hesed : anneau SVG respirant, sans ressource externe. */
+/* Indicateur d’actualisation Hesed — SVG C, couleur du thème. */
 :root{
   --aurore-spinner-accent:var(--theme-primary,#8b5cf6);
   --aurore-spinner-accent-light:var(--theme-secondary,#c084fc);
-  --aurore-spinner-shadow:color-mix(in srgb,var(--aurore-spinner-accent) 22%,transparent);
   --hesed-pull-accent:var(--theme-primary,var(--aurore-spinner-accent,#8b5cf6));
-  --hesed-pull-accent-soft:color-mix(in srgb,var(--hesed-pull-accent) 22%,transparent);
+  --hesed-pull-accent-soft:color-mix(in srgb,var(--hesed-pull-accent) 18%,transparent);
 }
-html,body{overscroll-behavior-y:auto!important}
-/* Rafraîchissement Hesed : le véritable emblème devient une petite mascotte animée. */
+html,body{overscroll-behavior-y:auto}
 #hesedPullRefresh{
-  position:fixed!important;inset-block-start:max(env(safe-area-inset-top,0px),8px)!important;
-  inset-inline-start:50%!important;inset-inline-end:auto!important;inset-block-end:auto!important;
-  left:50%!important;right:auto!important;top:max(env(safe-area-inset-top,0px),8px)!important;bottom:auto!important;
-  margin:0!important;translate:none!important;rotate:none!important;scale:none!important;
-  transform:translate3d(-50%,0,0)!important;transform-origin:top center;z-index:2147483647;
-  width:124px;height:94px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;
+  position:fixed!important;top:max(env(safe-area-inset-top,0px),8px)!important;
+  left:50%!important;right:auto!important;bottom:auto!important;
+  z-index:2147483647;width:max-content;min-width:42px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  margin:0!important;padding:7px 10px 5px;border-radius:14px;
+  color:var(--hesed-pull-accent);background:var(--papier,Canvas);
+  border:1px solid color-mix(in srgb,var(--hesed-pull-accent) 18%,transparent);
+  box-shadow:0 5px 18px rgba(0,0,0,.16);
   opacity:var(--pull-opacity,0);pointer-events:none;
-  transition:opacity .16s ease!important;
-  will-change:opacity;contain:layout paint;
-  color:var(--hesed-pull-accent);filter:drop-shadow(0 7px 18px var(--hesed-pull-accent-soft));
-  animation:none!important
+  transform:translate3d(-50%,var(--pull-y,0px),0);
+  transform-origin:center;will-change:transform,opacity;
+  transition:opacity .16s ease,transform .16s ease;
 }
-#hesedPullRefresh .hesed-pull-orb{
-  position:relative;flex:0 0 60px;width:60px;height:60px;display:grid;place-items:center;
-  border-radius:50%;background:color-mix(in srgb,var(--papier,#fff) 91%,var(--hesed-pull-accent) 9%);
-  box-shadow:0 0 0 1px color-mix(in srgb,var(--hesed-pull-accent) 28%,transparent),0 8px 24px rgba(0,0,0,.24)
+#hesedPullRefresh .hesed-pull-icon{
+  display:block;width:30px;height:30px;overflow:visible;
+  fill:none;stroke:currentColor;stroke-width:2.8;
+  stroke-linecap:round;stroke-linejoin:round;
 }
 #hesedPullRefresh .hesed-pull-label{
-  display:block;max-width:124px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--hesed-pull-accent) 24%,var(--bordure,transparent));
-  border-radius:999px;background:var(--papier,#fff);color:var(--texte,var(--text-color,#171717));
-  font:600 10px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.015em;
-  text-align:center;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.18)
-}
-#hesedPullRefresh .hesed-pull-orb::before{
-  content:"";position:absolute;inset:2px;border:3px solid color-mix(in srgb,var(--hesed-pull-accent) 22%,transparent);
-  border-top-color:currentColor;border-radius:50%;opacity:.95;transform:rotate(var(--pull-rotation,0deg))
-}
-#hesedPullRefresh .hesed-pull-orb::after{
-  content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;
-  border-radius:50%;background:currentColor;box-shadow:0 0 0 4px var(--hesed-pull-accent-soft);
-  animation:none!important
-}
-#hesedPullRefresh .hesed-pull-mascot{
-  position:relative;z-index:1;width:42px;height:42px;object-fit:contain;
-  border-radius:50%;background:var(--papier,#fff);border:2px solid color-mix(in srgb,var(--hesed-pull-accent) 48%,transparent);
-  box-shadow:0 4px 14px rgba(0,0,0,.28);animation:none!important;transform:none!important
+  color:var(--texte,var(--text-color,CanvasText));
+  font:600 10px/1.2 system-ui,-apple-system,sans-serif;
+  white-space:nowrap;text-align:center;
 }
 html.aurore-pull-tracking #hesedPullRefresh{transition:none}
-html.aurore-pull-refreshing #hesedPullRefresh{position:fixed!important;inset-block-start:max(env(safe-area-inset-top,0px),8px)!important;inset-inline-start:50%!important;inset-inline-end:auto!important;inset-block-end:auto!important;left:50%!important;right:auto!important;top:max(env(safe-area-inset-top,0px),8px)!important;bottom:auto!important;margin:0!important;translate:none!important;rotate:none!important;scale:none!important;transform:translate3d(-50%,0,0)!important;opacity:1!important;--pull-opacity:1;transition:opacity .2s ease!important;animation:none!important}
-html.aurore-pull-ready #hesedPullRefresh .hesed-pull-orb::before{border-color:color-mix(in srgb,var(--hesed-pull-accent) 72%,transparent);border-top-color:var(--hesed-pull-accent);filter:drop-shadow(0 0 7px var(--hesed-pull-accent-soft))}
-html.aurore-pull-ready #hesedPullRefresh .hesed-pull-label{background:color-mix(in srgb,var(--papier,#fff) 84%,var(--hesed-pull-accent) 16%);border-color:var(--hesed-pull-accent);color:var(--theme-strong,var(--hesed-pull-accent))}
-html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-orb::before{animation:none!important;transform:none!important}
-#hesedPullRefresh,#hesedPullRefresh *{animation:none!important;scroll-behavior:auto!important}
-html.aurore-pull-refreshing #hesedPullRefresh{will-change:auto!important}
+html.aurore-pull-ready #hesedPullRefresh{
+  border-color:var(--hesed-pull-accent);
+  background:color-mix(in srgb,var(--papier,Canvas) 90%,var(--hesed-pull-accent) 10%);
+}
+html.aurore-pull-refreshing #hesedPullRefresh{
+  opacity:1!important;--pull-opacity:1;
+  transform:translate3d(-50%,0,0);
+  transition:opacity .18s ease,transform .18s ease;
+}
+html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
+  animation:hesedPullRefreshSpin .8s linear infinite;
+}
+@keyframes hesedPullRefreshSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){
   #hesedPullRefresh{transition:none}
-  #hesedPullRefresh .hesed-pull-orb::before{animation:none!important}
+  html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{animation:none!important}
 }
 </style>
 <script id="aurore-boot-overlay-early">
@@ -77,7 +68,7 @@ html.aurore-pull-refreshing #hesedPullRefresh{will-change:auto!important}
     if(document.getElementById('hesedPullRefresh'))return;
     var el=document.createElement('div');
     el.id='hesedPullRefresh';el.setAttribute('aria-hidden','true');
-    el.innerHTML='<span class="hesed-pull-orb"><img class="hesed-pull-mascot" src="./icon-512-1.png" alt="" loading="eager" decoding="async"></span><span class="hesed-pull-label">Tirez pour actualiser</span>';
+    el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.innerHTML='<svg class="hesed-pull-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M37 24a13 13 0 1 1-4-9"></path><path d="M33 7v9h-9"></path></svg><span class="hesed-pull-label">Tirez pour actualiser</span>';
     function inserer(){if(!document.getElementById('hesedPullRefresh'))document.documentElement.appendChild(el);}
     if(document.body)inserer();
     else document.addEventListener('DOMContentLoaded',inserer,{once:true});
@@ -119,91 +110,93 @@ html.aurore-pull-refreshing #hesedPullRefresh{will-change:auto!important}
     signalerOuverture();
   }
 
-  // Pull-to-refresh : interception uniquement au sommet, sans bloquer le défilement normal.
+  // Pull-to-refresh Hesed : capture uniquement un geste vertical descendant au sommet.
   var pullStartY=0,pullStartX=0,pullDistance=0,pullTracking=false,pullRefreshing=false,pullCanStart=false,pullTarget=null;
-  var PULL_THRESHOLD=136;
+  var PULL_THRESHOLD=132,PULL_MAX_VISUAL=86,PULL_RESISTANCE=.58;
   function scrollTopActuel(target){
     var top=Math.max(window.scrollY||0,document.documentElement.scrollTop||0,document.body?document.body.scrollTop||0:0);
     var node=target;
     while(node&&node!==document.body&&node!==document.documentElement){
       if(node.nodeType===1){
-        var style=window.getComputedStyle(node);
-        var overflowY=style.overflowY;
+        var style=window.getComputedStyle(node),overflowY=style.overflowY;
         if((overflowY==='auto'||overflowY==='scroll'||overflowY==='overlay')&&node.scrollHeight>node.clientHeight+1){
-          top=Math.max(top,node.scrollTop||0);
-          break;
+          top=Math.max(top,node.scrollTop||0);break;
         }
       }
       node=node.parentElement;
     }
     return top;
   }
+  function ignorerCiblePull(target){
+    return !!(target&&target.closest&&target.closest('input,textarea,select,button,[contenteditable="true"],#pdfViewerOverlay,.pdf-viewer'));
+  }
   function afficherProgressionPull(distance){
     var el=document.getElementById('hesedPullRefresh');
     if(!el)return;
     var progress=Math.max(0,Math.min(1,distance/PULL_THRESHOLD));
-    var visibility=.04+.96*Math.pow(progress,1.45);
+    var visual=Math.min(PULL_MAX_VISUAL,distance*PULL_RESISTANCE);
     var pret=distance>=PULL_THRESHOLD;
+    el.style.setProperty('--pull-y',visual.toFixed(1)+'px');
+    el.style.setProperty('--pull-opacity',String(.08+.92*Math.pow(progress,.72)));
     root.classList.toggle('aurore-pull-ready',pret);
+    root.classList.add('aurore-pull-tracking');
     var label=el.querySelector('.hesed-pull-label');
     if(label)label.textContent=pret?'Relâchez pour actualiser':'Tirez pour actualiser';
-    // L'indicateur apparaît dès le premier mouvement et reste fixe au centre.
-    el.style.setProperty('--pull-opacity',String(visibility));
-    root.classList.add('aurore-pull-tracking');
   }
   function reinitialiserProgressionPull(){
     var el=document.getElementById('hesedPullRefresh');
-    root.classList.remove('aurore-pull-tracking','aurore-pull-ready','aurore-pull-refresh-fading');
+    root.classList.remove('aurore-pull-tracking','aurore-pull-ready','aurore-pull-refreshing');
     if(el){
+      el.setAttribute('aria-hidden','true');
       el.style.setProperty('--pull-opacity','0');
-      
+      el.style.setProperty('--pull-y','0px');
       var label=el.querySelector('.hesed-pull-label');
       if(label)label.textContent='Tirez pour actualiser';
     }
-    pullTracking=false;pullDistance=0;pullCanStart=false;pullTarget=null;
+    pullTracking=false;pullDistance=0;pullCanStart=false;pullTarget=null;pullRefreshing=false;
   }
-  function actualiserAffichageChargement(){
+  function actualiserAffichageChargement(message){
     root.classList.remove('aurore-pull-tracking','aurore-pull-ready');
     root.classList.add('aurore-pull-refreshing');
     var el=document.getElementById('hesedPullRefresh');
-    if(el){el.style.setProperty('--pull-opacity','1');var label=el.querySelector('.hesed-pull-label');if(label)label.textContent='Actualisation en cours…';}
-  }
-  function ignorerCiblePull(target){
-    return !!(target&&target.closest&&target.closest('input,textarea,select,[contenteditable="true"],#pdfViewerOverlay,.pdf-viewer'));
+    if(el){
+      el.setAttribute('aria-hidden','false');
+      el.style.setProperty('--pull-opacity','1');el.style.setProperty('--pull-y','0px');
+      var label=el.querySelector('.hesed-pull-label');
+      if(label)label.textContent=message||'Actualisation…';
+    }
   }
   document.addEventListener('touchstart',function(event){
-    if(pullRefreshing||!event.touches||event.touches.length!==1)return;
+    if(pullRefreshing||!event.touches||event.touches.length!==1){pullCanStart=false;return;}
     var touch=event.touches[0];
-    pullStartY=touch.clientY;pullStartX=touch.clientX;
-    pullTarget=event.target;
+    pullStartY=touch.clientY;pullStartX=touch.clientX;pullTarget=event.target;
     pullCanStart=!ignorerCiblePull(pullTarget)&&scrollTopActuel(pullTarget)<=1;
     pullTracking=false;pullDistance=0;
   },{passive:true,capture:true});
   document.addEventListener('touchmove',function(event){
-    if(pullRefreshing||!pullCanStart||!event.touches||event.touches.length!==1)return;
+    if(pullRefreshing||!pullCanStart)return;
+    if(!event.touches||event.touches.length!==1){pullCanStart=false;return;}
     var touch=event.touches[0],dy=touch.clientY-pullStartY,dx=touch.clientX-pullStartX;
-    if(Math.abs(dx)>Math.abs(dy)*.8){pullCanStart=false;return;}
-    if(dy<=0){if(pullTracking){event.preventDefault();reinitialiserProgressionPull();}return;}
+    if(Math.abs(dx)>Math.abs(dy)*.9&&Math.abs(dx)>6){pullCanStart=false;return;}
+    if(dy<6)return;
     if(scrollTopActuel(pullTarget)>1){pullCanStart=false;return;}
-    // Affiche immédiatement le repère, même pendant les premiers pixels du geste.
-    // L'interception du scroll natif ne commence qu'après confirmation du mouvement vertical.
-    pullDistance=Math.min(176,dy);
-    pullTracking=true;
-    afficherProgressionPull(pullDistance);
-    if(dy<8)return;
-    event.preventDefault();
+    pullTracking=true;pullDistance=dy;afficherProgressionPull(dy);
+    // Ne bloque le navigateur qu'après confirmation d'un geste vertical descendant au sommet.
+    if(event.cancelable)event.preventDefault();
   },{passive:false,capture:true});
   function terminerPull(){
-    if(pullRefreshing)return;
+    if(pullRefreshing){return;}
     var doitActualiser=pullTracking&&pullDistance>=PULL_THRESHOLD;
-    if(doitActualiser){
-      pullRefreshing=true;
-      actualiserAffichageChargement();
-      // Laisse apparaître brièvement le voile flouté avant de recharger.
-      window.setTimeout(function(){window.location.reload();},320);
-    }else{
-      reinitialiserProgressionPull();
+    if(!doitActualiser){reinitialiserProgressionPull();return;}
+    pullRefreshing=true;pullCanStart=false;
+    if(navigator.onLine===false){
+      actualiserAffichageChargement('Mode hors ligne');
+      window.setTimeout(reinitialiserProgressionPull,1100);
+      return;
     }
+    actualiserAffichageChargement('Actualisation…');
+    // Le Service Worker applique réseau-d’abord puis reprend la copie locale si nécessaire.
+    window.setTimeout(function(){window.location.reload();},240);
   }
   document.addEventListener('touchend',terminerPull,{passive:true,capture:true});
   document.addEventListener('touchcancel',function(){if(!pullRefreshing)reinitialiserProgressionPull();},{passive:true,capture:true});
