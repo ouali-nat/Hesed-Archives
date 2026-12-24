@@ -209,14 +209,14 @@
 
     // 2) Thèmes neutres : les pastilles restent noir, blanc et gris,
     // tandis que les accents sont volontairement contrastés pour préserver la lecture.
-    css+='html[data-color-theme="noir-pur"]{--theme-primary:#B99AEF;--theme-secondary:#D9C8FF;--theme-strong:#A985E8;}\\n';
-    css+='html[data-color-theme="blanc-pur"],html[data-color-theme="gris-pur"]{--theme-primary:#5B21B6;--theme-secondary:#7C3AED;--theme-strong:#4C1D95;}\\n';
-    css+='html[data-color-theme="noir-pur"][data-theme="dark"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\\n';
-    css+='html[data-color-theme="blanc-pur"][data-theme="dark"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\\n';
-    css+='html[data-color-theme="gris-pur"][data-theme="dark"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\\n';
-    css+='html[data-color-theme="noir-pur"][data-theme="light"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\\n';
-    css+='html[data-color-theme="blanc-pur"][data-theme="light"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\\n';
-    css+='html[data-color-theme="gris-pur"][data-theme="light"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\\n';
+    css+='html[data-color-theme="noir-pur"]{--theme-primary:#B99AEF;--theme-secondary:#D9C8FF;--theme-strong:#A985E8;}\n';
+    css+='html[data-color-theme="blanc-pur"],html[data-color-theme="gris-pur"]{--theme-primary:#5B21B6;--theme-secondary:#7C3AED;--theme-strong:#4C1D95;}\n';
+    css+='html[data-color-theme="noir-pur"][data-theme="dark"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\n';
+    css+='html[data-color-theme="blanc-pur"][data-theme="dark"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\n';
+    css+='html[data-color-theme="gris-pur"][data-theme="dark"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\n';
+    css+='html[data-color-theme="noir-pur"][data-theme="light"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\n';
+    css+='html[data-color-theme="blanc-pur"][data-theme="light"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\n';
+    css+='html[data-color-theme="gris-pur"][data-theme="light"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\n';
 
     // 2) Palettes mixtes restantes : pastille à UNE couleur (la dominante réellement appliquée).
     //    L'anneau gris garde visibles les teintes très sombres ou très claires.
