@@ -9,16 +9,14 @@
   // Un ancien choix enregistré est converti automatiquement.
   const RETIREES={"indigo":"violet","emeraude":"vert","corail":"rouge","terre-orange":"orange","nuit-peche":"petrole-cuivre"};
 
-  // Nouvelles nuances : [primaire, secondaire, forte]
+  // Nuances d’accent uniquement. Noir, blanc et gris sont des neutres
+  // structurels des modes clair/sombre, pas des choix de couleur autonomes.
   const NOUVELLES={
     jaune:['#D9A406','#FCD34D','#8A6100'],
     olive:['#6B7A2A','#A7B85F','#4A5520'],
     chocolat:['#8A4A1C','#D49A6A','#5C300F'],
     sauge:['#6E9A7E','#B5D3BF','#4A7A5C'],
-    magenta:['#D946EF','#F0ABFC','#A21CAF'],
-    'noir-pur':['#000000','#333333','#000000'],
-    'blanc-pur':['#FFFFFF','#E5E5E5','#555555'],
-    'gris-pur':['#808080','#D1D1D1','#4A4A4A']
+    magenta:['#D946EF','#F0ABFC','#A21CAF']
   };
 
   // Noms courts : une seule couleur dominante par choix (celle de la pastille).
