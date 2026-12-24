@@ -1507,12 +1507,14 @@
           <div class="ad-slot-dots" role="group" aria-label="Choisir une image">${campagne.slides.map((_,i)=>`<button type="button" data-ad-carousel-index="${i}" class="${i===diapoIndex?'is-active':''}" aria-label="Afficher l’image ${i+1}" aria-current="${i===diapoIndex?'true':'false'}"></button>`).join('')}</div>`
         : '';
       const debutChargement=Date.now();
-      container.innerHTML=`
+      const html=`
         <div class="ad-slot-card${imagePreloaded?'':' is-loading'}">
-          ${imagePreloaded?'':`<div class="hesed-ad-loader" role="status" aria-label="Chargement de la publicité">
-            <span class="hesed-ad-loader-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-          </div>`}
-          <img class="ad-slot-img" src="${echapperHtmlPub(diapo.image_url)}" alt="${echapperHtmlPub(titre||'Publicité Hesed')}" loading="eager" decoding="async">
+          <div class="ad-slot-image-stage">
+            ${imagePreloaded?'':`<div class="hesed-ad-loader" role="status" aria-label="Chargement de la publicité">
+              <span class="hesed-ad-loader-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>`}
+            <img class="ad-slot-img" src="${echapperHtmlPub(diapo.image_url)}" alt="${echapperHtmlPub(titre||'Publicité Hesed')}" loading="eager" decoding="async">
+          </div>
           ${controlesCarrousel}
         </div>
         <div class="ad-slot-body">
@@ -1525,9 +1527,29 @@
           <button class="ad-slot-action ad-slot-skip" type="button" data-ad-action="skip" title="Passer cette publicité">Ignorer</button>
           <button class="ad-slot-action ad-slot-hide" type="button" data-ad-action="hide">Masquer</button>
         </div>`;
-      const mediaInitial=container.querySelector('.ad-slot-card');
-      const imageInitial=container.querySelector('.ad-slot-img');
-      const loaderInitial=container.querySelector('.hesed-ad-loader');
+      // Transition superposée : l'ancienne diapositive reste visible jusqu'à
+      // l'apparition de la nouvelle. La hauteur du bloc est réservée pendant le fondu.
+      const hauteurAvant=container.getBoundingClientRect().height;
+      const precedente=container.querySelector('.ad-slot-transition-layer.is-visible')||container.querySelector('.ad-slot-transition-layer');
+      container.querySelectorAll('.ad-slot-transition-layer').forEach(node=>{if(node!==precedente)node.remove();});
+      const layer=document.createElement('div');
+      layer.className='ad-slot-transition-layer';
+      layer.innerHTML=html;
+      if(precedente){precedente.classList.remove('is-visible');precedente.classList.add('is-leaving');}
+      container.appendChild(layer);
+      const hauteurApres=layer.getBoundingClientRect().height;
+      const hauteurReservee=Math.max(hauteurAvant,hauteurApres);
+      if(hauteurReservee>0)container.style.minHeight=Math.ceil(hauteurReservee)+'px';
+      const transitionToken=String(++navigationImageToken);
+      container.dataset.hesedAdTransition=transitionToken;
+      requestAnimationFrame(()=>layer.classList.add('is-visible'));
+      window.setTimeout(()=>{
+        precedente?.remove();
+        if(container.dataset.hesedAdTransition===transitionToken)container.style.removeProperty('min-height');
+      },460);
+      const mediaInitial=layer.querySelector('.ad-slot-card');
+      const imageInitial=layer.querySelector('.ad-slot-img');
+      const loaderInitial=layer.querySelector('.hesed-ad-loader');
       const terminerChargement=()=>{
         const attente=Math.max(0,1000-(Date.now()-debutChargement));
         window.setTimeout(()=>{
@@ -1544,7 +1566,7 @@
       }
       // Appliquer la rangée directement sur les éléments nouvellement injectés :
       // cela neutralise aussi les anciennes règles globales qui forçaient les boutons à 100%.
-      const rangeeActions=container.querySelector('.ad-slot-actions');
+      const rangeeActions=layer.querySelector('.ad-slot-actions');
       if(rangeeActions){
         rangeeActions.style.setProperty('display','flex','important');
         rangeeActions.style.setProperty('flex-direction','row','important');
@@ -1591,12 +1613,12 @@
         diapoIndex=prochainIndex;
         afficherDiapo(true);
       };
-      container.querySelector('[data-ad-carousel-prev]')?.addEventListener('click',()=>allerAImage(diapoIndex-1));
-      container.querySelector('[data-ad-carousel-next]')?.addEventListener('click',()=>allerAImage(diapoIndex+1));
-      container.querySelectorAll('[data-ad-carousel-index]').forEach(button=>{
+      layer.querySelector('[data-ad-carousel-prev]')?.addEventListener('click',()=>allerAImage(diapoIndex-1));
+      layer.querySelector('[data-ad-carousel-next]')?.addEventListener('click',()=>allerAImage(diapoIndex+1));
+      layer.querySelectorAll('[data-ad-carousel-index]').forEach(button=>{
         button.addEventListener('click',()=>allerAImage(Number(button.dataset.adCarouselIndex)||0));
       });
-      const media=container.querySelector('.ad-slot-card');
+      const media=layer.querySelector('.ad-slot-card');
       let swipeStartX=null;
       media?.addEventListener('pointerdown',event=>{
         if(event.pointerType==='mouse'&&event.button!==0)return;
@@ -1609,7 +1631,7 @@
         if(Math.abs(dx)>=38)allerAImage(dx<0?diapoIndex+1:diapoIndex-1);
       },{passive:true});
       media?.addEventListener('pointercancel',()=>{swipeStartX=null;},{passive:true});
-      container.querySelector('[data-ad-action="skip"]')?.addEventListener('click',()=>{
+      layer.querySelector('[data-ad-action="skip"]')?.addEventListener('click',()=>{
         if(diapoIndex<campagne.slides.length-1){void allerAImage(diapoIndex+1);return;}
         navigationImageToken++;
         campagnesIgnorees.add(campagne.id);
@@ -1619,7 +1641,7 @@
         diapoIndex=0;
         afficherDiapo();
       });
-      container.querySelector('[data-ad-action="hide"]')?.addEventListener('click',()=>{
+      layer.querySelector('[data-ad-action="hide"]')?.addEventListener('click',()=>{
         try{
           const store=stockagePreferencesPublicites();
           store?.setItem(cleMasquagePublicite(campagne),campagne.version);

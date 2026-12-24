@@ -15,7 +15,10 @@
     olive:['#6B7A2A','#A7B85F','#4A5520'],
     chocolat:['#8A4A1C','#D49A6A','#5C300F'],
     sauge:['#6E9A7E','#B5D3BF','#4A7A5C'],
-    magenta:['#D946EF','#F0ABFC','#A21CAF']
+    magenta:['#D946EF','#F0ABFC','#A21CAF'],
+    'noir-pur':['#000000','#333333','#000000'],
+    'blanc-pur':['#FFFFFF','#E5E5E5','#555555'],
+    'gris-pur':['#808080','#D1D1D1','#4A4A4A']
   };
 
   // Noms courts : une seule couleur dominante par choix (celle de la pastille).

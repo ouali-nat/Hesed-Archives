@@ -494,11 +494,13 @@
         localStorage.setItem(CLE_BIOMETRIE_NATIVE+userKey(),'1');
         actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();
         alert('Déverrouillage biométrique natif activé sur cette application. Votre code reste disponible en secours.');
+        marquerBiometrieProposee();
+        return true;
       }catch(e){
         console.warn('[Espace personnel] activation biométrique native:',e);
         alert('Impossible d’activer la biométrie native. '+String(e?.message||'Vérifiez la configuration de votre appareil.').slice(0,220)+' Le code reste disponible.');
       }
-      return;
+        return false;
     }
     if(!biometrieDisponible()){
       const message='Cette version de l’application Hesed ne donne pas accès à la biométrie du système. Le code reste actif. Ouvrez Hesed dans Chrome pour configurer l’empreinte ; l’application installée devra ensuite être mise à jour pour prendre en charge cette fonction.';
@@ -517,11 +519,14 @@
       localStorage.setItem(cleBiometrie(),bytesVersBase64Url(cred.rawId));
       actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();
       alert('Déverrouillage biométrique activé sur cet appareil. Le code reste disponible en secours.');
+      marquerBiometrieProposee();
+      return true;
     }catch(e){
       console.warn('[Espace personnel] activation biométrique:',e);
       alert(e&&e.name==='NotAllowedError'?'Opération annulée ou verrouillage de l’appareil indisponible.':'Impossible d’activer la biométrie sur cet appareil. Le code reste disponible.');
     }
-  }
+      return false;
+    }
   async function deverrouillerBiometrie(){
     if(plateformeNative()&&biometrieNativeConfiguree()){
       try{
@@ -659,7 +664,6 @@
         options.afterVerifyBiometric=false;
         // Pour les comptes déjà équipés d'un code, proposer l'enrôlement
         // biométrique après la première validation réussie, sans toucher au code.
-        marquerBiometrieProposee();
         if(biometrieDisponible())await enregistrerBiometrie();
         ouvrirEspaceInterne(options);
         return;
@@ -730,7 +734,7 @@
       return;
     }
     const biometrieDejaActive=!!credentialBiometrique()||biometrieNativeConfiguree();
-    const propositionDejaFaite=biometrieDejaProposee();
+    const propositionDejaFaite=!plateformeNative()&&biometrieDejaProposee();
     showCode('verify',biometrieDejaActive||propositionDejaFaite?options:{...options,afterVerifyBiometric:true});
   }
   window.ouvrirEspaceAvecCode=ouvrirEspaceAvecCode;
