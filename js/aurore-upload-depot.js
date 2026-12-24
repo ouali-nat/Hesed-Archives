@@ -6,17 +6,19 @@
     const label = wrap?.querySelector('label');
     const select = document.getElementById('f_genre');
     if (!wrap || !select) return;
-    const anciennesValeurs = {
-      Livres: ['Roman','Nouvelle','Essai','Biographie','Poésie','Théâtre','Bande dessinée','Manuel','Autre'],
-      Documents: ['Fiches de cours','Fiches de révision','QCM','Autres documents']
-    };
-    const choix = estLivre ? anciennesValeurs.Livres : estDocument ? anciennesValeurs.Documents : [];
+    const genresBibliotheque = Array.isArray(window.HesedLibraryGenres) ? window.HesedLibraryGenres : [
+      'Développement personnel','Dictionnaires et encyclopédies','Histoire et biographies',
+      'Philosophie et pensée','Poésie et théâtre','Romans et nouvelles',
+      'Sciences et connaissances','Spiritualité et religions'
+    ];
+    const typesDocuments = ['Fiches de cours','Fiches de révision','QCM','Autres documents'];
+    const choix = estLivre ? genresBibliotheque : estDocument ? typesDocuments : [];
     const valeur = select.value;
     select.replaceChildren(new Option('Choisir', ''));
     choix.forEach(item => select.add(new Option(item, item)));
     if (choix.includes(valeur)) select.value = valeur;
     wrap.style.display = (estLivre || estDocument) ? 'block' : 'none';
-    if (label) label.textContent = estDocument ? 'Type de document' : 'Genre';
+    if (label) label.textContent = estDocument ? 'Type de document' : 'Genre de la bibliothèque';
   }
   const contestPath = { categories: [], contests: [] };
   const domainSelect = document.getElementById('f_contest_domain');
