@@ -80,6 +80,9 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx cap add android
+          # Synchronisation explicite : garantit l'enregistrement natif de tous
+          # les plugins npm, notamment BiometricAuthNative, dans l'APK généré.
+          npx cap sync android
 
       - name: Retour de connexion Google (lien profond)
         working-directory: android-app
