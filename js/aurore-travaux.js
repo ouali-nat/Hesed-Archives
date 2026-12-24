@@ -426,11 +426,15 @@
     type.onchange = () => { state.draft.type = type.value; };
     list.innerHTML = '';
     state.draft.blocks.forEach((block, index) => {
-      const box = create('div', 'etw-block-editor');
+      const box = create('section', 'etw-block-editor etw-block-editor-' + block.type);
       const top = create('div', 'etw-block-editor-top');
-      top.appendChild(create('span', '', block.type === 'heading' ? 'Titre' : block.type === 'image' ? 'Image' : 'Zone de texte'));
+      const heading = create('div', 'etw-block-editor-heading');
+      heading.appendChild(create('span', 'etw-block-editor-kind', block.type === 'heading' ? 'TITRE DE SECTION' : block.type === 'image' ? 'IMAGE' : 'TEXTE'));
+      heading.appendChild(create('strong', '', block.type === 'heading' ? 'Titre' : block.type === 'image' ? 'Illustration' : 'Zone de texte'));
+      top.appendChild(heading);
       const remove = create('button', 'etw-remove-block', 'Retirer');
       remove.type = 'button';
+      remove.setAttribute('aria-label', 'Retirer ce bloc');
       remove.addEventListener('click', () => {
         state.draft.blocks.splice(index, 1);
         drawComposerBlocks();
@@ -438,40 +442,79 @@
       top.appendChild(remove);
       box.appendChild(top);
       if (block.type === 'heading' || block.type === 'text') {
-        const field = block.type === 'heading' ? create('input') : create('textarea');
+        const field = block.type === 'heading' ? create('input', 'etw-block-text etw-block-heading-input') : create('textarea', 'etw-block-text etw-block-textarea');
         field.value = block.text || '';
-        field.placeholder = block.type === 'heading' ? 'Saisir le titre de cette partie' : 'Rédiger le contenu de cette partie…';
+        field.placeholder = block.type === 'heading' ? 'Saisir le titre de cette partie' : 'Développez votre idée, expliquez votre démarche ou rédigez votre commentaire…';
         field.maxLength = block.type === 'heading' ? 180 : 12000;
+        if (block.type === 'text') {
+          field.rows = 7;
+          field.setAttribute('aria-label', 'Contenu de la contribution');
+        } else {
+          field.setAttribute('aria-label', 'Titre de la section');
+        }
         field.addEventListener('input', () => { block.text = field.value; });
         box.appendChild(field);
+        if (block.type === 'text') {
+          const hint = create('div', 'etw-block-hint', 'Vous pouvez rédiger librement. Le texte s’adapte à la longueur de votre contenu.');
+          box.appendChild(hint);
+        }
       } else if (block.type === 'image') {
-        const field = create('input');
+        const upload = create('div', 'etw-image-upload');
+        const picker = create('label', 'etw-image-picker');
+        picker.appendChild(create('span', 'etw-image-picker-icon', '＋'));
+        const pickerText = create('span', 'etw-image-picker-copy');
+        pickerText.appendChild(create('strong', '', block.file ? 'Remplacer l’image' : 'Choisir une image'));
+        pickerText.appendChild(create('small', '', 'JPG, PNG, WebP ou GIF · 5 Mo maximum'));
+        picker.appendChild(pickerText);
+        const field = create('input', 'etw-image-file');
         field.type = 'file';
         field.accept = 'image/jpeg,image/png,image/webp,image/gif';
+        field.setAttribute('aria-label', 'Choisir une image à joindre');
+        picker.appendChild(field);
+        upload.appendChild(picker);
+        const fileName = create('div', 'etw-image-file-name', block.file ? block.file.name : (block.url ? 'Image déjà ajoutée' : 'Aucun fichier sélectionné'));
+        upload.appendChild(fileName);
         field.addEventListener('change', () => {
           const file = field.files && field.files[0];
           if (!file) return;
+          if (!/^image\\/(jpeg|png|webp|gif)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+            const message = $('#etw-editor-message');
+            if (message) message.textContent = 'Choisissez une image JPG, PNG, WebP ou GIF de 5 Mo maximum.';
+            field.value = '';
+            return;
+          }
           block.file = file;
-          const old = box.querySelector('img');
+          fileName.textContent = file.name;
+          const old = upload.querySelector('.etw-image-preview-wrap');
           if (old) old.remove();
+          const previewWrap = create('div', 'etw-image-preview-wrap');
           const preview = create('img', 'etw-image-preview');
           preview.src = URL.createObjectURL(file);
-          preview.alt = 'Aperçu de l’image';
-          box.appendChild(preview);
+          preview.alt = 'Aperçu de l’image sélectionnée';
+          previewWrap.appendChild(preview);
+          previewWrap.appendChild(create('span', 'etw-image-preview-label', 'Aperçu'));
+          upload.insertBefore(previewWrap, fileName);
+          if ($('#etw-editor-message')) $('#etw-editor-message').textContent = '';
         });
-        box.appendChild(field);
-        const caption = create('input');
-        caption.placeholder = 'Légende de l’image (facultatif)';
-        caption.maxLength = 240;
-        caption.value = block.caption || '';
-        caption.addEventListener('input', () => { block.caption = caption.value; });
-        box.appendChild(caption);
         if (block.url && !block.file) {
+          const previewWrap = create('div', 'etw-image-preview-wrap');
           const preview = create('img', 'etw-image-preview');
           preview.src = block.url;
           preview.alt = 'Image déjà ajoutée';
-          box.appendChild(preview);
+          previewWrap.appendChild(preview);
+          previewWrap.appendChild(create('span', 'etw-image-preview-label', 'Image actuelle'));
+          upload.insertBefore(previewWrap, fileName);
         }
+        box.appendChild(upload);
+        const captionField = create('div', 'etw-image-caption-field');
+        captionField.appendChild(create('label', '', 'Légende de l’image (facultatif)'));
+        const caption = create('input', 'etw-block-text etw-image-caption');
+        caption.placeholder = 'Décrire brièvement cette image…';
+        caption.maxLength = 240;
+        caption.value = block.caption || '';
+        caption.addEventListener('input', () => { block.caption = caption.value; });
+        captionField.appendChild(caption);
+        box.appendChild(captionField);
       }
       list.appendChild(box);
     });
