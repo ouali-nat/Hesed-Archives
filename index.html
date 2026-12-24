@@ -5326,13 +5326,16 @@ body:not(.site-locked) #accessLock{display:none!important;}
   ];
 
   const GENRES = [
-    { nom:'Romans',                    mono:'Ro' },
-    { nom:'Biographies',               mono:'Bi' },
-    { nom:'Culture générale',          mono:'CG' },
-    { nom:'Ouvrages scientifiques',    mono:'Sc' },
-    { nom:'Développement personnel',   mono:'DP' },
-    { nom:'Autres',                    mono:'Au' },
+    { nom:'Développement personnel', mono:'DP' },
+    { nom:'Dictionnaires et encyclopédies', mono:'DE' },
+    { nom:'Histoire et biographies', mono:'HB' },
+    { nom:'Philosophie et pensée', mono:'PP' },
+    { nom:'Poésie et théâtre', mono:'PT' },
+    { nom:'Romans et nouvelles', mono:'RN' },
+    { nom:'Sciences et connaissances', mono:'SC' },
+    { nom:'Spiritualité et religions', mono:'SR' },
   ];
+  window.HesedLibraryGenres = GENRES.map(item => item.nom);
 
   const SERVICE_CLIENT_CONFIG = {
     whatsappDisplay:'05505861',
