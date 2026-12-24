@@ -477,7 +477,7 @@
         field.addEventListener('change', () => {
           const file = field.files && field.files[0];
           if (!file) return;
-          if (!/^image\\/(jpeg|png|webp|gif)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
+          if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type) || file.size > 5 * 1024 * 1024) {
             const message = $('#etw-editor-message');
             if (message) message.textContent = 'Choisissez une image JPG, PNG, WebP ou GIF de 5 Mo maximum.';
             field.value = '';
