@@ -245,3 +245,54 @@
     .aurore-logout-card,.aurore-network-status{animation:none;}
     .user-chip .user-chip-logout,.aurore-logout-cancel,.aurore-logout-confirm{transition:none;}
   }
+
+
+/* Hesed — portail mobile : largeur maîtrisée et texte toujours contenu. */
+.access-card,
+.access-card-body,
+.access-panels,
+.access-panel,
+.access-heading,
+.access-message { box-sizing: border-box; min-width: 0; }
+.access-heading h1,
+.access-heading p,
+.access-brand,
+.access-tagline,
+.access-message {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.access-message {
+  width: 100%;
+  border-radius: 12px !important;
+  clip-path: none !important;
+  filter: none;
+  padding: 11px 13px;
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .access-lock {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    min-height: 100dvh;
+    box-sizing: border-box;
+  }
+  .access-card {
+    width: 100%;
+    max-width: 520px;
+    flex: 0 0 auto;
+    margin: auto;
+  }
+  .access-card-body { padding: 22px 18px 18px; }
+  .access-panels { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
+  .access-panel-main { padding: 0 14px 16px; }
+  .access-panel .access-tabs { margin: 0 -14px 18px; padding: 0 14px; }
+  .access-heading h1 { font-size: clamp(1.35rem, 5.4vw, 1.65rem); }
+  .access-heading p { font-size: .82rem; line-height: 1.5; }
+  .access-message { margin-top: 12px; }
+}
