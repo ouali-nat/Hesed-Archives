@@ -447,11 +447,14 @@
   // Code d’accès personnel et déverrouillage biométrique local.
   // Cette biométrie est un raccourci de verrouillage sur l’appareil, pas une authentification serveur.
   const KEY_BIOMETRIE='aurore_biometrie_credential_';
+  const KEY_BIOMETRIE_PROMPTED='aurore_biometrie_prompted_';
   function codeStocke(){return userKey()?localStorage.getItem(KEY_CODE+userKey()):null;}
   const cleBiometrie=()=>userKey()?KEY_BIOMETRIE+userKey():'';
   function credentialBiometrique(){try{return cleBiometrie()?localStorage.getItem(cleBiometrie()):null;}catch(_){return null;}}
   const CLE_BIOMETRIE_NATIVE='aurore_biometrie_native_';
   const biometrieNativeConfiguree=()=>{try{return !!(userKey()&&localStorage.getItem(CLE_BIOMETRIE_NATIVE+userKey())==='1');}catch(_){return false;}};
+  const biometrieDejaProposee=()=>{try{return !!(userKey()&&localStorage.getItem(KEY_BIOMETRIE_PROMPTED+userKey())==='1');}catch(_){return false;}};
+  const marquerBiometrieProposee=()=>{try{if(userKey())localStorage.setItem(KEY_BIOMETRIE_PROMPTED+userKey(),'1');}catch(_){}};
   const plateformeNative=()=>!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
   let pluginBiometrieNativePromise=null;
   function obtenirPluginBiometrieNative(){
@@ -636,6 +639,7 @@
           // L'enrôlement biométrique est proposé une seule fois, juste après
           // la création initiale du code. Le code reste enregistré même si
           // l'utilisateur annule ou si l'appareil ne prend pas la biométrie en charge.
+          marquerBiometrieProposee();
           await enregistrerBiometrie();
           ouvrirEspaceInterne(options);
           return;
@@ -650,11 +654,12 @@
       if(!ok){afficherMessageCode('Code incorrect. Vous pouvez réessayer ou utiliser « Code oublié ? Réinitialiser ».','err');return;}
       const options={...espaceOptions};closeCode();
       if(options.biometricEnroll){await enregistrerBiometrie();return;}
-      if(options.biometricDisable){try{localStorage.removeItem(cleBiometrie());localStorage.removeItem(CLE_BIOMETRIE_NATIVE+userKey());}catch(_){}actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();alert('Déverrouillage biométrique désactivé.');return;}
+      if(options.biometricDisable){try{localStorage.removeItem(cleBiometrie());localStorage.removeItem(CLE_BIOMETRIE_NATIVE+userKey());marquerBiometrieProposee();}catch(_){}actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();alert('Déverrouillage biométrique désactivé.');return;}
       if(options.afterVerifyBiometric){
         options.afterVerifyBiometric=false;
         // Pour les comptes déjà équipés d'un code, proposer l'enrôlement
         // biométrique après la première validation réussie, sans toucher au code.
+        marquerBiometrieProposee();
         if(biometrieDisponible())await enregistrerBiometrie();
         ouvrirEspaceInterne(options);
         return;
@@ -725,7 +730,8 @@
       return;
     }
     const biometrieDejaActive=!!credentialBiometrique()||biometrieNativeConfiguree();
-    showCode('verify',biometrieDejaActive?options:{...options,afterVerifyBiometric:true});
+    const propositionDejaFaite=biometrieDejaProposee();
+    showCode('verify',biometrieDejaActive||propositionDejaFaite?options:{...options,afterVerifyBiometric:true});
   }
   window.ouvrirEspaceAvecCode=ouvrirEspaceAvecCode;
   document.getElementById('accessCodeConfirm')?.addEventListener('click',confirmCode);
