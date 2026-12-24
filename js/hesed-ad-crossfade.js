@@ -71,15 +71,15 @@
     const task=(async()=>{
       const all=slots();
       if(!all.length)return [];
-      if(!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY){
+      if(typeof SUPABASE_URL==='undefined'||!SUPABASE_URL||typeof SUPABASE_ANON_KEY==='undefined'||!SUPABASE_ANON_KEY){
         all.forEach(s=>{s.hidden=true;});
         return [];
       }
       const controller=new AbortController();
       const timeout=setTimeout(()=>controller.abort(),9000);
       try{
-        const headers=window.HEADERS||{'apikey':window.SUPABASE_ANON_KEY,'Authorization':'Bearer '+window.SUPABASE_ANON_KEY};
-        const url=window.SUPABASE_URL+'/rest/v1/'+TABLE+'?select=id,carousel_id,slide_order,image_url,alt_text,link_url,description,active,updated_at&active=eq.true&order=updated_at.desc,slide_order.asc';
+        const headers=(typeof HEADERS!=='undefined'&&HEADERS)?HEADERS:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY};
+        const url=SUPABASE_URL+'/rest/v1/'+TABLE+'?select=id,carousel_id,slide_order,image_url,alt_text,link_url,description,active,updated_at&active=eq.true&order=updated_at.desc,slide_order.asc';
         const response=await fetch(url,{headers,cache:'no-store',signal:controller.signal});
         if(!response.ok)throw new Error('Publicites HTTP '+response.status);
         const rows=await response.json();
