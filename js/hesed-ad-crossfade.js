@@ -9,7 +9,7 @@
     if(document.getElementById('hesed-ad-user-actions-style'))return;
     const style=document.createElement('style');
     style.id='hesed-ad-user-actions-style';
-    style.textContent='.ad-slot-card{display:flex;flex-direction:column;min-width:0}.ad-slot-card .ad-media{display:block;width:100%;max-height:280px;overflow:hidden;border-radius:16px 16px 0 0}.ad-slot-card .hesed-ad-image-stage{width:100%;height:clamp(180px,52vw,280px);max-height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden}.ad-slot-card .hesed-ad-image-stage img{display:block;width:100%;height:100%;max-height:280px;object-fit:contain;object-position:center}.ad-slot-card .ad-content{padding:10px 12px 12px;min-width:0}.ad-slot-card .ad-title{margin:0 0 5px}.ad-slot-card .ad-description{margin:0;line-height:1.45}.ad-slot-user-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;margin:8px 0 2px}.ad-slot-user-actions button{flex:1;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--border-color,rgba(127,127,127,.28));border-radius:10px;background:var(--surface-color,var(--papier,transparent));color:var(--text-color,var(--texte,inherit));font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}.ad-slot-user-actions .ad-action-interested{background:var(--theme-primary,#7048d8);border-color:var(--theme-primary,#7048d8);color:#fff}.ad-slot-user-actions button:disabled{opacity:.45;cursor:not-allowed}.ad-slot-user-actions button[hidden]{display:none!important}@media(max-width:380px){.ad-slot-user-actions{gap:5px}.ad-slot-user-actions button{padding:7px 5px;font-size:11px}}';
+    style.textContent='.ad-slot{position:relative;min-width:0}.ad-slot-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:0!important;outline:0!important;box-shadow:none!important;border-radius:18px;background:var(--surface-color,var(--papier,#15121e))}.ad-slot-card .ad-media{position:relative;display:block;width:100%;overflow:hidden;border:0!important;outline:0!important;border-radius:18px 18px 0 0;background:transparent}.ad-slot-card .hesed-ad-image-stage{position:relative;width:100%;height:clamp(220px,78vw,560px);max-height:560px;aspect-ratio:1/1;display:block;overflow:hidden;background:transparent;border:0!important;outline:0!important}.ad-slot-card .hesed-ad-image-stage img{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;border:0!important;outline:0!important}.ad-slot-card .hesed-ad-image-current{opacity:1}.ad-slot-card .hesed-ad-image-current-in{z-index:2;animation:hesedAdFadeIn .42s ease both}.ad-slot-card .hesed-ad-image-fade-out{z-index:1;animation:hesedAdFadeOut .42s ease both}.ad-slot-card .ad-content{padding:10px 12px 12px;min-width:0}.ad-slot-card .ad-title{margin:0 0 5px}.ad-slot-card .ad-description{margin:0;line-height:1.45}.ad-slot-carousel-controls{position:absolute;z-index:5;inset:0 0 auto;height:clamp(220px,78vw,560px);max-height:560px;pointer-events:none}.ad-slot-carousel-controls button{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(24,20,34,.72);color:#fff;font:500 28px/1 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2);backdrop-filter:blur(8px);pointer-events:auto;cursor:pointer}.ad-slot-carousel-controls button:first-child{left:12px}.ad-slot-carousel-controls button:nth-child(2){right:12px}.ad-slot-carousel-controls span{position:absolute;right:12px;bottom:10px;padding:4px 8px;border-radius:20px;background:rgba(20,17,29,.72);color:#fff;font:600 12px/1.2 system-ui,sans-serif;pointer-events:none}.ad-slot-dots{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:12px 8px 8px;box-sizing:border-box}.ad-slot-dots button{width:7px;height:7px;min-width:7px;padding:0;border:0;border-radius:50%;background:rgba(150,145,170,.45);transition:width .22s ease,background .22s ease,transform .22s ease;cursor:pointer}.ad-slot-dots button.is-active{width:22px;background:var(--theme-primary,#8bd20d);border-radius:8px}.ad-slot-user-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;margin:8px 0 2px}.ad-slot-user-actions button{flex:1;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--border-color,rgba(127,127,127,.28));border-radius:10px;background:var(--surface-color,var(--papier,transparent));color:var(--text-color,var(--texte,inherit));font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}.ad-slot-user-actions .ad-action-interested{background:var(--theme-primary,#7048d8);border-color:var(--theme-primary,#7048d8);color:#fff}.ad-slot-user-actions button:disabled{opacity:.45;cursor:not-allowed}.ad-slot-user-actions button[hidden]{display:none!important}@keyframes hesedAdFadeIn{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:scale(1)}}@keyframes hesedAdFadeOut{from{opacity:1}to{opacity:0}}@media(prefers-reduced-motion:reduce){.ad-slot-card .hesed-ad-image-current-in,.ad-slot-card .hesed-ad-image-fade-out{animation-duration:.01ms}}@media(max-width:380px){.ad-slot-user-actions{gap:5px}.ad-slot-user-actions button{padding:7px 5px;font-size:11px}.ad-slot-carousel-controls button{width:36px;height:36px}}';
     document.head.appendChild(style);
   }
   let generation=0;
@@ -77,17 +77,24 @@
     if(!card||!stage||!current){slot.replaceChildren(makeSlide(row));return;}
     const next=document.createElement('img');
     next.className='hesed-ad-image-current hesed-ad-image-current-in';
-    next.src=safeUrl(row.image_url);
     next.alt=String(row.alt_text||'Publicité Hesed');
     next.loading='eager';next.decoding='async';
     const old=current.cloneNode(false);
     old.className='hesed-ad-image-old hesed-ad-image-fade-out';
     old.src=current.currentSrc||current.src;old.alt='';
-    stage.replaceChildren(old,next);
-    next.addEventListener('animationend',()=>{
-      stage.replaceChildren(next);
-      next.className='hesed-ad-image-current';
-    },{once:true});
+    const imageUrl=safeUrl(row.image_url);
+    const preloader=new Image();
+    preloader.decoding='async';
+    preloader.onload=()=>{
+      next.src=imageUrl;
+      stage.replaceChildren(old,next);
+      next.addEventListener('animationend',()=>{
+        stage.replaceChildren(next);
+        next.className='hesed-ad-image-current';
+      },{once:true});
+    };
+    preloader.onerror=()=>{next.src=imageUrl;stage.replaceChildren(old,next);};
+    preloader.src=imageUrl;
     const href=safeUrl(row.link_url);
     const media=card.querySelector('.ad-media');
     if(media&&media.tagName==='A'&&href)media.href=href;
