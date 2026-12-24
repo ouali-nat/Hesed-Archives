@@ -125,9 +125,8 @@
       '<main class="etw-stage" id="etw-stage">' +
         '<div class="etw-content">' +
           '<section class="etw-context"><span class="etw-kicker">Espace collaboratif</span><h1 id="etw-doc-title">Travaux sur le document</h1><p id="etw-doc-subtitle"></p></section>' +
-          '<div class="etw-intro">Un espace de travail collectif pour compléter ce document : analyses, explications, fiches, exercices corrigés et autres contributions. Chaque modification publiée conserve son historique.</div>' +
-          '<section class="etw-owner-panel" id="etw-owner-panel" hidden><div class="etw-owner-head"><div><span class="etw-owner-kicker">ESPACE PROPRIÉTAIRE</span><h2>Gestion de votre section</h2><p>Modérez les contributions et traitez les signalements liés à votre document.</p></div><span class="etw-owner-count" id="etw-owner-report-count">0 signalement</span></div><div id="etw-owner-reports"><div class="etw-state">Chargement de votre espace de gestion…</div></div></section>' +
-          '<section class="etw-contributions"><div class="etw-section-head"><h2>Contributions</h2><span class="etw-count" id="etw-count"></span></div><div class="etw-work-list" id="etw-work-list"><div class="etw-state">Chargement des contributions…</div></div></section>' +
+          '<details class="etw-owner-panel" id="etw-owner-panel" hidden><summary class="etw-owner-summary"><span><strong>Gestion et modération</strong><small>Signalements et contributions à examiner</small></span><span class="etw-owner-count" id="etw-owner-report-count">0 signalement</span></summary><div class="etw-owner-body" id="etw-owner-reports"><div class="etw-state">Chargement de votre espace de gestion…</div></div></details>' +
+          '<section class="etw-contributions"><div class="etw-section-head"><div><h2>Contributions</h2><span class="etw-count" id="etw-count"></span></div><button type="button" class="etw-primary etw-add-contribution" id="etw-add-contribution"><span aria-hidden="true">+</span> Proposer une contribution</button></div><div class="etw-work-list" id="etw-work-list"><div class="etw-state">Chargement des contributions…</div></div></section>' +
         '</div>' +
       '</main>' +
       '<button type="button" class="etw-float-ball" id="etw-float-ball" aria-label="Outils d’édition" hidden>+</button>' +
@@ -139,6 +138,7 @@
       '</div></section>' +
       '<section class="etw-composer" id="etw-composer" hidden>' +
         '<h3 id="etw-composer-heading">Nouvelle contribution</h3>' +
+        '<div class="etw-inline-tools"><button type="button" data-add-block="heading">Ajouter un titre</button><button type="button" data-add-block="text">Ajouter du texte</button><button type="button" data-add-block="image">Ajouter une image</button></div>' +
         '<div class="etw-field"><label for="etw-draft-title">Titre de la contribution</label><input id="etw-draft-title" maxlength="180" placeholder="Ex. : Résumé du chapitre 1"></div>' +
         '<div class="etw-field"><label for="etw-draft-type">Type de travail</label><select id="etw-draft-type"><option value="contribution">Contribution générale</option><option value="analyse">Analyse</option><option value="commentaire">Commentaire</option><option value="synthese">Synthèse</option><option value="fiche_revision">Fiche de révision</option><option value="etude_texte">Étude de texte</option><option value="explication">Explication</option><option value="exercice_corrige">Exercice corrigé</option><option value="recherche">Recherche documentaire</option><option value="dissertation">Dissertation</option><option value="lecon">Leçon</option><option value="correction">Correction</option><option value="resume">Résumé</option><option value="autre">Autre</option></select></div>' +
         '<div id="etw-block-editor-list"></div>' +
@@ -184,6 +184,7 @@
       $('#etw-menu', root).hidden = !$('#etw-menu', root).hidden;
     });
     $('#etw-back', root).addEventListener('click', closeRoot);
+    $('#etw-add-contribution', root).addEventListener('click', () => enterEdit(null));
     $('#etw-refresh', root).addEventListener('click', async () => {
       $('#etw-menu', root).hidden = true;
       await loadWorks();
@@ -319,17 +320,15 @@
     list.innerHTML = '';
     $('#etw-count').textContent = state.works.length + (state.works.length === 1 ? ' contribution' : ' contributions');
     if (!state.works.length) {
-      list.appendChild(create('div', 'etw-empty', '✨ Aucune contribution pour le moment. Ouvre le menu en haut de la page et passe en édition pour lancer la collaboration sur ce document !'));
+      list.appendChild(create('div', 'etw-empty', 'Aucune contribution pour le moment. Soyez le premier à enrichir ce document.'));
       return;
     }
     state.works.forEach(work => {
       const card = create('article', 'etw-work-card' + (work.statut === 'masque' ? ' is-masked' : ''));
       const header = create('div', 'etw-work-card-head');
-      const avatar = create('span', 'etw-avatar', (String(work.auteur_nom || 'C').trim().charAt(0) || 'C').toUpperCase());
       const titleWrap = create('div', 'etw-work-card-titles');
       titleWrap.appendChild(create('h3', '', work.titre));
       titleWrap.appendChild(create('div', 'etw-meta', (work.auteur_nom || 'Contributeur') + ' · ' + formatDate(work.created_at)));
-      header.appendChild(avatar);
       header.appendChild(titleWrap);
       header.appendChild(create('span', 'etw-type', typeLabel(work.type)));
       card.appendChild(header);
@@ -356,7 +355,12 @@
       const history = create('button', 'etw-small-btn', 'Historique');
       history.type = 'button'; history.dataset.workAction = 'history'; history.dataset.workId = work.id;
       actions.appendChild(history);
-      card.appendChild(actions);
+      const actionMenu = create('details', 'etw-actions-disclosure');
+      const actionTrigger = create('summary', '', '···');
+      actionTrigger.setAttribute('aria-label', 'Actions sur la contribution');
+      actionMenu.appendChild(actionTrigger);
+      actionMenu.appendChild(actions);
+      card.appendChild(actionMenu);
       list.appendChild(card);
     });
   }
@@ -385,16 +389,16 @@
       }))
     } : { title: '', type: 'contribution', blocks: [] };
     const ball = $('#etw-float-ball');
-    ball.style.left = '50%';
-    ball.style.top = '50%';
-    ball.style.right = 'auto';
-    ball.style.bottom = 'auto';
-    ball.style.transform = 'translate(-50%, -50%)';
-    $('#etw-composer').hidden = true;
-    ball.hidden = false;
+    ball.style.left = 'auto';
+    ball.style.top = 'auto';
+    ball.style.right = '18px';
+    ball.style.bottom = '18px';
+    ball.style.transform = 'none';
+    $('#etw-composer').hidden = false;
+    ball.hidden = true;
     $('#etw-tools').hidden = true;
     state.toolsOpen = false;
-    $('#etw-composer').hidden = !work;
+    $('#etw-composer').hidden = false;
     $('#etw-composer-heading').textContent = work ? 'Modifier la contribution' : 'Préparer une contribution';
     $('#etw-publish').textContent = work ? 'Enregistrer les modifications' : 'Publier la contribution';
     $('#etw-draft-title').value = state.draft.title;
