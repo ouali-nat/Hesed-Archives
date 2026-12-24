@@ -349,8 +349,6 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
       var couleurChoisie = localStorage.getItem('auraster-color-theme') || 'violet';
       var couleursAutorisees = ['violet','rouge','vert','bleu','orange','rose','lime','bordeaux','azur','jaune','olive','chocolat','sauge','magenta','petrole-cuivre','prune-rouge','rose-sable','sarcelle-creme'];
       document.documentElement.setAttribute('data-color-theme', couleursAutorisees.indexOf(couleurChoisie) >= 0 ? couleurChoisie : 'violet');
-      var surfaceChoisie=localStorage.getItem('hesed-surface-theme')||'standard';
-      document.documentElement.setAttribute('data-surface-theme',['standard','noir-pur','blanc-pur','gris-pur'].indexOf(surfaceChoisie)>=0?surfaceChoisie:'standard');
     } catch (e) {}
   })();
 
@@ -881,15 +879,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <button aria-pressed="false" class="theme-color-swatch" data-color-choice="terre-orange" title="Terre & orange" type="button"></button>
 <button aria-pressed="false" class="theme-color-swatch" data-color-choice="rose-sable" title="Rose poudré" type="button"></button>
 <button aria-pressed="false" class="theme-color-swatch" data-color-choice="sarcelle-creme" title="Sarcelle & crème" type="button"></button>
-</div>
-<div class="hesed-surface-picker" role="group" aria-label="Surface du site">
-  <div class="hesed-surface-picker-head"><span>Surface du site</span><small>Neutre</small></div>
-  <div class="hesed-surface-options">
-    <button type="button" class="hesed-surface-option" data-surface-choice="noir-pur" aria-pressed="false"><span class="hesed-surface-chip hesed-surface-chip-black"></span><span>Noir pur</span></button>
-    <button type="button" class="hesed-surface-option" data-surface-choice="blanc-pur" aria-pressed="false"><span class="hesed-surface-chip hesed-surface-chip-white"></span><span>Blanc pur</span></button>
-    <button type="button" class="hesed-surface-option" data-surface-choice="gris-pur" aria-pressed="false"><span class="hesed-surface-chip hesed-surface-chip-gray"></span><span>Gris</span></button>
-    <button type="button" class="hesed-surface-option" data-surface-choice="standard" aria-pressed="false"><span class="hesed-surface-chip hesed-surface-chip-standard"></span><span>Actuel</span></button>
-  </div>
 </div>
 </div>
 </div>
@@ -5498,8 +5487,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <script defer src="js/aurore-floating-home.js?v=20261224-zoom-aware-drag1"></script>
 <script defer src="js/aurore-floating-ai.js?v=20261205-hesed-ai-label1"></script>
-<script defer src="./js/aurore-color-theme-logic.js?v=20261224-neutral-surfaces-v2"></script>
-<script defer src="./js/hesed-surface-theme.js?v=20261224-neutral-surface-v2"></script>
+<script defer src="./js/aurore-color-theme-logic.js?v=20261224-neutral-palette-accessible-v1"></script>
 <script defer src="./js/aurore-system-ui.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
 
