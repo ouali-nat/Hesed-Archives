@@ -358,7 +358,12 @@
       const history = create('button', 'etw-small-btn', 'Historique');
       history.type = 'button'; history.dataset.workAction = 'history'; history.dataset.workId = work.id;
       actions.appendChild(history);
-      card.appendChild(actions);
+      const actionMenu = create('details', 'etw-actions-disclosure');
+      const actionTrigger = create('summary', '', '···');
+      actionTrigger.setAttribute('aria-label', 'Actions sur la contribution');
+      actionMenu.appendChild(actionTrigger);
+      actionMenu.appendChild(actions);
+      card.appendChild(actionMenu);
       list.appendChild(card);
     });
   }
