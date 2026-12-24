@@ -14,6 +14,15 @@
   if(!el)return;
   let dragging=false,startX=0,startY=0,startLeft=0,startTop=0,dragWidth=0,dragHeight=0,dragScale=1,moved=false,suppressNextClick=false;
   function zoomScale(rect){
+    // currentCSSZoom donne le facteur CSS effectif du bouton et de ses parents.
+    // Repli sur le zoom global du site pour les WebView plus anciennes.
+    const nativeZoom=Number(el.currentCSSZoom);
+    if(Number.isFinite(nativeZoom)&&nativeZoom>0)return nativeZoom;
+    const root=document.documentElement;
+    const computed=parseFloat(getComputedStyle(root).zoom);
+    if(Number.isFinite(computed)&&computed>0)return computed;
+    const inline=parseFloat(root.style.zoom);
+    if(Number.isFinite(inline)&&inline>0)return inline;
     const r=rect||el.getBoundingClientRect();
     const layoutWidth=el.offsetWidth||r.width;
     const scale=layoutWidth>0?r.width/layoutWidth:1;
