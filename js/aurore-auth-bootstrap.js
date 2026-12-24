@@ -198,6 +198,26 @@
     }
   })();
 
+  // Le vérificateur PKCE est répliqué dans localStorage et sessionStorage.
+  // Cela protège le retour OAuth lorsque le conteneur Android restaure la page
+  // avec un contexte de stockage partiellement réinitialisé.
+  function creerStockageOAuthPersistant() {
+    const lire = (stockage, cle) => { try { return stockage?.getItem(cle) ?? null; } catch (_) { return null; } };
+    return {
+      getItem(cle) { return lire(window.localStorage, cle) ?? lire(window.sessionStorage, cle); },
+      setItem(cle, valeur) {
+        let ecrit = false;
+        try { window.localStorage.setItem(cle, valeur); ecrit = true; } catch (_) {}
+        try { window.sessionStorage.setItem(cle, valeur); ecrit = true; } catch (_) {}
+        if (!ecrit) throw new Error('Le stockage sécurisé de la connexion est indisponible.');
+      },
+      removeItem(cle) {
+        try { window.localStorage.removeItem(cle); } catch (_) {}
+        try { window.sessionStorage.removeItem(cle); } catch (_) {}
+      }
+    };
+  }
+
   function creerClientAuthGoogle() {
     // Web : PKCE reste inchangé.
     // Android natif : le retour revient par lien profond après un navigateur externe.
@@ -208,7 +228,7 @@
     return auroreAdapterClientNatif(window.supabase.createClient(
       "https://qseownsycfvocxenvkwp.supabase.co",
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzZW93bnN5Y2Z2b2N4ZW52a3dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzg2ODMsImV4cCI6MjExMTYxNDY4M30.3W2oO7EhSeDsPKk0dToFPkUiabkl7GKnN97a-qYv6jY",
-      { auth: { flowType, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, storage: window.localStorage } }
+      { auth: { flowType, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, storage: creerStockageOAuthPersistant() } }
     ));
   }
 
