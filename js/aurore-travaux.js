@@ -485,7 +485,7 @@
         field.addEventListener('change', () => {
           const file = field.files && field.files[0];
           if (!file) return;
-          if (!/^image\\/(jpeg|png|webp|gif)$/.test(file.type)) {
+          if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
             alert('Choisis une image au format JPG, PNG, WEBP ou GIF.');
             field.value = '';
             return;
