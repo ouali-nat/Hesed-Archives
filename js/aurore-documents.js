@@ -72,10 +72,22 @@
     const id=Number(documentId);
     return isPublished===true&&Number.isSafeInteger(id)&&id>0?`<span class="document-views-badge" data-document-views data-document-id="${id}" data-view-state="loading" title="Nombre de vues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span data-view-label>Chargement des vues…</span></span>`:'';
   }
-  function tailleBadgeMarkup(url, documentId, isPublished){
+  // Le bouton Travaux est rendu directement dans chaque carte concernée.
+  // Il ne dépend plus du chargement asynchrone du compteur de vues ni d'un observer.
+  function travauxBadgeMarkup(documentId, isPublished, privateDocumentId){
+    const privateId=Number(privateDocumentId||0);
+    const id=Number(documentId);
+    if(privateId>0){
+      return `<button type="button" class="document-works-badge" data-open-private-document-works="1" data-private-document-id="${privateId}" title="Ouvrir les travaux associés">Travaux</button>`;
+    }
+    if(isPublished!==true||!Number.isSafeInteger(id)||id<=0)return '';
+    return `<button type="button" class="document-works-badge" data-open-document-works data-document-id="${id}" title="Ouvrir les travaux associés">Travaux</button>`;
+  }
+  function tailleBadgeMarkup(url, documentId, isPublished, privateDocumentId){
     const sizeMarkup=url?`<span class="document-size-badge" data-document-size data-size-url="${encodeURIComponent(String(url))}" data-size-state="loading" title="Taille du fichier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg><span data-size-label>Calcul de la taille…</span></span>`:'';
     const viewsMarkup=vuesBadgeMarkup(documentId,isPublished);
-    return sizeMarkup||viewsMarkup?`<div class="document-meta-badges">${sizeMarkup}${viewsMarkup}</div>`:'';
+    const worksMarkup=travauxBadgeMarkup(documentId,isPublished,privateDocumentId);
+    return sizeMarkup||viewsMarkup||worksMarkup?`<div class="document-meta-badges">${sizeMarkup}${viewsMarkup}${worksMarkup}</div>`:'';
   }
   async function obtenirTailleDocument(url){
     const key=String(url||'');
@@ -931,7 +943,7 @@
       '<div class="titre" title="' + echapperHtmlPub(titreDocument) + '">' + echapperHtmlPub(titreDocument) + '</div>' +
       '<div class="meta">Déposé par ' + echapperHtmlPub(doc.Auteur || 'anonyme') + (telechargementOk ? '' : ' · Lecture seule') + '</div>' +
       (contexte ? '<div class="doc-context">' + echapperHtmlPub(contexte) + '</div>' : '') +
-      (options.offlineSizeLabel ? '<div class="document-meta-badges"><span class="document-size-badge" data-size-state="ready" title="Taille du fichier"><span>' + echapperHtmlPub(options.offlineSizeLabel) + '</span></span>' + vuesBadgeMarkup(doc.id, doc.Publie === true) + '</div>' : tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)) + '</div></div>' +
+      (options.offlineSizeLabel ? '<div class="document-meta-badges"><span class="document-size-badge" data-size-state="ready" title="Taille du fichier"><span>' + echapperHtmlPub(options.offlineSizeLabel) + '</span></span>' + vuesBadgeMarkup(doc.id, doc.Publie === true) + travauxBadgeMarkup(doc.id, doc.Publie === true, doc.privateDocumentId) + '</div>' : tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true, doc.privateDocumentId)) + '</div></div>' +
       boutonOuvrirCarteDocumentMarkup() + boutonPlusCarteDocumentMarkup() + panneauActionsCarteDocumentMarkup(telechargementOk);
     brancherActionsCarteDocument(row, doc);
     actualiserEtatActionsDocument(row, doc);
@@ -1173,7 +1185,7 @@
         '<div class="titre" title="' + echapperHtmlPub(titreDocument) + '">' + echapperHtmlPub(titreDocument) + '</div>' +
         '<div class="meta">Déposé par ' + (doc.Auteur || 'anonyme') + (telechargementOk ? '' : ' · Lecture seule') + '</div>' +
         (contexte ? '<div class="doc-context">' + echapperHtmlPub(contexte) + '</div>' : '') +
-        tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true) + '</div></div>' +
+        tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true, doc.privateDocumentId) + '</div></div>' +
         boutonOuvrirCarteDocumentMarkup() + boutonPlusCarteDocumentMarkup() + panneauActionsCarteDocumentMarkup(telechargementOk);
       brancherActionsCarteDocument(row, doc);
       actualiserEtatActionsDocument(row, doc);
@@ -1239,7 +1251,7 @@
         '<div class="titre" title="' + echapperHtmlPub(titreDocument) + '">' + echapperHtmlPub(titreDocument) + '</div>' +
         '<div class="meta">Déposé par ' + (doc.Auteur || 'Hesed') + (telechargementOk ? '' : ' · Lecture seule') + '</div>' +
         (contexte ? '<div class="doc-context">' + contexte + '</div>' : '') +
-        tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true) + '</div></div>' +
+        tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true, doc.privateDocumentId) + '</div></div>' +
         boutonOuvrirCarteDocumentMarkup() + boutonPlusCarteDocumentMarkup() + panneauActionsCarteDocumentMarkup(telechargementOk);
       brancherActionsCarteDocument(row, doc);
       actualiserEtatActionsDocument(row, doc);
@@ -1301,7 +1313,7 @@
             '<div class="titre" title="' + echapperHtmlPub(titreDocument) + '">' + echapperHtmlPub(titreDocument) + '</div>' +
             '<div class="meta">Déposé par ' + (doc.Auteur || 'anonyme') + (telechargementOk ? '' : ' · Lecture seule') + '</div>' +
             (contexte ? '<div class="doc-context">' + contexte + '</div>' : '') +
-            tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true) +
+            tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true, doc.privateDocumentId) +
           '</div>' +
         '</div>' +
         boutonOuvrirCarteDocumentMarkup() +
@@ -1822,7 +1834,7 @@
             <div class="titre" title="${echapperHtmlPub(titreDocument)}">${echapperHtmlPub(titreDocument)}</div>
             <div class="meta">Déposé par ${echapperHtmlPub(doc.Auteur||'anonyme')}${telechargementOk?'':' · Lecture seule'}</div>
             ${contexte?`<div class="doc-context">${echapperHtmlPub(contexte)}</div>`:''}
-            ${tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)}
+            ${tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true, doc.privateDocumentId)}
           </div>
         </div>
         ${boutonOuvrirCarteDocumentMarkup()}
