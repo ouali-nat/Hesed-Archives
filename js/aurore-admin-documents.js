@@ -1550,7 +1550,12 @@
       const mediaInitial=layer.querySelector('.ad-slot-card');
       const imageInitial=layer.querySelector('.ad-slot-img');
       const loaderInitial=layer.querySelector('.hesed-ad-loader');
+      let chargementImageTermine=false;
+      let gardeFouChargement=null;
       const terminerChargement=()=>{
+        if(chargementImageTermine)return;
+        chargementImageTermine=true;
+        if(gardeFouChargement)window.clearTimeout(gardeFouChargement);
         const attente=Math.max(0,1000-(Date.now()-debutChargement));
         window.setTimeout(()=>{
           mediaInitial?.classList.remove('is-loading');
@@ -1561,7 +1566,16 @@
         if(imageInitial.complete && imageInitial.naturalWidth>0) terminerChargement();
         else {
           imageInitial.addEventListener('load',terminerChargement,{once:true});
-          imageInitial.addEventListener('error',terminerChargement,{once:true});
+          imageInitial.addEventListener('error',()=>{
+            imageInitial.dataset.loadState='error';
+            terminerChargement();
+          },{once:true});
+          // Une image bloquée par le réseau ou le navigateur ne doit jamais
+          // laisser l'indicateur tourner indéfiniment.
+          gardeFouChargement=window.setTimeout(()=>{
+            imageInitial.dataset.loadState='timeout';
+            terminerChargement();
+          },10000);
         }
       }
       // Appliquer la rangée directement sur les éléments nouvellement injectés :
