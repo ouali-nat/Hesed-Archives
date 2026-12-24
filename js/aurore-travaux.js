@@ -17,6 +17,7 @@
     draft: null,
     reportWorkId: 0,
     historyWork: null,
+    navigationEntry: false,
     dragActive: false,
     dragMoved: false,
     dragStartX: 0,
@@ -160,7 +161,9 @@
     root.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
-  function closeRoot() {
+  function closeRoot(fromHistory) {
+    const hadNavigationEntry = state.navigationEntry;
+    state.navigationEntry = false;
     const root = $('#' + ROOT_ID);
     if (!root) return;
     root.classList.remove('is-open');
@@ -177,13 +180,16 @@
     state.toolsOpen = false;
     state.editingWork = null;
     state.draft = null;
+    if (hadNavigationEntry && !fromHistory) {
+      try { window.history.back(); } catch (_) {}
+    }
   }
 
   function bindRootEvents(root) {
     $('#etw-menu-trigger', root).addEventListener('click', () => {
       $('#etw-menu', root).hidden = !$('#etw-menu', root).hidden;
     });
-    $('#etw-back', root).addEventListener('click', closeRoot);
+    $('#etw-back', root).addEventListener('click', () => closeRoot(false));
     $('#etw-add-contribution', root).addEventListener('click', () => enterEdit(null));
     $('#etw-refresh', root).addEventListener('click', async () => {
       $('#etw-menu', root).hidden = true;
@@ -237,6 +243,12 @@
       if (!Number.isSafeInteger(privateDocumentId) || privateDocumentId <= 0 || !currentUserId()) { requireLogin(); return; }
     } else if (!Number.isSafeInteger(state.documentId) || state.documentId <= 0) return;
     openRoot();
+    if (!state.navigationEntry) {
+      try {
+        window.history.pushState(Object.assign({}, window.history.state || {}, { hesedWorksOverlay: true }), '', window.location.href);
+        state.navigationEntry = true;
+      } catch (_) { state.navigationEntry = false; }
+    }
     $('#etw-work-list').innerHTML = '<div class="etw-state">Chargement des contributions…</div>';
     try {
       if (privateDocumentId) {
@@ -445,33 +457,65 @@
         field.addEventListener('input', () => { block.text = field.value; });
         box.appendChild(field);
       } else if (block.type === 'image') {
-        const field = create('input');
+        const picker = create('div', 'etw-image-picker');
+        const field = create('input', 'etw-image-input');
         field.type = 'file';
         field.accept = 'image/jpeg,image/png,image/webp,image/gif';
-        field.addEventListener('change', () => {
-          const file = field.files && field.files[0];
-          if (!file) return;
-          block.file = file;
-          const old = box.querySelector('img');
-          if (old) old.remove();
-          const preview = create('img', 'etw-image-preview');
-          preview.src = URL.createObjectURL(file);
-          preview.alt = 'Aperçu de l’image';
-          box.appendChild(preview);
-        });
-        box.appendChild(field);
-        const caption = create('input');
-        caption.placeholder = 'Légende de l’image (facultatif)';
-        caption.maxLength = 240;
-        caption.value = block.caption || '';
-        caption.addEventListener('input', () => { block.caption = caption.value; });
-        box.appendChild(caption);
+        field.hidden = true;
+        const pickerTop = create('div', 'etw-image-picker-top');
+        const pickerCopy = create('div', 'etw-image-picker-copy');
+        pickerCopy.appendChild(create('strong', '', 'Ajouter une photo'));
+        pickerCopy.appendChild(create('span', '', 'JPG, PNG, WEBP ou GIF · 5 Mo maximum'));
+        pickerTop.appendChild(pickerCopy);
+        const choose = create('button', 'etw-image-choose', 'Choisir une image');
+        choose.type = 'button';
+        choose.addEventListener('click', () => field.click());
+        pickerTop.appendChild(choose);
+        picker.appendChild(pickerTop);
+        const fileName = create('div', 'etw-image-filename', block.file ? block.file.name : (block.url ? 'Image déjà ajoutée' : 'Aucun fichier sélectionné'));
+        picker.appendChild(fileName);
+        const previewWrap = create('div', 'etw-image-preview-wrap');
+        previewWrap.hidden = !(block.url || block.file);
         if (block.url && !block.file) {
           const preview = create('img', 'etw-image-preview');
           preview.src = block.url;
           preview.alt = 'Image déjà ajoutée';
-          box.appendChild(preview);
+          previewWrap.appendChild(preview);
         }
+        field.addEventListener('change', () => {
+          const file = field.files && field.files[0];
+          if (!file) return;
+          if (!/^image\\/(jpeg|png|webp|gif)$/.test(file.type)) {
+            alert('Choisis une image au format JPG, PNG, WEBP ou GIF.');
+            field.value = '';
+            return;
+          }
+          if (file.size > 5 * 1024 * 1024) {
+            alert('Cette image dépasse la limite de 5 Mo.');
+            field.value = '';
+            return;
+          }
+          block.file = file;
+          fileName.textContent = file.name;
+          previewWrap.innerHTML = '';
+          const preview = create('img', 'etw-image-preview');
+          preview.src = URL.createObjectURL(file);
+          preview.alt = 'Aperçu de l’image sélectionnée';
+          previewWrap.appendChild(preview);
+          previewWrap.hidden = false;
+        });
+        picker.appendChild(field);
+        picker.appendChild(previewWrap);
+        box.appendChild(picker);
+        const captionField = create('div', 'etw-image-caption-field');
+        captionField.appendChild(create('label', '', 'Légende (facultative)'));
+        const caption = create('input');
+        caption.placeholder = 'Décrire brièvement cette image';
+        caption.maxLength = 240;
+        caption.value = block.caption || '';
+        caption.addEventListener('input', () => { block.caption = caption.value; });
+        captionField.appendChild(caption);
+        box.appendChild(captionField);
       }
       list.appendChild(box);
     });
@@ -945,6 +989,9 @@
       else if (state.editorMode) returnToReadMode();
       else closeRoot();
     }
+  });
+  window.addEventListener('popstate', () => {
+    if (state.navigationEntry && $('#' + ROOT_ID)?.classList.contains('is-open')) closeRoot(true);
   });
   window.auroreOuvrirTravauxDocument = openWorks;
   window.auroreAjouterBoutonTravauxDocument = ajouterBoutonTravauxDocument;
