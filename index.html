@@ -57,7 +57,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 @keyframes hesedPullRefreshSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){
   #hesedPullRefresh{transition:none}
-  html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{animation-duration:2.4s}
+  html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{animation:none!important}
 }
 </style>
 <script id="aurore-boot-overlay-early">
@@ -147,6 +147,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
     var el=document.getElementById('hesedPullRefresh');
     root.classList.remove('aurore-pull-tracking','aurore-pull-ready','aurore-pull-refreshing');
     if(el){
+      el.setAttribute('aria-hidden','true');
       el.style.setProperty('--pull-opacity','0');
       el.style.setProperty('--pull-y','0px');
       var label=el.querySelector('.hesed-pull-label');
@@ -159,6 +160,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
     root.classList.add('aurore-pull-refreshing');
     var el=document.getElementById('hesedPullRefresh');
     if(el){
+      el.setAttribute('aria-hidden','false');
       el.style.setProperty('--pull-opacity','1');el.style.setProperty('--pull-y','0px');
       var label=el.querySelector('.hesed-pull-label');
       if(label)label.textContent=message||'Actualisation…';
