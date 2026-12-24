@@ -1,0 +1,73 @@
+/* Hesed — fondations neutres intégrées, sans sélecteur de surface.
+   Le mode clair/sombre pilote les surfaces ; les couleurs de marque restent des accents. */
+[data-theme="light"]{
+  --fond:#F5F5F5;
+  --papier:#FFFFFF;
+  --encre:#171717;
+  --gris:#525252;
+  --bordure:#D6D6D6;
+  --auraster-bg:#F5F5F5;
+  --auraster-panel:#FFFFFF;
+  --auraster-panel-2:#EEEEEE;
+}
+[data-theme="dark"]{
+  --fond:#0D0D0D;
+  --papier:#171717;
+  --encre:#F5F5F5;
+  --gris:#BDBDBD;
+  --bordure:#363636;
+  --auraster-bg:#0D0D0D;
+  --auraster-panel:#171717;
+  --auraster-panel-2:#222222;
+}
+[data-theme="light"] body,
+[data-theme="dark"] body{
+  background:var(--fond)!important;
+  color:var(--encre)!important;
+}
+[data-theme="light"] :is(header,.header,.topbar,.card,.section,.panel,.profile-card,.recents-card,.admin-card,.home-annonce,.admin-promo-manager,.ad-slot-card,.form-card,.stat-card,.level-card,.cat-card,.matiere-card,.doc-row,.doc-empty,.presentation-item,.service-client-card,.access-card,.access-card-body,.admin-panel,.admin-empty,.admin-category-card),
+[data-theme="dark"] :is(header,.header,.topbar,.card,.section,.panel,.profile-card,.recents-card,.admin-card,.home-annonce,.admin-promo-manager,.ad-slot-card,.form-card,.stat-card,.level-card,.cat-card,.matiere-card,.doc-row,.doc-empty,.presentation-item,.service-client-card,.access-card,.access-card-body,.admin-panel,.admin-empty,.admin-category-card){
+  background:var(--papier)!important;
+  color:var(--encre)!important;
+  border-color:var(--bordure)!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.055)!important;
+}
+[data-theme="light"] :is(h1,h2,h3,h4,h5,h6,strong,b,.title,.section-title,.card-title,.label,.form-label,.admin-title,.profile-name),
+[data-theme="dark"] :is(h1,h2,h3,h4,h5,h6,strong,b,.title,.section-title,.card-title,.label,.form-label,.admin-title,.profile-name){
+  color:var(--encre)!important;
+}
+[data-theme="light"] :is(p,small,.muted,.subtitle,.description,.meta,.helper-text,label,.form-label,.admin-panel-desc,.service-client-note),
+[data-theme="dark"] :is(p,small,.muted,.subtitle,.description,.meta,.helper-text,label,.form-label,.admin-panel-desc,.service-client-note){
+  color:var(--gris)!important;
+}
+[data-theme="light"] :is(input,select,textarea,option),
+[data-theme="dark"] :is(input,select,textarea,option){
+  background:var(--papier)!important;
+  color:var(--encre)!important;
+  border-color:var(--bordure)!important;
+}
+[data-theme="light"] :is(input,select,textarea)::placeholder,
+[data-theme="dark"] :is(input,select,textarea)::placeholder{
+  color:var(--gris)!important;opacity:1;
+}
+[data-theme="light"] :is(input,select,textarea):focus-visible,
+[data-theme="dark"] :is(input,select,textarea):focus-visible{
+  outline:2px solid var(--theme-primary,#7352A8)!important;
+  outline-offset:2px;
+}
+[data-theme="light"] :is(a,.link,.breadcrumb a,.breadcrumb button),
+[data-theme="dark"] :is(a,.link,.breadcrumb a,.breadcrumb button){
+  color:var(--theme-strong,var(--theme-primary,#7352A8));
+}
+[data-theme="light"] :is(.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.form-submit,.access-btn,.go),
+[data-theme="dark"] :is(.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.form-submit,.access-btn,.go){
+  color:#FFFFFF!important;
+}
+[data-theme="light"] :is(.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.form-submit,.access-btn,.go) *,
+[data-theme="dark"] :is(.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.form-submit,.access-btn,.go) *{
+  color:#FFFFFF!important;
+}
+[data-theme="light"] :focus-visible,
+[data-theme="dark"] :focus-visible{
+  outline-color:var(--theme-primary,#7352A8);
+}
