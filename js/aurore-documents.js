@@ -68,10 +68,13 @@
   // ---------- TAILLE DES DOCUMENTS ----------
   const TAILLES_DOCUMENTS_CACHE = new Map();
   const TAILLES_DOCUMENTS_PROMESSES = new Map();
-  function tailleBadgeMarkup(url, documentId, isPublished){
+  function vuesBadgeMarkup(documentId, isPublished){
     const id=Number(documentId);
+    return isPublished===true&&Number.isSafeInteger(id)&&id>0?`<span class="document-views-badge" data-document-views data-document-id="${id}" data-view-state="loading" title="Nombre de vues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span data-view-label>Chargement des vues…</span></span>`:'';
+  }
+  function tailleBadgeMarkup(url, documentId, isPublished){
     const sizeMarkup=url?`<span class="document-size-badge" data-document-size data-size-url="${encodeURIComponent(String(url))}" data-size-state="loading" title="Taille du fichier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg><span data-size-label>Calcul de la taille…</span></span>`:'';
-    const viewsMarkup=isPublished===true&&Number.isSafeInteger(id)&&id>0?`<span class="document-views-badge" data-document-views data-document-id="${id}" data-view-state="loading" title="Nombre de vues"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span data-view-label>Chargement des vues…</span></span>`:'';
+    const viewsMarkup=vuesBadgeMarkup(documentId,isPublished);
     return sizeMarkup||viewsMarkup?`<div class="document-meta-badges">${sizeMarkup}${viewsMarkup}</div>`:'';
   }
   async function obtenirTailleDocument(url){
@@ -928,7 +931,7 @@
       '<div class="titre" title="' + echapperHtmlPub(titreDocument) + '">' + echapperHtmlPub(titreDocument) + '</div>' +
       '<div class="meta">Déposé par ' + echapperHtmlPub(doc.Auteur || 'anonyme') + (telechargementOk ? '' : ' · Lecture seule') + '</div>' +
       (contexte ? '<div class="doc-context">' + echapperHtmlPub(contexte) + '</div>' : '') +
-      (options.offlineSizeLabel ? '<div class="document-meta-badges"><span class="document-size-badge" data-size-state="ready" title="Taille du fichier"><span>' + echapperHtmlPub(options.offlineSizeLabel) + '</span></span></div>' : tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)) + '</div></div>' +
+      (options.offlineSizeLabel ? '<div class="document-meta-badges"><span class="document-size-badge" data-size-state="ready" title="Taille du fichier"><span>' + echapperHtmlPub(options.offlineSizeLabel) + '</span></span>' + vuesBadgeMarkup(doc.id, doc.Publie === true) + '</div>' : tailleBadgeMarkup(doc.Fichier_url, doc.id, doc.Publie === true)) + '</div></div>' +
       boutonOuvrirCarteDocumentMarkup() + boutonPlusCarteDocumentMarkup() + panneauActionsCarteDocumentMarkup(telechargementOk);
     brancherActionsCarteDocument(row, doc);
     actualiserEtatActionsDocument(row, doc);
