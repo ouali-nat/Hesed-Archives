@@ -3,7 +3,7 @@
 
   // Palette finale : 13 couleurs d'origine conservées (différence nette entre elles)
   // + 5 nuances nouvelles, toutes à plus de ~28 de distance perceptuelle (ΔE Lab) des autres.
-  const VALID_COLOR_THEMES=["violet","rouge","vert","bleu","orange","rose","lime","bordeaux","azur","jaune","olive","chocolat","sauge","magenta","petrole-cuivre","prune-rouge","rose-sable","sarcelle-creme"];
+  const VALID_COLOR_THEMES=["violet","rouge","vert","bleu","orange","rose","lime","bordeaux","azur","jaune","olive","chocolat","sauge","magenta","noir-pur","blanc-pur","gris-pur","petrole-cuivre","prune-rouge","rose-sable","sarcelle-creme"];
 
   // Couleurs retirées car trop proches d'une autre (ΔE < 18) → équivalent conservé.
   // Un ancien choix enregistré est converti automatiquement.
@@ -22,9 +22,9 @@
   };
 
   // Noms courts : une seule couleur dominante par choix (celle de la pastille).
-  const NOMS={"violet":"Violet","rouge":"Rouge","vert":"Vert","bleu":"Bleu","orange":"Orange","rose":"Rose","lime":"Citron vert","bordeaux":"Bordeaux","azur":"Azur","jaune":"Jaune","olive":"Olive","chocolat":"Chocolat","sauge":"Sauge","magenta":"Magenta","petrole-cuivre":"Pétrole","prune-rouge":"Prune","rose-sable":"Rose poudré","sarcelle-creme":"Sarcelle"};
+  const NOMS={"violet":"Violet","rouge":"Rouge","vert":"Vert","bleu":"Bleu","orange":"Orange","rose":"Rose","lime":"Citron vert","bordeaux":"Bordeaux","azur":"Azur","jaune":"Jaune","olive":"Olive","chocolat":"Chocolat","sauge":"Sauge","magenta":"Magenta","noir-pur":"Noir","blanc-pur":"Blanc","gris-pur":"Gris","petrole-cuivre":"Pétrole","prune-rouge":"Prune","rose-sable":"Rose poudré","sarcelle-creme":"Sarcelle"};
 
-  const META={"violet":"#6D28D9","rouge":"#B91C1C","vert":"#15803D","bleu":"#1D4ED8","orange":"#C85C0D","rose":"#BE185D","lime":"#65A30D","bordeaux":"#8B1E3F","azur":"#0369A1","jaune":"#A87B05","olive":"#4A5520","chocolat":"#5C300F","sauge":"#4A7A5C","magenta":"#A21CAF","petrole-cuivre":"#104C64","prune-rouge":"#341A2C","rose-sable":"#EFC1B5","sarcelle-creme":"#0D6B70"};
+  const META={"violet":"#6D28D9","rouge":"#B91C1C","vert":"#15803D","bleu":"#1D4ED8","orange":"#C85C0D","rose":"#BE185D","lime":"#65A30D","bordeaux":"#8B1E3F","azur":"#0369A1","jaune":"#A87B05","olive":"#4A5520","chocolat":"#5C300F","sauge":"#4A7A5C","magenta":"#A21CAF","noir-pur":"#000000","blanc-pur":"#FFFFFF","gris-pur":"#808080","petrole-cuivre":"#104C64","prune-rouge":"#341A2C","rose-sable":"#EFC1B5","sarcelle-creme":"#0D6B70"};
 
   function fermerFlyoutCouleur(){
     const flyout=document.getElementById('colorThemeFlyout');
@@ -207,9 +207,20 @@
       css+='.theme-color-swatch[data-color-choice="'+k+'"]{background:linear-gradient(135deg,'+c[2]+','+c[1]+')!important;}\n';
     });
 
+    // 2) Thèmes neutres : les pastilles restent noir, blanc et gris,
+    // tandis que les accents sont volontairement contrastés pour préserver la lecture.
+    css+='html[data-color-theme="noir-pur"]{--theme-primary:#B99AEF;--theme-secondary:#D9C8FF;--theme-strong:#A985E8;}\\n';
+    css+='html[data-color-theme="blanc-pur"],html[data-color-theme="gris-pur"]{--theme-primary:#5B21B6;--theme-secondary:#7C3AED;--theme-strong:#4C1D95;}\\n';
+    css+='html[data-color-theme="noir-pur"][data-theme="dark"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\\n';
+    css+='html[data-color-theme="blanc-pur"][data-theme="dark"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\\n';
+    css+='html[data-color-theme="gris-pur"][data-theme="dark"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\\n';
+    css+='html[data-color-theme="noir-pur"][data-theme="light"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\\n';
+    css+='html[data-color-theme="blanc-pur"][data-theme="light"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\\n';
+    css+='html[data-color-theme="gris-pur"][data-theme="light"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\\n';
+
     // 2) Palettes mixtes restantes : pastille à UNE couleur (la dominante réellement appliquée).
     //    L'anneau gris garde visibles les teintes très sombres ou très claires.
-    const MIXTES={'petrole-cuivre':'#104C64','prune-rouge':'#341A2C','rose-sable':'#EFC1B5','sarcelle-creme':'#0D6B70'};
+    const MIXTES={'noir-pur':'#000000','blanc-pur':'#FFFFFF','gris-pur':'#808080','petrole-cuivre':'#104C64','prune-rouge':'#341A2C','rose-sable':'#EFC1B5','sarcelle-creme':'#0D6B70'};
     Object.keys(MIXTES).forEach(k=>{
       css+='.theme-color-swatch[data-color-choice="'+k+'"],.profile-theme-option[data-color-choice="'+k+'"] .profile-theme-swatch{background:'+MIXTES[k]+'!important;}\n';
       css+='.theme-color-swatch[data-color-choice="'+k+'"]:not([aria-pressed="true"]){box-shadow:0 0 0 1px rgba(150,150,160,.6),0 3px 8px rgba(0,0,0,.18)!important;}\n';
