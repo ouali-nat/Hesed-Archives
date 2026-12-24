@@ -5,6 +5,13 @@
   'use strict';
   const TABLE='Publicites';
   const slots=()=>Array.from(document.querySelectorAll('.ad-slot[id^="ad-"]'));
+  function installActionStyles(){
+    if(document.getElementById('hesed-ad-user-actions-style'))return;
+    const style=document.createElement('style');
+    style.id='hesed-ad-user-actions-style';
+    style.textContent='.ad-slot-user-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;margin:8px 0 2px}.ad-slot-user-actions button{flex:1;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--border-color,rgba(127,127,127,.28));border-radius:10px;background:var(--surface-color,var(--papier,transparent));color:var(--text-color,var(--texte,inherit));font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}.ad-slot-user-actions .ad-action-interested{background:var(--theme-primary,#7048d8);border-color:var(--theme-primary,#7048d8);color:#fff}.ad-slot-user-actions button:disabled{opacity:.45;cursor:not-allowed}.ad-slot-user-actions button[hidden]{display:none!important}@media(max-width:380px){.ad-slot-user-actions{gap:5px}.ad-slot-user-actions button{padding:7px 5px;font-size:11px}}';
+    document.head.appendChild(style);
+  }
   let generation=0;
 
   function safeUrl(value){
@@ -201,6 +208,6 @@
   window.chargerAnnoncesActives=chargerAnnoncesActives;
   window.remplirEmplacementPub=function(slot,slides,index){if(slot)renderSlot(slot,slides||[],index||0);};
   window.peuplerEmplacementsPublicitaires=function(){return chargerAnnoncesActives({force:true});};
-  function boot(){chargerAnnoncesActives();}
+  function boot(){installActionStyles();chargerAnnoncesActives();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
