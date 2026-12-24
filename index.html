@@ -181,8 +181,9 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
     if(dy<6)return;
     if(scrollTopActuel(pullTarget)>1){pullCanStart=false;return;}
     pullTracking=true;pullDistance=dy;afficherProgressionPull(dy);
-    // Ne bloque le navigateur qu'après confirmation d'un geste vertical descendant au sommet.
-    if(event.cancelable)event.preventDefault();
+    // Observation passive du geste : ne jamais intercepter le défilement natif Android.
+    // Le navigateur conserve la main sur le scroll ; le pull-to-refresh personnalisé
+    // ne doit pas appeler preventDefault() sur touchmove.
   },{passive:false,capture:true});
   function terminerPull(){
     if(pullRefreshing){return;}
