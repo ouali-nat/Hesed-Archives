@@ -629,7 +629,17 @@
         const options={...espaceOptions};
         localStorage.setItem(KEY_CODE+userKey(),await hashCode(value));
         codeInput.value='';
-        if(options.afterSetupBiometric){options.afterSetupBiometric=false;closeCode();espaceOptions=options;await enregistrerBiometrie();return;}
+        if(options.afterSetupBiometric){
+          options.afterSetupBiometric=false;
+          closeCode();
+          espaceOptions=options;
+          // L'enrôlement biométrique est proposé une seule fois, juste après
+          // la création initiale du code. Le code reste enregistré même si
+          // l'utilisateur annule ou si l'appareil ne prend pas la biométrie en charge.
+          await enregistrerBiometrie();
+          ouvrirEspaceInterne(options);
+          return;
+        }
         afficherMessageCode('Nouveau code enregistré. Votre espace va s’ouvrir.','ok');
         setTimeout(()=>{closeCode();ouvrirEspaceInterne(options);},300);
       }catch(e){afficherMessageCode('Impossible d’enregistrer le code sur cet appareil.','err');}
@@ -699,7 +709,14 @@
   }
   function ouvrirEspaceAvecCode(options={}){
     if(!session)return;
-    if(!codeStocke())showCode('setup',options);else showCode('verify',options);
+    if(!codeStocke()){
+      // Premier passage : mémoriser le code sur cet appareil puis proposer
+      // l'activation biométrique. Aux passages suivants, l'empreinte se lance
+      // automatiquement depuis showCode(); le code reste le secours durable.
+      showCode('setup',{...options,afterSetupBiometric:true});
+      return;
+    }
+    showCode('verify',options);
   }
   window.ouvrirEspaceAvecCode=ouvrirEspaceAvecCode;
   document.getElementById('accessCodeConfirm')?.addEventListener('click',confirmCode);
