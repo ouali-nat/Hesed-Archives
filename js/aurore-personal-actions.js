@@ -651,6 +651,14 @@
       const options={...espaceOptions};closeCode();
       if(options.biometricEnroll){await enregistrerBiometrie();return;}
       if(options.biometricDisable){try{localStorage.removeItem(cleBiometrie());localStorage.removeItem(CLE_BIOMETRIE_NATIVE+userKey());}catch(_){}actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();alert('Déverrouillage biométrique désactivé.');return;}
+      if(options.afterVerifyBiometric){
+        options.afterVerifyBiometric=false;
+        // Pour les comptes déjà équipés d'un code, proposer l'enrôlement
+        // biométrique après la première validation réussie, sans toucher au code.
+        if(biometrieDisponible())await enregistrerBiometrie();
+        ouvrirEspaceInterne(options);
+        return;
+      }
       ouvrirEspaceInterne(options);
     }catch(e){afficherMessageCode('Impossible de vérifier le code.','err');}
   }
@@ -716,7 +724,8 @@
       showCode('setup',{...options,afterSetupBiometric:true});
       return;
     }
-    showCode('verify',options);
+    const biometrieDejaActive=!!credentialBiometrique()||biometrieNativeConfiguree();
+    showCode('verify',biometrieDejaActive?options:{...options,afterVerifyBiometric:true});
   }
   window.ouvrirEspaceAvecCode=ouvrirEspaceAvecCode;
   document.getElementById('accessCodeConfirm')?.addEventListener('click',confirmCode);
