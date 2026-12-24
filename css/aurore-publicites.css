@@ -1058,37 +1058,3 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
 .ad-slot[id^="ad-"] .hesed-ad-transition-layer,
 .ad-slot[id^="ad-"] .hesed-ad-image-old{display:none!important;}
 @media(prefers-reduced-motion:reduce){.ad-slot[id^="ad-"] .ad-slot-img{transition:none!important;}}
-
-/* Hesed — cadre publicitaire stable : le chargement ou le changement de diapositive
-   ne modifie jamais la hauteur réservée à l'image sur mobile. */
-.ad-slot[id^="ad-"]>.ad-slot-card{
-  position:relative!important;
-  display:block!important;
-  width:100%!important;
-  height:clamp(160px,56.25vw,360px)!important;
-  min-height:clamp(160px,56.25vw,360px)!important;
-  max-height:360px!important;
-  aspect-ratio:16/9!important;
-  box-sizing:border-box!important;
-  overflow:hidden!important;
-  isolation:isolate!important;
-  background:var(--pub-surface,var(--papier,#fff))!important;
-}
-.ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-img{
-  position:absolute!important;
-  inset:0!important;
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  min-height:0!important;
-  max-height:none!important;
-  margin:0!important;
-  object-fit:contain!important;
-  object-position:center!important;
-  border-radius:inherit!important;
-}
-.ad-slot[id^="ad-"]>.ad-slot-card.is-loading>.ad-slot-img{opacity:0!important}
-.ad-slot[id^="ad-"]>.ad-slot-card>.hesed-ad-loader{position:absolute!important;inset:0!important;z-index:4!important}
-@media(prefers-reduced-motion:reduce){
-  .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-img{transition:none!important}
-}
