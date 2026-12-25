@@ -1,6 +1,5 @@
-/* HESED PUBLICITES — PRESENTATION UNIFIEE
-   Source de vérité : .hesed-ad-image-stage et le ratio natif de l'image.
-   Le cadre ne fixe jamais une hauteur indépendante de l'image. */
+/* HESED PUBLICITES — CADRE RESPONSIVE UNIFIE
+   Le conteneur garde un format stable ; chaque image s’y adapte sans recadrage. */
 html body .ad-slot[id^="ad-"] {
   display:block!important; visibility:visible!important; opacity:1!important;
   position:relative!important; width:calc(100% - 24px)!important; max-width:720px!important;
@@ -31,7 +30,7 @@ html body .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media {
 html body .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage {
   display:block!important; position:relative!important; isolation:isolate!important;
   width:100%!important; height:auto!important; min-height:0!important; max-height:none!important;
-  aspect-ratio:var(--hesed-ad-image-ratio,16 / 9)!important;
+  aspect-ratio:16 / 9!important;
   margin:0!important; padding:0!important; overflow:hidden!important; contain:none!important;
   border:0!important; border-radius:14px!important; clip-path:none!important;
   background:rgba(120,110,140,.06)!important;

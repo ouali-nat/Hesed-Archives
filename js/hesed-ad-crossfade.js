@@ -58,12 +58,6 @@
     return loader;
   }
 
-  function setStageRatio(stage,img){
-    const w=Number(img.naturalWidth)||0;
-    const h=Number(img.naturalHeight)||0;
-    if(w>0&&h>0)stage.style.setProperty('--hesed-ad-image-ratio',w+' / '+h);
-  }
-
   function makeSlide(row,slot){
     const card=document.createElement('article');
     card.className='ad-slot-card';
@@ -100,7 +94,6 @@
     img.decoding='async';
     img.draggable=false;
     img.addEventListener('load',()=>{
-      setStageRatio(stage,img);
       img.dataset.naturalWidth=String(img.naturalWidth||0);
       img.dataset.naturalHeight=String(img.naturalHeight||0);
       img.dataset.imageReady='true';
@@ -143,7 +136,6 @@
     preloader.onload=async()=>{
       try{if(typeof preloader.decode==='function')await preloader.decode();}catch(_){}
       if(!stage.isConnected)return;
-      setStageRatio(stage,preloader);
       stage.classList.remove('has-error');
       const next=document.createElement('img');
       next.className='ad-slot-image hesed-ad-image-next';
