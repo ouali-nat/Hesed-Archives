@@ -1089,3 +1089,94 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
 @media(prefers-reduced-motion:reduce){
   .ad-slot[id^="ad-"] .ad-slot-transition-layer{transition:none!important;transform:none!important;will-change:auto!important;}
 }
+
+
+/* Hesed — correctif ciblé du carrousel public (25/12/2026).
+   Une seule zone média, sans séparateur horizontal parasite. */
+.ad-slot[id^="ad-"] .ad-slot-card .hesed-ad-image-stage{
+  height:clamp(220px,64vw,420px)!important;
+  max-height:420px!important;
+  aspect-ratio:auto!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-card .hesed-ad-image-stage::before,
+.ad-slot[id^="ad-"] .ad-slot-card .hesed-ad-image-stage::after,
+.ad-slot[id^="ad-"] .ad-slot-card::before,
+.ad-slot[id^="ad-"] .ad-slot-card::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-carousel-controls{
+  height:clamp(220px,64vw,420px)!important;
+  max-height:420px!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-dots{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:7px!important;
+  width:100%!important;
+  min-height:24px!important;
+  margin:8px 0 0!important;
+  padding:4px 8px!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-dots button{
+  display:block!important;
+  position:static!important;
+  flex:0 0 7px!important;
+  width:7px!important;
+  height:7px!important;
+  min-width:7px!important;
+  min-height:7px!important;
+  margin:0!important;
+  padding:0!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-dots button.is-active{
+  flex-basis:22px!important;
+  width:22px!important;
+  height:7px!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  width:auto!important;
+  height:10px!important;
+  animation:none!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots i{
+  position:static!important;
+  display:block!important;
+  flex:0 0 7px!important;
+  width:7px!important;
+  height:7px!important;
+  margin:0!important;
+  opacity:.7!important;
+}
+.ad-slot[id^="ad-"] .hesed-ad-loader-dots i:first-child{
+  width:7px!important;
+  height:7px!important;
+  background:var(--theme-primary,#8bd20d)!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-card,
+.ad-slot[id^="ad-"] .ad-slot-carousel-controls,
+.ad-slot[id^="ad-"] .ad-slot-dots,
+.ad-slot[id^="ad-"] .ad-slot-user-actions{
+  touch-action:pan-y!important;
+}
+@media(max-width:600px){
+  .ad-slot[id^="ad-"] .ad-slot-card .hesed-ad-image-stage,
+  .ad-slot[id^="ad-"] .ad-slot-carousel-controls{
+    height:clamp(210px,64vw,340px)!important;
+    max-height:340px!important;
+  }
+}
