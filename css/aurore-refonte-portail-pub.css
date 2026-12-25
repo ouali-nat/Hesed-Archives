@@ -393,3 +393,54 @@ html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y):not(#_z) .ad-slot-ca
     max-height:300px!important;
   }
 }
+
+
+/* SUPPRESSION DU DOUBLE CONTENEUR :
+   .ad-slot est uniquement le point d'insertion technique.
+   La seule surface visible doit être .ad-slot-card (la publicité elle-même). */
+html body .ad-slot[id^="ad-"]:not(:empty){
+  display:block!important;
+  width:100%!important;
+  max-width:720px!important;
+  margin:18px auto!important;
+  padding:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  isolation:auto!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty)::before,
+html body .ad-slot[id^="ad-"]:not(:empty)::after{
+  content:none!important;
+  display:none!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty)>.ad-slot-card{
+  position:relative!important;
+  display:flex!important;
+  width:100%!important;
+  margin:0!important;
+  padding:10px!important;
+  border:1px solid color-mix(in srgb,var(--theme-primary,#8bd20d) 24%,rgba(255,255,255,.12))!important;
+  border-radius:20px!important;
+  background:var(--surface-color,#17151f)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.18)!important;
+  overflow:hidden!important;
+}
+@media(max-width:600px){
+  html body .ad-slot[id^="ad-"]:not(:empty){
+    width:100%!important;
+    margin:14px auto!important;
+    padding:0!important;
+  }
+  html body .ad-slot[id^="ad-"]:not(:empty)>.ad-slot-card{
+    padding:8px!important;
+    border-radius:18px!important;
+  }
+}
