@@ -1522,3 +1522,118 @@ html body .ad-slot[id^="ad-"]:not(:empty)>.ad-slot-card>.ad-slot-carousel-contro
     padding-inline:10px!important;
   }
 }
+
+
+/* Ajustement final mobile : flèches sur l'image, pagination horizontale,
+   texte centré. Les règles sont volontairement limitées au composant public. */
+html body .ad-slot[id^="ad-"] .ad-slot-card .ad-media{
+  position:relative!important;
+  display:block!important;
+  overflow:hidden!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card .ad-media>.ad-slot-carousel-controls{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  padding:0 12px!important;
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card .ad-media>.ad-slot-carousel-controls::before,
+html body .ad-slot[id^="ad-"] .ad-slot-card .ad-media>.ad-slot-carousel-controls::after{
+  content:none!important;
+  display:none!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card .ad-media>.ad-slot-carousel-controls>button{
+  position:static!important;
+  inset:auto!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  transform:none!important;
+  flex:0 0 40px!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
+  min-height:40px!important;
+  display:grid!important;
+  place-items:center!important;
+  margin:0!important;
+  padding:0!important;
+  pointer-events:auto!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card>.ad-slot-dots{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  writing-mode:horizontal-tb!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  width:100%!important;
+  height:28px!important;
+  min-height:28px!important;
+  margin:0!important;
+  padding:8px 0!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  white-space:nowrap!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card>.ad-slot-dots>button{
+  appearance:none!important;
+  display:block!important;
+  position:static!important;
+  flex:0 0 7px!important;
+  width:7px!important;
+  min-width:7px!important;
+  max-width:7px!important;
+  height:7px!important;
+  min-height:7px!important;
+  max-height:7px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:rgba(150,145,170,.55)!important;
+  box-shadow:none!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card>.ad-slot-dots>button.is-active{
+  flex-basis:22px!important;
+  width:22px!important;
+  min-width:22px!important;
+  max-width:22px!important;
+  height:7px!important;
+  min-height:7px!important;
+  background:var(--theme-primary,#8bd20d)!important;
+  border-radius:8px!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card>.ad-content{
+  text-align:center!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  border-top:0!important;
+  padding:10px 14px 14px!important;
+}
+html body .ad-slot[id^="ad-"] .ad-slot-card>.ad-content>.ad-title,
+html body .ad-slot[id^="ad-"] .ad-slot-card>.ad-content>.ad-description{
+  width:100%!important;
+  text-align:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
