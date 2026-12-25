@@ -128,7 +128,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
     return top;
   }
   function ignorerCiblePull(target){
-    return !!(target&&target.closest&&target.closest('input,textarea,select,button,[contenteditable="true"],#pdfViewerOverlay,.pdf-viewer'));
+    return !!(target&&target.closest&&target.closest('input,textarea,select,button,[contenteditable="true"],.ad-slot,.ad-slot-card,.ad-slot-carousel-controls,.ad-slot-dots,.ad-slot-user-actions,#pdfViewerOverlay,.pdf-viewer'));
   }
   function afficherProgressionPull(distance){
     var el=document.getElementById('hesedPullRefresh');
@@ -187,7 +187,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
   },{passive:true,capture:true});
   function terminerPull(){
     if(pullRefreshing){return;}
-    var doitActualiser=pullTracking&&pullDistance>=PULL_THRESHOLD;
+    var doitActualiser=pullCanStart&&pullTracking&&pullDistance>=PULL_THRESHOLD;
     if(!doitActualiser){reinitialiserProgressionPull();return;}
     pullRefreshing=true;pullCanStart=false;
     if(navigator.onLine===false){
@@ -377,7 +377,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 <link rel="stylesheet" href="./css/aurore-theme-dark.css?aurore_release=20261016-publication-cascade-dark5">
 <link rel="stylesheet" href="./css/hesed-neutral-foundation.css?v=20261224-neutral-readable-v1">
 <link rel="stylesheet" href="./css/aurore-sharing-document.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
-<link href="./css/aurore-publicites.css?v=20261224-ad-crossfade-stable-v2" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link href="./css/aurore-publicites.css?v=20261225-carousel-isolation-v5" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-personal-library.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 
 
@@ -5371,7 +5371,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
-<script defer src="js/hesed-ad-crossfade.js?v=20261224-mobile-layout-v4"></script>
+<script defer src="js/hesed-ad-crossfade.js?v=20261225-carousel-isolation-v5"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>
