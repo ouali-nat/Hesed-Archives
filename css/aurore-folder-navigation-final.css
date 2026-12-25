@@ -6,7 +6,7 @@
 /* Refonte porte d'accès + blocs publicitaires : surfaces pleines, clair et sombre.
    Chargée en dernier de la liste : elle gagne sur le style « verre » (aurore-glass.css). */
 @import url("./aurore-refonte-portail-pub-tokens.css?v=20261006-refonte1");
-@import url("./aurore-refonte-portail-pub.css?v=20261006-refonte1");
+@import url("./aurore-refonte-portail-pub.css?v=20261225-image-stage-unmask-v14");
 
 /* =========================================================
    AURORE — FORMES DOSSIERS / CASES — COUCHE PUBLIQUE FINALE
