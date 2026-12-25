@@ -149,7 +149,7 @@
         const next=document.createElement('button');next.type='button';next.setAttribute('aria-label','Publicité suivante');next.textContent='›';
         prev.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,-1);});
         next.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,1);});
-        controls.append(prev,next);card.appendChild(controls);
+        controls.append(prev,next);slot.querySelector('.ad-slot-card').appendChild(controls);
       }
       if(!dots){dots=document.createElement('div');dots.className='ad-slot-dots';slot.appendChild(dots);}
       dots.replaceChildren();
