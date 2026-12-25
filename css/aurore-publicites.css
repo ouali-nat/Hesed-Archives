@@ -1906,3 +1906,91 @@ html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img{
     max-height:230px!important;
   }
 }
+
+
+/* Affichage média plein cadre + commandes réellement centrées.
+   La photo remplit le cadre sans laisser de bandes latérales. */
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media{
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  overflow:hidden!important;
+  border-radius:16px!important;
+  touch-action:pan-y!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(210px,58vw,360px)!important;
+  min-height:210px!important;
+  max-height:360px!important;
+  aspect-ratio:16/9!important;
+  overflow:hidden!important;
+  background:#17151f!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  opacity:1!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls{
+  position:absolute!important;
+  z-index:30!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  margin:0!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  background:transparent!important;
+  pointer-events:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls>button{
+  position:static!important;
+  inset:auto!important;
+  top:auto!important;
+  left:auto!important;
+  right:auto!important;
+  transform:none!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  margin:0!important;
+  padding:0!important;
+  pointer-events:auto!important;
+}
+@media(max-width:600px){
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+    height:clamp(210px,58vw,300px)!important;
+    min-height:210px!important;
+    max-height:300px!important;
+  }
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls{
+    padding-inline:10px!important;
+  }
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls>button{
+    flex-basis:34px!important;
+    width:34px!important;
+    min-width:34px!important;
+    height:34px!important;
+    min-height:34px!important;
+  }
+}
