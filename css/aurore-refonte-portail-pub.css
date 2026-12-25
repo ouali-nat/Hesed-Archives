@@ -444,3 +444,88 @@ html body .ad-slot[id^="ad-"]:not(:empty)>.ad-slot-card{
     border-radius:18px!important;
   }
 }
+
+
+/* Correctif structurel final : aucun ancêtre publicitaire ne doit couper
+   la carte, limiter sa hauteur ou réserver une hauteur fantôme après elle. */
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b){
+  display:block!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  block-size:auto!important;
+  overflow:visible!important;
+  contain:none!important;
+  clip-path:none!important;
+  margin:14px auto 22px!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a){
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  block-size:auto!important;
+  overflow:visible!important;
+  flex:none!important;
+  margin:0!important;
+  padding:8px!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a)>.ad-media{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:hidden!important;
+  border-radius:15px!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a)>.ad-slot-dots,
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a)>.ad-content,
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a)>.ad-slot-user-actions{
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  box-sizing:border-box!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a)>.ad-content{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:10px 8px 4px!important;
+  text-align:center!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a)>.ad-slot-user-actions{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:7px!important;
+  margin:8px 0 0!important;
+  padding:0 0 2px!important;
+}
+@media(max-width:600px){
+  html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b){
+    margin:12px auto 18px!important;
+  }
+  html body .ad-slot[id^="ad-"]:not(:empty):not(#slot-fix-a):not(#slot-fix-b)>.ad-slot-card:not(#card-fix-a){
+    padding:7px!important;
+  }
+}
