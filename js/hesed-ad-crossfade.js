@@ -125,8 +125,9 @@
         item.slot.replaceChildren();item.slot.hidden=true;item.hidden=true;
       });
       actions.append(interested,ignore,hide);
-      slot.appendChild(actions);
     }
+    const card=slot.querySelector('.ad-slot-card');
+    if(card&&actions.parentElement!==card)card.appendChild(actions);
     const row=slides[index];
     actions.querySelector('.ad-action-interested').disabled=!safeUrl(row&&row.link_url);
     actions.querySelector('.ad-action-ignore').hidden=slides.length<2;
