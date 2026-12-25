@@ -47,10 +47,10 @@
   function makeSlide(row){
     const card=document.createElement('article');
     card.className='ad-slot-card';
-    const href=safeUrl(row.link_url);
-    const media=href?document.createElement('a'):document.createElement('div');
-    if(href){media.href=href;media.target='_blank';media.rel='noopener noreferrer';media.setAttribute('aria-label',row.alt_text||'Ouvrir la publicité');}
+    // L'image est strictement passive : aucun lien, aucune navigation au toucher.
+    const media=document.createElement('div');
     media.className='ad-media';
+    media.setAttribute('aria-label','Image publicitaire');
     const stage=document.createElement('div');
     stage.className='hesed-ad-image-stage';
     const img=document.createElement('img');
@@ -95,9 +95,7 @@
     };
     preloader.onerror=()=>{next.src=imageUrl;stage.replaceChildren(old,next);};
     preloader.src=imageUrl;
-    const href=safeUrl(row.link_url);
-    const media=card.querySelector('.ad-media');
-    if(media&&media.tagName==='A'&&href)media.href=href;
+    // Le changement de diapositive ne transforme jamais l'image en lien cliquable.
     const info=card.querySelector('.ad-content');
     if(info){
       const title=info.querySelector('.ad-title');
@@ -151,10 +149,8 @@
         const next=document.createElement('button');next.type='button';next.setAttribute('aria-label','Publicité suivante');next.textContent='›';
         prev.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,-1);});
         next.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,1);});
-        const count=document.createElement('span');
-        controls.append(prev,next,count);slot.appendChild(controls);
+        controls.append(prev,next);slot.appendChild(controls);
       }
-      controls.querySelector('span').textContent=(normalized+1)+' / '+slides.length;
       if(!dots){dots=document.createElement('div');dots.className='ad-slot-dots';slot.appendChild(dots);}
       dots.replaceChildren();
       slides.forEach((_,i)=>{
