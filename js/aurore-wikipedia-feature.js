@@ -13,7 +13,7 @@
   let wikiDebounceTimer = null;
   let wikiAbortController = null;
   let wikiRequeteSeq = 0;
-  const WIKI_TAILLE_PAGE = 12;
+  const WIKI_TAILLE_PAGE = 4;
   let wikiTermeCourant = '';
   let wikiPagesAffichees = [];
   let wikiContinuationWiki = null;
@@ -29,7 +29,7 @@
     const section = document.getElementById('wikiResultsSection');
     if(!section) return;
     section.style.display = 'block';
-    section.innerHTML = `<div class="wiki-results-heading"><span class="wiki-globe-icon">${ICONE_GLOBE}</span><strong>Wikipédia</strong></div>` + html;
+    section.innerHTML = `<div class="wiki-results-heading"><span class="wiki-globe-icon">${ICONE_GLOBE}</span><strong>Suggestions Wikipédia</strong></div>` + html;
     const sub = document.getElementById('docsSubheading');
     if(sub) sub.style.display = 'none';
   }
@@ -93,7 +93,7 @@
     if(wikiChargementEnCours){
       pied = `<div class="wiki-load-more-wrap"><div class="wiki-inline-state"><span class="wiki-spinner"></span> Chargement de résultats supplémentaires…</div></div>`;
     }else if(wikiContinuationWiki){
-      pied = `<div class="wiki-load-more-wrap"><button type="button" class="wiki-load-more-btn" id="wikiLoadMoreBtn">Voir plus de résultats</button></div>`;
+      pied = `<div class="wiki-load-more-wrap"><button type="button" class="wiki-load-more-btn" id="wikiLoadMoreBtn">Afficher plus de propositions</button></div>`;
     }
     afficherEtatSectionWiki(`<div class="wiki-results-grid">${cartes}</div>${pied}`);
     attacherEcouteursWiki();
@@ -184,7 +184,7 @@
     const propre=String(terme||'').replace(/[,*()%]/g,' ').replace(/\s+/g,' ').trim();
     if(propre.length<2) return;
     section.hidden=false;
-    section.innerHTML='<div class="hesed-search-heading"><span>Bibliothèque Hesed</span><small>Recherche prioritaire dans les documents publiés</small></div><div class="hesed-search-loading"><span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Recherche des documents Hesed…</span></div>';
+    section.innerHTML='<div class="hesed-search-heading"><span>Documents Hesed</span><small>Résultats prioritaires de la bibliothèque</small></div><div class="hesed-search-loading"><span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Recherche des documents Hesed…</span></div>';
     try{
       const params=new URLSearchParams();
       params.set('select','*');
@@ -226,7 +226,7 @@
   function afficherResultatsHesed(rows,terme,horsLigne){
     const section=document.getElementById('hesedGlobalSearchResults');
     if(!section)return;
-    const head='<div class="hesed-search-heading"><span>Bibliothèque Hesed</span><small>'+rows.length+' résultat'+(rows.length>1?'s':'')+'</small></div>';
+    const head='<div class="hesed-search-heading"><span>Documents Hesed</span><small>Priorité Hesed · '+rows.length+' résultat'+(rows.length>1?'s':'')+'</small></div>';
     if(!rows.length){
       section.innerHTML=head+'<p class="hesed-search-empty">'+(horsLigne?'Aucun document correspondant dans les documents déjà consultés sur cet appareil.':'Aucun document Hesed correspondant pour le moment.')+'</p>';
       return;
@@ -261,6 +261,16 @@
     if(terme.length<2)return;
     const jeton=++globalSearchSequence;
     clearTimeout(wikiDebounceTimer);
+    // Une nouvelle recherche ne doit jamais laisser les suggestions Wikipédia
+    // de la requête précédente visibles pendant le chargement des documents Hesed.
+    if(wikiAbortController){try{wikiAbortController.abort();}catch(e){}wikiAbortController=null;}
+    wikiRequeteSeq++;
+    wikiTermeCourant='';
+    wikiPagesAffichees=[];
+    wikiContinuationWiki=null;
+    wikiChargementEnCours=false;
+    const ancienneSectionWiki=document.getElementById('wikiResultsSection');
+    if(ancienneSectionWiki){ancienneSectionWiki.style.display='none';ancienneSectionWiki.innerHTML='';}
     if(typeof afficherEcran==='function')afficherEcran('screen-docs');
     const title=document.getElementById('docsTitle');
     if(title)title.textContent='Recherche : '+terme;

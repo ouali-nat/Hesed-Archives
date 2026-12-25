@@ -86,3 +86,31 @@
     .wiki-hero-wrap img{max-height:260px;}
     .wiki-results-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
   }
+
+
+/* Recherche globale : quatre suggestions Wikipédia initiales, puis extension
+   progressive sans déplacer les résultats prioritaires de la bibliothèque Hesed. */
+.wiki-results-section{
+  margin:22px 0 24px;
+  padding-top:16px;
+  border-top:1px solid var(--bordure,rgba(139,92,246,.22));
+}
+.wiki-results-heading{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 0 13px;
+}
+.wiki-results-heading strong{
+  font-family:inherit;
+  font-size:1rem;
+  font-weight:800;
+  color:var(--encre);
+}
+.wiki-load-more-wrap{padding:14px 2px 2px;}
+.wiki-load-more-btn{
+  min-height:42px;
+  padding:10px 20px;
+  border-radius:12px;
+  font-weight:750;
+}

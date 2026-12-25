@@ -5,13 +5,7 @@
   'use strict';
   const TABLE='Publicites';
   const slots=()=>Array.from(document.querySelectorAll('.ad-slot[id^="ad-"]'));
-  function installActionStyles(){
-    if(document.getElementById('hesed-ad-user-actions-style'))return;
-    const style=document.createElement('style');
-    style.id='hesed-ad-user-actions-style';
-    style.textContent='.ad-slot{position:relative;min-width:0}.ad-slot-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:0!important;outline:0!important;box-shadow:none!important;border-radius:18px;background:var(--surface-color,var(--papier,#15121e))}.ad-slot-card .ad-media{position:relative;display:block;width:100%;overflow:hidden;border:0!important;outline:0!important;border-radius:18px 18px 0 0;background:transparent}.ad-slot-card .hesed-ad-image-stage{position:relative;width:100%;height:clamp(220px,78vw,560px);max-height:560px;aspect-ratio:1/1;display:block;overflow:hidden;background:transparent;border:0!important;outline:0!important}.ad-slot-card .hesed-ad-image-stage img{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;border:0!important;outline:0!important}.ad-slot-card .hesed-ad-image-current{opacity:1}.ad-slot-card .hesed-ad-image-current-in{z-index:2;animation:hesedAdFadeIn .42s ease both}.ad-slot-card .hesed-ad-image-fade-out{z-index:1;animation:hesedAdFadeOut .42s ease both}.ad-slot-card .ad-content{padding:10px 12px 12px;min-width:0}.ad-slot-card .ad-title{margin:0 0 5px}.ad-slot-card .ad-description{margin:0;line-height:1.45}.ad-slot-carousel-controls{position:absolute;z-index:5;inset:0 0 auto;height:clamp(220px,78vw,560px);max-height:560px;pointer-events:none}.ad-slot-carousel-controls button{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(24,20,34,.72);color:#fff;font:500 28px/1 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2);backdrop-filter:blur(8px);pointer-events:auto;cursor:pointer}.ad-slot-carousel-controls button:first-child{left:12px}.ad-slot-carousel-controls button:nth-child(2){right:12px}.ad-slot-carousel-controls span{position:absolute;right:12px;bottom:10px;padding:4px 8px;border-radius:20px;background:rgba(20,17,29,.72);color:#fff;font:600 12px/1.2 system-ui,sans-serif;pointer-events:none}.ad-slot-dots{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:12px 8px 8px;box-sizing:border-box}.ad-slot-dots button{width:7px;height:7px;min-width:7px;padding:0;border:0;border-radius:50%;background:rgba(150,145,170,.45);transition:width .22s ease,background .22s ease,transform .22s ease;cursor:pointer}.ad-slot-dots button.is-active{width:22px;background:var(--theme-primary,#8bd20d);border-radius:8px}.ad-slot-user-actions{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;margin:8px 0 2px}.ad-slot-user-actions button{flex:1;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--border-color,rgba(127,127,127,.28));border-radius:10px;background:var(--surface-color,var(--papier,transparent));color:var(--text-color,var(--texte,inherit));font:600 12px/1.2 system-ui,sans-serif;cursor:pointer}.ad-slot-user-actions .ad-action-interested{background:var(--theme-primary,#7048d8);border-color:var(--theme-primary,#7048d8);color:#fff}.ad-slot-user-actions button:disabled{opacity:.45;cursor:not-allowed}.ad-slot-user-actions button[hidden]{display:none!important}@keyframes hesedAdFadeIn{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:scale(1)}}@keyframes hesedAdFadeOut{from{opacity:1}to{opacity:0}}@media(prefers-reduced-motion:reduce){.ad-slot-card .hesed-ad-image-current-in,.ad-slot-card .hesed-ad-image-fade-out{animation-duration:.01ms}}@media(max-width:380px){.ad-slot-user-actions{gap:5px}.ad-slot-user-actions button{padding:7px 5px;font-size:11px}.ad-slot-carousel-controls button{width:36px;height:36px}}';
-    document.head.appendChild(style);
-  }
+  function installActionStyles(){}
   let generation=0;
 
   function safeUrl(value){
@@ -44,83 +38,145 @@
       .map(items=>items.sort((a,b)=>(Number(a.slide_order)||0)-(Number(b.slide_order)||0)||Number(a.id)-Number(b.id)))
       .filter(items=>!isCampaignHidden(items));
   }
-  function makeSlide(row){
+  function setCampaignText(card,row){
+    const title=String(row.alt_text||'').trim();
+    const description=String(row.description||'').trim();
+    let info=card.querySelector('.ad-content');
+    if(!title&&!description){if(info)info.remove();return;}
+    if(!info){info=document.createElement('div');info.className='ad-content';card.appendChild(info);}
+    info.replaceChildren();
+    if(title){const h=document.createElement('h3');h.className='ad-title';h.textContent=title;info.appendChild(h);}
+    if(description){const p=document.createElement('p');p.className='ad-description';p.textContent=description;info.appendChild(p);}
+  }
+
+  function createAdLoader(){
+    const loader=document.createElement('div');
+    loader.className='hesed-ad-loader';
+    loader.setAttribute('role','status');
+    loader.setAttribute('aria-label','Chargement de l’image publicitaire');
+    loader.innerHTML='<span class="hesed-ad-loader-spinner" aria-hidden="true"></span><span class="hesed-ad-loader-track" aria-hidden="true"></span>';
+    return loader;
+  }
+
+  function setStageRatio(stage,img){
+    const w=Number(img.naturalWidth)||0;
+    const h=Number(img.naturalHeight)||0;
+    if(w>0&&h>0)stage.style.setProperty('--hesed-ad-image-ratio',w+' / '+h);
+  }
+
+  function makeSlide(row,slot){
     const card=document.createElement('article');
     card.className='ad-slot-card';
-    // L'image est strictement passive : aucun lien, aucune navigation au toucher.
+
     const media=document.createElement('div');
     media.className='ad-media';
     media.setAttribute('aria-label','Image publicitaire');
     media.setAttribute('role','group');
     media.setAttribute('aria-roledescription','carrousel');
     media.style.touchAction='pan-y';
-    if(!media.dataset.swipeBound){
-      let startX=0,startY=0,tracking=false;
-      media.addEventListener('pointerdown',e=>{
-        if(e.target.closest('button'))return;
-        startX=e.clientX;startY=e.clientY;tracking=true;
-      },{passive:true});
-      media.addEventListener('pointerup',e=>{
-        if(!tracking)return;tracking=false;
-        const dx=e.clientX-startX,dy=e.clientY-startY;
-        if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy)*1.25)return;
-        stepSlot(slot,dx<0?1:-1);
-      },{passive:true});
-      media.addEventListener('pointercancel',()=>{tracking=false;},{passive:true});
-      media.dataset.swipeBound='1';
-    }
+
+    let startX=0,startY=0,tracking=false;
+    media.addEventListener('pointerdown',e=>{
+      if(e.target.closest('button'))return;
+      startX=e.clientX;startY=e.clientY;tracking=true;
+    },{passive:true});
+    media.addEventListener('pointerup',e=>{
+      if(!tracking)return;
+      tracking=false;
+      const dx=e.clientX-startX,dy=e.clientY-startY;
+      if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy)*1.25)return;
+      stepSlot(slot,dx<0?1:-1);
+    },{passive:true});
+    media.addEventListener('pointercancel',()=>{tracking=false;},{passive:true});
+
     const stage=document.createElement('div');
-    stage.className='hesed-ad-image-stage';
+    stage.className='hesed-ad-image-stage is-loading';
+    stage.appendChild(createAdLoader());
+
     const img=document.createElement('img');
-    img.className='hesed-ad-image-current';
-    img.src=safeUrl(row.image_url);
+    img.className='ad-slot-image hesed-ad-image-current';
     img.alt=String(row.alt_text||'Publicité Hesed');
-    img.loading='eager';img.decoding='async';
+    img.loading='eager';
+    img.decoding='async';
+    img.draggable=false;
+    img.addEventListener('load',()=>{
+      setStageRatio(stage,img);
+      img.dataset.naturalWidth=String(img.naturalWidth||0);
+      img.dataset.naturalHeight=String(img.naturalHeight||0);
+      img.dataset.imageReady='true';
+      img.classList.add('is-loaded');
+      stage.classList.remove('is-loading');
+      stage.querySelector('.hesed-ad-loader')?.remove();
+    },{once:true});
+    img.addEventListener('error',()=>{
+      stage.classList.remove('is-loading');
+      stage.classList.add('has-error');
+      const loader=stage.querySelector('.hesed-ad-loader');
+      if(loader)loader.innerHTML='<span class="hesed-ad-loader-error">Image momentanément indisponible</span>';
+    },{once:true});
+    img.src=safeUrl(row.image_url);
+
     stage.appendChild(img);
-    media.appendChild(stage);card.appendChild(media);
-    const title=String(row.alt_text||'').trim();
-    const description=String(row.description||'').trim();
-    if(title||description){
-      const info=document.createElement('div');info.className='ad-content';
-      if(title){const h=document.createElement('h3');h.className='ad-title';h.textContent=title;info.appendChild(h);}
-      if(description){const p=document.createElement('p');p.className='ad-description';p.textContent=description;info.appendChild(p);}
-      card.appendChild(info);
-    }
+    media.appendChild(stage);
+    card.appendChild(media);
+    setCampaignText(card,row);
     return card;
   }
+
   function animateTo(slot,row){
     const card=slot.querySelector('.ad-slot-card');
-    const stage=card&&card.querySelector('.hesed-ad-image-stage');
-    const current=stage&&stage.querySelector('.hesed-ad-image-current');
-    if(!card||!stage||!current){slot.replaceChildren(makeSlide(row));return;}
-    const next=document.createElement('img');
-    next.className='hesed-ad-image-current hesed-ad-image-current-in';
-    next.alt=String(row.alt_text||'Publicité Hesed');
-    next.loading='eager';next.decoding='async';
-    const old=current.cloneNode(false);
-    old.className='hesed-ad-image-old hesed-ad-image-fade-out';
-    old.src=current.currentSrc||current.src;old.alt='';
+    const media=card&&card.querySelector('.ad-media');
+    const stage=media&&media.querySelector('.hesed-ad-image-stage');
+    const current=stage&&stage.querySelector('img.ad-slot-image');
+    if(!card||!media||!stage||!current){
+      slot.replaceChildren(makeSlide(row,slot));
+      return;
+    }
+
     const imageUrl=safeUrl(row.image_url);
+    if(!imageUrl)return;
     const preloader=new Image();
     preloader.decoding='async';
-    preloader.onload=()=>{
-      next.src=imageUrl;
-      stage.replaceChildren(old,next);
-      next.addEventListener('animationend',()=>{
-        stage.replaceChildren(next);
-        next.className='hesed-ad-image-current';
+    stage.classList.add('is-loading');
+    let loader=stage.querySelector('.hesed-ad-loader');
+    if(!loader){loader=createAdLoader();stage.appendChild(loader);}
+    preloader.onload=async()=>{
+      try{if(typeof preloader.decode==='function')await preloader.decode();}catch(_){}
+      if(!stage.isConnected)return;
+      setStageRatio(stage,preloader);
+      stage.classList.remove('has-error');
+      const next=document.createElement('img');
+      next.className='ad-slot-image hesed-ad-image-next';
+      next.alt=String(row.alt_text||'Publicité Hesed');
+      next.draggable=false;
+      next.decoding='async';
+      stage.appendChild(next);
+      next.addEventListener('load',()=>{
+        stage.classList.remove('is-loading');
+        stage.querySelector('.hesed-ad-loader')?.remove();
+        requestAnimationFrame(()=>{
+          next.classList.add('is-visible');
+          current.classList.add('is-fading');
+        });
+        window.setTimeout(()=>{
+          if(!stage.isConnected)return;
+          current.remove();
+          next.classList.remove('hesed-ad-image-next','is-visible');
+          next.classList.add('hesed-ad-image-current','is-loaded');
+          next.dataset.imageReady='true';
+        },620);
       },{once:true});
+      next.src=imageUrl;
     };
-    preloader.onerror=()=>{next.src=imageUrl;stage.replaceChildren(old,next);};
+    preloader.onerror=()=>{
+      if(!stage.isConnected)return;
+      stage.classList.remove('is-loading');
+      stage.classList.add('has-error');
+      const status=stage.querySelector('.hesed-ad-loader');
+      if(status)status.innerHTML='<span class="hesed-ad-loader-error">Impossible de charger cette image</span>';
+    };
     preloader.src=imageUrl;
-    // Le changement de diapositive ne transforme jamais l'image en lien cliquable.
-    const info=card.querySelector('.ad-content');
-    if(info){
-      const title=info.querySelector('.ad-title');
-      const description=info.querySelector('.ad-description');
-      if(title)title.textContent=String(row.alt_text||'');
-      if(description)description.textContent=String(row.description||'');
-    }
+    setCampaignText(card,row);
   }
   function renderActions(slot,slides,index){
     let actions=slot.querySelector('.ad-slot-user-actions');
@@ -156,21 +212,29 @@
     const normalized=((index%slides.length)+slides.length)%slides.length;
     const existing=slot.querySelector('.ad-slot-card');
     if(existing&&Number(slot.dataset.pubIndex)!==normalized)animateTo(slot,slides[normalized]);
-    else if(!existing)slot.replaceChildren(makeSlide(slides[normalized]));
+    else if(!existing)slot.replaceChildren(makeSlide(slides[normalized],slot));
     slot.dataset.pubIndex=String(normalized);
-    let controls=slot.querySelector('.ad-slot-carousel-controls');
+    let controls=slot.querySelector('.hesed-ad-nav');
     let dots=slot.querySelector('.ad-slot-dots');
     if(slides.length>1){
       if(!controls){
         controls=document.createElement('div');
-        controls.className='ad-slot-carousel-controls';
-        const prev=document.createElement('button');prev.type='button';prev.setAttribute('aria-label','Publicité précédente');prev.textContent='‹';
-        const next=document.createElement('button');next.type='button';next.setAttribute('aria-label','Publicité suivante');next.textContent='›';
+        controls.className='hesed-ad-nav';
+        controls.setAttribute('role','group');
+        controls.setAttribute('aria-label','Navigation des publicités');
+        const prev=document.createElement('button');
+        prev.type='button';prev.className='hesed-ad-nav-prev';
+        prev.setAttribute('aria-label','Publicité précédente');prev.textContent='‹';
+        const next=document.createElement('button');
+        next.type='button';next.className='hesed-ad-nav-next';
+        next.setAttribute('aria-label','Publicité suivante');next.textContent='›';
         prev.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,-1);});
         next.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,1);});
-        controls.append(prev,next);slot.querySelector('.ad-slot-card .ad-media').appendChild(controls);
+        controls.append(prev,next);
+        const media=slot.querySelector('.ad-slot-card .ad-media');
+        if(media)media.appendChild(controls);
       }
-      if(!dots){dots=document.createElement('div');dots.className='ad-slot-dots';} 
+      if(!dots){dots=document.createElement('div');dots.className='ad-slot-dots';}
       const card=slot.querySelector('.ad-slot-card');
       const media=card&&card.querySelector('.ad-media');
       if(media&&media.nextSibling!==dots)media.after(dots);

@@ -1994,3 +1994,205 @@ html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls
     min-height:34px!important;
   }
 }
+
+
+/* Hesed — aperçu adaptatif validable : image entière, ratio intrinsèque,
+   commandes centrées sur le cadre réel (pas sur un conteneur externe). */
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media{
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  overflow:hidden!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:min(420px,72vw)!important;
+  aspect-ratio:var(--hesed-ad-image-ratio,16 / 9)!important;
+  overflow:hidden!important;
+  background:rgba(255,255,255,.025)!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  background:transparent!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>.ad-slot-carousel-controls{
+  position:absolute!important;
+  z-index:40!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0 12px!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  background:transparent!important;
+  pointer-events:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>.ad-slot-carousel-controls>button{
+  position:static!important;
+  inset:auto!important;
+  top:auto!important;
+  transform:none!important;
+  align-self:center!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
+  margin:0!important;
+  padding:0!important;
+  pointer-events:auto!important;
+}
+@media(max-width:600px){
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+    max-height:min(420px,78vw)!important;
+  }
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>.ad-slot-carousel-controls{
+    padding-inline:9px!important;
+  }
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>.ad-slot-carousel-controls>button{
+    flex-basis:34px!important;
+    width:34px!important;
+    min-width:34px!important;
+    height:34px!important;
+    min-height:34px!important;
+  }
+}
+
+
+/* Correctif de cadrage : conserver le rapport natif de chaque visuel.
+   Ne jamais plafonner la hauteur indépendamment de la largeur : cela
+   recrée un cadre paysage et coupe les créations carrées/portrait. */
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:var(--hesed-ad-image-ratio,1 / 1)!important;
+  overflow:hidden!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img{
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+
+
+/* Correctif structurel : aucun cadre parent ne doit jouer le rôle d'un
+   masque plus petit que l'image publicitaire. Le visuel reprend sa hauteur
+   naturelle dans le flux ; seules les commandes flottent au-dessus. */
+html body .ad-slot[id^="ad-"],
+html body .ad-slot[id^="ad-"]>.ad-slot-card,
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media{
+  overflow:visible!important;
+  clip-path:none!important;
+  -webkit-clip-path:none!important;
+  contain:none!important;
+  mask:none!important;
+  -webkit-mask:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  overflow:visible!important;
+  clip-path:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img.hesed-ad-image-current{
+  position:relative!important;
+  inset:auto!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img.hesed-ad-image-old{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>.ad-slot-carousel-controls{
+  position:absolute!important;
+  z-index:40!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  pointer-events:none!important;
+}
+
+
+/* FIX DEFINITIF DU CADRE PUBLICITAIRE
+   Les anciennes règles imposaient 2.5:1 puis une hauteur fixe.
+   Le cadre suit maintenant le ratio natif de chaque image.
+   L'image reste dans le flux et ne peut plus être découpée par une fenêtre interne. */
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card,
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media,
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage {
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  clip-path:none!important;
+  -webkit-clip-path:none!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage {
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:var(--hesed-ad-image-ratio,1 / 1)!important;
+  position:relative!important;
+  border-radius:16px!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > img.hesed-ad-image-current {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > img.hesed-ad-image-old {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media {
+  overflow:visible!important;
+  height:auto!important;
+  min-height:0!important;
+}
