@@ -1637,3 +1637,240 @@ html body .ad-slot[id^="ad-"] .ad-slot-card>.ad-content>.ad-description{
   margin-left:auto!important;
   margin-right:auto!important;
 }
+
+
+/* Hesed — carte publicitaire compacte, calquée sur la hiérarchie de référence.
+   Image courte, commandes sur l'image, pagination puis texte et actions centrés. */
+html body .ad-slot[id^="ad-"]{
+  width:100%!important;
+  max-width:620px!important;
+  margin:18px auto!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:12px!important;
+  gap:0!important;
+  overflow:hidden!important;
+  border:1px solid color-mix(in srgb,var(--theme-primary,#8bd20d) 22%,rgba(255,255,255,.12))!important;
+  border-radius:22px!important;
+  background:var(--surface-color,#17151f)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.18)!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  border-radius:16px!important;
+  background:rgba(255,255,255,.035)!important;
+  box-shadow:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:2.5/1!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:15px!important;
+  background:transparent!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  opacity:1!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls{
+  position:absolute!important;
+  z-index:8!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0 10px!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls::before,
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls::after{
+  content:none!important;
+  display:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls>button{
+  position:static!important;
+  inset:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
+  margin:0!important;
+  padding:0!important;
+  border:1px solid rgba(255,255,255,.2)!important;
+  border-radius:50%!important;
+  background:rgba(20,19,27,.68)!important;
+  color:#fff!important;
+  font-size:25px!important;
+  line-height:1!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.2)!important;
+  transform:none!important;
+  pointer-events:auto!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-dots{
+  position:static!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  width:100%!important;
+  height:22px!important;
+  min-height:22px!important;
+  margin:8px 0 7px!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  white-space:nowrap!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-dots>button{
+  display:block!important;
+  position:static!important;
+  flex:0 0 6px!important;
+  width:6px!important;
+  min-width:6px!important;
+  max-width:6px!important;
+  height:6px!important;
+  min-height:6px!important;
+  max-height:6px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:rgba(160,160,175,.45)!important;
+  box-shadow:none!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-dots>button.is-active{
+  flex-basis:22px!important;
+  width:22px!important;
+  min-width:22px!important;
+  max-width:22px!important;
+  height:6px!important;
+  min-height:6px!important;
+  border-radius:8px!important;
+  background:var(--theme-primary,#8bd20d)!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-content{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  margin:0!important;
+  padding:2px 8px 10px!important;
+  border:0!important;
+  border-top:0!important;
+  border-bottom:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  text-align:center!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-content>.ad-title{
+  width:100%!important;
+  margin:0 0 4px!important;
+  padding:0!important;
+  color:var(--text-color,var(--encre,#f5f4f8))!important;
+  font-size:clamp(1rem,3.8vw,1.18rem)!important;
+  line-height:1.3!important;
+  font-weight:750!important;
+  text-align:center!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-content>.ad-description{
+  width:100%!important;
+  max-width:52ch!important;
+  margin:0 auto!important;
+  padding:0!important;
+  color:var(--muted-text-color,var(--gris,#aaa6b3))!important;
+  font-size:.9rem!important;
+  line-height:1.45!important;
+  text-align:center!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+  width:100%!important;
+  margin:10px 0 0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions>button{
+  flex:1 1 0!important;
+  min-width:0!important;
+  min-height:40px!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  border-radius:11px!important;
+  background:rgba(255,255,255,.035)!important;
+  color:var(--text-color,var(--encre,#f5f4f8))!important;
+  font-size:12px!important;
+  font-weight:650!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions>.ad-action-interested{
+  background:var(--theme-primary,#8bd20d)!important;
+  border-color:var(--theme-primary,#8bd20d)!important;
+  color:#111!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions>.ad-action-hide{
+  background:transparent!important;
+}
+@media(max-width:420px){
+  html body .ad-slot[id^="ad-"]>.ad-slot-card{padding:10px!important;border-radius:19px!important;}
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{aspect-ratio:2.5/1!important;}
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls{padding-inline:8px!important;}
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.ad-slot-carousel-controls>button{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;}
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions{gap:6px!important;}
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions>button{padding:8px 5px!important;font-size:11px!important;}
+}
