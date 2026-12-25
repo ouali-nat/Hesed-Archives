@@ -1874,3 +1874,35 @@ html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions>.ad-action-hid
   html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions{gap:6px!important;}
   html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-slot-user-actions>button{padding:8px 5px!important;font-size:11px!important;}
 }
+
+
+/* Correctif critique : réserver une vraie hauteur au cadre image.
+   Les images sont positionnées en absolu ; height:auto pouvait laisser
+   le conteneur sans hauteur utile sur certains navigateurs mobiles. */
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+  display:block!important;
+  width:100%!important;
+  height:clamp(180px,40vw,260px)!important;
+  min-height:180px!important;
+  max-height:260px!important;
+  aspect-ratio:auto!important;
+  position:relative!important;
+  overflow:hidden!important;
+  background:rgba(255,255,255,.035)!important;
+}
+html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage>img{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  display:block!important;
+  object-fit:contain!important;
+  opacity:1!important;
+}
+@media(max-width:420px){
+  html body .ad-slot[id^="ad-"]>.ad-slot-card>.ad-media>.hesed-ad-image-stage{
+    height:clamp(180px,40vw,230px)!important;
+    min-height:180px!important;
+    max-height:230px!important;
+  }
+}
