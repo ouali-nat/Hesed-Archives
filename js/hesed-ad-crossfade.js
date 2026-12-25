@@ -51,6 +51,24 @@
     const media=document.createElement('div');
     media.className='ad-media';
     media.setAttribute('aria-label','Image publicitaire');
+    media.setAttribute('role','group');
+    media.setAttribute('aria-roledescription','carrousel');
+    media.style.touchAction='pan-y';
+    if(!media.dataset.swipeBound){
+      let startX=0,startY=0,tracking=false;
+      media.addEventListener('pointerdown',e=>{
+        if(e.target.closest('button'))return;
+        startX=e.clientX;startY=e.clientY;tracking=true;
+      },{passive:true});
+      media.addEventListener('pointerup',e=>{
+        if(!tracking)return;tracking=false;
+        const dx=e.clientX-startX,dy=e.clientY-startY;
+        if(Math.abs(dx)<42||Math.abs(dx)<Math.abs(dy)*1.25)return;
+        stepSlot(slot,dx<0?1:-1);
+      },{passive:true});
+      media.addEventListener('pointercancel',()=>{tracking=false;},{passive:true});
+      media.dataset.swipeBound='1';
+    }
     const stage=document.createElement('div');
     stage.className='hesed-ad-image-stage';
     const img=document.createElement('img');
