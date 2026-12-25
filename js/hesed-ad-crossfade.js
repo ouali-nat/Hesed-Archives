@@ -149,9 +149,12 @@
         const next=document.createElement('button');next.type='button';next.setAttribute('aria-label','Publicité suivante');next.textContent='›';
         prev.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,-1);});
         next.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();stepSlot(slot,1);});
-        controls.append(prev,next);slot.querySelector('.ad-slot-card').appendChild(controls);
+        controls.append(prev,next);slot.querySelector('.ad-slot-card .ad-media').appendChild(controls);
       }
-      if(!dots){dots=document.createElement('div');dots.className='ad-slot-dots';slot.appendChild(dots);}
+      if(!dots){dots=document.createElement('div');dots.className='ad-slot-dots';} 
+      const card=slot.querySelector('.ad-slot-card');
+      const media=card&&card.querySelector('.ad-media');
+      if(media&&media.nextSibling!==dots)media.after(dots);
       dots.replaceChildren();
       slides.forEach((_,i)=>{
         const dot=document.createElement('button');dot.type='button';
