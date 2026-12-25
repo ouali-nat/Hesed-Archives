@@ -136,3 +136,40 @@ html body .ad-slot[id^="ad-"] > .ad-slot-card > .ad-slot-user-actions > .ad-acti
   html body .ad-slot[id^="ad-"] .hesed-ad-loader,
   .hesed-ad-loader-spinner,.hesed-ad-loader-track::after {animation:none!important;}
 }
+
+
+/* PRIORITE ACCUEIL — surcharger les anciennes règles très spécifiques
+   de aurore-publicites.css. Le cadre reste 16:9 et l'image entière s'y adapte. */
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media {
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage {
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:16 / 9!important;
+  overflow:hidden!important;
+  clip-path:none!important;
+  -webkit-clip-path:none!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > img.ad-slot-image {
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+}
