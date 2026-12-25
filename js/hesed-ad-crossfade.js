@@ -14,15 +14,6 @@
   }
   let generation=0;
 
-  // Les interactions du carrousel restent strictement locales à l'emplacement publicitaire.
-  function isolateCarouselEvents(slot){
-    if(slot.dataset.hesedAdEventsIsolated==='1')return;
-    slot.dataset.hesedAdEventsIsolated='1';
-    slot.addEventListener('click',event=>{
-      const control=event.target&&event.target.closest&&event.target.closest('.ad-slot-carousel-controls button,.ad-slot-dots button,.ad-slot-user-actions button');
-      if(control){event.preventDefault();event.stopPropagation();}
-    },true);
-  }
   function safeUrl(value){
     try{const u=new URL(String(value||''),location.href);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}
   }
@@ -143,7 +134,6 @@
     actions.querySelector('.ad-action-ignore').hidden=slides.length<2;
   }
   function renderSlot(slot,slides,index){
-    isolateCarouselEvents(slot);
     if(!slides.length){slot.replaceChildren();slot.hidden=true;return;}
     slot.hidden=false;
     const normalized=((index%slides.length)+slides.length)%slides.length;
