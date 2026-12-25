@@ -296,3 +296,56 @@ html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y):not(#_z)
     transition:none!important;
   }
 }
+
+/* FIX PRODUCTION — dimensions intrinsèques du visuel publicitaire.
+   L'image courante reste dans le flux et détermine elle-même la hauteur.
+   Les images de transition seules sont superposées au cadre. */
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage {
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  overflow:visible!important;
+  contain:none!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > img.hesed-ad-image-current {
+  position:relative!important;
+  inset:auto!important;
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > img.hesed-ad-image-next,
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > img.hesed-ad-image-old {
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > .ad-slot-carousel-controls {
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  z-index:40!important;
+  pointer-events:none!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > .hesed-ad-loader {
+  position:absolute!important;
+  inset:0!important;
+  min-height:160px!important;
+  z-index:5!important;
+}
