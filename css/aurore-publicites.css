@@ -1237,3 +1237,54 @@ html[data-theme="light"] .ad-slot-dots span.is-active{background:#6d28d9}
     max-height:300px!important;
   }
 }
+
+/* Hesed — commandes du carrousel : aucun séparateur, points sur une seule ligne.
+   Les boutons gardent leurs propres gestionnaires click (pas de capture bloquante). */
+.ad-slot[id^="ad-"] .ad-slot-carousel-controls{
+  border:0!important;
+  border-top:0!important;
+  border-bottom:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-carousel-controls::before,
+.ad-slot[id^="ad-"] .ad-slot-carousel-controls::after{
+  content:none!important;
+  display:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-dots{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-content:center!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:24px!important;
+  gap:7px!important;
+  margin:10px 0 0!important;
+  padding:6px 8px!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-dots>button{
+  display:block!important;
+  position:static!important;
+  flex:0 0 7px!important;
+  width:7px!important;
+  min-width:7px!important;
+  height:7px!important;
+  min-height:7px!important;
+  margin:0!important;
+  padding:0!important;
+}
+.ad-slot[id^="ad-"] .ad-slot-dots>button.is-active{
+  flex-basis:22px!important;
+  width:22px!important;
+  height:7px!important;
+}
