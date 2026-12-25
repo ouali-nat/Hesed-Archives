@@ -287,3 +287,38 @@ html body .ad-slot[id^="ad-"]:not(:empty) :is(p,[class*="desc"]):not(#_x):not(#_
     max-height:min(62vh,440px)!important;
   }
 }
+
+
+/* Hesed Ads — EXCEPTION AU RESET GLOBAL DES CONTENEURS.
+   Le reset générique ci-dessus force height:auto/min-height:0 sur les div,
+   ce qui effondre le stage dont l'image est positionnée en absolu.
+   Ces sélecteurs à forte spécificité rétablissent explicitement le cadre média. */
+html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y) .hesed-ad-image-stage:not(#_z){
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(180px,40vw,260px)!important;
+  min-height:180px!important;
+  max-height:260px!important;
+  flex:none!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background:rgba(255,255,255,.035)!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y) .hesed-ad-image-stage:not(#_z)>img:not(#_a):not(#_b){
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background:transparent!important;
+  filter:none!important;
+}
