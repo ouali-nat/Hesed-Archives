@@ -322,3 +322,74 @@ html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y) .hesed-ad-image-stag
   background:transparent!important;
   filter:none!important;
 }
+
+
+/* Override final, après le reset historique : image plein cadre et gestes tactiles.
+   Les :not(#...) renforcent la spécificité face aux !important du reset global. */
+html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y):not(#_z) .ad-slot-card:not(#_a) .ad-media:not(#_b) .hesed-ad-image-stage:not(#_c){
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  height:clamp(210px,58vw,360px)!important;
+  min-height:210px!important;
+  max-height:360px!important;
+  aspect-ratio:16/9!important;
+  flex:none!important;
+  overflow:hidden!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background:#17151f!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y):not(#_z) .ad-slot-card:not(#_a) .ad-media:not(#_b) .hesed-ad-image-stage:not(#_c) img:not(#_d):not(#_e){
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  visibility:visible!important;
+  opacity:1!important;
+  background:transparent!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y):not(#_z) .ad-slot-card:not(#_a) .ad-media:not(#_b) .ad-slot-carousel-controls:not(#_c){
+  position:absolute!important;
+  z-index:30!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%!important;
+  height:100%!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0 12px!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y):not(#_z) .ad-slot-card:not(#_a) .ad-media:not(#_b) .ad-slot-carousel-controls:not(#_c) button:not(#_d){
+  position:static!important;
+  inset:auto!important;
+  top:auto!important;
+  transform:none!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  min-width:38px!important;
+  height:38px!important;
+  min-height:38px!important;
+  pointer-events:auto!important;
+}
+@media(max-width:600px){
+  html body .ad-slot[id^="ad-"]:not(:empty):not(#_x):not(#_y):not(#_z) .ad-slot-card:not(#_a) .ad-media:not(#_b) .hesed-ad-image-stage:not(#_c){
+    height:clamp(210px,58vw,300px)!important;
+    min-height:210px!important;
+    max-height:300px!important;
+  }
+}
