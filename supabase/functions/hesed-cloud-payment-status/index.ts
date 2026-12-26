@@ -34,9 +34,11 @@ async function adminFetch(path: string, init: RequestInit = {}) {
   if (!response.ok) throw new Error("SUPABASE_HTTP_" + response.status + ":" + text.slice(0, 400));
   return text ? JSON.parse(text) : null;
 }
-function providerBase() {
-  // Phase courante : Sandbox uniquement. L'URL Live n'est pas configurable depuis l'environnement.
-  return "https://sandbox-api.saspay.me/api/v1";
+function providerBase(apiKey: string): string {
+  // SasPay impose une base distincte selon le type de clé : ne jamais croiser les environnements.
+  if (apiKey.startsWith("sk_live_")) return "https://api.saspay.me/api/v1";
+  if (apiKey.startsWith("sk_test_")) return "https://sandbox-api.saspay.me/api/v1";
+  throw new Error("SASPAY_API_KEY_ENVIRONMENT_INVALID");
 }
 function firstValue(...values: unknown[]) {
   for (const value of values) if (value !== undefined && value !== null && String(value).trim() !== "") return value;
@@ -68,7 +70,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const providerResponse = await fetch(
-      providerBase() + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/status/",
+      providerBase(apiKey) + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/status/",
       { headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" } }
     );
     const providerText = await providerResponse.text();
