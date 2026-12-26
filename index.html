@@ -1297,6 +1297,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="admin-category-desc">Documents Hesed et contributions de la communauté</span>
 <span class="tab-count" id="tabCountDepotsExternes">0</span>
 </button>
+<button class="admin-tab admin-category-card" data-accent="violet" data-tab="association" role="tab" type="button">
+<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M4 5h16v14H4z"></path><path d="M8 9h8M8 13h5"></path><path d="m15 16 2 2 4-4"></path></svg></span>
+<span class="admin-category-title">Association</span>
+<span class="admin-category-desc">Réservoir de documents à classer</span>
+<span class="tab-count" id="tabCountAssociation">0</span>
+</button>
 <button class="admin-tab admin-category-card" data-accent="vert" data-tab="publies" role="tab" type="button">
 <span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5"></path><line x1="9" x2="15" y1="13" y2="13"></line><line x1="9" x2="15" y1="17" y2="17"></line></svg></span>
 <span class="admin-category-title">Publiés</span>
@@ -1450,6 +1456,31 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 </section>
 <div id="externalDepositList"></div>
+</div>
+<div class="admin-tab-panel" data-panel="association">
+<section class="admin-pending-overview" aria-label="Réservoir Association">
+<div class="admin-pending-overview-head">
+<div><span class="admin-overview-kicker">Administration · Traitement documentaire</span><h3>Association</h3><p>Dépose tes PDF ici. Ils restent dans un réservoir non publié : aucun document n’est ajouté au catalogue avant que ses emplacements aient été proposés et validés dans la conversation.</p></div>
+<button class="admin-btn ghost" id="associationRefresh" type="button">↻ Actualiser</button>
+</div>
+</section>
+<div class="hesed-association-stats">
+<div class="hesed-association-stat"><strong id="associationCountQueued">0</strong><span>En attente</span></div>
+<div class="hesed-association-stat"><strong id="associationCountReviewing">0</strong><span>Pris en charge</span></div>
+<div class="hesed-association-stat"><strong id="associationCountFailed">0</strong><span>À reprendre</span></div>
+<div class="hesed-association-stat"><strong id="associationCountPublished">0</strong><span>Publiés</span></div>
+</div>
+<div class="hesed-association-uploader">
+<div class="hesed-association-uploader-row">
+<input id="associationFilesInput" type="file" accept="application/pdf,.pdf" multiple aria-label="Choisir plusieurs documents PDF"/>
+<button class="admin-btn primary" id="associationUploadButton" type="button">Déposer les fichiers</button>
+</div>
+<small>Les fichiers sont envoyés un à un vers le stockage Association. Formats PDF uniquement, jusqu’à 200 Mo par fichier. Le traitement se fera ensuite dans cette conversation, un document à la fois.</small>
+<div class="hesed-association-progress" id="associationUploadProgress" hidden><i id="associationUploadProgressBar"></i></div>
+<div class="hesed-association-upload-label" id="associationUploadLabel" aria-live="polite"></div>
+</div>
+<div class="hesed-association-list-head"><h4>File d’attente</h4><span id="associationQueueSummary">Chargement…</span></div>
+<div id="associationQueueList"><div class="hesed-association-empty">Chargement du réservoir…</div></div>
 </div>
 <div class="admin-tab-panel" data-panel="publies">
 <section aria-label="Vue d'ensemble des documents publiés" class="admin-pending-overview">
@@ -5660,6 +5691,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-admin-blocks.js?v=20261102-dashboard-blocks1"></script>
 <script defer src="js/hesed-structures-admin.js?v=20261217-structures-admin1"></script>
 <script defer src="js/aurore-admin-depots-externes.js?v=20261213-dedicated-external-panel1"></script>
+<script defer src="js/hesed-admin-association.js?v=20261226-association-queue1"></script>
 <script defer src="js/hesed-admin-ez-deposits.js?v=20261213-admin-panel-route-isolation1"></script>
 
 <script defer src="js/hesed-scroll-lock-guard.js?v=20261218-scroll-lock-guard1"></script>
