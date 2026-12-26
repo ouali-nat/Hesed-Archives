@@ -26,3 +26,19 @@ test('le bouton de souscription est piloté par le contrôle serveur', () => {
   assert.match(billing, /checkoutUrl\.username \|\| checkoutUrl\.password/);
   assert.doesNotMatch(billing, /Paiement temporairement indisponible/);
 });
+
+test('le retour SasPay déclenche la vérification serveur du paiement', () => {
+  assert.match(billing, /async function verifyReturnedPayment\\(active\\)/);
+  assert.match(billing, /params\\.get\\('hesed_cloud_return'\\) !== '1'/);
+  assert.match(billing, /functions\\/v1\\/hesed-cloud-payment-status/);
+  assert.match(billing, /JSON\\.stringify\\(\\{ payment_id: paymentId \\}\\)/);
+  assert.match(billing, /paymentStatus === 'succeeded'/);
+  assert.match(billing, /hesed_cloud_return/);
+});
+
+test('le retour différencie les paiements en attente et les états terminaux', () => {
+  assert.match(billing, /La confirmation SasPay est toujours en attente/);
+  assert.match(billing, /\\['failed', 'cancelled', 'expired'\\]\\.includes\\(paymentStatus\\)/);
+  assert.match(billing, /paymentStatus === 'review_required'/);
+  assert.match(billing, /verifyReturnedPayment\\(currentSession\\(\\)\\)/);
+});
