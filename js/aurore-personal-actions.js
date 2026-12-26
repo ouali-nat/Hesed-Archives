@@ -641,12 +641,13 @@
           options.afterSetupBiometric=false;
           closeCode();
           espaceOptions=options;
-          // L'enrôlement biométrique est proposé une seule fois, juste après
-          // la création initiale du code. Le code reste enregistré même si
-          // l'utilisateur annule ou si l'appareil ne prend pas la biométrie en charge.
+          // Le code suffit à ouvrir l'espace. L'enrôlement biométrique est
+          // facultatif et ne doit jamais retarder l'accès après validation.
           marquerBiometrieProposee();
-          await enregistrerBiometrie();
           ouvrirEspaceInterne(options);
+          if(biometrieDisponible()){
+            window.setTimeout(()=>{if(session)void enregistrerBiometrie().catch(error=>console.warn('[Espace personnel] enrôlement biométrique différé:',error));},0);
+          }
           return;
         }
         afficherMessageCode('Nouveau code enregistré. Votre espace va s’ouvrir.','ok');
@@ -662,10 +663,14 @@
       if(options.biometricDisable){try{localStorage.removeItem(cleBiometrie());localStorage.removeItem(CLE_BIOMETRIE_NATIVE+userKey());marquerBiometrieProposee();}catch(_){}actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();alert('Déverrouillage biométrique désactivé.');return;}
       if(options.afterVerifyBiometric){
         options.afterVerifyBiometric=false;
-        // Pour les comptes déjà équipés d'un code, proposer l'enrôlement
-        // biométrique après la première validation réussie, sans toucher au code.
-        if(biometrieDisponible())await enregistrerBiometrie();
+        // La validation du code ouvre immédiatement l'espace. La biométrie
+        // reste une proposition facultative lancée ensuite, sans bloquer
+        // l'accès si le navigateur tarde, si l'utilisateur annule ou si
+        // l'appareil ne dispose pas d'un authentificateur compatible.
         ouvrirEspaceInterne(options);
+        if(biometrieDisponible()){
+          window.setTimeout(()=>{if(session)void enregistrerBiometrie().catch(error=>console.warn('[Espace personnel] enrôlement biométrique différé:',error));},0);
+        }
         return;
       }
       ouvrirEspaceInterne(options);
