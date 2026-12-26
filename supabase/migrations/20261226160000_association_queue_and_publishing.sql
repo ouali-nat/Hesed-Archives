@@ -23,11 +23,15 @@ CREATE TABLE IF NOT EXISTS public.hesed_association_queue (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT hesed_association_private_object_url_check CHECK (
-    file_url ~ (
-      '^https://hesed-archives-r2[.]oualikevin9[.]workers[.]dev/perso_' ||
-      created_by::text ||
-      '_association_[A-Za-z0-9._-]+$'
+    starts_with(
+      file_url,
+      'https://hesed-archives-r2.oualikevin9.workers.dev/perso_' || created_by::text || '_association_'
     )
+    AND position('..' in file_url) = 0
+    AND position('?' in file_url) = 0
+    AND position('#' in file_url) = 0
+    AND position('/' in substring(file_url from length('https://hesed-archives-r2.oualikevin9.workers.dev/perso_' || created_by::text || '_association_') + 1)) = 0
+    AND length(substring(file_url from length('https://hesed-archives-r2.oualikevin9.workers.dev/perso_' || created_by::text || '_association_') + 1)) > 0
   ),
   CONSTRAINT hesed_association_claim_state_check CHECK (
     (status = 'reviewing' AND claimed_by IS NOT NULL AND claimed_at IS NOT NULL AND claim_expires_at IS NOT NULL)
@@ -219,15 +223,11 @@ BEGIN
     RAISE EXCEPTION 'La note dépasse 1000 caractères.' USING ERRCODE = '22023';
   END IF;
   IF p_public_file_url IS NULL
-     OR p_public_file_url !~ '^https://pub-0433751d08eb49fcafb7355ef0bf42ab[.]r2[.]dev/association-published/[A-Za-z0-9._/-]+
-
-  SELECT * INTO v_item
-  FROM public.hesed_association_queue
-  WHERE id = p_item_id
-  FOR UPDATE;
-
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Document de la file Association introuvable.' USING ERRCODE = 'P0002';
+     OR NOT starts_with(p_public_file_url, 'https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/association-published/')
+     OR position('..' in p_public_file_url) > 0
+     OR position('?' in p_public_file_url) > 0
+     OR position('#' in p_public_file_url) > 0 THEN
+    RAISE EXCEPTION 'Le fichier publié doit provenir du répertoire public Association de R2.' USING ERRCODE = '22023';
   END IF;
   IF v_item.status = 'published' OR v_item.published_document_id IS NOT NULL THEN
     RAISE EXCEPTION 'Ce document a déjà été publié.' USING ERRCODE = '23505';
@@ -445,7 +445,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.aurora_claim_next_association_item(uuid) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.aurora_release_association_item(uuid,text) FROM PUBLIC,anon;
-REVOKE ALL ON FUNCTION public.aurora_publish_association_item(uuid,jsonb,jsonb,text) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.aurora_publish_association_item(uuid,jsonb,jsonb,text,text) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.aurora_claim_next_association_item(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.aurora_release_association_item(uuid,text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.aurora_publish_association_item(uuid,jsonb,jsonb,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.aurora_publish_association_item(uuid,jsonb,jsonb,text,text) TO authenticated;
