@@ -89,6 +89,10 @@
       "use": "@vercel/static"
     },
     {
+      "src": "boutique.html",
+      "use": "@vercel/static"
+    },
+    {
       "src": "css/**",
       "use": "@vercel/static"
     },
