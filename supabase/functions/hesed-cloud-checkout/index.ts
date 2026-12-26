@@ -48,7 +48,8 @@ async function adminFetch(path: string, init: RequestInit = {}) {
 }
 
 function providerBase() {
-  return (Deno.env.get("SASPAY_BASE_URL") || "https://sandbox-api.saspay.me/api/v1").replace(/\/+$/, "");
+  // Phase courante : Sandbox uniquement. L'URL Live n'est pas configurable depuis l'environnement.
+  return "https://sandbox-api.saspay.me/api/v1";
 }
 
 Deno.serve(async (request: Request) => {
