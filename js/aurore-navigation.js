@@ -78,12 +78,9 @@
         id = 'screen-shared-section';
       }
     } catch (_) {}
-    // Un nouvel utilisateur connecté doit terminer son profil essentiel avant
-    // de naviguer dans la plateforme. Les administrateurs ne sont pas bloqués.
-    if (session && session.role !== 'admin' && !profilEstComplet(session) && id !== 'screen-profil' && options.allowIncompleteProfile !== true) {
-      remplirProfil();
-      id = 'screen-profil';
-    }
+    // La complétion éventuelle du profil est gérée dans le parcours de connexion.
+    // Une rubrique publique ne doit jamais être redirigée vers le profil au simple
+    // motif qu'un champ de profil est incomplet.
     if (id !== 'screen-deposer' && window.__hesedDepositContext) { window.__hesedDepositContext = null; window.HesedResetDepositContext?.(); }
     const cible=document.getElementById(id);
     if(!cible) return;
