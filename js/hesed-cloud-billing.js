@@ -8,6 +8,8 @@
   const ANON_KEY = window.HES_SUPABASE_ANON_KEY || '';
   let card = null;
   let refreshTimer = null;
+  let returnPaymentRunning = false;
+  let returnPaymentCompleted = false;
 
   function currentSession() {
     try { return typeof session !== 'undefined' ? session : null; } catch (_) { return null; }
@@ -108,7 +110,10 @@
     `;
     anchor.insertAdjacentElement('afterend', section);
     card = section;
-    section.querySelector('#hesedCloudRefresh')?.addEventListener('click', () => refresh(true));
+    section.querySelector('#hesedCloudRefresh')?.addEventListener('click', async () => {
+      const handled = await verifyReturnedPayment(currentSession());
+      if (!handled) await refresh(true);
+    });
     section.querySelector('#hesedCloudCheckout')?.addEventListener('click', startCheckout);
   }
 
@@ -168,6 +173,84 @@
     if (!response.ok) return { available: false, reason: 'CHECKOUT_PREFLIGHT_HTTP_' + response.status };
     const result = await response.json();
     return { available: result.available === true, reason: String(result.reason || '') };
+  }
+
+
+  function clearPaymentReturnParams() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('hesed_cloud_return');
+    url.searchParams.delete('payment_id');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }
+
+  async function verifyReturnedPayment(active) {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('hesed_cloud_return') !== '1') return false;
+
+    const paymentId = String(params.get('payment_id') || '');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(paymentId)) {
+      setMessage('Le retour de paiement ne contient pas de référence valide. Contactez le support Hesed.', 'error');
+      return true;
+    }
+    if (!active || !active.access_token) {
+      setMessage('Connectez-vous au compte Hesed ayant effectué le paiement pour vérifier son activation.', 'info');
+      return true;
+    }
+    if (returnPaymentCompleted || returnPaymentRunning) return true;
+
+    returnPaymentRunning = true;
+    setMessage('Retour de SasPay reçu. Vérification sécurisée de la confirmation…');
+    const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+
+    try {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-cloud-payment-status', {
+          method: 'POST',
+          headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payment_id: paymentId }),
+          cache: 'no-store'
+        });
+        const result = await response.json().catch(() => ({}));
+        const paymentStatus = String(result.status || '').toLowerCase();
+
+        if (paymentStatus === 'review_required') {
+          await refresh(false);
+          setMessage('Le paiement nécessite une vérification manuelle : les informations confirmées ne correspondent pas à la commande.', 'error');
+          return true;
+        }
+        if (!response.ok || result.ok !== true) {
+          await refresh(false);
+          setMessage(String(result.error || 'Impossible de vérifier le paiement pour le moment.'), 'error');
+          return true;
+        }
+        if (paymentStatus === 'succeeded') {
+          returnPaymentCompleted = true;
+          clearPaymentReturnParams();
+          await refresh(false);
+          setMessage('Paiement confirmé. Votre espace Hesed Cloud est activé.', 'success');
+          return true;
+        }
+        if (['failed', 'cancelled', 'expired'].includes(paymentStatus)) {
+          returnPaymentCompleted = true;
+          clearPaymentReturnParams();
+          await refresh(false);
+          setMessage('SasPay indique que ce paiement est ' + paymentStatus + '. Aucun quota supplémentaire n’a été attribué.', 'error');
+          return true;
+        }
+        if (attempt < 3) await wait(2500);
+      }
+
+      await refresh(false);
+      setMessage('La confirmation SasPay est toujours en attente. Appuyez sur « Actualiser » pour vérifier à nouveau dans quelques instants.', 'info');
+      return true;
+    } catch (error) {
+      console.warn('[Hesed Cloud] vérification du paiement impossible', error);
+      await refresh(false);
+      setMessage('La vérification du paiement n’a pas abouti. Réessayez avec « Actualiser ».', 'error');
+      return true;
+    } finally {
+      returnPaymentRunning = false;
+    }
   }
 
   async function startCheckout() {
@@ -290,7 +373,14 @@
 
   function init() {
     createCard();
-    refresh(false);
+    const active = currentSession();
+    if (active && active.access_token) {
+      verifyReturnedPayment(active).then((handled) => {
+        if (!handled) refresh(false);
+      });
+    } else {
+      refresh(false);
+    }
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') refresh(false);
@@ -308,7 +398,9 @@
     tries += 1;
     if (currentSession()?.access_token) {
       createCard();
-      refresh(false);
+      verifyReturnedPayment(currentSession()).then((handled) => {
+        if (!handled) refresh(false);
+      });
       window.clearInterval(waitForSession);
     } else if (tries >= 30) {
       window.clearInterval(waitForSession);
