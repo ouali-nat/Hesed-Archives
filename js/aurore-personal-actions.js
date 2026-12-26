@@ -629,6 +629,22 @@
     if(!window.confirm('Réinitialiser le code local de cet appareil ? Vous devrez créer un nouveau code. Votre mot de passe de compte ne sera pas modifié.'))return;
     showCode('setup',{...espaceOptions,resetCode:true});
   }
+  // L'enrôlement est différé après l'ouverture. On le lie explicitement
+  // à la session qui a validé le code afin qu'un changement de compte entre
+  // temps ne lance jamais l'opération pour un autre utilisateur.
+  function programmerEnrolementBiometrique(){
+    if(!biometrieDisponible())return;
+    const sessionId=userKey();
+    if(!sessionId)return;
+    window.setTimeout(()=>{
+      if(typeof session==='undefined'||!session||userKey()!==sessionId)return;
+      void enregistrerBiometrie().catch(error=>{
+        const code=error&&typeof error.name==='string'?error.name:'Erreur inconnue';
+        console.warn('[Espace personnel] enrôlement biométrique différé:',code);
+      });
+    },0);
+  }
+
   async function confirmCode(){
     const value=normaliserCodeAcces(codeInput.value);
     if(!/^[0-9]{4,8}$/.test(value)){afficherMessageCode('Le code doit contenir entre 4 et 8 chiffres. Vérifiez que vous avez saisi uniquement des chiffres, puis réessayez.','err');return;}
@@ -645,9 +661,7 @@
           // facultatif et ne doit jamais retarder l'accès après validation.
           marquerBiometrieProposee();
           ouvrirEspaceInterne(options);
-          if(biometrieDisponible()){
-            window.setTimeout(()=>{if(session)void enregistrerBiometrie().catch(error=>console.warn('[Espace personnel] enrôlement biométrique différé:',error));},0);
-          }
+          programmerEnrolementBiometrique();
           return;
         }
         afficherMessageCode('Nouveau code enregistré. Votre espace va s’ouvrir.','ok');
@@ -668,9 +682,7 @@
         // l'accès si le navigateur tarde, si l'utilisateur annule ou si
         // l'appareil ne dispose pas d'un authentificateur compatible.
         ouvrirEspaceInterne(options);
-        if(biometrieDisponible()){
-          window.setTimeout(()=>{if(session)void enregistrerBiometrie().catch(error=>console.warn('[Espace personnel] enrôlement biométrique différé:',error));},0);
-        }
+        programmerEnrolementBiometrique();
         return;
       }
       ouvrirEspaceInterne(options);
