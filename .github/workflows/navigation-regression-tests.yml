@@ -8,6 +8,9 @@ on:
       - 'index.html'
       - 'tests/navigation-profile-gate.test.mjs'
       - 'package.json'
+      - 'js/aurore-pdf-reader.js'
+      - 'tests/pdf-reader-loading.test.mjs'
+      - '.github/workflows/pdf-reader-loading-tests.yml'
       - '.github/workflows/navigation-regression-tests.yml'
   push:
     branches:
@@ -18,6 +21,9 @@ on:
       - 'index.html'
       - 'tests/navigation-profile-gate.test.mjs'
       - 'package.json'
+      - 'js/aurore-pdf-reader.js'
+      - 'tests/pdf-reader-loading.test.mjs'
+      - '.github/workflows/pdf-reader-loading-tests.yml'
       - '.github/workflows/navigation-regression-tests.yml'
 
 jobs:
@@ -36,3 +42,7 @@ jobs:
         run: |
           node --check js/aurore-navigation.js
           node --check js/aurore-personal-actions.js
+      - name: Run PDF loading regression tests
+        run: npm run test:pdf-loading
+      - name: Check PDF reader syntax
+        run: node --check js/aurore-pdf-reader.js

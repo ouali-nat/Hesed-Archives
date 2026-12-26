@@ -1,0 +1,30 @@
+name: PDF reader loading regression tests
+
+on:
+  pull_request:
+    paths:
+      - 'js/aurore-pdf-reader.js'
+      - 'tests/pdf-reader-loading.test.mjs'
+      - 'package.json'
+      - '.github/workflows/pdf-reader-loading-tests.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'js/aurore-pdf-reader.js'
+      - 'tests/pdf-reader-loading.test.mjs'
+      - 'package.json'
+      - '.github/workflows/pdf-reader-loading-tests.yml'
+
+jobs:
+  pdf-reader-loading:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run PDF loading regression tests
+        run: npm run test:pdf-loading
+      - name: Check PDF reader syntax
+        run: node --check js/aurore-pdf-reader.js

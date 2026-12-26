@@ -515,7 +515,7 @@
       document.getElementById('pdfViewerStatut').textContent='';
 
       // Première page : priorité absolue, sans attendre les autres.
-      await rendrePagePDF(1,true);
+      await rendrePagePDF(1,jeton);
       if (jeton !== PDF_JETON_OUVERTURE) return;
       enregistrerVueDocument(doc);
       mettreAJourProgressionLecteurPDF(undefined,'Préparation en cours',{speedText:pdf.numPages>1?'Vous pouvez continuer votre lecture pendant la préparation du document.':'Document prêt à lire'});
@@ -1312,9 +1312,10 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     }
   }
 
-  async function rendrePagePDF(numero) {
-    if (!PDF_EN_COURS) return;
-    numero = Math.max(1, Math.min(numero, PDF_EN_COURS.numPages));
+  async function rendrePagePDF(numero, jetonOuverture=PDF_JETON_OUVERTURE) {
+    const pdfSession = PDF_EN_COURS;
+    if (!pdfSession || jetonOuverture !== PDF_JETON_OUVERTURE) return;
+    numero = Math.max(1, Math.min(numero, pdfSession.numPages));
     PDF_PAGE_ACTUELLE = numero;
     const zone = document.getElementById('pdfViewerZone');
     const pages = document.getElementById('pdfViewerPages');
@@ -1348,14 +1349,14 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       pages.style.transformOrigin = 'top center';
       pages.style.marginLeft = 'auto';
       pages.style.marginRight = 'auto';
-      const total=PDF_EN_COURS.numPages;
+      const total=pdfSession.numPages;
 
       // Les emplacements gardent une hauteur estimée : sans cela, les pages
       // non rendues font ~0px et IntersectionObserver les considère déjà hors
       // écran. On peut donc réellement rendre 1, puis 2, puis 3… au défilement.
       let hauteurEstimee = Math.max(260, Math.round(pdfLargeurBase * 1.414));
       try {
-        const page1Meta = await PDF_EN_COURS.getPage(1);
+        const page1Meta = await pdfSession.getPage(1);
         const vp1 = page1Meta.getViewport({scale:1, rotation:PDF_ROTATION});
         if (vp1.width > 0) hauteurEstimee = Math.max(260, Math.round(pdfLargeurBase * (vp1.height / vp1.width) * PDF_ZOOM));
       } catch(e) {}
@@ -1382,6 +1383,11 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // que cette page est prête, sans attendre le rendu du reste.
       mettreAJourProgressionLecteurPDF(88,'Rendu de la première page',{speedText:'Préparation de l’affichage…'});
       await rendreUnePagePDF(1,true);
+      // Un changement de document peut survenir pendant le rendu. L'ancien
+      // passage ne doit jamais masquer le chargement du nouveau PDF ni marquer
+      // son propre document comme prêt.
+      if (jetonOuverture !== PDF_JETON_OUVERTURE || PDF_EN_COURS !== pdfSession) return;
+      if (!pdfPagesRendues.has(numero)) throw new Error('La première page n’a pas été rendue.');
       const overlayTransition=document.getElementById('pdfViewerOverlay');
       if(overlayTransition?.classList.contains('pdf-switch-transition-pending')){
         overlayTransition.classList.remove('pdf-switch-transition-pending');
@@ -1415,8 +1421,11 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       document.getElementById('pdfViewerStatut').textContent='';
       requestAnimationFrame(majBarreDefilementPDF);
     } catch(err){
+      if (jetonOuverture !== PDF_JETON_OUVERTURE || PDF_EN_COURS !== pdfSession) return;
       console.error('[Lecteur PDF] échec de rendu continu',err);
-      afficherErreurLecteur('Erreur d’affichage du document.',DOC_EN_LECTURE?.Telechargement_autorise!==false,DOC_EN_LECTURE?.Fichier_url);
+      // Laisse ouvrirLecteurPDF présenter une seule erreur cohérente et son
+      // bouton de réessai ; ne pas avaler le rejet comme un succès.
+      throw err;
     }
   }
 
