@@ -94,6 +94,9 @@
     img.decoding='async';
     img.draggable=false;
     img.addEventListener('load',()=>{
+      if(img.naturalWidth>0&&img.naturalHeight>0){
+        stage.style.setProperty('--hesed-ad-image-ratio',`${img.naturalWidth} / ${img.naturalHeight}`);
+      }
       img.dataset.naturalWidth=String(img.naturalWidth||0);
       img.dataset.naturalHeight=String(img.naturalHeight||0);
       img.dataset.imageReady='true';
@@ -144,6 +147,9 @@
       next.decoding='async';
       stage.appendChild(next);
       next.addEventListener('load',()=>{
+        if(next.naturalWidth>0&&next.naturalHeight>0){
+          stage.style.setProperty('--hesed-ad-image-ratio',`${next.naturalWidth} / ${next.naturalHeight}`);
+        }
         stage.classList.remove('is-loading');
         stage.querySelector('.hesed-ad-loader')?.remove();
         requestAnimationFrame(()=>{
