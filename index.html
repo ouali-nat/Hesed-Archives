@@ -1475,7 +1475,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <input id="associationFilesInput" type="file" accept="application/pdf,.pdf" multiple aria-label="Choisir plusieurs documents PDF"/>
 <button class="admin-btn primary" id="associationUploadButton" type="button">Déposer les fichiers</button>
 </div>
-<small>Les fichiers sont envoyés un à un vers le stockage Association. Formats PDF uniquement, jusqu’à 200 Mo par fichier. Le traitement se fera ensuite dans cette conversation, un document à la fois.</small>
+<small>Les fichiers sont envoyés un à un vers le stockage Association. Formats PDF uniquement, jusqu’à 200 Mio par fichier. L’extraction de texte dans la conversation est limitée à 12 Mio par PDF ; les PDF numérisés sans couche texte seront signalés.</small>
 <div class="hesed-association-progress" id="associationUploadProgress" hidden><i id="associationUploadProgressBar"></i></div>
 <div class="hesed-association-upload-label" id="associationUploadLabel" aria-live="polite"></div>
 </div>
