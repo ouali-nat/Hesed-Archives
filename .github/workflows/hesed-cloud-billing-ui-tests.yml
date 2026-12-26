@@ -1,0 +1,34 @@
+name: Hesed Cloud UI regression tests
+
+on:
+  pull_request:
+    paths:
+      - 'js/hesed-cloud-billing.js'
+      - 'tests/hesed-cloud-billing-ui.test.mjs'
+      - 'package.json'
+      - '.github/workflows/hesed-cloud-billing-ui-tests.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'js/hesed-cloud-billing.js'
+      - 'tests/hesed-cloud-billing-ui.test.mjs'
+      - 'package.json'
+      - '.github/workflows/hesed-cloud-billing-ui-tests.yml'
+
+jobs:
+  hesed-cloud-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+      - name: Run Hesed Cloud UI regression tests
+        run: npm run test:hesed-cloud-ui
+      - name: Check billing script syntax
+        run: node --check js/hesed-cloud-billing.js
