@@ -17,6 +17,7 @@
     draft: null,
     reportWorkId: 0,
     historyWork: null,
+    navigationEntry: false,
     dragActive: false,
     dragMoved: false,
     dragStartX: 0,
@@ -160,7 +161,9 @@
     root.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
-  function closeRoot() {
+  function closeRoot(fromHistory) {
+    const hadNavigationEntry = state.navigationEntry;
+    state.navigationEntry = false;
     const root = $('#' + ROOT_ID);
     if (!root) return;
     root.classList.remove('is-open');
@@ -177,13 +180,16 @@
     state.toolsOpen = false;
     state.editingWork = null;
     state.draft = null;
+    if (hadNavigationEntry && !fromHistory) {
+      try { window.history.back(); } catch (_) {}
+    }
   }
 
   function bindRootEvents(root) {
     $('#etw-menu-trigger', root).addEventListener('click', () => {
       $('#etw-menu', root).hidden = !$('#etw-menu', root).hidden;
     });
-    $('#etw-back', root).addEventListener('click', closeRoot);
+    $('#etw-back', root).addEventListener('click', () => closeRoot(false));
     $('#etw-add-contribution', root).addEventListener('click', () => enterEdit(null));
     $('#etw-refresh', root).addEventListener('click', async () => {
       $('#etw-menu', root).hidden = true;
@@ -237,6 +243,12 @@
       if (!Number.isSafeInteger(privateDocumentId) || privateDocumentId <= 0 || !currentUserId()) { requireLogin(); return; }
     } else if (!Number.isSafeInteger(state.documentId) || state.documentId <= 0) return;
     openRoot();
+    if (!state.navigationEntry) {
+      try {
+        window.history.pushState(Object.assign({}, window.history.state || {}, { hesedWorksOverlay: true }), '', window.location.href);
+        state.navigationEntry = true;
+      } catch (_) { state.navigationEntry = false; }
+    }
     $('#etw-work-list').innerHTML = '<div class="etw-state">Chargement des contributions…</div>';
     try {
       if (privateDocumentId) {
@@ -988,6 +1000,9 @@
       else if (state.editorMode) returnToReadMode();
       else closeRoot();
     }
+  });
+  window.addEventListener('popstate', () => {
+    if (state.navigationEntry && $('#' + ROOT_ID)?.classList.contains('is-open')) closeRoot(true);
   });
   window.auroreOuvrirTravauxDocument = openWorks;
   window.auroreAjouterBoutonTravauxDocument = ajouterBoutonTravauxDocument;
