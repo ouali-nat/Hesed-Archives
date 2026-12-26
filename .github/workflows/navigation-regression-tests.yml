@@ -1,0 +1,38 @@
+name: Navigation regression tests
+
+on:
+  pull_request:
+    paths:
+      - 'js/aurore-navigation.js'
+      - 'js/aurore-personal-actions.js'
+      - 'index.html'
+      - 'tests/navigation-profile-gate.test.mjs'
+      - 'package.json'
+      - '.github/workflows/navigation-regression-tests.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'js/aurore-navigation.js'
+      - 'js/aurore-personal-actions.js'
+      - 'index.html'
+      - 'tests/navigation-profile-gate.test.mjs'
+      - 'package.json'
+      - '.github/workflows/navigation-regression-tests.yml'
+
+jobs:
+  navigation-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run navigation regression tests
+        run: npm run test:navigation
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/aurore-navigation.js
+          node --check js/aurore-personal-actions.js
