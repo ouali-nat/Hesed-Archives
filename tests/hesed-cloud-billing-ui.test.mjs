@@ -28,17 +28,17 @@ test('le bouton de souscription est piloté par le contrôle serveur', () => {
 });
 
 test('le retour SasPay déclenche la vérification serveur du paiement', () => {
-  assert.match(billing, /async function verifyReturnedPayment\\(active\\)/);
-  assert.match(billing, /params\\.get\\('hesed_cloud_return'\\) !== '1'/);
-  assert.match(billing, /functions\\/v1\\/hesed-cloud-payment-status/);
-  assert.match(billing, /JSON\\.stringify\\(\\{ payment_id: paymentId \\}\\)/);
-  assert.match(billing, /paymentStatus === 'succeeded'/);
-  assert.match(billing, /hesed_cloud_return/);
+  assert.ok(billing.includes('async function verifyReturnedPayment(active)'));
+  assert.ok(billing.includes("params.get('hesed_cloud_return') !== '1'"));
+  assert.ok(billing.includes('/functions/v1/hesed-cloud-payment-status'));
+  assert.ok(billing.includes('JSON.stringify({ payment_id: paymentId })'));
+  assert.ok(billing.includes("paymentStatus === 'succeeded'"));
+  assert.ok(billing.includes('hesed_cloud_return'));
 });
 
 test('le retour différencie les paiements en attente et les états terminaux', () => {
-  assert.match(billing, /La confirmation SasPay est toujours en attente/);
-  assert.match(billing, /\\['failed', 'cancelled', 'expired'\\]\\.includes\\(paymentStatus\\)/);
-  assert.match(billing, /paymentStatus === 'review_required'/);
-  assert.match(billing, /verifyReturnedPayment\\(currentSession\\(\\)\\)/);
+  assert.ok(billing.includes('La confirmation SasPay est toujours en attente'));
+  assert.ok(billing.includes("['failed', 'cancelled', 'expired'].includes(paymentStatus)"));
+  assert.ok(billing.includes("paymentStatus === 'review_required'"));
+  assert.ok(billing.includes('verifyReturnedPayment(currentSession())'));
 });
