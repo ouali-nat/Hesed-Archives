@@ -20,7 +20,7 @@
     return { ...headersAdmin(), ...extra };
   }
   function assertReady() {
-    if (typeof SUPABASE_URL === 'undefined' || !SUPABASE_URL || typeof R2_WORKER_URL === 'undefined' || !R2_WORKER_URL || typeof R2_PUBLIC_URL === 'undefined' || !R2_PUBLIC_URL) throw new Error('La configuration du dépôt Hesed n’est pas disponible.');
+    if (typeof SUPABASE_URL === 'undefined' || !SUPABASE_URL || typeof R2_WORKER_URL === 'undefined' || !R2_WORKER_URL) throw new Error('La configuration du dépôt Hesed n’est pas disponible.');
     if (!session || !session.access_token || !session.id || String(session.role).toLowerCase() !== 'admin') throw new Error('Connecte-toi avec un compte administrateur Hesed Archives.');
     if (typeof creerUploadR2AvecProgress !== 'function') throw new Error('Le moteur de transfert R2 Hesed est indisponible.');
   }
@@ -83,7 +83,7 @@
   async function uploadFile(file, index, total) {
     if (!(file instanceof File) || !/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf')) throw new Error(file?.name + ' : seuls les fichiers PDF sont acceptés.');
     if (file.size < 1 || file.size > 200 * 1024 * 1024) throw new Error(file.name + ' : le fichier doit peser entre 1 octet et 200 Mo.');
-    const key = 'association/' + crypto.randomUUID() + '-' + safeFilename(file.name);
+    const key = 'perso_' + session.id + '_association_' + crypto.randomUUID() + '-' + safeFilename(file.name);
     const progress = $('associationUploadProgress');
     const bar = $('associationUploadProgressBar');
     const label = $('associationUploadLabel');
@@ -94,7 +94,7 @@
       if (bar) bar.style.width = Math.max(0, Math.min(100, Number(percent) || 0)) + '%';
     }, null, null, null);
     if (!upload?.ok) throw new Error(file.name + ' : transfert R2 refusé (HTTP ' + (upload?.status || 'inconnu') + ').');
-    const fileUrl = R2_PUBLIC_URL.replace(/\/$/,'') + '/' + key;
+    const fileUrl = R2_WORKER_URL.replace(/\/$/,'') + '/' + key;
     const record = { filename:file.name.slice(0,255), file_url:fileUrl, content_type:'application/pdf', file_size:file.size, status:'queued', created_by:session.id, metadata:{ original_name:file.name } };
     const response = await fetch(SUPABASE_URL + '/rest/v1/hesed_association_queue', {
       method:'POST',
