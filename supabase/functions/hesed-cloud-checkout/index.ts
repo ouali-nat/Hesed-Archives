@@ -3,7 +3,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, idempotency-key",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
 };
@@ -47,13 +47,33 @@ async function adminFetch(path: string, init: RequestInit = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-function providerBase() {
-  // Phase courante : Sandbox uniquement. L'URL Live n'est pas configurable depuis l'environnement.
-  return "https://sandbox-api.saspay.me/api/v1";
+function providerBase(apiKey: string): string {
+  // SasPay impose une base distincte selon le type de clé : ne jamais croiser les environnements.
+  if (apiKey.startsWith("sk_live_")) return "https://api.saspay.me/api/v1";
+  if (apiKey.startsWith("sk_test_")) return "https://sandbox-api.saspay.me/api/v1";
+  throw new Error("SASPAY_API_KEY_ENVIRONMENT_INVALID");
+}
+function checkoutEnabled(): boolean {
+  return (Deno.env.get("SASPAY_CHECKOUT_ENABLED") || "").trim().toLowerCase() === "true";
 }
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+
+  // Contrôle de disponibilité sans créer de transaction ni contacter SasPay.
+  if (request.method === "GET") {
+    const user = await authUser(request);
+    if (!user?.id) return reply(401, { ok: false, available: false, error: "Connexion requise." });
+    const key = Deno.env.get("SASPAY_API_KEY") || "";
+    let validEnvironment = false;
+    try { providerBase(key); validEnvironment = true; } catch { validEnvironment = false; }
+    const available = validEnvironment && checkoutEnabled();
+    return reply(200, {
+      ok: true,
+      available,
+      reason: available ? null : (!validEnvironment ? "SASPAY_API_KEY_ENVIRONMENT_INVALID" : "CHECKOUT_DISABLED"),
+    });
+  }
   if (request.method !== "POST") return reply(405, { ok: false, error: "Méthode non autorisée." });
 
   try {
@@ -61,6 +81,10 @@ Deno.serve(async (request: Request) => {
     if (!user?.id || !user?.email) return reply(401, { ok: false, error: "Connexion requise." });
 
     const apiKey = env("SASPAY_API_KEY");
+    const baseUrl = providerBase(apiKey);
+    if (!checkoutEnabled()) {
+      return reply(503, { ok: false, error: "La souscription n'est pas activée côté serveur." });
+    }
     const body = await request.json().catch(() => ({}));
     const planCode = String(body?.plan_code || "cloud-4g-monthly");
     if (planCode !== "cloud-4g-monthly") return reply(400, { ok: false, error: "Forfait inconnu." });
@@ -150,7 +174,7 @@ Deno.serve(async (request: Request) => {
       metadata.full_name || metadata.name || metadata.given_name || user.email.split("@")[0]
     ).trim().slice(0, 120) || "Utilisateur Hesed";
 
-    const checkoutResponse = await fetch(providerBase() + "/checkout-sessions/", {
+    const checkoutResponse = await fetch(baseUrl + "/checkout-sessions/", {
       method: "POST",
       headers: {
         Authorization: "Bearer " + apiKey,
