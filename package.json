@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "description": "Server-side PDF assembly for Hesed Section Archives",
+  "scripts": {
+    "test:navigation": "node --test tests/navigation-profile-gate.test.mjs"
+  },
   "dependencies": {
     "pdf-lib": "1.17.1"
   }
