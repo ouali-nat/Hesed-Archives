@@ -2196,3 +2196,46 @@ html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media {
   height:auto!important;
   min-height:0!important;
 }
+
+
+/* HESED — LE VISUEL PUBLICITAIRE GARDE SA TAILLE NATIVE.
+   Neutralise les anciennes règles mobiles height:58vw, aspect-ratio:16/9
+   et object-fit:cover qui recadraient les images carrées. */
+html body #screen-home .ad-slot[id^="ad-"],
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card,
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media {
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  contain:none!important;
+  clip-path:none!important;
+  -webkit-clip-path:none!important;
+  mask:none!important;
+  -webkit-mask:none!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage {
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:var(--hesed-ad-image-ratio,1 / 1)!important;
+  overflow:visible!important;
+  clip-path:none!important;
+  -webkit-clip-path:none!important;
+}
+html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage > img.ad-slot-image {
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
