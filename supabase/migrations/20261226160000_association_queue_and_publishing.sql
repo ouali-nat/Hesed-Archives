@@ -345,9 +345,6 @@ GRANT EXECUTE ON FUNCTION public.aurora_claim_next_association_item(uuid) TO aut
 GRANT EXECUTE ON FUNCTION public.aurora_release_association_item(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.aurora_publish_association_item(uuid,jsonb,jsonb,text,text) TO authenticated;
 
-     OR position('..' in p_public_file_url) > 0 THEN
-    RAISE EXCEPTION 'Le fichier publié doit provenir du répertoire public Association de R2.' USING ERRCODE = '22023';
-  END IF;
 
   SELECT * INTO v_item
   FROM public.hesed_association_queue
