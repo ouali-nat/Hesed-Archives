@@ -49,6 +49,43 @@
     if(description){const p=document.createElement('p');p.className='ad-description';p.textContent=description;info.appendChild(p);}
   }
 
+  // Calcule une vraie hauteur en pixels à partir du ratio de l'image chargée.
+  // Les anciennes hauteurs fixes et object-fit:cover ne peuvent donc plus rogner le visuel.
+  function appliquerDimensionsNaturelles(stage,naturalWidth,naturalHeight){
+    const nw=Number(naturalWidth)||0, nh=Number(naturalHeight)||0;
+    if(!stage||!nw||!nh)return;
+    stage.dataset.naturalWidth=String(nw);
+    stage.dataset.naturalHeight=String(nh);
+    const appliquer=()=>{
+      const w=Number(stage.dataset.naturalWidth)||0;
+      const h=Number(stage.dataset.naturalHeight)||0;
+      if(!w||!h)return;
+      const parent=stage.parentElement;
+      const width=(parent&&parent.getBoundingClientRect().width)||stage.getBoundingClientRect().width;
+      if(width>0)stage.style.setProperty('height',String(Math.round(width*h/w))+'px','important');
+      stage.style.setProperty('min-height','0','important');
+      stage.style.setProperty('max-height','none','important');
+      stage.style.setProperty('aspect-ratio',w+' / '+h,'important');
+      stage.style.setProperty('overflow','visible','important');
+      stage.style.setProperty('clip-path','none','important');
+      if(parent)parent.style.setProperty('overflow','visible','important');
+      const card=parent&&parent.parentElement;
+      if(card)card.style.setProperty('overflow','visible','important');
+      stage.querySelectorAll('img.ad-slot-image').forEach(image=>{
+        image.style.setProperty('object-fit','contain','important');
+        image.style.setProperty('object-position','center','important');
+        image.style.setProperty('max-height','none','important');
+        image.style.setProperty('max-width','100%','important');
+      });
+    };
+    appliquer();
+    if(!stage.__hesedNaturalRatioObserver&&typeof ResizeObserver==='function'){
+      const observer=new ResizeObserver(appliquer);
+      observer.observe(stage.parentElement||stage);
+      stage.__hesedNaturalRatioObserver=observer;
+    }
+  }
+
   function createAdLoader(){
     const loader=document.createElement('div');
     loader.className='hesed-ad-loader';
@@ -94,6 +131,7 @@
     img.decoding='async';
     img.draggable=false;
     img.addEventListener('load',()=>{
+      appliquerDimensionsNaturelles(stage,img.naturalWidth,img.naturalHeight);
       if(img.naturalWidth>0&&img.naturalHeight>0){
         stage.style.setProperty('--hesed-ad-image-ratio',`${img.naturalWidth} / ${img.naturalHeight}`);
       }
@@ -137,6 +175,7 @@
     let loader=stage.querySelector('.hesed-ad-loader');
     if(!loader){loader=createAdLoader();stage.appendChild(loader);}
     preloader.onload=async()=>{
+      appliquerDimensionsNaturelles(stage,preloader.naturalWidth,preloader.naturalHeight);
       try{if(typeof preloader.decode==='function')await preloader.decode();}catch(_){}
       if(!stage.isConnected)return;
       stage.classList.remove('has-error');
@@ -147,6 +186,7 @@
       next.decoding='async';
       stage.appendChild(next);
       next.addEventListener('load',()=>{
+        appliquerDimensionsNaturelles(stage,next.naturalWidth,next.naturalHeight);
         if(next.naturalWidth>0&&next.naturalHeight>0){
           stage.style.setProperty('--hesed-ad-image-ratio',`${next.naturalWidth} / ${next.naturalHeight}`);
         }
