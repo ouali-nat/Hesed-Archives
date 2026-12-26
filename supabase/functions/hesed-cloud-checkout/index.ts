@@ -95,17 +95,39 @@ Deno.serve(async (request: Request) => {
     }
 
     const paymentId = crypto.randomUUID();
-    const subscriptionId = crypto.randomUUID();
-    await adminFetch("hesed_subscriptions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({
-        id: subscriptionId,
-        user_id: user.id,
-        plan_id: plan.id,
-        status: "pending",
-      }),
-    });
+    const nowIso = new Date().toISOString();
+    const activeSubscriptions = await adminFetch(
+      "hesed_subscriptions?select=id&user_id=eq." + encodeURIComponent(user.id) +
+      "&plan_id=eq." + encodeURIComponent(plan.id) +
+      "&status=eq.active&current_period_end=gt." + encodeURIComponent(nowIso) +
+      "&order=current_period_end.desc&limit=1"
+    );
+    const pendingSubscriptions = Array.isArray(activeSubscriptions) && activeSubscriptions.length
+      ? []
+      : await adminFetch(
+          "hesed_subscriptions?select=id&user_id=eq." + encodeURIComponent(user.id) +
+          "&plan_id=eq." + encodeURIComponent(plan.id) +
+          "&status=eq.pending&order=created_at.desc&limit=1"
+        );
+
+    let subscriptionId = String(
+      (Array.isArray(activeSubscriptions) ? activeSubscriptions[0]?.id : null) ||
+      (Array.isArray(pendingSubscriptions) ? pendingSubscriptions[0]?.id : null) ||
+      ""
+    );
+    if (!subscriptionId) {
+      subscriptionId = crypto.randomUUID();
+      await adminFetch("hesed_subscriptions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify({
+          id: subscriptionId,
+          user_id: user.id,
+          plan_id: plan.id,
+          status: "pending",
+        }),
+      });
+    }
 
     await adminFetch("hesed_payment_transactions", {
       method: "POST",
