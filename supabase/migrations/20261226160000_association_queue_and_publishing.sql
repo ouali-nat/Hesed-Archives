@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS public.hesed_association_queue (
   ),
   content_type text NOT NULL DEFAULT 'application/pdf'
     CHECK (content_type = 'application/pdf'),
-  file_size bigint NOT NULL CHECK (file_size > 0 AND file_size <= 83886080),
+  file_size bigint NOT NULL CHECK (file_size > 0 AND file_size <= 209715200),
   status text NOT NULL DEFAULT 'queued'
     CHECK (status IN ('queued','reviewing','failed','published')),
   metadata jsonb NOT NULL DEFAULT '{}'::jsonb
