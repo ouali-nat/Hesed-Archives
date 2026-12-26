@@ -231,6 +231,10 @@ BEGIN
     RAISE EXCEPTION 'Reprends le document dans la file Association avant de le publier.' USING ERRCODE = '42501';
   END IF;
 
+  IF coalesce(v_meta->>'rights_confirmed','false') <> 'true' THEN
+    RAISE EXCEPTION 'La confirmation des droits de publication est obligatoire.' USING ERRCODE = '42501';
+  END IF;
+
   v_first := p_targets -> 0;
   BEGIN
     SELECT n.name,s.name
@@ -278,7 +282,7 @@ BEGIN
     v_field,
     coalesce((v_meta->>'download_allowed')::boolean,true),
     'Hesed — Association',
-    CASE WHEN v_meta ? 'rights_confirmed' THEN (v_meta->>'rights_confirmed')::boolean ELSE NULL END
+    true
   )
   RETURNING id INTO v_document_id;
 
