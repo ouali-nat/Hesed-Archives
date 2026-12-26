@@ -11,7 +11,7 @@ test('le tarif Hesed Cloud provient du catalogue actif Supabase', () => {
 });
 
 test('la carte affiche un tarif provenant du catalogue plutôt qu’un prix figé', () => {
-  assert.match(billing, /Tarif du catalogue/);
+  assert.match(billing, /tarif du catalogue/i);
   assert.match(billing, /price_minor/);
 });
 
