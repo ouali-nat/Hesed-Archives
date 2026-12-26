@@ -28,7 +28,10 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (request.method !== "POST") return reply(405, { ok: false, error: "Méthode non autorisée." });
   try {
-    const secret = env("SASPAY_WEBHOOK_SECRET");
+    const secret = Deno.env.get("SASPAY_WEBHOOK_SECRET");
+    if (!secret) {
+      return reply(503, { ok: false, error: "Webhook en attente de configuration ; la vérification du paiement reste disponible par interrogation sécurisée de la session." });
+    }
     const timestamp = request.headers.get("X-Webhook-Timestamp") || "";
     const signature = (request.headers.get("X-Webhook-Signature") || "").replace(/^sha256=/i, "").trim().toLowerCase();
     const rawBody = await request.text();
