@@ -1232,3 +1232,249 @@ html[data-theme="light"] #screen-aurore-ia.aurore-ia-screen.is-mini .aurore-ia-m
 .aurore-ia-history-menu-popover [data-hist-delete]:hover{background:rgba(190,70,60,.12);color:#F0B5AD}
 [data-theme="light"] .aurore-ia-history-menu-popover [data-hist-delete]{color:#A3443D}
 [data-theme="light"] .aurore-ia-history-menu-popover [data-hist-delete]:hover{background:rgba(190,70,60,.08);color:#8E302A}
+
+
+/* ==========================================================
+   HESED IA — fondation visuelle moderne (phase 1)
+   Couche de cohérence commune : surfaces, typographie,
+   navigation, conversation, composer et historique.
+   Les interactions et le moteur conversationnel restent intacts.
+   ========================================================== */
+.aurore-ia-app{
+  --ia-bg:#0b0d0b;
+  --ia-surface:color-mix(in srgb,var(--ia-bg) 91%,white 9%);
+  --ia-surface-raised:color-mix(in srgb,var(--ia-bg) 84%,white 16%);
+  --ia-surface-soft:color-mix(in srgb,var(--ia-bg) 95%,white 5%);
+  --ia-border:color-mix(in srgb,var(--ia-text) 12%,transparent);
+  --ia-border-strong:color-mix(in srgb,var(--ia-text) 20%,transparent);
+  --ia-muted:color-mix(in srgb,var(--ia-text) 58%,transparent);
+  --ia-radius-sm:12px;
+  --ia-radius-md:18px;
+  --ia-radius-lg:26px;
+  --ia-content-width:900px;
+  background:
+    radial-gradient(900px 520px at 50% -22%,color-mix(in srgb,var(--ia-accent) 10%,transparent),transparent 70%),
+    var(--ia-bg);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:-.012em;
+}
+.aurore-ia-topbar{
+  flex-basis:68px;height:68px;min-height:68px;
+  padding-inline:clamp(16px,3.2vw,36px);
+  gap:14px;
+  border-bottom-color:var(--ia-border);
+  background:color-mix(in srgb,var(--ia-bg) 88%,transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.aurore-ia-mark{width:38px;height:38px;border-radius:13px;box-shadow:none}
+.aurore-ia-brand{gap:10px}
+.aurore-ia-brand-copy{gap:2px}
+.aurore-ia-brand-copy strong{font-size:.98rem;letter-spacing:-.035em}
+.aurore-ia-brand-copy span{font-size:.72rem;color:var(--ia-muted)}
+.aurore-ia-top-actions{gap:8px}
+.aurore-ia-new,.aurore-ia-back,.aurore-ia-menu-btn{
+  min-height:38px;border-radius:999px;
+  border:1px solid var(--ia-border);
+  background:var(--ia-surface-soft);
+  box-shadow:none;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.aurore-ia-new:hover,.aurore-ia-back:hover,.aurore-ia-menu-btn:hover{
+  background:var(--ia-surface-raised);border-color:var(--ia-border-strong);
+  transform:translateY(-1px);
+}
+.aurore-ia-new:focus-visible,.aurore-ia-back:focus-visible,
+.aurore-ia-menu-btn:focus-visible,.aurore-ia-minimize:focus-visible,
+.aurore-ia-history-close:focus-visible,.aurore-ia-history-new:focus-visible,
+.aurore-ia-send:focus-visible,.aurore-ia-plus:focus-visible,
+.aurore-ia-copy-action:focus-visible{
+  outline:2px solid var(--ia-accent-3);outline-offset:3px;
+}
+.aurore-ia-status{
+  min-height:30px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--ia-border);background:var(--ia-surface-soft);
+  color:var(--ia-muted);font-size:.72rem;
+}
+.aurore-ia-status i{width:6px;height:6px}
+.aurore-ia-main{min-height:0}
+.aurore-ia-chat{min-width:0}
+.aurore-ia-conversation{
+  width:min(100%,var(--ia-content-width));margin-inline:auto;
+  padding:clamp(24px,4vw,48px) clamp(16px,3vw,28px) 28px;
+  scrollbar-color:color-mix(in srgb,var(--ia-text) 24%,transparent) transparent;
+}
+.aurore-ia-welcome{max-width:680px;margin:clamp(32px,8vh,88px) auto 32px}
+.aurore-ia-welcome-orbit,.aurore-ia-welcome-mark{width:68px;height:68px}
+.aurore-ia-welcome-orbit{margin-bottom:18px}
+.aurore-ia-welcome-mark{border-radius:21px;box-shadow:0 10px 32px color-mix(in srgb,var(--ia-accent-2) 18%,transparent)}
+.aurore-ia-welcome h1{
+  margin:12px 0 0;font-size:clamp(2rem,4.4vw,3.25rem);
+  line-height:1.08;letter-spacing:-.055em;font-weight:650;
+}
+.aurore-ia-welcome h1 span{color:var(--ia-accent-pale)}
+.aurore-ia-kicker{letter-spacing:.13em;font-size:.68rem}
+.aurore-ia-suggestions{width:min(100%,720px);gap:10px}
+.aurore-ia-suggestions button{
+  min-height:58px;padding:13px 16px;border-radius:var(--ia-radius-md);
+  border:1px solid var(--ia-border);background:var(--ia-surface);
+  box-shadow:none;text-align:left;
+}
+.aurore-ia-suggestions button:hover{
+  border-color:color-mix(in srgb,var(--ia-accent) 38%,var(--ia-border));
+  background:var(--ia-surface-raised);transform:translateY(-1px);
+}
+.aurore-ia-message{width:min(100%,var(--ia-content-width));margin:0 auto 24px}
+.aurore-ia-message.assistant{gap:12px}
+.aurore-ia-msg-avatar{width:32px;height:32px;border-radius:11px;box-shadow:none}
+.aurore-ia-bubble{
+  border-radius:var(--ia-radius-lg);border:1px solid var(--ia-border);
+  box-shadow:none;overflow-wrap:anywhere;word-break:normal;
+}
+.aurore-ia-message.assistant .aurore-ia-bubble{
+  max-width:100%;padding:clamp(16px,2.5vw,24px);
+  background:var(--ia-surface);border-color:var(--ia-border);
+}
+.aurore-ia-message.user .aurore-ia-bubble{
+  max-width:min(82%,680px);padding:13px 17px;
+  background:color-mix(in srgb,var(--ia-accent) 13%,var(--ia-surface));
+  border-color:color-mix(in srgb,var(--ia-accent) 22%,var(--ia-border));
+}
+.aurore-ia-markdown{font-size:1rem;line-height:1.72;overflow-wrap:anywhere}
+.aurore-ia-markdown p{margin:.65em 0}
+.aurore-ia-markdown h1,.aurore-ia-markdown h2,.aurore-ia-markdown h3{
+  letter-spacing:-.035em;line-height:1.24;margin:1.3em 0 .55em;
+}
+.aurore-ia-markdown pre,.aurore-ia-markdown .aurore-ia-table-wrap,
+.aurore-ia-source-card,.aurora-graph-block{
+  border:1px solid var(--ia-border);border-radius:var(--ia-radius-md);
+  box-shadow:none;max-width:100%;
+}
+.aurore-ia-markdown pre{overflow:auto}
+.aurore-ia-markdown table{min-width:100%}
+.aurore-ia-markdown th,.aurore-ia-markdown td{overflow-wrap:anywhere}
+.aurore-ia-message-actions{gap:6px;margin-top:10px}
+.aurore-ia-copy-action{border-radius:999px;box-shadow:none}
+.aurore-ia-composer-zone{
+  padding:12px clamp(14px,3vw,28px) max(14px,env(safe-area-inset-bottom,14px));
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ia-bg) 94%,transparent) 20%);
+}
+.aurore-ia-composer{
+  width:min(100%,var(--ia-content-width));margin-inline:auto;
+  padding:8px 10px 7px;border:1px solid var(--ia-border-strong);
+  border-radius:28px;background:var(--ia-surface);
+  box-shadow:0 12px 38px rgba(0,0,0,.14);
+}
+.aurore-ia-input-shell{
+  min-height:54px;gap:8px;border:0;border-radius:20px;
+  background:transparent;box-shadow:none;
+}
+.aurore-ia-input-shell:focus-within{box-shadow:none}
+#auroreIAInput,.aurore-ia-input-shell textarea{
+  min-height:42px;max-height:180px;padding:11px 8px;
+  color:var(--ia-text);font:inherit;line-height:1.5;
+}
+#auroreIAInput::placeholder{color:var(--ia-muted)}
+.aurore-ia-plus{
+  width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--ia-border);background:var(--ia-surface-raised);
+}
+.aurore-ia-send,.aurore-ia-stop{
+  width:42px;height:42px;min-width:42px;border-radius:50%;
+  box-shadow:none;transform:none;
+}
+.aurore-ia-send:hover:not(:disabled),.aurore-ia-stop:hover{transform:translateY(-1px)}
+.aurore-ia-composer-bottom{
+  padding:3px 9px 0;color:var(--ia-muted);font-size:.68rem;
+}
+.aurore-ia-disclaimer{
+  width:min(100%,var(--ia-content-width));margin:8px auto 0;
+  color:var(--ia-muted);font-size:.68rem;text-align:center;
+}
+.aurore-ia-attachments{gap:8px}
+.aurore-ia-attachment-card{
+  max-width:100%;border:1px solid var(--ia-border);
+  border-radius:var(--ia-radius-md);background:var(--ia-surface);
+  box-shadow:none;min-width:0;
+}
+.aurore-ia-attachment-info{min-width:0}
+.aurore-ia-attachment-info strong{overflow-wrap:anywhere;word-break:break-word}
+.aurore-ia-history-overlay.is-open{
+  background:rgba(0,0,0,.42);backdrop-filter:blur(3px);
+}
+.aurore-ia-history-panel{
+  width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px);
+  border:1px solid var(--ia-border-strong);border-radius:24px;
+  background:var(--ia-surface);box-shadow:0 24px 80px rgba(0,0,0,.3);
+}
+.aurore-ia-history-head{padding:18px 18px 14px;border-bottom:1px solid var(--ia-border)}
+.aurore-ia-history-head h2{font-size:1.05rem;letter-spacing:-.03em}
+.aurore-ia-history-new{
+  margin:14px 14px 8px;border-radius:14px;box-shadow:none;
+}
+.aurore-ia-history-list{padding:8px 12px 16px}
+.aurore-ia-history-item{
+  min-width:0;border:1px solid transparent;border-radius:14px;
+  background:transparent;box-shadow:none;
+}
+.aurore-ia-history-item:hover,.aurore-ia-history-item.active{
+  background:var(--ia-surface-raised);border-color:var(--ia-border);
+}
+.aurore-ia-history-item-copy{min-width:0}
+.aurore-ia-history-item-copy strong,.aurore-ia-history-item-copy small{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.aurore-ia-history-menu-popover{
+  border:1px solid var(--ia-border-strong);border-radius:14px;
+  background:var(--ia-surface-raised);box-shadow:0 14px 36px rgba(0,0,0,.2);
+}
+.aurore-ia-plus-menu{
+  border:1px solid var(--ia-border-strong);border-radius:16px;
+  background:var(--ia-surface-raised);box-shadow:0 14px 36px rgba(0,0,0,.2);
+}
+.aurore-ia-plus-menu button{border-radius:10px}
+[data-theme="light"] .aurore-ia-app{
+  --ia-bg:#f7f8f6;
+  --ia-surface:#ffffff;
+  --ia-surface-raised:#f0f2ef;
+  --ia-surface-soft:#f5f6f4;
+  --ia-text:#20251f;
+  --ia-muted:#687168;
+  --ia-border:rgba(30,45,30,.11);
+  --ia-border-strong:rgba(30,45,30,.18);
+  background:radial-gradient(900px 520px at 50% -22%,color-mix(in srgb,var(--ia-accent) 7%,transparent),transparent 70%),var(--ia-bg);
+}
+[data-theme="light"] .aurore-ia-topbar{background:rgba(247,248,246,.88)}
+[data-theme="light"] .aurore-ia-message.assistant .aurore-ia-bubble{background:#fff;border-color:var(--ia-border)}
+[data-theme="light"] .aurore-ia-message.user .aurore-ia-bubble{
+  background:color-mix(in srgb,var(--ia-accent) 9%,white);
+  border-color:color-mix(in srgb,var(--ia-accent) 22%,var(--ia-border));
+}
+[data-theme="light"] .aurore-ia-composer{background:#fff;box-shadow:0 10px 32px rgba(20,30,20,.08)}
+[data-theme="light"] .aurore-ia-history-panel{background:#fff}
+@media(max-width:700px){
+  .aurore-ia-topbar{height:60px;min-height:60px;flex-basis:60px;padding-inline:12px;gap:8px}
+  .aurore-ia-brand-copy span{display:none}
+  .aurore-ia-top-actions{gap:5px}
+  .aurore-ia-top-actions .aurore-ia-share span,
+  .aurore-ia-top-actions .aurore-ia-export span:last-child{display:none}
+  .aurore-ia-new,.aurore-ia-back,.aurore-ia-menu-btn{min-height:36px}
+  .aurore-ia-conversation{padding:22px 14px 20px}
+  .aurore-ia-welcome{margin-top:clamp(24px,7vh,54px)}
+  .aurore-ia-welcome h1{font-size:clamp(1.8rem,8vw,2.45rem)}
+  .aurore-ia-message{margin-bottom:18px}
+  .aurore-ia-message.user .aurore-ia-bubble{max-width:92%}
+  .aurore-ia-composer-zone{padding:8px 10px max(10px,env(safe-area-inset-bottom,10px))}
+  .aurore-ia-composer{border-radius:22px;padding:7px}
+  .aurore-ia-composer-bottom span:last-child{display:none}
+  .aurore-ia-disclaimer{font-size:.62rem;padding-inline:12px}
+}
+@media(max-width:380px){
+  .aurore-ia-top-actions .aurore-ia-share{display:none}
+  .aurore-ia-brand-copy strong{font-size:.9rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .aurore-ia-app *, .aurore-ia-app *::before, .aurore-ia-app *::after{
+    scroll-behavior:auto!important;animation-duration:.01ms!important;
+    animation-iteration-count:1!important;transition-duration:.01ms!important;
+  }
+}

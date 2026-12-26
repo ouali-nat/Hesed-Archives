@@ -5,7 +5,8 @@
   "description": "Server-side PDF assembly for Hesed Section Archives",
   "scripts": {
     "test:navigation": "node --test tests/navigation-profile-gate.test.mjs",
-    "test:pdf-loading": "node --test tests/pdf-reader-loading.test.mjs"
+    "test:pdf-loading": "node --test tests/pdf-reader-loading.test.mjs",
+    "test:ia-design": "node --test tests/ia-design-foundation.test.mjs"
   },
   "dependencies": {
     "pdf-lib": "1.17.1"
