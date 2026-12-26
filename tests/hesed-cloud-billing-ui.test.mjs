@@ -15,8 +15,12 @@ test('la carte affiche un tarif provenant du catalogue plutôt qu’un prix fig�
   assert.match(billing, /price_minor/);
 });
 
-test('aucun bouton de la carte ne peut démarrer une session d’encaissement', () => {
-  assert.match(billing, /Paiement temporairement indisponible/);
-  assert.doesNotMatch(billing, /functions\/v1\/hesed-cloud-checkout/);
-  assert.doesNotMatch(billing, /function startCheckout\(/);
+test('le bouton de souscription est piloté par le contrôle serveur', () => {
+  assert.match(billing, /async function readCheckoutAvailability\(/);
+  assert.match(billing, /available === true/);
+  assert.match(billing, /functions\/v1\/hesed-cloud-checkout/);
+  assert.match(billing, /function startCheckout\(/);
+  assert.match(billing, /Idempotency-Key/);
+  assert.match(billing, /hostname !== 'pay\.saspay\.me'/);
+  assert.doesNotMatch(billing, /Paiement temporairement indisponible/);
 });
