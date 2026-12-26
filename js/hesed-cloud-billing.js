@@ -2,6 +2,7 @@
   'use strict';
 
   const PLAN_CODE = 'cloud-4g-monthly';
+  const ALLOWED_CHECKOUT_HOSTS = new Set(['pay.saspay.me', 'checkout.saspay.me']);
   const BASE_QUOTA = 1000000000;
   const SUPABASE_URL = String(window.HES_SUPABASE_URL || '').replace(/\/+$/, '');
   const ANON_KEY = window.HES_SUPABASE_ANON_KEY || '';
@@ -193,7 +194,7 @@
         throw new Error(result.provider_message || result.error || 'CHECKOUT_HTTP_' + response.status);
       }
       const checkoutUrl = new URL(String(result.checkout_url || ''));
-      if (checkoutUrl.protocol !== 'https:' || checkoutUrl.hostname !== 'pay.saspay.me') {
+      if (checkoutUrl.protocol !== 'https:' || !ALLOWED_CHECKOUT_HOSTS.has(checkoutUrl.hostname) || checkoutUrl.username || checkoutUrl.password || checkoutUrl.port) {
         throw new Error('URL de paiement SasPay invalide.');
       }
       setMessage('Session créée. Redirection sécurisée vers SasPay…', 'success');

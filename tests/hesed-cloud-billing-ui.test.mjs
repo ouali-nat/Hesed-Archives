@@ -21,6 +21,8 @@ test('le bouton de souscription est piloté par le contrôle serveur', () => {
   assert.match(billing, /functions\/v1\/hesed-cloud-checkout/);
   assert.match(billing, /function startCheckout\(/);
   assert.match(billing, /Idempotency-Key/);
-  assert.match(billing, /hostname !== 'pay\.saspay\.me'/);
+  assert.match(billing, /ALLOWED_CHECKOUT_HOSTS = new Set\(\['pay\.saspay\.me', 'checkout\.saspay\.me'\]\)/);
+  assert.match(billing, /!ALLOWED_CHECKOUT_HOSTS\.has\(checkoutUrl\.hostname\)/);
+  assert.match(billing, /checkoutUrl\.username \|\| checkoutUrl\.password/);
   assert.doesNotMatch(billing, /Paiement temporairement indisponible/);
 });
