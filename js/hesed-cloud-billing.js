@@ -135,7 +135,7 @@
   async function readSubscription(active) {
     const response = await fetch(
       SUPABASE_URL + '/rest/v1/hesed_subscriptions?select=status,current_period_end,started_at&user_id=eq.' +
-      encodeURIComponent(active.id) + '&order=current_period_end.desc.nullslast&limit=1',
+      encodeURIComponent(active.id) + '&status=eq.active&order=current_period_end.desc.nullslast&limit=1',
       { headers: { ...authHeaders(), Accept: 'application/json' }, cache: 'no-store' }
     );
     if (!response.ok) return null;
