@@ -215,8 +215,10 @@ BEGIN
   IF jsonb_typeof(v_meta) IS DISTINCT FROM 'object' THEN
     RAISE EXCEPTION 'Les métadonnées doivent être un objet JSON.' USING ERRCODE = '22023';
   END IF;
-  IF p_targets IS NULL OR jsonb_typeof(p_targets) IS DISTINCT FROM 'array'
-     OR jsonb_array_length(p_targets) < 1 OR jsonb_array_length(p_targets) > 50 THEN
+  IF p_targets IS NULL OR jsonb_typeof(p_targets) IS DISTINCT FROM 'array' THEN
+    RAISE EXCEPTION 'Les emplacements doivent être transmis sous forme de tableau JSON.' USING ERRCODE = '22023';
+  END IF;
+  IF jsonb_array_length(p_targets) < 1 OR jsonb_array_length(p_targets) > 50 THEN
     RAISE EXCEPTION 'Sélectionne entre 1 et 50 emplacements valides.' USING ERRCODE = '22023';
   END IF;
   IF length(coalesce(p_notes,'')) > 1000 THEN
