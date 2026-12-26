@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS public.hesed_association_queue (
     (status <> 'reviewing' AND claimed_by IS NULL AND claimed_at IS NULL AND claim_expires_at IS NULL)
   ),
   CONSTRAINT hesed_association_published_state_check CHECK (
-    (status = 'published' AND published_document_id IS NOT NULL AND published_at IS NOT NULL)
+    (status = 'published' AND published_at IS NOT NULL)
     OR
     (status <> 'published' AND published_document_id IS NULL AND published_at IS NULL)
   )
