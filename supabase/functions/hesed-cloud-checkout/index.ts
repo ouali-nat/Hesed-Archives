@@ -156,9 +156,10 @@ Deno.serve(async (request: Request) => {
         Authorization: "Bearer " + apiKey,
         "Content-Type": "application/json",
         Accept: "application/json",
+        "Idempotency-Key": idempotencyKey,
       },
       body: JSON.stringify({
-        amount: String(plan.price_minor),
+        amount: Number(plan.price_minor).toFixed(2),
         currency: plan.currency,
         customer_email: user.email,
         customer_name: customerName,
@@ -177,18 +178,42 @@ Deno.serve(async (request: Request) => {
     let providerJson: any = {};
     try { providerJson = providerText ? JSON.parse(providerText) : {}; } catch { providerJson = {}; }
     const providerData = providerJson?.data || providerJson;
-    if (!checkoutResponse.ok) {
+    const providerError = providerJson?.error || {};
+    const providerErrorMessage = String(
+      providerError?.message || providerJson?.message || providerJson?.detail || "Erreur prestataire"
+    ).slice(0, 240);
+    const providerErrorCode = String(providerError?.code || providerJson?.code || "").slice(0, 80);
+    if (!checkoutResponse.ok || providerJson?.success === false) {
+      console.warn("[hesed-cloud-checkout] SasPay rejected checkout", {
+        http_status: checkoutResponse.status,
+        provider_code: providerErrorCode,
+        provider_message: providerErrorMessage,
+      });
       await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ status: "failed", failed_at: new Date().toISOString(), provider_payload: { http_status: checkoutResponse.status } }),
+        body: JSON.stringify({
+          status: "failed",
+          failed_at: new Date().toISOString(),
+          provider_payload: {
+            http_status: checkoutResponse.status,
+            provider_code: providerErrorCode,
+            provider_message: providerErrorMessage,
+          },
+        }),
       });
       await adminFetch("hesed_subscriptions?id=eq." + subscriptionId, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
         body: JSON.stringify({ status: "cancelled", cancelled_at: new Date().toISOString() }),
       });
-      return reply(502, { ok: false, error: "Le prestataire n'a pas créé la session de paiement.", provider_status: checkoutResponse.status });
+      return reply(502, {
+        ok: false,
+        error: "Le prestataire n'a pas créé la session de paiement.",
+        provider_status: checkoutResponse.status,
+        provider_code: providerErrorCode || undefined,
+        provider_message: providerErrorMessage,
+      });
     }
 
     const sessionId = String(providerData?.id || providerData?.session_id || "");
