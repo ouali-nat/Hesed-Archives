@@ -183,7 +183,8 @@ CREATE OR REPLACE FUNCTION public.aurora_publish_association_item(
   p_item_id uuid,
   p_targets jsonb,
   p_metadata jsonb DEFAULT '{}'::jsonb,
-  p_notes text DEFAULT NULL
+  p_notes text DEFAULT NULL,
+  p_public_file_url text DEFAULT NULL
 )
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -216,6 +217,125 @@ BEGIN
   END IF;
   IF length(coalesce(p_notes,'')) > 1000 THEN
     RAISE EXCEPTION 'La note dépasse 1000 caractères.' USING ERRCODE = '22023';
+  END IF;
+  IF p_public_file_url IS NULL
+     OR p_public_file_url !~ '^https://pub-0433751d08eb49fcafb7355ef0bf42ab[.]r2[.]dev/association-published/[A-Za-z0-9._/-]+
+
+  SELECT * INTO v_item
+  FROM public.hesed_association_queue
+  WHERE id = p_item_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Document de la file Association introuvable.' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_item.status = 'published' OR v_item.published_document_id IS NOT NULL THEN
+    RAISE EXCEPTION 'Ce document a déjà été publié.' USING ERRCODE = '23505';
+  END IF;
+  IF v_item.status <> 'reviewing'
+     OR v_item.claimed_by IS DISTINCT FROM auth.uid()
+     OR v_item.claim_expires_at <= now() THEN
+    RAISE EXCEPTION 'Reprends le document dans la file Association avant de le publier.' USING ERRCODE = '42501';
+  END IF;
+
+  IF coalesce(v_meta->>'rights_confirmed','false') <> 'true' THEN
+    RAISE EXCEPTION 'La confirmation des droits de publication est obligatoire.' USING ERRCODE = '42501';
+  END IF;
+
+  v_first := p_targets -> 0;
+  BEGIN
+    SELECT n.name,s.name
+      INTO v_node_name,v_subject_name
+    FROM public.aurore_pedagogical_nodes n
+    JOIN public.aurore_pedagogical_node_subjects ns ON ns.node_id = n.id
+    JOIN public.aurore_pedagogical_subjects s ON s.id = ns.subject_id
+    WHERE n.id = nullif(v_first->>'node_id','')::uuid
+      AND s.id = nullif(v_first->>'subject_id','')::uuid
+      AND n.active = true AND s.active = true;
+  EXCEPTION WHEN invalid_text_representation THEN
+    RAISE EXCEPTION 'Le premier emplacement sélectionné est invalide.' USING ERRCODE = '22023';
+  END;
+  IF v_node_name IS NULL OR v_subject_name IS NULL THEN
+    RAISE EXCEPTION 'Le premier couple emplacement/matière ne figure pas dans le catalogue actif.' USING ERRCODE = '22023';
+  END IF;
+
+  v_title := coalesce(nullif(btrim(v_meta->>'title'),''),v_item.filename);
+  v_level := coalesce(nullif(btrim(v_meta->>'level'),''),v_node_name);
+  v_subject := coalesce(nullif(btrim(v_meta->>'subject'),''),v_subject_name);
+  v_resource_type := coalesce(nullif(btrim(v_meta->>'document_type'),''),nullif(btrim(v_first->>'resource_type'),''),'Document');
+  v_field := CASE upper(btrim(coalesce(v_meta->>'field','')))
+    WHEN 'A' THEN 'A' WHEN 'B' THEN 'B' WHEN 'C' THEN 'C' WHEN 'D' THEN 'D'
+    WHEN 'E' THEN 'E' WHEN 'F' THEN 'F' WHEN 'F1' THEN 'F1' WHEN 'F2' THEN 'F2'
+    WHEN 'F3' THEN 'F3' WHEN 'F4' THEN 'F4' WHEN 'G' THEN 'G' WHEN 'G1' THEN 'G1'
+    WHEN 'G2' THEN 'G2' WHEN 'H' THEN 'H' ELSE NULL END;
+
+  IF length(v_title) > 255 OR length(v_level) > 180 OR length(v_subject) > 180 THEN
+    RAISE EXCEPTION 'Le titre, le niveau ou la matière dépasse la longueur autorisée.' USING ERRCODE = '22023';
+  END IF;
+
+  INSERT INTO public."Document" (
+    "Titre","Niveau","Classe","Matière","Fichier_url","Auteur","Catégorie",
+    "Publie","Genre","Filiere","Telechargement_autorise","Source","Droits_confirmes"
+  ) VALUES (
+    v_title,
+    v_level,
+    nullif(btrim(v_meta->>'class'),''),
+    v_subject,
+    p_public_file_url,
+    nullif(btrim(v_meta->>'author'),''),
+    coalesce(nullif(btrim(v_meta->>'category'),''),'Documents'),
+    false,
+    v_resource_type,
+    v_field,
+    coalesce((v_meta->>'download_allowed')::boolean,true),
+    'Hesed — Association',
+    true
+  )
+  RETURNING id INTO v_document_id;
+
+  -- Le RPC canonique vérifie chaque paire (nœud, matière), le type de ressource,
+  -- les doublons et le statut actif du catalogue avant toute insertion.
+  v_placement_result := public.aurora_set_document_pedagogical_placements(
+    v_document_id,p_targets,p_notes
+  );
+
+  -- Le PDF n'entre dans le catalogue public qu'après l'écriture complète des associations.
+  UPDATE public."Document"
+  SET "Publie" = true
+  WHERE id = v_document_id;
+
+  UPDATE public.hesed_association_queue
+  SET status = 'published',
+      published_document_id = v_document_id,
+      published_at = now(),
+      metadata = v_meta,
+      claimed_by = NULL,
+      claimed_at = NULL,
+      claim_expires_at = NULL,
+      last_error = NULL,
+      updated_at = now()
+  WHERE id = p_item_id;
+
+  RETURN jsonb_build_object(
+    'queue_item_id',p_item_id,
+    'document_id',v_document_id,
+    'title',v_title,
+    'published',true,
+    'file_url',p_public_file_url,
+    'placement_count',jsonb_array_length(v_placement_result->'placements')
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.aurora_claim_next_association_item(uuid) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.aurora_release_association_item(uuid,text) FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.aurora_publish_association_item(uuid,jsonb,jsonb,text,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.aurora_claim_next_association_item(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.aurora_release_association_item(uuid,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.aurora_publish_association_item(uuid,jsonb,jsonb,text,text) TO authenticated;
+
+     OR position('..' in p_public_file_url) > 0 THEN
+    RAISE EXCEPTION 'Le fichier publié doit provenir du répertoire public Association de R2.' USING ERRCODE = '22023';
   END IF;
 
   SELECT * INTO v_item
