@@ -1219,64 +1219,81 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
   let pdfLargeurBase = 0;
 
   async function rendreUnePagePDF(n, force=false) {
-    if (!PDF_EN_COURS || (!force && pdfPagesRendues.has(n))) return;
+    // Capturer le document de cette opération : une ouverture/fermeture rapide
+    // ne doit jamais faire rendre une page de l'ancien PDF dans le nouveau.
+    const pdfSession = PDF_EN_COURS;
+    if (!pdfSession || (!force && pdfPagesRendues.has(n))) return false;
     if (pdfRendusEnCours.has(n)) return pdfRendusEnCours.get(n);
     const wrapper = document.querySelector('#pdfViewerPages .pdf-reader-page[data-page="'+n+'"]');
-    if (!wrapper) return;
-    const canvas = wrapper.querySelector('canvas');
-    if (!canvas) return;
+    if (!wrapper) return false;
+    let canvas = wrapper.querySelector('canvas');
+    if (!canvas) return false;
 
     const promesse = (async()=>{
-      const page = await PDF_EN_COURS.getPage(n);
-      if (!PDF_EN_COURS || !wrapper.isConnected) return;
-      const zoneLecteur = document.getElementById('pdfViewerZone');
-      const largeurFenetre = zoneLecteur ? Math.max(1, zoneLecteur.clientWidth - 20) : 1;
-      const largeurDispo = pdfLargeurBase > 0 ? Math.min(pdfLargeurBase, largeurFenetre) : Math.min(980, largeurFenetre);
-      const vpBase = page.getViewport({scale:1, rotation:PDF_ROTATION});
-      const echelleAjustement = largeurDispo / Math.max(1, vpBase.width);
-      const echelle = Math.max(0.25, Math.min(8, echelleAjustement * PDF_ZOOM));
-      const viewport = page.getViewport({scale:echelle, rotation:PDF_ROTATION});
-      // Haute résolution : jusqu'à 3x la densité physique de l'écran (au lieu
-      // de 2x) pour un rendu net du texte sur les téléphones/tablettes à
-      // forte densité, tout en restant borné pour ne pas saturer la mémoire.
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      // Un canvas peut être invalidé par WebView/Android pendant une première
+      // tentative. On le recrée une seule fois si PDF.js annule encore le rendu
+      // alors que le document est toujours actif.
+      for (let tentative=0; tentative<2; tentative++) {
+        if (PDF_EN_COURS !== pdfSession || !wrapper.isConnected) return false;
+        const page = await pdfSession.getPage(n);
+        if (PDF_EN_COURS !== pdfSession || !wrapper.isConnected) return false;
 
-      // Toutes les pages utilisent exactement la même largeur CSS disponible.
-      // Seule la hauteur varie selon le ratio propre à chaque page.
-      // La largeur du wrapper suit exactement celle de la page rendue.
-      // Cela évite tout effet de double échelle ou de centrage ambigu.
-      wrapper.style.width = Math.max(1, Math.round(viewport.width)) + 'px';
-      wrapper.style.maxWidth = 'none';
-      wrapper.style.marginLeft = 'auto';
-      wrapper.style.marginRight = 'auto';
+        const zoneLecteur = document.getElementById('pdfViewerZone');
+        const largeurFenetre = zoneLecteur ? Math.max(1, zoneLecteur.clientWidth - 20) : 1;
+        const largeurDispo = pdfLargeurBase > 0 ? Math.min(pdfLargeurBase, largeurFenetre) : Math.min(980, largeurFenetre);
+        const vpBase = page.getViewport({scale:1, rotation:PDF_ROTATION});
+        const echelleAjustement = largeurDispo / Math.max(1, vpBase.width);
+        const echelle = Math.max(0.25, Math.min(8, echelleAjustement * PDF_ZOOM));
+        const viewport = page.getViewport({scale:echelle, rotation:PDF_ROTATION});
 
-      canvas.width = Math.max(1, Math.round(viewport.width * dpr));
-      canvas.height = Math.max(1, Math.round(viewport.height * dpr));
-      canvas.style.width = viewport.width + 'px';
-      canvas.style.height = viewport.height + 'px';
-      canvas.style.maxWidth = 'none';
-      canvas.style.display = 'block';
-      canvas.style.marginLeft = 'auto';
-      canvas.style.marginRight = 'auto';
-      const ctx = canvas.getContext('2d', {alpha:false});
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      try {
-        await page.render({canvasContext:ctx, viewport}).promise;
-      } catch (error) {
-        /*
-         * PDF.js rejette volontairement la promesse lorsque le lecteur est
-         * fermé ou qu'un rendu est remplacé. Ce n'est pas une panne.
-         */
-        const message = String(error?.message || error || '');
-        if (/rendering\s+cancelled|RenderingCancelled/i.test(message)) {
-          return;
+        // Limiter la mémoire graphique sur les WebView Android : le DPR natif
+        // est plafonné et la surface du canvas ne dépasse pas ~8 millions px.
+        const dprNatif = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+        const budgetDpr = Math.sqrt(8000000 / Math.max(1, viewport.width * viewport.height));
+        const dpr = Math.max(1, Math.min(dprNatif, budgetDpr));
+
+        wrapper.style.width = Math.max(1, Math.round(viewport.width)) + 'px';
+        wrapper.style.maxWidth = 'none';
+        wrapper.style.marginLeft = 'auto';
+        wrapper.style.marginRight = 'auto';
+
+        canvas.width = Math.max(1, Math.round(viewport.width * dpr));
+        canvas.height = Math.max(1, Math.round(viewport.height * dpr));
+        canvas.style.width = viewport.width + 'px';
+        canvas.style.height = viewport.height + 'px';
+        canvas.style.maxWidth = 'none';
+        canvas.style.display = 'block';
+        canvas.style.marginLeft = 'auto';
+        canvas.style.marginRight = 'auto';
+
+        const ctx = canvas.getContext('2d', {alpha:false}) || canvas.getContext('2d');
+        if (!ctx) throw new Error('Le navigateur ne peut pas créer le canvas 2D nécessaire au rendu PDF.');
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+
+        try {
+          await page.render({canvasContext:ctx, viewport}).promise;
+          if (PDF_EN_COURS !== pdfSession || !wrapper.isConnected) return false;
+          pdfPagesRendues.add(n);
+          wrapper.classList.add('pdf-page-rendered');
+          return true;
+        } catch (error) {
+          const message = String(error?.message || error || '');
+          const annule = /rendering\\s+cancelled|RenderingCancelled/i.test(message);
+          if (annule && PDF_EN_COURS === pdfSession && wrapper.isConnected && tentative===0) {
+            // Réinitialiser le canvas avant une seconde tentative propre.
+            canvas.width = 0;
+            canvas.height = 0;
+            const nouveauCanvas = document.createElement('canvas');
+            nouveauCanvas.setAttribute('aria-label','Page '+n+' sur '+pdfSession.numPages);
+            canvas.replaceWith(nouveauCanvas);
+            canvas = nouveauCanvas;
+            continue;
+          }
+          if (annule && (PDF_EN_COURS !== pdfSession || !wrapper.isConnected)) return false;
+          throw error;
         }
-        throw error;
       }
-
-      if (!PDF_EN_COURS || !wrapper.isConnected) return;
-      pdfPagesRendues.add(n);
-      wrapper.classList.add('pdf-page-rendered');
+      return false;
     })().finally(()=>pdfRendusEnCours.delete(n));
 
     pdfRendusEnCours.set(n,promesse);
