@@ -91,7 +91,7 @@
     loader.className='hesed-ad-loader';
     loader.setAttribute('role','status');
     loader.setAttribute('aria-label','Chargement de l’image publicitaire');
-    loader.innerHTML='<span class="hesed-ad-loader-spinner" aria-hidden="true"></span><span class="hesed-ad-loader-track" aria-hidden="true"></span>';
+    loader.innerHTML='<svg class="hesed-ad-loader-svg" viewBox="0 0 64 64" role="presentation" aria-hidden="true"><circle class="hesed-loader-track" cx="32" cy="32" r="24"></circle><circle class="hesed-loader-arc" cx="32" cy="32" r="24"></circle><path class="hesed-loader-spark" d="M32 17v30M17 32h30"></path><circle class="hesed-loader-dot" cx="32" cy="8" r="3"></circle></svg><span class="hesed-ad-loader-caption">Chargement de la publicité</span>';
     return loader;
   }
 
@@ -139,7 +139,7 @@
       img.dataset.naturalHeight=String(img.naturalHeight||0);
       img.dataset.imageReady='true';
       img.classList.add('is-loaded');
-      stage.classList.remove('is-loading');
+      stage.classList.remove('is-loading','is-transitioning');
       stage.querySelector('.hesed-ad-loader')?.remove();
     },{once:true});
     img.addEventListener('error',()=>{
@@ -171,7 +171,7 @@
     if(!imageUrl)return;
     const preloader=new Image();
     preloader.decoding='async';
-    stage.classList.add('is-loading');
+    stage.classList.add('is-loading','is-transitioning');
     let loader=stage.querySelector('.hesed-ad-loader');
     if(!loader){loader=createAdLoader();stage.appendChild(loader);}
     preloader.onload=async()=>{
@@ -190,7 +190,7 @@
         if(next.naturalWidth>0&&next.naturalHeight>0){
           stage.style.setProperty('--hesed-ad-image-ratio',`${next.naturalWidth} / ${next.naturalHeight}`);
         }
-        stage.classList.remove('is-loading');
+        stage.classList.remove('is-loading','is-transitioning');
         stage.querySelector('.hesed-ad-loader')?.remove();
         requestAnimationFrame(()=>{
           next.classList.add('is-visible');
@@ -335,6 +335,16 @@
   window.chargerAnnoncesActives=chargerAnnoncesActives;
   window.remplirEmplacementPub=function(slot,slides,index){if(slot)renderSlot(slot,slides||[],index||0);};
   window.peuplerEmplacementsPublicitaires=function(){return chargerAnnoncesActives({force:true});};
-  function boot(){installActionStyles();chargerAnnoncesActives();}
+  function preparerChargementPublicites(){
+    slots().forEach(slot=>{
+      if(slot.querySelector('.ad-slot-card'))return;
+      slot.hidden=false;
+      const card=document.createElement('article');card.className='ad-slot-card ad-slot-card-loading';
+      const media=document.createElement('div');media.className='ad-media';
+      const stage=document.createElement('div');stage.className='hesed-ad-image-stage is-loading hesed-ad-initial-loader';
+      stage.appendChild(createAdLoader());media.appendChild(stage);card.appendChild(media);slot.replaceChildren(card);
+    });
+  }
+  function boot(){installActionStyles();preparerChargementPublicites();chargerAnnoncesActives();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
