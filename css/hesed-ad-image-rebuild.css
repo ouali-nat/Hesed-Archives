@@ -30,7 +30,7 @@ html body .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media {
 html body .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-ad-image-stage {
   display:block!important; position:relative!important; isolation:isolate!important;
   width:100%!important; height:auto!important; min-height:0!important; max-height:none!important;
-  aspect-ratio:16 / 9!important;
+  aspect-ratio:var(--hesed-ad-image-ratio,16 / 9)!important;
   margin:0!important; padding:0!important; overflow:hidden!important; contain:none!important;
   border:0!important; border-radius:14px!important; clip-path:none!important;
   background:rgba(120,110,140,.06)!important;
@@ -139,7 +139,7 @@ html body .ad-slot[id^="ad-"] > .ad-slot-card > .ad-slot-user-actions > .ad-acti
 
 
 /* PRIORITE ACCUEIL — surcharger les anciennes règles très spécifiques
-   de aurore-publicites.css. Le cadre reste 16:9 et l'image entière s'y adapte. */
+   de aurore-publicites.css. Le cadre suit le ratio réel de chaque visuel. */
 html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media {
   position:relative!important;
   display:block!important;
@@ -155,7 +155,7 @@ html body #screen-home .ad-slot[id^="ad-"] > .ad-slot-card > .ad-media > .hesed-
   height:auto!important;
   min-height:0!important;
   max-height:none!important;
-  aspect-ratio:16 / 9!important;
+  aspect-ratio:var(--hesed-ad-image-ratio,16 / 9)!important;
   overflow:hidden!important;
   clip-path:none!important;
   -webkit-clip-path:none!important;
