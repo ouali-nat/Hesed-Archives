@@ -99,15 +99,16 @@
         <div class="hc-price" id="hesedCloudPrice">Chargement du tarif<small>depuis le catalogue Hesed</small></div>
       </div>
       <div class="hc-actions">
-        <button class="hc-button primary" id="hesedCloudCheckout" type="button" disabled aria-disabled="true">Paiement temporairement indisponible</button>
+        <button class="hc-button primary" id="hesedCloudCheckout" type="button" disabled aria-disabled="true">Vérification du paiement…</button>
         <button class="hc-button" id="hesedCloudRefresh" type="button">Actualiser</button>
       </div>
-      <p class="hc-message" id="hesedCloudMessage" role="status" aria-live="polite">Le suivi du stockage reste disponible. Les souscriptions sont temporairement suspendues.</p>
-      <div class="hc-sandbox">Le tarif affiché est lu dans le catalogue Hesed. La souscription sera réouverte après validation du parcours de paiement.</div>
+      <p class="hc-message" id="hesedCloudMessage" role="status" aria-live="polite">Le suivi du stockage reste disponible. Vérification du parcours de souscription…</p>
+      <div class="hc-sandbox">La souscription devient disponible lorsque le serveur confirme que la configuration SasPay est activée.</div>
     `;
     anchor.insertAdjacentElement('afterend', section);
     card = section;
     section.querySelector('#hesedCloudRefresh')?.addEventListener('click', () => refresh(true));
+    section.querySelector('#hesedCloudCheckout')?.addEventListener('click', startCheckout);
   }
 
   function setMessage(message, kind) {
@@ -157,6 +158,53 @@
     return plan;
   }
 
+  async function readCheckoutAvailability(active) {
+    const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-cloud-checkout', {
+      method: 'GET',
+      headers: authHeaders(),
+      cache: 'no-store'
+    });
+    if (!response.ok) return { available: false, reason: 'CHECKOUT_PREFLIGHT_HTTP_' + response.status };
+    const result = await response.json();
+    return { available: result.available === true, reason: String(result.reason || '') };
+  }
+
+  async function startCheckout() {
+    if (!card) return;
+    const active = currentSession();
+    const button = card.querySelector('#hesedCloudCheckout');
+    if (!active || !active.access_token || !button || button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Préparation du paiement…';
+    setMessage('Création sécurisée de la session de paiement…');
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-cloud-checkout', {
+        method: 'POST',
+        headers: {
+          ...authHeaders(),
+          'Content-Type': 'application/json',
+          'Idempotency-Key': crypto.randomUUID()
+        },
+        body: JSON.stringify({ plan_code: PLAN_CODE }),
+        cache: 'no-store'
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.ok !== true) {
+        throw new Error(result.provider_message || result.error || 'CHECKOUT_HTTP_' + response.status);
+      }
+      const checkoutUrl = new URL(String(result.checkout_url || ''));
+      if (checkoutUrl.protocol !== 'https:' || checkoutUrl.hostname !== 'pay.saspay.me') {
+        throw new Error('URL de paiement SasPay invalide.');
+      }
+      setMessage('Session créée. Redirection sécurisée vers SasPay…', 'success');
+      window.location.assign(checkoutUrl.toString());
+    } catch (error) {
+      console.warn('[Hesed Cloud] création de session impossible', error);
+      setMessage(String(error?.message || 'Impossible de démarrer le paiement.'), 'error');
+      await refresh(false);
+    }
+  }
+
   function renderPlanPrice(plan) {
     if (!card) return;
     const price = card.querySelector('#hesedCloudPrice');
@@ -195,7 +243,11 @@
     }
     if (button) button.disabled = true;
     try {
-      const [usage, subscription] = await Promise.all([readUsage(active), readSubscription(active)]);
+      const [usage, subscription, checkoutAvailability] = await Promise.all([
+        readUsage(active),
+        readSubscription(active),
+        readCheckoutAvailability(active)
+      ]);
       const used = Number(usage.bytes_used) || 0;
       const limit = Number(usage.storage_limit_bytes) || BASE_QUOTA;
       const count = Number(usage.documents_count) || 0;
@@ -208,10 +260,25 @@
       const isActive = subscription && subscription.status === 'active' && subscription.current_period_end && Date.parse(subscription.current_period_end) > Date.now();
       const status = card.querySelector('#hesedCloudStatus');
       status.textContent = isActive ? 'Forfait actif' : 'Quota de base';
+      const checkoutButton = card.querySelector('#hesedCloudCheckout');
       if (isActive) {
         card.querySelector('#hesedCloudQuota').textContent = 'Hesed Cloud actif jusqu’au ' + new Date(subscription.current_period_end).toLocaleDateString('fr-FR');
+        checkoutButton.disabled = true;
+        checkoutButton.textContent = 'Forfait déjà actif';
+      } else if (checkoutAvailability.available) {
+        checkoutButton.disabled = false;
+        checkoutButton.textContent = 'Souscrire à Hesed Cloud';
+        if (showErrors) setMessage('Le parcours de paiement est disponible.', 'success');
+      } else {
+        checkoutButton.disabled = true;
+        checkoutButton.textContent = 'Souscription indisponible';
+        if (checkoutAvailability.reason === 'SASPAY_API_KEY_ENVIRONMENT_INVALID') {
+          setMessage('La clé SasPay côté serveur doit être une clé sk_live_ ou sk_test_ valide.', 'error');
+        } else {
+          setMessage('Le suivi du stockage reste disponible. La souscription n’est pas activée côté serveur.', 'info');
+        }
       }
-      if (showErrors) setMessage('Informations de stockage actualisées.', 'success');
+      if (showErrors && checkoutAvailability.available) setMessage('Informations de stockage actualisées.', 'success');
     } catch (error) {
       console.warn('[Hesed Cloud] actualisation impossible', error);
       if (showErrors) setMessage('Impossible de charger le quota. Réessayez dans un instant.', 'error');
