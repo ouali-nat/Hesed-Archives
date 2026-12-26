@@ -229,6 +229,15 @@ BEGIN
      OR position('#' in p_public_file_url) > 0 THEN
     RAISE EXCEPTION 'Le fichier publié doit provenir du répertoire public Association de R2.' USING ERRCODE = '22023';
   END IF;
+
+  SELECT * INTO v_item
+  FROM public.hesed_association_queue
+  WHERE id = p_item_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Document de la file Association introuvable.' USING ERRCODE = 'P0002';
+  END IF;
   IF v_item.status = 'published' OR v_item.published_document_id IS NOT NULL THEN
     RAISE EXCEPTION 'Ce document a déjà été publié.' USING ERRCODE = '23505';
   END IF;
