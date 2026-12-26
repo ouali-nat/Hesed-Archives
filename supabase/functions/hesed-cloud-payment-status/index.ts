@@ -35,7 +35,8 @@ async function adminFetch(path: string, init: RequestInit = {}) {
   return text ? JSON.parse(text) : null;
 }
 function providerBase() {
-  return (Deno.env.get("SASPAY_BASE_URL") || "https://sandbox-api.saspay.me/api/v1").replace(/\/+$/, "");
+  // Phase courante : Sandbox uniquement. L'URL Live n'est pas configurable depuis l'environnement.
+  return "https://sandbox-api.saspay.me/api/v1";
 }
 function firstValue(...values: unknown[]) {
   for (const value of values) if (value !== undefined && value !== null && String(value).trim() !== "") return value;
