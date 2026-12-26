@@ -21,7 +21,7 @@
   }
   function assertReady() {
     if (typeof SUPABASE_URL === 'undefined' || !SUPABASE_URL || typeof R2_WORKER_URL === 'undefined' || !R2_WORKER_URL) throw new Error('La configuration du dépôt Hesed n’est pas disponible.');
-    if (!session || !session.access_token || !session.id || String(session.role).toLowerCase() !== 'admin') throw new Error('Connecte-toi avec un compte administrateur Hesed Archives.');
+    if (!session || !session.access_token || !session.id || !['admin','administrateur'].includes(String(session.role).toLowerCase())) throw new Error('Connecte-toi avec un compte administrateur Hesed Archives.');
     if (typeof creerUploadR2AvecProgress !== 'function') throw new Error('Le moteur de transfert R2 Hesed est indisponible.');
   }
   function statusMarkup(status) {
