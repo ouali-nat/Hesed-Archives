@@ -3,3 +3,17 @@
 .hesed-offline-doc-spinner{width:14px;height:14px;min-width:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:hesed-offline-spin .8s linear infinite}
 @keyframes hesed-offline-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.hesed-offline-doc-spinner{animation:none;border-right-color:currentColor}}
+
+
+/* Navigation PDF : un seul bloc d'accès avec deux panneaux exclusifs. */
+.hesed-pdf-navigation{display:flex;flex-direction:column;gap:8px;margin:0 auto 14px;padding:10px;border:1px solid var(--theme-border,rgba(128,110,180,.25));border-radius:14px;background:var(--surface,rgba(255,255,255,.94));color:var(--ink,#252232);box-sizing:border-box}
+.hesed-pdf-navigation-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hesed-pdf-nav-button{min-width:0;min-height:42px;padding:9px 12px;border:1px solid var(--theme-border,rgba(128,110,180,.25));border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.hesed-pdf-nav-button:hover{transform:translateY(-1px);border-color:var(--theme-primary,#8053d6)}
+.hesed-pdf-nav-button[aria-pressed=true]{background:var(--theme-primary,#8053d6);border-color:var(--theme-primary,#8053d6);color:#fff}
+.hesed-pdf-nav-panel{max-height:min(48vh,420px);overflow:auto;padding:8px 10px;border-top:1px solid var(--theme-border,rgba(128,110,180,.18));overscroll-behavior:contain}
+.hesed-pdf-nav-panel[hidden],.hesed-pdf-nav-panel [hidden]{display:none!important}
+.hesed-pdf-nav-panel .hesed-pdf-outline-list{display:grid;gap:3px}
+.hesed-pdf-nav-panel .hesed-pdf-thumbnail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+@media(max-width:520px){.hesed-pdf-nav-panel .hesed-pdf-thumbnail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hesed-pdf-nav-button{font-size:.72rem;padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){.hesed-pdf-nav-button{transition:none}.hesed-pdf-nav-button:hover{transform:none}}

@@ -629,6 +629,22 @@
     if(!window.confirm('Réinitialiser le code local de cet appareil ? Vous devrez créer un nouveau code. Votre mot de passe de compte ne sera pas modifié.'))return;
     showCode('setup',{...espaceOptions,resetCode:true});
   }
+  // L'enrôlement est différé après l'ouverture. On le lie explicitement
+  // à la session qui a validé le code afin qu'un changement de compte entre
+  // temps ne lance jamais l'opération pour un autre utilisateur.
+  function programmerEnrolementBiometrique(){
+    if(!biometrieDisponible())return;
+    const sessionId=userKey();
+    if(!sessionId)return;
+    window.setTimeout(()=>{
+      if(typeof session==='undefined'||!session||userKey()!==sessionId)return;
+      void enregistrerBiometrie().catch(error=>{
+        const code=error&&typeof error.name==='string'?error.name:'Erreur inconnue';
+        console.warn('[Espace personnel] enrôlement biométrique différé:',code);
+      });
+    },0);
+  }
+
   async function confirmCode(){
     const value=normaliserCodeAcces(codeInput.value);
     if(!/^[0-9]{4,8}$/.test(value)){afficherMessageCode('Le code doit contenir entre 4 et 8 chiffres. Vérifiez que vous avez saisi uniquement des chiffres, puis réessayez.','err');return;}
@@ -641,12 +657,11 @@
           options.afterSetupBiometric=false;
           closeCode();
           espaceOptions=options;
-          // L'enrôlement biométrique est proposé une seule fois, juste après
-          // la création initiale du code. Le code reste enregistré même si
-          // l'utilisateur annule ou si l'appareil ne prend pas la biométrie en charge.
+          // Le code suffit à ouvrir l'espace. L'enrôlement biométrique est
+          // facultatif et ne doit jamais retarder l'accès après validation.
           marquerBiometrieProposee();
-          await enregistrerBiometrie();
           ouvrirEspaceInterne(options);
+          programmerEnrolementBiometrique();
           return;
         }
         afficherMessageCode('Nouveau code enregistré. Votre espace va s’ouvrir.','ok');
@@ -662,10 +677,12 @@
       if(options.biometricDisable){try{localStorage.removeItem(cleBiometrie());localStorage.removeItem(CLE_BIOMETRIE_NATIVE+userKey());marquerBiometrieProposee();}catch(_){}actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();alert('Déverrouillage biométrique désactivé.');return;}
       if(options.afterVerifyBiometric){
         options.afterVerifyBiometric=false;
-        // Pour les comptes déjà équipés d'un code, proposer l'enrôlement
-        // biométrique après la première validation réussie, sans toucher au code.
-        if(biometrieDisponible())await enregistrerBiometrie();
+        // La validation du code ouvre immédiatement l'espace. La biométrie
+        // reste une proposition facultative lancée ensuite, sans bloquer
+        // l'accès si le navigateur tarde, si l'utilisateur annule ou si
+        // l'appareil ne dispose pas d'un authentificateur compatible.
         ouvrirEspaceInterne(options);
+        programmerEnrolementBiometrique();
         return;
       }
       ouvrirEspaceInterne(options);
