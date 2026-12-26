@@ -1,33 +1,31 @@
-# Hesed Cloud — branchement SasPay (mode Sandbox)
+# Hesed Cloud — configuration SasPay (Sandbox)
 
-Le dépôt, la base de données et l'interface sont préparés pour l'abonnement **Hesed Cloud 4 Gio** (102 XOF par mois, tarif actuellement enregistré dans `hesed_storage_plans`). Le mode par défaut des fonctions est exclusivement Sandbox.
+La structure de données, les fonctions serveur et la carte d'abonnement sont installées. Le forfait actuellement enregistré est **Hesed Cloud 4 Gio**, à **102 FCFA par mois**. Les fonctions de paiement utilisent exclusivement l'API Sandbox.
 
-## Secrets à ajouter dans Supabase
+## La seule clé nécessaire pour commencer les tests
 
-Projet : Hesed Archives (`qseownsycfvocxenvkwp`), fonctions Edge → Secrets.
+Dans le projet Supabase Hesed Archives, ouvre **Edge Functions → Secrets** et ajoute :
 
-- `SASPAY_API_KEY` : clé API de test SasPay.
-- `SASPAY_WEBHOOK_SECRET` : secret de signature du webhook de test SasPay.
+- `SASPAY_API_KEY` : ta clé API SasPay **Sandbox**.
 
-Les fonctions Supabase utilisent également les variables standards du projet : `SUPABASE_URL`, `SUPABASE_ANON_KEY` et `SUPABASE_SERVICE_ROLE_KEY`. Ne pas copier la clé de service dans le navigateur ou le dépôt.
+N'ajoute pas la clé dans le code, GitHub, le navigateur ou cette conversation. Les fonctions utilisent les variables Supabase natives du projet pour communiquer avec la base de données.
 
-Option facultative : `SASPAY_BASE_URL`. Sans cette variable, l'API utilisée est `https://sandbox-api.saspay.me/api/v1`. Ne pas remplacer par l'URL Live dans cette phase.
+Après avoir ajouté la clé, tu pourras te connecter à Hesed Archives, ouvrir **Mon profil → Hesed Cloud** et lancer le paiement de test. Au retour du prestataire, Hesed interroge lui-même le statut de la session SasPay avant d'activer le quota. Le webhook n'est pas requis pour le premier parcours de test.
 
-## Webhook SasPay
+## Webhook (facultatif pour la première vérification)
 
-URL à déclarer dans le tableau de bord Sandbox :
+Pour recevoir aussi les notifications SasPay côté serveur, ajoute ensuite ce secret :
+
+- `SASPAY_WEBHOOK_SECRET` : secret de signature du webhook Sandbox.
+
+Puis déclare cette URL dans les paramètres webhook du tableau de bord SasPay Sandbox :
+
 `https://qseownsycfvocxenvkwp.supabase.co/functions/v1/hesed-cloud-saspay-webhook`
 
-Événements à activer : `transaction.success`, `transaction.failed`, `transaction.cancelled` et `transaction.expired` si ces événements sont proposés par le compte.
+La signature est validée en HMAC-SHA256 sur `${timestamp}.${rawBody}`, avec une fenêtre de 300 secondes. Le webhook ne crédite jamais un abonnement à lui seul : le statut de la session est toujours relu auprès de SasPay par la fonction serveur.
 
-La signature est validée avec HMAC-SHA256 sur `${timestamp}.${rawBody}`, avec fenêtre de 300 secondes. Le webhook ne déclenche jamais seul l'activation : le statut de la session est relu côté serveur via l'API SasPay.
+## Fonctionnement du quota
 
-## Vérification
+Un abonnement actif applique le plafond du forfait. À son expiration, le compte revient au quota de base de **1 000 000 000 octets**. Les documents déjà enregistrés sont conservés ; seuls les nouveaux dépôts dépassant le plafond courant sont bloqués.
 
-1. Ajouter les deux secrets Sandbox ci-dessus.
-2. Déclarer l'URL webhook dans SasPay Sandbox.
-3. Se connecter à Hesed Archives, ouvrir Mon profil → Hesed Cloud, puis lancer le test de paiement.
-4. Terminer le parcours Sandbox, revenir sur Hesed et vérifier que l'état devient « Actif » et que le quota évolue.
-5. Vérifier qu'un abonnement expiré repasse au quota gratuit de base de 1 000 000 000 octets. Aucun fichier déjà stocké n'est supprimé.
-
-Aucun paiement Live n'est activé par ces fichiers. Toute activation Live doit être faite plus tard par le titulaire adulte du compte marchand, après validation de la configuration et des obligations applicables.
+Aucun paiement réel n'est activé par cette intégration. Ne configure pas de clé Live dans cette phase. Une éventuelle activation commerciale réelle devra être effectuée séparément par le titulaire adulte du compte marchand, après vérification des conditions du prestataire.
