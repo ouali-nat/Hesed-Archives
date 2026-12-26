@@ -9,6 +9,8 @@ on:
       - 'tests/navigation-profile-gate.test.mjs'
       - 'package.json'
       - 'js/aurore-pdf-reader.js'
+      - 'css/aurora-ia.css'
+      - 'tests/ia-design-foundation.test.mjs'
       - 'tests/pdf-reader-loading.test.mjs'
       - '.github/workflows/pdf-reader-loading-tests.yml'
       - '.github/workflows/navigation-regression-tests.yml'
@@ -46,3 +48,5 @@ jobs:
         run: npm run test:pdf-loading
       - name: Check PDF reader syntax
         run: node --check js/aurore-pdf-reader.js
+      - name: Run IA design foundation tests
+        run: npm run test:ia-design
