@@ -196,6 +196,7 @@ DECLARE
   v_level text;
   v_subject text;
   v_resource_type text;
+  v_field text;
   v_document_id bigint;
   v_placement_result jsonb;
 BEGIN
@@ -251,6 +252,11 @@ BEGIN
   v_level := coalesce(nullif(btrim(v_meta->>'level'),''),v_node_name);
   v_subject := coalesce(nullif(btrim(v_meta->>'subject'),''),v_subject_name);
   v_resource_type := coalesce(nullif(btrim(v_meta->>'document_type'),''),nullif(btrim(v_first->>'resource_type'),''),'Document');
+  v_field := CASE upper(btrim(coalesce(v_meta->>'field','')))
+    WHEN 'A' THEN 'A' WHEN 'B' THEN 'B' WHEN 'C' THEN 'C' WHEN 'D' THEN 'D'
+    WHEN 'E' THEN 'E' WHEN 'F' THEN 'F' WHEN 'F1' THEN 'F1' WHEN 'F2' THEN 'F2'
+    WHEN 'F3' THEN 'F3' WHEN 'F4' THEN 'F4' WHEN 'G' THEN 'G' WHEN 'G1' THEN 'G1'
+    WHEN 'G2' THEN 'G2' WHEN 'H' THEN 'H' ELSE NULL END;
 
   IF length(v_title) > 255 OR length(v_level) > 180 OR length(v_subject) > 180 THEN
     RAISE EXCEPTION 'Le titre, le niveau ou la matière dépasse la longueur autorisée.' USING ERRCODE = '22023';
@@ -269,7 +275,7 @@ BEGIN
     coalesce(nullif(btrim(v_meta->>'category'),''),'Documents'),
     false,
     v_resource_type,
-    nullif(btrim(v_meta->>'field'),''),
+    v_field,
     coalesce((v_meta->>'download_allowed')::boolean,true),
     'Hesed — Association',
     CASE WHEN v_meta ? 'rights_confirmed' THEN (v_meta->>'rights_confirmed')::boolean ELSE NULL END
