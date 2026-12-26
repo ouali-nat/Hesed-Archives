@@ -214,40 +214,42 @@
         const paymentStatus = String(result.status || '').toLowerCase();
 
         if (paymentStatus === 'review_required') {
+          await refresh(false);
           setMessage('Le paiement nécessite une vérification manuelle : les informations confirmées ne correspondent pas à la commande.', 'error');
           return true;
         }
         if (!response.ok || result.ok !== true) {
+          await refresh(false);
           setMessage(String(result.error || 'Impossible de vérifier le paiement pour le moment.'), 'error');
           return true;
         }
         if (paymentStatus === 'succeeded') {
           returnPaymentCompleted = true;
           clearPaymentReturnParams();
-          setMessage('Paiement confirmé. Actualisation de votre espace Hesed Cloud…', 'success');
+          await refresh(false);
+          setMessage('Paiement confirmé. Votre espace Hesed Cloud est activé.', 'success');
           return true;
         }
         if (['failed', 'cancelled', 'expired'].includes(paymentStatus)) {
           returnPaymentCompleted = true;
           clearPaymentReturnParams();
+          await refresh(false);
           setMessage('SasPay indique que ce paiement est ' + paymentStatus + '. Aucun quota supplémentaire n’a été attribué.', 'error');
           return true;
         }
         if (attempt < 3) await wait(2500);
       }
 
+      await refresh(false);
       setMessage('La confirmation SasPay est toujours en attente. Appuyez sur « Actualiser » pour vérifier à nouveau dans quelques instants.', 'info');
       return true;
     } catch (error) {
       console.warn('[Hesed Cloud] vérification du paiement impossible', error);
+      await refresh(false);
       setMessage('La vérification du paiement n’a pas abouti. Réessayez avec « Actualiser ».', 'error');
       return true;
     } finally {
       returnPaymentRunning = false;
-      await refresh(false);
-      if (returnPaymentCompleted) {
-        setMessage('Paiement confirmé. Votre espace Hesed Cloud est activé.', 'success');
-      }
     }
   }
 
