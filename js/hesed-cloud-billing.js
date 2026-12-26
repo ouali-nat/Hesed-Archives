@@ -7,7 +7,6 @@
   const ANON_KEY = window.HES_SUPABASE_ANON_KEY || '';
   let card = null;
   let refreshTimer = null;
-  let busy = false;
 
   function currentSession() {
     try { return typeof session !== 'undefined' ? session : null; } catch (_) { return null; }
@@ -97,19 +96,18 @@
           <span class="hc-plan-name">Hesed Cloud · 4 Gio</span>
           <span class="hc-plan-detail">Quota de stockage personnel étendu · renouvellement mensuel</span>
         </div>
-        <div class="hc-price">102 FCFA<small>par mois · tarif enregistré</small></div>
+        <div class="hc-price" id="hesedCloudPrice">Chargement du tarif<small>depuis le catalogue Hesed</small></div>
       </div>
       <div class="hc-actions">
-        <button class="hc-button primary" id="hesedCloudCheckout" type="button">Lancer le test Sandbox</button>
+        <button class="hc-button primary" id="hesedCloudCheckout" type="button" disabled aria-disabled="true">Paiement temporairement indisponible</button>
         <button class="hc-button" id="hesedCloudRefresh" type="button">Actualiser</button>
       </div>
-      <p class="hc-message" id="hesedCloudMessage" role="status" aria-live="polite">Les paiements sont désactivés tant que les secrets Sandbox ne sont pas installés.</p>
-      <div class="hc-sandbox">Environnement de test : aucune facturation réelle n'est effectuée. L'activation du paiement réel nécessitera une configuration distincte par le titulaire adulte du compte marchand.</div>
+      <p class="hc-message" id="hesedCloudMessage" role="status" aria-live="polite">Le suivi du stockage reste disponible. Les souscriptions sont temporairement suspendues.</p>
+      <div class="hc-sandbox">Le tarif affiché est lu dans le catalogue Hesed. La souscription sera réouverte après validation du parcours de paiement.</div>
     `;
     anchor.insertAdjacentElement('afterend', section);
     card = section;
     section.querySelector('#hesedCloudRefresh')?.addEventListener('click', () => refresh(true));
-    section.querySelector('#hesedCloudCheckout')?.addEventListener('click', startCheckout);
   }
 
   function setMessage(message, kind) {
@@ -143,9 +141,49 @@
     return Array.isArray(data) ? (data[0] || null) : null;
   }
 
+  async function readPlanCatalog() {
+    const url = SUPABASE_URL + '/rest/v1/hesed_storage_plans?select=price_minor,currency,duration_months,storage_bytes&code=eq.' +
+      encodeURIComponent(PLAN_CODE) + '&is_active=eq.true&limit=1';
+    const response = await fetch(url, {
+      headers: { apikey: ANON_KEY, Accept: 'application/json' },
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('PLAN_CATALOG_HTTP_' + response.status);
+    const rows = await response.json();
+    const plan = Array.isArray(rows) ? rows[0] : null;
+    if (!plan || !Number.isFinite(Number(plan.price_minor)) || Number(plan.price_minor) <= 0) {
+      throw new Error('PLAN_CATALOG_UNAVAILABLE');
+    }
+    return plan;
+  }
+
+  function renderPlanPrice(plan) {
+    if (!card) return;
+    const price = card.querySelector('#hesedCloudPrice');
+    if (!price) return;
+    const caption = document.createElement('small');
+    if (!plan) {
+      price.replaceChildren(document.createTextNode('Tarif indisponible'), caption);
+      caption.textContent = 'Catalogue temporairement inaccessible';
+      return;
+    }
+    const currency = String(plan.currency || '').toUpperCase();
+    const amount = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
+      .format(Number(plan.price_minor));
+    price.replaceChildren(document.createTextNode(amount + ' ' + (currency === 'XOF' ? 'FCFA' : currency)), caption);
+    const months = Math.max(1, Number(plan.duration_months) || 1);
+    caption.textContent = months === 1 ? 'par mois · tarif du catalogue' : 'pour ' + months + ' mois · tarif du catalogue';
+  }
+
   async function refresh(showErrors) {
     if (!card) createCard();
     if (!card || !SUPABASE_URL) return;
+    try {
+      renderPlanPrice(await readPlanCatalog());
+    } catch (error) {
+      renderPlanPrice(null);
+      console.warn('[Hesed Cloud] tarif indisponible', error);
+    }
     const active = currentSession();
     const button = card.querySelector('#hesedCloudRefresh');
     if (!active || !active.id || !active.access_token) {
@@ -172,11 +210,7 @@
       status.textContent = isActive ? 'Forfait actif' : 'Quota de base';
       if (isActive) {
         card.querySelector('#hesedCloudQuota').textContent = 'Hesed Cloud actif jusqu’au ' + new Date(subscription.current_period_end).toLocaleDateString('fr-FR');
-        card.querySelector('#hesedCloudCheckout').textContent = 'Renouveler le test Sandbox';
-      } else {
-        card.querySelector('#hesedCloudCheckout').textContent = 'Lancer le test Sandbox';
       }
-      card.querySelector('#hesedCloudCheckout').disabled = false;
       if (showErrors) setMessage('Informations de stockage actualisées.', 'success');
     } catch (error) {
       console.warn('[Hesed Cloud] actualisation impossible', error);
@@ -186,100 +220,9 @@
     }
   }
 
-  async function verifyPayment(paymentId, silent) {
-    const active = currentSession();
-    if (!active || !active.access_token) {
-      setMessage('Reconnectez-vous pour vérifier ce paiement.', 'error');
-      return null;
-    }
-    if (!silent) setMessage('Vérification du paiement auprès de SasPay…');
-    const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-cloud-payment-status', {
-      method: 'POST',
-      headers: { ...authHeaders(), 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ payment_id: paymentId }),
-      cache: 'no-store'
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok) throw new Error(data.error || 'Vérification indisponible.');
-    if (data.status === 'succeeded') {
-      setMessage('Paiement de test confirmé. Votre quota a été actualisé.', 'success');
-      await refresh(false);
-    } else if (data.status === 'pending') {
-      setMessage('Paiement en attente de confirmation. Utilisez Actualiser dans quelques instants.');
-    } else {
-      setMessage('État du paiement : ' + data.status + '.', data.status === 'failed' ? 'error' : '');
-    }
-    return data;
-  }
-
-  async function startCheckout() {
-    const active = currentSession();
-    const button = card?.querySelector('#hesedCloudCheckout');
-    if (!active || !active.access_token || busy) {
-      setMessage('Connectez-vous avant de lancer le test.', 'error');
-      return;
-    }
-    busy = true;
-    if (button) button.disabled = true;
-    setMessage('Préparation de la session Sandbox…');
-    try {
-      const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-cloud-checkout', {
-        method: 'POST',
-        headers: {
-          ...authHeaders(),
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          'Idempotency-Key': crypto.randomUUID()
-        },
-        body: JSON.stringify({ plan_code: PLAN_CODE }),
-        cache: 'no-store'
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.ok || !data.checkout_url) {
-        throw new Error(data.error || 'Le paiement Sandbox n’est pas prêt.');
-      }
-      setMessage('La session est prête. Ouverture de la page de test…', 'success');
-      window.location.assign(data.checkout_url);
-    } catch (error) {
-      const message = String(error?.message || error);
-      if (/payment n'est pas encore configuré|secrets|configuration/i.test(message)) {
-        setMessage('Le parcours est installé. Il manque les secrets Sandbox côté Supabase.', 'error');
-      } else {
-        setMessage(message, 'error');
-      }
-    } finally {
-      busy = false;
-      if (button) button.disabled = false;
-    }
-  }
-
-  function handleReturn() {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('hesed_cloud_return') !== '1') return;
-    const paymentId = params.get('payment_id');
-    if (!paymentId) {
-      setMessage('Retour du prestataire reçu. Ouvrez Actualiser pour vérifier le paiement.');
-      return;
-    }
-    let attempts = 0;
-    const poll = async function () {
-      attempts += 1;
-      try {
-        const result = await verifyPayment(paymentId, attempts > 1);
-        if (result?.status === 'succeeded' || ['failed', 'cancelled', 'expired'].includes(result?.status) || attempts >= 12) return;
-      } catch (error) {
-        if (attempts >= 3) setMessage(String(error?.message || error), 'error');
-        if (attempts >= 12) return;
-      }
-      window.setTimeout(poll, 5000);
-    };
-    window.setTimeout(poll, 1200);
-  }
-
   function init() {
     createCard();
     refresh(false);
-    handleReturn();
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') refresh(false);
