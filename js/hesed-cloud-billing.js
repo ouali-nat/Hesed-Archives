@@ -249,7 +249,7 @@
                 <label>Réseau mobile money<select id="hcSoftpayNetwork"><option value="">Chargement des réseaux…</option></select></label>
                 <label>Numéro de téléphone<input id="hcSoftpayPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 70 12 34 56" maxlength="16"></label>
                 <div id="hcSoftpayOtpWrap" hidden><label>Code préalable de paiement<input id="hcSoftpayOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code fourni par votre opérateur" maxlength="8"></label><p class="hc-softpay-note" id="hcSoftpayOtpHint"></p></div>
-                <p class="hc-softpay-note" id="hcSoftpayStatus" role="status" aria-live="polite"></p>
+                <p class="hc-softpay-note" id="hcSoftpayFeeSummary">Les frais éventuels seront indiqués avant la validation.</p>\n                <p class="hc-softpay-note" id="hcSoftpayStatus" role="status" aria-live="polite"></p>
                 <button class="hc-softpay-submit" id="hcSoftpaySubmit" type="button">Envoyer la demande de paiement</button>
               </section>
               <button class="hc-order-button secondary" id="hcCancelOrder" type="button" hidden>Annuler la demande</button>
@@ -570,6 +570,16 @@
     if(!card)return;const method=softpayMethods.find(m=>m.code===(card.querySelector('#hcSoftpayNetwork')?.value||''));
     const wrap=card.querySelector('#hcSoftpayOtpWrap'),hint=card.querySelector('#hcSoftpayOtpHint');
     if(wrap)wrap.hidden=!(method&&method.otp_required);if(hint&&method)hint.textContent=method.otp_instructions||'Un code préalable est requis.';
+    const fee=card.querySelector('#hcSoftpayFeeSummary');
+    const offer=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
+    const amount=Number(offer?.price_minor||0);
+    const tier=(method?.tiers||[]).find(t=>amount>=Number(t.min_amount||0)&&(!t.max_amount||amount<=Number(t.max_amount)))||(method?.tiers||[])[0];
+    if(fee&&method&&tier&&amount>0){
+      const percent=Number(tier.percent||0),fixed=Number(tier.fixed||0),floor=Number(tier.floor_amount||0),cap=tier.cap_amount==null?null:Number(tier.cap_amount);
+      let charge=Math.max(amount*percent/100+fixed,floor);if(cap!==null&&Number.isFinite(cap))charge=Math.min(charge,cap);
+      if(String(tier.fee_charge_mode||'ADD_ON').toUpperCase()==='DEDUCTED')fee.textContent='Frais opérateur pris en charge sur le versement Hesed · montant à payer : '+amount.toLocaleString('fr-FR')+' F CFA.';
+      else fee.textContent='Frais estimés : '+Math.round(charge).toLocaleString('fr-FR')+' F CFA · Total à payer : '+Math.round(amount+charge).toLocaleString('fr-FR')+' F CFA.';
+    }else if(fee)fee.textContent='Les frais éventuels seront indiqués par votre opérateur avant validation.';
   }
   async function submitSoftpayPayment(){
     if(!card)return;
