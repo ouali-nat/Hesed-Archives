@@ -348,6 +348,8 @@
       const price = button.querySelector('b');
       if (price) price.textContent = priceText === 'À confirmer' ? priceText : priceText.replace(' F CFA', ' F');
     });
+    const selectedCode=card.dataset.selectedOfferCode;
+    if(selectedCode)refreshDraftOrderState(activeOffers.get(selectedCode)||{code:selectedCode,validation_status:'draft',is_active:false});
     const counter = card.querySelector('#hcShopCount');
     if (counter) counter.textContent = activeOffers.size
       ? activeOffers.size + ' offre' + (activeOffers.size > 1 ? 's' : '') + ' validée' + (activeOffers.size > 1 ? 's' : '')
@@ -400,6 +402,35 @@
       if(hint)hint.textContent='Impossible de vérifier les demandes déjà enregistrées. Réessayez.';
       if(button){button.disabled=false;button.textContent='Réessayer';}
       if(pay)pay.hidden=true;
+    }
+  }
+
+  async function submitDraftOrder(){
+    if(!card)return;
+    const offerCode=card.dataset.selectedOfferCode||'';
+    const button=card.querySelector('#hcDraftOrder'),state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    const active=currentSession();
+    if(!offerCode)return;
+    if(!active?.access_token){if(state)state.textContent='Connexion requise';if(hint)hint.textContent='Connectez-vous à votre compte Hesed.';return;}
+    if(button){button.disabled=true;button.textContent='Enregistrement…';}
+    if(state)state.textContent='Enregistrement';
+    try{
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-order-draft',{
+        method:'POST',
+        headers:{...authHeaders(),'Content-Type':'application/json','Idempotency-Key':makeIdempotencyKey(offerCode)},
+        body:JSON.stringify({offer_code:offerCode}),cache:'no-store'
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error||'ORDER_DRAFT_HTTP_'+response.status);
+      orderKeys.delete(offerCode);
+      if(payload?.order?.id)card.dataset.selectedOrderId=payload.order.id;
+      await refreshDraftOrderState(activeStoreOffers.get(offerCode)||{code:offerCode,validation_status:'draft',is_active:false});
+      setMessage('Demande enregistrée.', 'success');
+    }catch(error){
+      console.warn('[Hesed Cloud] création du brouillon impossible',error);
+      if(state)state.textContent='Non enregistrée';
+      if(hint)hint.textContent=error.message==='OFFER_NOT_FOUND'?'Cette offre n’est plus disponible.':'Impossible d’enregistrer la demande. Vérifiez votre connexion puis réessayez.';
+      if(button){button.disabled=false;button.textContent='Réessayer';}
     }
   }
 
