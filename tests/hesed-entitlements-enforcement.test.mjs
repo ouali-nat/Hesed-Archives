@@ -41,7 +41,7 @@ test('le quota personnel est vérifié en base et les photos utilisent le même 
 test('le téléchargement facturé est validé côté Worker et débité de manière atomique', () => {
   assert.match(pdfReader, /params\.set\('download','1'\)/);
   assert.match(pdfReader, /DOWNLOAD_CREDITS_EXHAUSTED/);
-  assert.match(downloadGuard, /DOWNLOAD_CREDITS_EXHAUSTED/);
+  assert.match(downloadGuard, /res\.status===402/);
   assert.match(enforcement, /CREATE TABLE IF NOT EXISTS public\.hesed_download_consumptions/);
   assert.match(retry, /p_request_id uuid/);
   assert.match(retry, /DOWNLOAD_CREDITS_EXHAUSTED/);
