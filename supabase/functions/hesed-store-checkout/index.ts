@@ -193,7 +193,7 @@ Deno.serve(async (request: Request) => {
         currency: offer.currency,
         customer_email: user.email,
         customer_name: customerName,
-        description: ("Hesed - " + String(offer.name || offer.code)).slice(0, 160),
+        description: ("Hesed " + String(offer.name || offer.code).slice(0, 70) + " [hesed_payment_id:" + paymentId + "]").slice(0, 160),
         country: "BF",
         return_url: "https://hesed-archives.vercel.app/?hesed_store_return=1&payment_id=" + encodeURIComponent(paymentId),
         metadata: {
