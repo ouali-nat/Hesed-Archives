@@ -81,10 +81,10 @@ Deno.serve(async (request: Request) => {
     if (checkoutStatus === "PAID" && transactionStatus === "SUCCESS") {
       const receivedAmount = firstValue(data?.amount, data?.transaction?.amount);
       const receivedCurrency = firstValue(data?.currency, data?.transaction?.currency);
-      if (receivedAmount !== null && Number(receivedAmount) !== Number(payment.amount_minor)) {
+      if (receivedAmount === null || Number(receivedAmount) !== Number(payment.amount_minor)) {
         return reply(409, { ok: false, status: "review_required", error: "PAYMENT_AMOUNT_MISMATCH" });
       }
-      if (receivedCurrency !== null && String(receivedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()) {
+      if (receivedCurrency === null || String(receivedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()) {
         return reply(409, { ok: false, status: "review_required", error: "PAYMENT_CURRENCY_MISMATCH" });
       }
       const providerReference = String(firstValue(
