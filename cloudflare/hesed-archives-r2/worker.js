@@ -104,7 +104,10 @@ const isAdKey=key.startsWith("hesed_ad_");
 const requestedDownload=url.searchParams.get("download")==="1"||url.searchParams.get("download")==="true";
 const downloadDocumentId=String(url.searchParams.get("document_id")||"");
 const downloadRequestId=String(url.searchParams.get("request_id")||"");
-const enforcedDownload=requestedDownload&&!isPersonalKey&&/^\\d+$/.test(downloadDocumentId)&&/^[0-9a-f-]{36}$/i.test(downloadRequestId);
+const enforcedDownload=requestedDownload&&!isPersonalKey;
+if(enforcedDownload&&(!/^\d+$/.test(downloadDocumentId)||!/^[0-9a-f-]{36}$/i.test(downloadRequestId))){
+  return new Response(JSON.stringify({ok:false,error:"DOWNLOAD_REFERENCE_INVALID"}),{status:400,headers:jsonHeaders});
+}
 let identity=null;
 if((request.method!=="GET"&&request.method!=="HEAD")||isPersonalKey||enforcedDownload){
   identity=await authenticateR2(request);
@@ -206,7 +209,7 @@ if(request.method==="GET"){
 if(enforcedDownload){
   if(!identity?.userId)return new Response(JSON.stringify({ok:false,error:"Authentification requise pour télécharger."}),{status:401,headers:jsonHeaders});
   const documentId=String(url.searchParams.get("document_id")||""),requestId=String(url.searchParams.get("request_id")||"");
-  if(!/^\\d+$/.test(documentId)||!/^[0-9a-f-]{36}$/i.test(requestId))return new Response(JSON.stringify({ok:false,error:"Référence de téléchargement invalide."}),{status:400,headers:jsonHeaders});
+  if(!/^\d+$/.test(documentId)||!/^[0-9a-f-]{36}$/i.test(requestId))return new Response(JSON.stringify({ok:false,error:"Référence de téléchargement invalide."}),{status:400,headers:jsonHeaders});
   const debit=await fetch(SUPABASE_AUTH_URL+"/rest/v1/rpc/hesed_consume_download_credit",{
     method:"POST",headers:{apikey:request.headers.get("apikey")||"",Authorization:request.headers.get("Authorization")||"","Content-Type":"application/json",Accept:"application/json"},
     body:JSON.stringify({p_document_id:Number(documentId),p_file_key:key,p_request_id:requestId}),cache:"no-store"
