@@ -8,6 +8,12 @@
   const ANON_KEY = window.HES_SUPABASE_ANON_KEY || '';
   let card = null;
   let refreshTimer = null;
+  let storeReturnCheckInFlight = false;
+  let storeReturnCheckTimer = null;
+  let storeReturnRetryCount = 0;
+  let storeReturnPaymentId = '';
+  const STORE_RETURN_RETRY_DELAY = 15000;
+  const STORE_RETURN_MAX_RETRIES = 20;
   const orderKeys = new Map();
   let activeStoreOffers = new Map();
 
@@ -533,27 +539,67 @@
     }
   }
 
-  async function processStorePaymentReturn(){
+  function clearStorePaymentReturn(params){
+    params.delete('hesed_store_return');
+    params.delete('payment_id');
+    const next=window.location.pathname+(params.toString()?'?'+params.toString():'')+window.location.hash;
+    history.replaceState(history.state,'',next);
+    storeReturnRetryCount=0;
+    storeReturnPaymentId='';
+    if(storeReturnCheckTimer){window.clearTimeout(storeReturnCheckTimer);storeReturnCheckTimer=null;}
+  }
+
+  async function processStorePaymentReturn(forceRetry){
     const params=new URLSearchParams(window.location.search);
     const paymentId=params.get('payment_id');
     if(params.get('hesed_store_return')!=='1'||!paymentId)return;
+    if(storeReturnPaymentId!==paymentId){storeReturnPaymentId=paymentId;storeReturnRetryCount=0;}
     const active=currentSession();
-    if(!active?.access_token)return;
+    if(!active?.access_token||storeReturnCheckInFlight)return;
+    if(storeReturnCheckTimer){window.clearTimeout(storeReturnCheckTimer);storeReturnCheckTimer=null;}
+    if(forceRetry===true)storeReturnRetryCount=0;
+
+    storeReturnCheckInFlight=true;
+    let shouldRetry=false;
     try{
       const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-payment-status',{
         method:'POST',headers:{...authHeaders(),'Content-Type':'application/json'},
         body:JSON.stringify({payment_id:paymentId}),cache:'no-store'
       });
       const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||'STORE_PAYMENT_STATUS_HTTP_'+response.status);
-      setMessage(result.status==='succeeded'?'Paiement confirmé. Votre forfait est activé.':result.status==='pending'?'Le paiement est encore en attente de confirmation.':'Le paiement n’a pas été confirmé.',result.status==='succeeded'?'success':'');
-      if(result.status==='succeeded')await refresh(true);
-      params.delete('hesed_store_return');params.delete('payment_id');
-      const next=window.location.pathname+(params.toString()?'?'+params.toString():'')+window.location.hash;
-      history.replaceState(history.state,'',next);
+      if(!response.ok)throw new Error((result.error||'STORE_PAYMENT_STATUS_HTTP_'+response.status)+' [HTTP '+response.status+']');
+
+      if(result.status==='succeeded'){
+        if(result.owner_matches_current_user===false){
+          setMessage('Paiement confirmé. Le pack a été crédité au compte qui a passé la commande. Basculez vers ce compte pour utiliser vos téléchargements.','success');
+        }else{
+          setMessage('Paiement confirmé. Votre pack est activé.','success');
+          await refresh(true);
+        }
+        clearStorePaymentReturn(params);
+      }else if(['failed','cancelled','expired'].includes(result.status)){
+        setMessage(result.status==='expired'?'La session de paiement a expiré.':'Le prestataire indique que le paiement n’a pas abouti.','error');
+        clearStorePaymentReturn(params);
+      }else{
+        setMessage('Paiement en attente de confirmation. Hesed vérifie automatiquement auprès de SasPay…');
+        shouldRetry=true;
+      }
     }catch(error){
       console.warn('[Hesed Store] status check failed',error);
-      setMessage('Impossible de confirmer le paiement pour le moment. Aucun droit ne sera ajouté sans confirmation du serveur.','error');
+      setMessage('La confirmation n’est pas encore disponible. Hesed conserve la demande et réessaiera automatiquement.','error');
+      const message=String(error&&error.message||error);
+      shouldRetry=!/HTTP (400|401|403|404|409)\\b/.test(message);
+    }finally{
+      storeReturnCheckInFlight=false;
+      if(shouldRetry&&storeReturnRetryCount<STORE_RETURN_MAX_RETRIES){
+        storeReturnRetryCount+=1;
+        storeReturnCheckTimer=window.setTimeout(()=>{
+          storeReturnCheckTimer=null;
+          processStorePaymentReturn();
+        },STORE_RETURN_RETRY_DELAY);
+      }else if(shouldRetry){
+        setMessage('La vérification prend plus de temps que prévu. Le lien est conservé ; revenez sur cette page pour relancer automatiquement le contrôle.','error');
+      }
     }
   }
 
@@ -627,9 +673,15 @@
   }
 
   document.addEventListener('DOMContentLoaded', init, { once: true });
-  window.addEventListener('focus', () => refresh(false));
+  window.addEventListener('focus', () => {
+    refresh(false);
+    processStorePaymentReturn(true);
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refresh(false);
+    if (document.visibilityState === 'visible') {
+      refresh(false);
+      processStorePaymentReturn(true);
+    }
   });
   // Le session globale arrive parfois après les scripts différés (retour OAuth).
   let tries = 0;
