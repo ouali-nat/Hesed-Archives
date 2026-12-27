@@ -95,3 +95,8 @@ test('le profil distingue un abonnement de stockage en attente d’un forfait ac
   assert.match(billing, /Activation en attente/);
   assert.match(billing, /activation après confirmation du paiement/);
 });
+
+
+test('le plafond de stockage affiché suit le plus grand droit actif, comme le contrôle serveur', () => {
+  assert.match(billing, /sum\.storage = Math\.max\(sum\.storage, quantity\)/);
+});
