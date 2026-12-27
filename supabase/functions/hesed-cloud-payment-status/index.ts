@@ -70,7 +70,7 @@ Deno.serve(async (request: Request) => {
     }
 
     const providerResponse = await fetch(
-      providerBase(apiKey) + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/status/",
+      providerBase(apiKey) + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/",
       { headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" } }
     );
     const providerText = await providerResponse.text();
@@ -89,10 +89,10 @@ Deno.serve(async (request: Request) => {
     if (paid) {
       const receivedAmount = firstValue(data?.amount, data?.transaction?.amount);
       const receivedCurrency = firstValue(data?.currency, data?.transaction?.currency);
-      if (receivedAmount !== null && Number(receivedAmount) !== Number(payment.amount_minor)) {
+      if (receivedAmount === null || Number(receivedAmount) !== Number(payment.amount_minor)) {
         return reply(409, { ok: false, status: "review_required", error: "Le montant confirmé ne correspond pas au montant attendu." });
       }
-      if (receivedCurrency !== null && String(receivedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()) {
+      if (receivedCurrency === null || String(receivedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()) {
         return reply(409, { ok: false, status: "review_required", error: "La devise confirmée ne correspond pas à la devise attendue." });
       }
 
