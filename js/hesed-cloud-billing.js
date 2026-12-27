@@ -354,7 +354,8 @@
       return;
     }
     try {
-      const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_snapshot&status=eq.draft&order=created_at.desc&limit=100';
+      const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_snapshot&status=eq.draft&offer_snapshot->>code=eq.' +
+        encodeURIComponent(offer.code) + '&order=created_at.desc&limit=1';
       const response = await fetch(url, { headers: { ...authHeaders(), Accept: 'application/json' }, cache: 'no-store' });
       if (!response.ok) throw new Error('ORDER_READ_HTTP_' + response.status);
       const rows = await response.json();
