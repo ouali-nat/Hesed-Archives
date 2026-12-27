@@ -157,3 +157,12 @@ test('la validation Softpay est verrouillée dans le navigateur et conserve une 
   assert.match(billing, /softpayIdempotencyKeys\.set\(orderId,idempotency\)/);
   assert.match(billing, /button\.disabled=true;button\.textContent='Paiement en cours…'/);
 });
+
+test('la fonction de statut conserve la réponse HTTP et le JSON pour valider le paiement sans erreur', async () => {
+  const status = await readFile(new URL('../supabase/functions/hesed-store-payment-status/index.ts', import.meta.url), 'utf8');
+  assert.match(status, /return \{ response, data, text \}/);
+  assert.match(status, /Array\.isArray\(rows\.data\)/);
+  assert.match(status, /referenceSaved\.response\.ok/);
+  assert.match(status, /applied\.response\.ok/);
+  assert.match(status, /applied: applied\.data/);
+});
