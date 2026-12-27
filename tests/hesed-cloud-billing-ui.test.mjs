@@ -48,7 +48,7 @@ test('la demande boutique crée uniquement un brouillon et ne démarre aucune tr
   assert.match(billing, /Enregistrer ma demande/);
   assert.match(billing, /functions\/v1\/hesed-store-order-draft/);
   assert.match(billing, /Idempotency-Key/);
-  assert.match(billing, /aucun paiement et aucun droit n’a été activé/);
+  assert.match(billing, /Aucun droit n’est activé tant que le paiement n’est pas confirmé/);
   assert.doesNotMatch(billing, /functions\/v1\/hesed-cloud-checkout/);
   assert.doesNotMatch(billing, /function startCheckout\(/);
   assert.doesNotMatch(billing, /window\.location\.assign\(checkoutUrl/);

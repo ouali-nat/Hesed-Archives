@@ -9,6 +9,7 @@
   let card = null;
   let refreshTimer = null;
   const orderKeys = new Map();
+  let activeStoreOffers = new Map();
 
   function currentSession() {
     try { return typeof session !== 'undefined' ? session : null; } catch (_) { return null; }
@@ -209,6 +210,7 @@
             <div class="hc-payment-head"><strong>Demande d’offre</strong><span class="hc-payment-state" id="hcOrderState">En préparation</span></div>
             <p id="hcOrderHint">Vous pouvez enregistrer une demande en brouillon. Cela ne réserve pas l’offre et ne déclenche aucun paiement.</p>
             <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
+            <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
             <small class="hc-payment-foot">La demande reste en brouillon jusqu’à validation des conditions. Aucun paiement ni quota n’est activé ici.</small>
           </section>
           <div class="hc-modal-footer"><button class="hc-button" type="button" data-hc-close>Fermer</button></div>
@@ -227,9 +229,10 @@
     });
     const dialog = section.querySelector('#hesedCloudOfferDialog');
     section.querySelector('#hcDraftOrder')?.addEventListener('click', submitDraftOrder);
+    section.querySelector('#hcPayOrder')?.addEventListener('click', startStoreCheckout);
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
       section.dataset.selectedOfferCode = offer.dataset.hcCode || '';
-      refreshDraftOrderState({ code: offer.dataset.hcCode || '', validation_status: 'draft', is_active: false });
+      refreshDraftOrderState(activeStoreOffers.get(offer.dataset.hcCode||'')||{code:offer.dataset.hcCode||'',validation_status:'draft',is_active:false});
       const title = offer.dataset.hcTitle || 'Détail de l’offre';
       const category = title.split(' · ')[0];
       const value = title.split(' · ').slice(1).join(' · ') || title;
@@ -287,6 +290,15 @@
     });
   }
 
+  async function readDownloadBalance() {
+    const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/hesed_download_credit_balance', {
+      method:'POST',headers:{...authHeaders(),'Content-Type':'application/json',Accept:'application/json'},body:'{}',cache:'no-store'
+    });
+    if(!response.ok) return 0;
+    const value=await response.json();
+    return Math.max(0,Number(value)||0);
+  }
+
   async function readSubscription(active) {
     const response = await fetch(
       SUPABASE_URL + '/rest/v1/hesed_subscriptions?select=status,current_period_end,started_at&user_id=eq.' +
@@ -319,7 +331,7 @@
 
   async function refreshCatalog() {
     if (!card || !SUPABASE_URL) return;
-    const url = SUPABASE_URL + '/rest/v1/hesed_store_offers?select=code,price_minor,currency,is_active,validation_status&is_active=eq.true&validation_status=eq.validated&order=category.asc';
+    const url = SUPABASE_URL + '/rest/v1/hesed_store_offers?select=code,price_minor,currency,billing_interval,duration_days,storage_bytes,download_credits,ad_position,is_active,validation_status&is_active=eq.true&validation_status=eq.validated&order=category.asc';
     const response = await fetch(url, {
       headers: { apikey: ANON_KEY, Accept: 'application/json' },
       cache: 'no-store'
@@ -327,6 +339,7 @@
     if (!response.ok) throw new Error('STORE_CATALOG_HTTP_' + response.status);
     const rows = await response.json();
     const activeOffers = new Map((Array.isArray(rows) ? rows : []).map((offer) => [offer.code, offer]));
+    activeStoreOffers=activeOffers;
     card.querySelectorAll('[data-hc-code]').forEach((button) => {
       const offer = activeOffers.get(button.dataset.hcCode);
       const cadence = offer && offer.billing_interval === 'month' ? ' / mois' : offer && offer.billing_interval === 'day' ? ' / jour' : '';
@@ -335,6 +348,8 @@
       const price = button.querySelector('b');
       if (price) price.textContent = priceText === 'À confirmer' ? priceText : priceText.replace(' F CFA', ' F');
     });
+    const selectedCode=card.dataset.selectedOfferCode;
+    if(selectedCode)refreshDraftOrderState(activeOffers.get(selectedCode)||{code:selectedCode,validation_status:'draft',is_active:false});
     const counter = card.querySelector('#hcShopCount');
     if (counter) counter.textContent = activeOffers.size
       ? activeOffers.size + ' offre' + (activeOffers.size > 1 ? 's' : '') + ' validée' + (activeOffers.size > 1 ? 's' : '')
@@ -342,83 +357,138 @@
   }
 
   async function refreshDraftOrderState(offer) {
-    if (!card || !offer) return;
-    const state = card.querySelector('#hcOrderState');
-    const hint = card.querySelector('#hcOrderHint');
-    const button = card.querySelector('#hcDraftOrder');
-    const active = currentSession();
-    if (!active || !active.access_token) {
-      if (state) state.textContent = 'Connexion requise';
-      if (hint) hint.textContent = 'Connectez-vous pour enregistrer votre demande en brouillon.';
-      if (button) { button.disabled = false; button.textContent = 'Se connecter pour demander'; }
+    if(!card||!offer)return;
+    const state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    const button=card.querySelector('#hcDraftOrder'),pay=card.querySelector('#hcPayOrder');
+    const active=currentSession(),liveOffer=activeStoreOffers.get(offer.code);
+    if(!active?.access_token){
+      if(state)state.textContent='Connexion requise';
+      if(hint)hint.textContent='Connectez-vous pour enregistrer votre demande.';
+      if(button){button.disabled=false;button.textContent='Se connecter pour demander';}
+      if(pay)pay.hidden=true;
       return;
     }
-    try {
-      const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_snapshot&status=eq.draft&offer_snapshot->>code=eq.' +
-        encodeURIComponent(offer.code) + '&order=created_at.desc&limit=1';
-      const response = await fetch(url, { headers: { ...authHeaders(), Accept: 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error('ORDER_READ_HTTP_' + response.status);
-      const rows = await response.json();
-      const existing = Array.isArray(rows)
-        ? rows.find((row) => row.offer_snapshot && row.offer_snapshot.code === offer.code)
-        : null;
-      if (existing) {
-        if (state) state.textContent = 'Brouillon enregistré';
-        if (hint) hint.textContent = 'Une demande existe déjà pour cette offre. Elle attend la validation des conditions.';
-        if (button) { button.disabled = true; button.textContent = 'Demande déjà enregistrée'; }
-      } else {
-        if (state) state.textContent = offer.validation_status === 'validated' && offer.is_active ? 'Offre validée' : 'En préparation';
-        if (hint) hint.textContent = 'La demande sera enregistrée en brouillon, sans paiement ni activation de quota.';
-        if (button) { button.disabled = false; button.textContent = 'Enregistrer ma demande'; }
+    try{
+      const url=SUPABASE_URL+'/rest/v1/hesed_store_orders?select=id,status,created_at,offer_snapshot&status=in.(draft,pending,failed,cancelled)&offer_snapshot->>code=eq.'+
+        encodeURIComponent(offer.code)+'&order=created_at.desc&limit=1';
+      const response=await fetch(url,{headers:{...authHeaders(),Accept:'application/json'},cache:'no-store'});
+      if(!response.ok)throw new Error('ORDER_READ_HTTP_'+response.status);
+      const rows=await response.json();
+      const existing=Array.isArray(rows)?rows.find(row=>row.offer_snapshot?.code===offer.code):null;
+      const canPay=!!liveOffer&&liveOffer.is_active===true&&liveOffer.validation_status==='validated';
+      if(existing){
+        card.dataset.selectedOrderId=existing.id;
+        const status=existing.status;
+        if(state)state.textContent=status==='pending'?'Paiement en attente':status==='failed'?'Paiement échoué':status==='cancelled'?'Demande annulée':'Demande enregistrée';
+        if(hint)hint.textContent=status==='pending'
+          ?'Un paiement est déjà en cours. Reprenez la même demande depuis votre historique si nécessaire.'
+          :status==='failed'||status==='cancelled'
+            ?'Cette demande peut être retentée lorsque le paiement sera disponible.'
+            :'Votre demande est prête. Aucun droit n’est activé tant que le paiement n’est pas confirmé.';
+        if(button){button.disabled=true;button.textContent='Demande enregistrée';}
+        if(pay){pay.hidden=!canPay||status==='pending';pay.disabled=false;pay.textContent=status==='failed'||status==='cancelled'?'Réessayer le paiement':'Payer maintenant';}
+      }else{
+        card.dataset.selectedOrderId='';
+        if(state)state.textContent=canPay?'Offre validée':'En préparation';
+        if(hint)hint.textContent=canPay
+          ?'Enregistrez d’abord votre demande ; vous pourrez ensuite régler cette offre.'
+          :'Cette offre attend encore la validation de son prix et de ses conditions.';
+        if(button){button.disabled=false;button.textContent='Enregistrer ma demande';}
+        if(pay)pay.hidden=true;
       }
-    } catch (error) {
-      console.warn('[Hesed Cloud] lecture des demandes impossible', error);
-      if (state) state.textContent = 'État indisponible';
-      if (hint) hint.textContent = 'Impossible de vérifier les demandes déjà enregistrées. Vous pouvez réessayer.';
-      if (button) { button.disabled = false; button.textContent = 'Réessayer'; }
+    }catch(error){
+      console.warn('[Hesed Cloud] lecture des demandes impossible',error);
+      if(state)state.textContent='État indisponible';
+      if(hint)hint.textContent='Impossible de vérifier les demandes déjà enregistrées. Réessayez.';
+      if(button){button.disabled=false;button.textContent='Réessayer';}
+      if(pay)pay.hidden=true;
     }
   }
 
-  async function submitDraftOrder() {
-    if (!card) return;
-    const offerCode = card.dataset.selectedOfferCode || '';
-    const button = card.querySelector('#hcDraftOrder');
-    const state = card.querySelector('#hcOrderState');
-    const hint = card.querySelector('#hcOrderHint');
-    const active = currentSession();
-    if (!offerCode) return;
-    if (!active || !active.access_token) {
-      if (state) state.textContent = 'Connexion requise';
-      if (hint) hint.textContent = 'Connectez-vous à votre compte Hesed avant d’enregistrer une demande.';
-      return;
-    }
-    if (button) { button.disabled = true; button.textContent = 'Enregistrement…'; }
-    if (state) state.textContent = 'Enregistrement';
-    try {
-      const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-store-order-draft', {
-        method: 'POST',
-        headers: {
-          ...authHeaders(),
-          'Content-Type': 'application/json',
-          'Idempotency-Key': makeIdempotencyKey(offerCode)
-        },
-        body: JSON.stringify({ offer_code: offerCode }),
-        cache: 'no-store'
+  async function submitDraftOrder(){
+    if(!card)return;
+    const offerCode=card.dataset.selectedOfferCode||'';
+    const button=card.querySelector('#hcDraftOrder'),state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    const active=currentSession();
+    if(!offerCode)return;
+    if(!active?.access_token){if(state)state.textContent='Connexion requise';if(hint)hint.textContent='Connectez-vous à votre compte Hesed.';return;}
+    if(button){button.disabled=true;button.textContent='Enregistrement…';}
+    if(state)state.textContent='Enregistrement';
+    try{
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-order-draft',{
+        method:'POST',
+        headers:{...authHeaders(),'Content-Type':'application/json','Idempotency-Key':makeIdempotencyKey(offerCode)},
+        body:JSON.stringify({offer_code:offerCode}),cache:'no-store'
       });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'ORDER_DRAFT_HTTP_' + response.status);
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error||'ORDER_DRAFT_HTTP_'+response.status);
       orderKeys.delete(offerCode);
-      if (state) state.textContent = 'Brouillon enregistré';
-      if (hint) hint.textContent = 'Votre demande est enregistrée. Elle ne déclenche aucun paiement et aucun droit n’a été activé.';
-      if (button) { button.disabled = true; button.textContent = 'Demande enregistrée'; }
-      setMessage('Demande enregistrée en brouillon.', 'success');
-    } catch (error) {
-      console.warn('[Hesed Cloud] création du brouillon impossible', error);
-      if (state) state.textContent = 'Non enregistrée';
-      if (hint) hint.textContent = error.message === 'OFFER_NOT_FOUND'
-        ? 'Cette offre n’est plus disponible dans le catalogue.'
-        : 'Impossible d’enregistrer la demande. Vérifiez la connexion puis réessayez.';
-      if (button) { button.disabled = false; button.textContent = 'Réessayer'; }
+      if(payload?.order?.id)card.dataset.selectedOrderId=payload.order.id;
+      await refreshDraftOrderState(activeStoreOffers.get(offerCode)||{code:offerCode,validation_status:'draft',is_active:false});
+      setMessage('Demande enregistrée.', 'success');
+    }catch(error){
+      console.warn('[Hesed Cloud] création du brouillon impossible',error);
+      if(state)state.textContent='Non enregistrée';
+      if(hint)hint.textContent=error.message==='OFFER_NOT_FOUND'?'Cette offre n’est plus disponible.':'Impossible d’enregistrer la demande. Vérifiez votre connexion puis réessayez.';
+      if(button){button.disabled=false;button.textContent='Réessayer';}
+    }
+  }
+
+  async function startStoreCheckout(){
+    if(!card)return;
+    const active=currentSession(),orderId=card.dataset.selectedOrderId||'';
+    const button=card.querySelector('#hcPayOrder'),state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    if(!active?.access_token||!orderId){if(hint)hint.textContent='Connectez-vous et enregistrez une demande avant de payer.';return;}
+    const offerCode=card.dataset.selectedOfferCode||'';
+    if(!activeStoreOffers.has(offerCode)){if(hint)hint.textContent='Le prix et les conditions de cette offre ne sont pas encore validés.';return;}
+    if(button){button.disabled=true;button.textContent='Préparation du paiement…';}
+    if(state)state.textContent='Connexion sécurisée au prestataire';
+    try{
+      const idempotency=(window.crypto&&typeof window.crypto.randomUUID==='function')?window.crypto.randomUUID():('hesed-pay-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-checkout',{
+        method:'POST',
+        headers:{...authHeaders(),'Content-Type':'application/json','Idempotency-Key':idempotency},
+        body:JSON.stringify({order_id:orderId,idempotency_key:idempotency}),cache:'no-store'
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error||'STORE_CHECKOUT_HTTP_'+response.status);
+      const checkout=new URL(String(payload.checkout_url||''));
+      if(checkout.protocol!=='https:'||!['pay.saspay.me','checkout.saspay.me'].includes(checkout.hostname))throw new Error('CHECKOUT_URL_NOT_ALLOWED');
+      if(state)state.textContent='Redirection vers SasPay';
+      window.location.assign(checkout.href);
+    }catch(error){
+      console.warn('[Hesed Store] checkout failed',error);
+      if(state)state.textContent='Paiement non démarré';
+      if(hint)hint.textContent=error.message==='CHECKOUT_DISABLED'
+        ?'Les paiements de la boutique ne sont pas encore ouverts.'
+        :error.message==='OFFER_NOT_ACTIVE'
+          ?'Cette offre n’est pas encore disponible.'
+          :'Le paiement n’a pas pu être préparé. Aucun forfait n’a été activé.';
+      if(button){button.disabled=false;button.textContent='Réessayer le paiement';}
+    }
+  }
+
+  async function processStorePaymentReturn(){
+    const params=new URLSearchParams(window.location.search);
+    const paymentId=params.get('payment_id');
+    if(params.get('hesed_store_return')!=='1'||!paymentId)return;
+    const active=currentSession();
+    if(!active?.access_token)return;
+    try{
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-payment-status',{
+        method:'POST',headers:{...authHeaders(),'Content-Type':'application/json'},
+        body:JSON.stringify({payment_id:paymentId}),cache:'no-store'
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'STORE_PAYMENT_STATUS_HTTP_'+response.status);
+      setMessage(result.status==='succeeded'?'Paiement confirmé. Votre forfait est activé.':result.status==='pending'?'Le paiement est encore en attente de confirmation.':'Le paiement n’a pas été confirmé.',result.status==='succeeded'?'success':'');
+      if(result.status==='succeeded')await refresh(true);
+      params.delete('hesed_store_return');params.delete('payment_id');
+      const next=window.location.pathname+(params.toString()?'?'+params.toString():'')+window.location.hash;
+      history.replaceState(history.state,'',next);
+    }catch(error){
+      console.warn('[Hesed Store] status check failed',error);
+      setMessage('Impossible de confirmer le paiement pour le moment. Aucun droit ne sera ajouté sans confirmation du serveur.','error');
     }
   }
 
@@ -436,10 +506,11 @@
     }
     if (button) button.disabled = true;
     try {
-      const [usage, subscription, entitlements] = await Promise.all([
+      const [usage, subscription, entitlements, downloadBalance] = await Promise.all([
         readUsage(active),
         readSubscription(active),
-        readEntitlements(active).catch(() => [])
+        readEntitlements(active).catch(() => []),
+        readDownloadBalance().catch(() => 0)
       ]);
       const used = Number(usage.bytes_used) || 0;
       const limit = Number(usage.storage_limit_bytes) || BASE_QUOTA;
@@ -456,8 +527,8 @@
         return sum;
       }, { storage: 0, downloads: 0, ads: 0 });
       const extraParts = [];
-      if (extras.storage) extraParts.push('+' + formatBytes(extras.storage));
-      if (extras.downloads) extraParts.push('+' + extras.downloads.toLocaleString('fr-FR') + ' téléchargements');
+      if (extras.storage) extraParts.push('Stockage : ' + formatBytes(extras.storage));
+      if (extras.downloads) extraParts.push(downloadBalance.toLocaleString('fr-FR') + ' téléchargements restants');
       if (extras.ads) extraParts.push(extras.ads.toLocaleString('fr-FR') + ' emplacement(s) publicitaire(s)');
       card.querySelector('#hesedCloudEntitlements').textContent = extraParts.length
         ? 'Droits supplémentaires actifs : ' + extraParts.join(' · ')
@@ -482,6 +553,8 @@
   function init() {
     createCard();
     refresh(false);
+    const waitReturn=()=>{if(currentSession()?.access_token){processStorePaymentReturn();return;}setTimeout(waitReturn,500);};
+    waitReturn();
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') refresh(false);

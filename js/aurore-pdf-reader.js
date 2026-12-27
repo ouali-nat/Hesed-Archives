@@ -13,6 +13,20 @@
   // pdf.js (~300 Ko) n'est nécessaire que lorsqu'un document est réellement
   // ouvert : le charger ici plutôt qu'au démarrage de la page évite de
   // bloquer l'affichage initial pour les visiteurs qui ne lisent aucun PDF.
+  function creerIdentifiantRequeteTelechargement() {
+    const cryptoApi = globalThis.crypto;
+    if (cryptoApi && typeof cryptoApi.randomUUID === 'function') return cryptoApi.randomUUID();
+    if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
+      throw new Error('SECURE_UUID_UNAVAILABLE');
+    }
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (value) => value.toString(16).padStart(2, '0'));
+    return hex.slice(0, 4).join('') + '-' + hex.slice(4, 6).join('') + '-' +
+      hex.slice(6, 8).join('') + '-' + hex.slice(8, 10).join('') + '-' + hex.slice(10, 16).join('');
+  }
   let PDFJS_CHARGEMENT = null;
   function chargerPdfJs() {
     if (typeof pdfjsLib !== 'undefined') return Promise.resolve(pdfjsLib);
@@ -927,7 +941,9 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
 
       // Quand le document est déjà ouvert avec PDF.js, getData() réutilise les
       // données chargées et complète uniquement les octets manquants au besoin.
-      if (lecteurCorrespond && PDF_EN_COURS && typeof PDF_EN_COURS.getData === 'function') {
+      const sourceDocument=String(doc.Fichier_url||'');
+      const sourceEstR2=sourceDocument.startsWith(R2_PUBLIC_URL+'/')||sourceDocument.startsWith(R2_WORKER_URL+'/');
+      if (!sourceEstR2 && lecteurCorrespond && PDF_EN_COURS && typeof PDF_EN_COURS.getData === 'function') {
         afficherCarteTelechargement(doc,'progress',null,0,null,'Récupération des données PDF déjà ouvertes…');
         try {
           octets = await PDF_EN_COURS.getData();
@@ -941,30 +957,34 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       }
 
       if (!octets) {
-        const source = String(doc.Fichier_url);
-        const headersPrives = doc?.privateDocumentId ? { Authorization: 'Bearer ' + String(session?.access_token || ''), apikey: SUPABASE_ANON_KEY } : undefined;
-        const optionsPrives = signal ? {signal,cache:'no-store',...(headersPrives?{headers:headersPrives}:{})} : {cache:'no-store',...(headersPrives?{headers:headersPrives}:{})};
-        const cle = source.indexOf(R2_PUBLIC_URL + '/') === 0
-          ? source.slice(R2_PUBLIC_URL.length + 1)
-          : null;
-        let res = null;
-
-        if (cle) {
-          try {
-            const workerUrl = `${R2_WORKER_URL}/${cle}?download=1&filename=${encodeURIComponent(nomFichierTelechargementDepuisDocument(doc))}`;
-            res = await fetch(workerUrl, optionsPrives);
-          } catch (e) {
-            if (e?.name === 'AbortError') throw e;
+        const source=sourceDocument;
+        const headersAuthentifies={Authorization:'Bearer '+String(session?.access_token||''),apikey:SUPABASE_ANON_KEY};
+        const optionsSource=signal?{signal,cache:'no-store',headers:headersAuthentifies}:{cache:'no-store',headers:headersAuthentifies};
+        let res=null,cle=null,isPrivateR2=!!doc?.privateDocumentId;
+        try{
+          const u=new URL(source,window.location.href);
+          if(u.origin===new URL(R2_PUBLIC_URL).origin)cle=decodeURIComponent(u.pathname.replace(/^\//,''));
+          else if(u.origin===new URL(R2_WORKER_URL).origin)cle=decodeURIComponent(u.pathname.replace(/^\//,''));
+        }catch(_){}
+        if(cle){
+          const params=new URLSearchParams();
+          params.set('download','1');
+          params.set('filename',nomFichierTelechargementDepuisDocument(doc));
+          if(!isPrivateR2){
+            const documentId=String(doc.id||'').replace(/[^0-9]/g,'');
+            if(!documentId)throw new Error('DOCUMENT_ID_REQUIRED_FOR_DOWNLOAD');
+            params.set('document_id',documentId);
+            params.set('request_id',creerIdentifiantRequeteTelechargement());
           }
+          const workerUrl=`${R2_WORKER_URL}/${cle.split('/').map(encodeURIComponent).join('/')}?${params.toString()}`;
+          try{res=await fetch(workerUrl,optionsSource);}catch(error){if(error?.name==='AbortError')throw error;throw new Error('DOWNLOAD_WORKER_UNAVAILABLE');}
+          if(res.status===402)throw new Error('DOWNLOAD_CREDITS_EXHAUSTED');
+          if(res.status===401)throw new Error('DOWNLOAD_AUTH_REQUIRED');
+          if(res.status===403)throw new Error('DOCUMENT_DOWNLOAD_NOT_ALLOWED');
+        }else{
+          try{res=await fetch(source,optionsSource);}catch(error){if(error?.name==='AbortError')throw error;}
         }
-        if (!res || !res.ok) {
-          try {
-            res = await fetch(source, optionsPrives);
-          } catch (e) {
-            if (e?.name === 'AbortError') throw e;
-          }
-        }
-        if (!res || !res.ok) throw new Error('Le fichier PDF n’a pas pu être récupéré (HTTP ' + (res?.status || 'réseau') + ').');
+        if(!res||!res.ok)throw new Error('Le fichier PDF n’a pas pu être récupéré (HTTP '+(res?.status||'réseau')+').');
         const total = parseInt(res.headers.get('Content-Length') || '', 10);
         if (res.body) {
           const lecteur = res.body.getReader();
@@ -1056,9 +1076,15 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
         afficherCarteTelechargement(doc,'annule',null,null,null,'Le téléchargement a été annulé.');
       } else {
         console.error('[Téléchargement pages PDF]',e);
-        afficherCarteTelechargement(doc,'erreur',null,null,null,
-          'Le téléchargement des pages demandées n’a pas pu être effectué. Réessayez dans quelques instants.'
-        );
+        const code=String(e?.message||'');
+        const message=code==='DOWNLOAD_CREDITS_EXHAUSTED'
+          ? 'Votre quota de téléchargements est épuisé. Choisissez un pack de téléchargements dans la Boutique Hesed.'
+          : code==='DOWNLOAD_AUTH_REQUIRED'
+            ? 'Votre session a expiré. Reconnectez-vous pour télécharger ce document.'
+            : code==='DOCUMENT_DOWNLOAD_NOT_ALLOWED'
+              ? 'Le téléchargement de ce document n’est pas autorisé.'
+              : 'Le téléchargement des pages demandées n’a pas pu être effectué. Réessayez dans quelques instants.';
+        afficherCarteTelechargement(doc,'erreur',null,null,null,message);
       }
     } finally {
       TELECHARGEMENT_DOCUMENT_EN_COURS=false;

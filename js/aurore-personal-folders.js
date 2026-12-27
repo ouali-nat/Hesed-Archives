@@ -7,7 +7,7 @@ async function api(table,o={}){if(!session?.access_token)throw new Error('SESSIO
 const lk=()=>`aurore_cases_personnelles_${uid()}`,ak=()=>`aurore_cases_documents_${uid()}`;const read=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function normF(a){return(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null).map((x,i)=>({id:String(x.id),name:String(x.name||'Sans nom').trim().slice(0,60)||'Sans nom',parent_id:x.parent_id?String(x.parent_id):null,position:Number.isFinite(+x.position)?+x.position:i})).sort((a,b)=>a.position-b.position)}
 function normA(a){return(Array.isArray(a)?a:[]).filter(x=>x&&x.document_id!=null&&x.case_id!=null).map(x=>({document_id:String(x.document_id),case_id:String(x.case_id)}))}
-function normP(a){return(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null&&x.case_id!=null).map(x=>({id:String(x.id),case_id:String(x.case_id),titre:String(x.titre||'Document').trim().slice(0,150)||'Document',fichier_url:String(x.fichier_url||''),taille_octets:Number(x.taille_octets)||0,type_fichier:x.type_fichier||null,created_at:x.created_at||null}))}
+function normP(a){return(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null&&x.case_id!=null).map((x,i)=>({id:String(x.id),case_id:String(x.case_id),titre:String(x.titre||'Document').trim().slice(0,150)||'Document',fichier_url:String(x.fichier_url||''),r2_object_key:String(x.r2_object_key||''),upload_state:String(x.upload_state||'complete'),taille_octets:Number(x.taille_octets)||0,type_fichier:x.type_fichier||null,created_at:x.created_at||null}))}
 
 function formaterOctets(n){const v=Math.max(0,Number(n)||0);return v.toLocaleString('fr-FR')+' octets ('+(v/1000000).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' Mo)';}
 async function actualiserUtilisationStockage(force=false){
@@ -23,7 +23,7 @@ async function actualiserUtilisationStockage(force=false){
 function ensureStorageModal(){
   let modal=document.getElementById('personalStorageModal');if(modal)return modal;
   modal=document.createElement('div');modal.id='personalStorageModal';modal.className='personal-storage-modal';modal.setAttribute('aria-hidden','true');
-  modal.innerHTML='<section class="personal-storage-dialog" role="dialog" aria-modal="true" aria-labelledby="personalStorageTitle"><button type="button" class="personal-storage-close" aria-label="Fermer">×</button><span class="personal-storage-kicker">ESPACE PERSONNEL</span><h3 id="personalStorageTitle">Votre stockage Hesed</h3><p class="personal-storage-lead">Votre espace de dépôt personnel est limité à 1 Go. Seuls les PDF déposés dans vos cases sont comptabilisés.</p><div class="personal-storage-meter"><div class="personal-storage-meter-head"><strong data-storage-used>Calcul en cours…</strong><span data-storage-percent>—</span></div><div class="personal-storage-track"><span data-storage-bar></span></div><div class="personal-storage-meter-foot"><span><b data-storage-remaining>—</b><small>disponibles</small></span><span><b data-storage-count>—</b><small>PDF déposés</small></span></div></div><div class="personal-storage-details"><div><span>Documents dans vos cases</span><strong data-storage-total-docs>—</strong></div><div><span>Capacité maximale</span><strong>1 Go (1 000 000 000 octets)</strong></div></div><p class="personal-storage-note">Les documents de la bibliothèque publique classés dans vos cases ne consomment pas ce quota.</p></section>';
+  modal.innerHTML='<section class="personal-storage-dialog" role="dialog" aria-modal="true" aria-labelledby="personalStorageTitle"><button type="button" class="personal-storage-close" aria-label="Fermer">×</button><span class="personal-storage-kicker">ESPACE PERSONNEL</span><h3 id="personalStorageTitle">Votre stockage Hesed</h3><p class="personal-storage-lead">Votre espace de dépôt personnel est limité par le quota de votre compte. Les PDF et les photos déposés dans vos cases sont comptabilisés.</p><div class="personal-storage-meter"><div class="personal-storage-meter-head"><strong data-storage-used>Calcul en cours…</strong><span data-storage-percent>—</span></div><div class="personal-storage-track"><span data-storage-bar></span></div><div class="personal-storage-meter-foot"><span><b data-storage-remaining>—</b><small>disponibles</small></span><span><b data-storage-count>—</b><small>PDF déposés</small></span></div></div><div class="personal-storage-details"><div><span>Documents dans vos cases</span><strong data-storage-total-docs>—</strong></div><div><span>Capacité maximale</span><strong>1 Go (1 000 000 000 octets)</strong></div></div><p class="personal-storage-note">Les documents de la bibliothèque publique classés dans vos cases ne consomment pas ce quota.</p></section>';
   document.body.appendChild(modal);modal.addEventListener('click',e=>{if(e.target===modal)fermerStockageModal();});modal.querySelector('.personal-storage-close').addEventListener('click',fermerStockageModal);return modal;
 }
 function actualiserAffichageStockage(){
@@ -79,7 +79,7 @@ async function load(){
     write(ak(),folderAssignments);
   }catch(e){folderAssignments=normA(read(ak(),[]));}
   try{
-    const raw=await api(PRIVATE_TABLE,{query:`select=id,case_id,titre,fichier_url,taille_octets,type_fichier,created_at&user_id=eq.${encodeURIComponent(uid())}&order=created_at.asc`});
+    const raw=await api(PRIVATE_TABLE,{query:`select=id,case_id,titre,fichier_url,r2_object_key,upload_state,taille_octets,type_fichier,created_at&user_id=eq.${encodeURIComponent(uid())}&order=created_at.asc`});
     const serverPrivate=normP(raw?JSON.parse(raw):[]);
     const localPrivate=normP(read(pk(),[]));
     privateDocs=serverPrivate.length?serverPrivate:localPrivate;
@@ -215,17 +215,48 @@ async function supprimerObjetR2Personnel(fichierUrl){
 }
 
 async function uploaderDocumentPrive(fichier,titre,caseId){
-  if(!session?.id)throw new Error('SESSION_ABSENTE');if(!fichier)throw new Error('FICHIER_MANQUANT');
-  const estPdf=fichier.type==='application/pdf'||/\.pdf$/i.test(fichier.name||'');if(!estPdf)throw new Error('FORMAT_INVALIDE');
+  if(!session?.id||!session?.access_token)throw new Error('SESSION_ABSENTE');
+  if(!fichier)throw new Error('FICHIER_MANQUANT');
+  const extension=String(fichier.name||'').split('.').pop().toLowerCase();
+  const mimeMap={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
+  const mime=String(fichier.type||mimeMap[extension]||'').toLowerCase();
+  if(!['application/pdf','image/jpeg','image/png','image/webp'].includes(mime))throw new Error('FORMAT_INVALIDE');
   if(fichier.size>PRIVE_TAILLE_MAX)throw new Error('FICHIER_TROP_LOURD');
-  const usage=await actualiserUtilisationStockage(true),remaining=Math.max(0,(usage.storage_limit_bytes||STORAGE_LIMIT_BYTES)-(usage.bytes_used||0));if(fichier.size>remaining)throw new Error('QUOTA_STOCKAGE_DEPASSE');
-  const nomPropre='perso_'+uid()+'_'+Date.now()+'_'+String(fichier.name||'document.pdf').replace(/[^a-zA-Z0-9._-]/g,'_'),url=R2_PUBLIC_URL+'/'+nomPropre;
-  // La base réserve les octets avant l'envoi R2 ; le trigger sérialise les dépôts de chaque compte.
-  const raw=await api(PRIVATE_TABLE,{method:'POST',headers:{Prefer:'return=representation'},body:{user_id:uid(),case_id:caseId,titre:String(titre||fichier.name||'Document').trim().slice(0,150),fichier_url:url,taille_octets:fichier.size||0,type_fichier:fichier.type||'application/pdf'}});
-  const rows=raw?JSON.parse(raw):[];if(!rows[0])throw new Error('ENREGISTREMENT_ECHEC');const created=rows[0];
-  try{const up=await fetch(R2_WORKER_URL+'/'+nomPropre,{method:'PUT',headers:{...headersAdmin(),'Content-Type':'application/pdf'},body:fichier});if(!up.ok)throw new Error('STOCKAGE_HTTP_'+up.status);}
-  catch(error){try{await supprimerObjetR2Personnel(url);}catch(cleanupError){console.warn('[Cases] nettoyage R2 après échec du dépôt:',cleanupError);}try{await api(PRIVATE_TABLE,{method:'DELETE',query:'id=eq.'+encodeURIComponent(created.id)+'&user_id=eq.'+encodeURIComponent(uid()),headers:{Prefer:'return=minimal'}});}catch(cleanupError){console.error('[Cases] libération quota impossible:',cleanupError);}throw error;}
-  const doc=normP([created])[0];privateDocs=[...privateDocs,doc];write(pk(),privateDocs);try{await actualiserUtilisationStockage(true);}catch(statsError){console.warn('[Stockage personnel] actualisation après dépôt:',statsError);storageUsageCache={documents_count:privateDocs.length,bytes_used:privateDocs.reduce((sum,item)=>sum+(Number(item.taille_octets)||0),0),storage_limit_bytes:STORAGE_LIMIT_BYTES};storageUsageAt=Date.now();storageUsageUserId=uid();actualiserAffichageStockage();}return doc;
+  if(!fichier.size||!Number.isSafeInteger(Number(fichier.size)))throw new Error('FICHIER_INVALIDE');
+
+  const requestId=globalThis.crypto?.randomUUID?crypto.randomUUID():('hesed-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+  const reserve=await fetch(`${SUPABASE_URL}/functions/v1/hesed-personal-upload-reserve`,{
+    method:'POST',headers:{...headersAdmin(),'Content-Type':'application/json','Idempotency-Key':requestId},
+    body:JSON.stringify({case_id:String(caseId),title:String(titre||fichier.name||'Document').trim().slice(0,150),filename:fichier.name||'fichier',file_size:Number(fichier.size),content_type:mime,request_id:requestId}),cache:'no-store'
+  });
+  const reservePayload=await reserve.json().catch(()=>({}));
+  if(!reserve.ok){
+    if(reservePayload.error==='QUOTA_STOCKAGE_DEPASSE')throw new Error('QUOTA_STOCKAGE_DEPASSE');
+    throw new Error(reservePayload.error||'UPLOAD_RESERVATION_FAILED');
+  }
+  const created=reservePayload.reservation;
+  if(!created?.id||!created?.r2_object_key||!created?.fichier_url)throw new Error('UPLOAD_RESERVATION_INVALID');
+  const key=String(created.r2_object_key),fileUrl=String(created.fichier_url);
+  try{
+    const up=await fetch(`${R2_WORKER_URL}/${key.split('/').map(encodeURIComponent).join('/')}`,{
+      method:'PUT',headers:{...headersAdmin(),'Content-Type':mime},body:fichier,cache:'no-store'
+    });
+    const responseBody=await up.json().catch(()=>({}));
+    if(!up.ok||responseBody?.ok===false)throw new Error(responseBody?.error||'STOCKAGE_HTTP_'+up.status);
+    if(Number(responseBody.size)!==Number(fichier.size))throw new Error('PERSONAL_FILE_SIZE_MISMATCH');
+  }catch(error){
+    try{await supprimerObjetR2Personnel(fileUrl);}catch(cleanupError){console.warn('[Cases] nettoyage R2 après échec du dépôt:',cleanupError);}
+    try{await api(PRIVATE_TABLE,{method:'DELETE',query:'id=eq.'+encodeURIComponent(created.id)+'&user_id=eq.'+encodeURIComponent(uid()),headers:{Prefer:'return=minimal'}});}catch(cleanupError){console.error('[Cases] libération quota impossible:',cleanupError);}
+    throw error;
+  }
+  const raw=await api(PRIVATE_TABLE,{query:'select=id,case_id,titre,fichier_url,r2_object_key,upload_state,taille_octets,type_fichier,created_at&id=eq.'+encodeURIComponent(created.id)+'&user_id=eq.'+encodeURIComponent(uid())});
+  const rows=raw?JSON.parse(raw):[];
+  const doc=normP(rows.length?rows:[{...created,upload_state:'complete'}])[0];
+  if(doc.upload_state!=='complete')throw new Error('PERSONAL_UPLOAD_NOT_FINALIZED');
+  privateDocs=[...privateDocs.filter(item=>String(item.id)!==String(doc.id)),doc];
+  write(pk(),privateDocs);
+  await actualiserUtilisationStockage(true);
+  return doc;
 }
 async function supprimerDocumentPrive(doc){
   if(!confirm('Supprimer définitivement « '+doc.titre+' » ? Cette action est irréversible.'))return;
@@ -250,10 +281,10 @@ function toggleUploadPanel(p,f){
   if(!panel.hidden){panel.hidden=true;panel.innerHTML='';return}
   panel.hidden=false;
   const options=folders.map(x=>`<option value="${esc(x.id)}" ${x.id===f.id?'selected':''}>${esc(x.name)}</option>`).join('');
-  panel.innerHTML=`<div class="personal-upload-card"><h4>Ajouter un document</h4><div class="personal-upload-row"><label for="pfuSection">Section</label><select id="pfuSection">${options}</select></div><div class="personal-upload-row"><label for="pfuTitre">Nom du document</label><input type="text" id="pfuTitre" maxlength="150" placeholder="Ex. Cours de mathématiques" autocomplete="off"></div><div class="personal-upload-row"><label for="pfuFichier">Fichier</label><input type="file" id="pfuFichier" accept="application/pdf"></div><small class="personal-upload-note">Format PDF uniquement, 100 Mo maximum par fichier. Votre quota personnel est de 1 Go.</small><div class="personal-storage-inline" id="pfuStorageSummary"><div><strong data-storage-inline-used>Calcul du stockage…</strong><small data-storage-inline-remaining>Vérification de l’espace disponible.</small></div><button type="button" data-storage-details>Détails</button></div><div class="personal-folder-message" id="pfuMsg"></div><div class="personal-upload-actions"><button type="button" id="pfuCancel">Annuler</button><button type="button" class="primary" id="pfuOk">Déposer</button></div></div>`;
+  panel.innerHTML=`<div class="personal-upload-card"><h4>Ajouter un document ou une photo</h4><div class="personal-upload-row"><label for="pfuSection">Section</label><select id="pfuSection">${options}</select></div><div class="personal-upload-row"><label for="pfuTitre">Nom du fichier</label><input type="text" id="pfuTitre" maxlength="150" placeholder="Ex. Cours ou photo" autocomplete="off"></div><div class="personal-upload-row"><label for="pfuFichier">Fichier</label><input type="file" id="pfuFichier" accept="application/pdf,image/jpeg,image/png,image/webp"></div><small class="personal-upload-note">PDF, JPEG, PNG ou WebP · 100 Mo maximum par fichier. Tous ces fichiers utilisent le même quota.</small><div class="personal-storage-inline" id="pfuStorageSummary"><div><strong data-storage-inline-used>Calcul du stockage…</strong><small data-storage-inline-remaining>Vérification de l’espace disponible.</small></div><button type="button" data-storage-details>Détails</button></div><div class="personal-folder-message" id="pfuMsg"></div><div class="personal-upload-actions"><button type="button" id="pfuCancel">Annuler</button><button type="button" class="primary" id="pfuOk">Déposer</button></div></div>`;
   panel.querySelector('#pfuCancel').onclick=()=>{panel.hidden=true;panel.innerHTML=''};
   panel.querySelector('#pfuFichier').addEventListener('change',e=>{
-    const t=panel.querySelector('#pfuTitre');if(t&&!t.value.trim()){const fn=e.target.files[0]?.name||'';t.value=fn.replace(/\.pdf$/i,'');}
+    const t=panel.querySelector('#pfuTitre');if(t&&!t.value.trim()){const fn=e.target.files[0]?.name||'';t.value=fn.replace(/\.[^.]+$/i,'');}
     afficherResumeStockageImport(panel);
   });
   panel.querySelector('[data-storage-details]')?.addEventListener('click',ouvrirStockageModal);
@@ -266,9 +297,10 @@ function toggleUploadPanel(p,f){
     msg.className='personal-folder-message';msg.textContent='';
     if(!caseId){msg.className='personal-folder-message err';msg.textContent='Choisissez une section.';return}
     if(!titre){msg.className='personal-folder-message err';msg.textContent='Indiquez un nom pour ce document.';return}
-    if(!fichier){msg.className='personal-folder-message err';msg.textContent='Sélectionnez un fichier PDF.';return}
-    const estPdf=fichier.type==='application/pdf'||/\.pdf$/i.test(fichier.name||'');
-    if(!estPdf){msg.className='personal-folder-message err';msg.textContent='Seul le format PDF est accepté.';return}
+    if(!fichier){msg.className='personal-folder-message err';msg.textContent='Sélectionnez un fichier.';return}
+    const ext=String(fichier.name||'').split('.').pop().toLowerCase();
+    const mime=fichier.type||({pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}[ext]||'');
+    if(!['application/pdf','image/jpeg','image/png','image/webp'].includes(mime)){msg.className='personal-folder-message err';msg.textContent='Utilisez un PDF, une image JPEG, PNG ou WebP.';return}
     if(fichier.size>PRIVE_TAILLE_MAX){msg.className='personal-folder-message err';msg.textContent='Ce fichier dépasse la taille maximale de 100 Mo.';return}
     btn.disabled=true;btn.textContent='Envoi en cours…';
     try{
@@ -281,7 +313,7 @@ function toggleUploadPanel(p,f){
     }catch(e){
       console.error('[Cases] dépôt personnel',e);
       msg.className='personal-folder-message err';
-      msg.textContent=e&&e.message==='FICHIER_TROP_LOURD'?'Ce fichier dépasse la taille maximale de 100 Mo.':e&&e.message==='FORMAT_INVALIDE'?'Seul le format PDF est accepté.':String(e?.message||'').includes('QUOTA_STOCKAGE_DEPASSE')?'Votre quota de 1 Go serait dépassé. Supprimez un document personnel ou choisissez un fichier plus léger.':'Impossible de déposer ce document pour le moment. Réessayez.';
+      msg.textContent=e&&e.message==='FICHIER_TROP_LOURD'?'Ce fichier dépasse la taille maximale de 100 Mo.':e&&e.message==='FORMAT_INVALIDE'?'Format non autorisé. Utilisez PDF, JPEG, PNG ou WebP.':String(e?.message||'').includes('QUOTA_STOCKAGE_DEPASSE')?'Votre quota de stockage serait dépassé. Supprimez un fichier personnel ou choisissez un fichier plus léger.':String(e?.message||'').includes('PERSONAL_FILE_SIZE_MISMATCH')?'La taille réelle du fichier ne correspond pas à la réservation. Le fichier a été refusé.':'Impossible de déposer ce fichier pour le moment. Réessayez.';
       btn.disabled=false;btn.textContent='Déposer';
     }
   };
@@ -326,6 +358,31 @@ function carteDocumentCase(doc,opt){
   ajouterAction('data-section-remove','⌫','Retirer de cette section',opt.retirer);
   ajouterAction('data-priv-delete','🗑','Supprimer définitivement',opt.supprimer,true);
   return r;
+}
+function cleR2Prive(doc){
+  if(doc?.r2_object_key)return String(doc.r2_object_key);
+  const base=String(R2_PUBLIC_URL||'').replace(/\/$/,'')+'/';
+  const value=String(doc?.fichier_url||'');
+  return value.startsWith(base)?decodeURIComponent(value.slice(base.length).split('?')[0]):'';
+}
+async function ouvrirApercuImagePrive(doc){
+  const key=cleR2Prive(doc);if(!key)throw new Error('CLE_IMAGE_PRIVEE_ABSENTE');
+  const response=await fetch(R2_WORKER_URL+'/'+key.split('/').map(encodeURIComponent).join('/'),{headers:{...headersAdmin(),Accept:'image/*'},cache:'no-store'});
+  if(!response.ok)throw new Error('IMAGE_PRIVEE_HTTP_'+response.status);
+  const url=URL.createObjectURL(await response.blob());
+  let overlay=document.getElementById('hesedPrivateImagePreview');
+  if(!overlay){
+    overlay=document.createElement('div');overlay.id='hesedPrivateImagePreview';
+    overlay.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:18px;';
+    overlay.innerHTML='<button type="button" aria-label="Fermer" style="position:absolute;top:14px;right:14px;border:0;border-radius:50%;width:42px;height:42px;font-size:26px;background:rgba(255,255,255,.16);color:#fff">×</button><img alt="" style="max-width:100%;max-height:88vh;object-fit:contain;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35)">';
+    const close=()=>{const image=overlay.querySelector('img');if(image?.dataset.objectUrl)URL.revokeObjectURL(image.dataset.objectUrl);overlay.remove();};
+    overlay.querySelector('button').addEventListener('click',close);
+    overlay.addEventListener('click',event=>{if(event.target===overlay)close();});
+    document.body.appendChild(overlay);
+  }
+  const image=overlay.querySelector('img');
+  if(image.dataset.objectUrl)URL.revokeObjectURL(image.dataset.objectUrl);
+  image.src=url;image.dataset.objectUrl=url;image.alt=String(doc?.titre||'Photo personnelle');
 }
 async function openFolder(f){
   const p=document.getElementById('personalCaseContent');if(!p)return;
@@ -378,15 +435,24 @@ async function openFolder(f){
       if(d.Fichier_url&&typeof appliquerCouvertureSiLivre==='function')appliquerCouvertureSiLivre(r,d);
     });
     pDocs.forEach(doc=>{
-      const fauxDoc={id:'prive-'+doc.id,privateDocumentId:Number(doc.id),Titre:doc.titre,Fichier_url:doc.fichier_url,Telechargement_autorise:true};
-      const r=carteDocumentCase(fauxDoc,{
-        meta:'Votre document déposé directement',
-        telechargeable:true,
-        prive:true,
-        supprimer:()=>supprimerDocumentPrive(doc)
-      });
-      list.appendChild(r);
-      if(fauxDoc.Fichier_url&&typeof appliquerCouvertureSiLivre==='function')appliquerCouvertureSiLivre(r,fauxDoc);
+      if(String(doc.type_fichier||'').startsWith('image/')){
+        const r=document.createElement('article');r.className='doc-row aurore-personal-document-row personal-private-image-row';
+        r.innerHTML='<div class="info"><div class="icon-wrap" style="width:58px;height:58px;overflow:hidden;border-radius:10px;background:var(--surface-alt,rgba(128,128,128,.12))"><span aria-hidden="true">▧</span></div><div class="doc-main-info"><div class="titre"></div><div class="meta">Photo personnelle · comptabilisée dans votre quota</div></div></div><div class="doc-actions"><button type="button" class="dl" data-open-private-image="1" role="menuitem">Voir la photo</button><button type="button" class="dl" data-delete-private-image="1" role="menuitem">Supprimer</button></div>';
+        r.querySelector('.titre').textContent=doc.titre;
+        const thumb=r.querySelector('.icon-wrap'),key=cleR2Prive(doc);
+        if(key)fetch(R2_WORKER_URL+'/'+key.split('/').map(encodeURIComponent).join('/'),{headers:{...headersAdmin(),Accept:'image/*'},cache:'no-store'})
+          .then(response=>{if(!response.ok)throw new Error('HTTP '+response.status);return response.blob();})
+          .then(blob=>{if(!thumb.isConnected)return;const image=document.createElement('img');image.src=URL.createObjectURL(blob);image.alt=doc.titre;image.style.cssText='width:100%;height:100%;object-fit:cover';thumb.replaceChildren(image);})
+          .catch(error=>console.warn('[Cases] vignette privée indisponible',error));
+        r.querySelector('[data-open-private-image]')?.addEventListener('click',()=>ouvrirApercuImagePrive(doc).catch(()=>alert('Impossible d’ouvrir cette photo. Réessayez.')));
+        r.querySelector('[data-delete-private-image]')?.addEventListener('click',()=>supprimerDocumentPrive(doc));
+        list.appendChild(r);
+      }else{
+        const fauxDoc={id:'prive-'+doc.id,privateDocumentId:Number(doc.id),Titre:doc.titre,Fichier_url:doc.fichier_url,Telechargement_autorise:true};
+        const r=carteDocumentCase(fauxDoc,{meta:'Votre document déposé directement',telechargeable:true,prive:true,supprimer:()=>supprimerDocumentPrive(doc)});
+        list.appendChild(r);
+        if(fauxDoc.Fichier_url&&typeof appliquerCouvertureSiLivre==='function')appliquerCouvertureSiLivre(r,fauxDoc);
+      }
     });
   }
 }

@@ -187,7 +187,7 @@ Deno.serve(async (request: Request) => {
         currency: plan.currency,
         customer_email: user.email,
         customer_name: customerName,
-        description: "Hesed Cloud 4 Gio - abonnement mensuel",
+        description: "Hesed Cloud 4 Gio [hesed_payment_id:" + paymentId + "]",
         country: "BF",
         return_url: "https://hesed-archives.vercel.app/?hesed_cloud_return=1&payment_id=" + encodeURIComponent(paymentId),
         metadata: {
