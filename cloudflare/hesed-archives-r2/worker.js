@@ -102,8 +102,11 @@ headers: cors
 const isPersonalKey=key.startsWith("perso_");
 const isAdKey=key.startsWith("hesed_ad_");
 const requestedDownload=url.searchParams.get("download")==="1"||url.searchParams.get("download")==="true";
+const downloadDocumentId=String(url.searchParams.get("document_id")||"");
+const downloadRequestId=String(url.searchParams.get("request_id")||"");
+const enforcedDownload=requestedDownload&&!isPersonalKey&&/^\\d+$/.test(downloadDocumentId)&&/^[0-9a-f-]{36}$/i.test(downloadRequestId);
 let identity=null;
-if((request.method!=="GET"&&request.method!=="HEAD")||isPersonalKey||(requestedDownload&&!isPersonalKey)){
+if((request.method!=="GET"&&request.method!=="HEAD")||isPersonalKey||enforcedDownload){
   identity=await authenticateR2(request);
   if(!identity)return new Response(JSON.stringify({ok:false,error:"Authentification Supabase requise."}),{status:401,headers:jsonHeaders});
 }
@@ -200,7 +203,7 @@ headers
 * nécessaires au début de la lecture d'un gros PDF.
 */
 if(request.method==="GET"){
-if(requestedDownload&&!isPersonalKey){
+if(enforcedDownload){
   if(!identity?.userId)return new Response(JSON.stringify({ok:false,error:"Authentification requise pour télécharger."}),{status:401,headers:jsonHeaders});
   const documentId=String(url.searchParams.get("document_id")||""),requestId=String(url.searchParams.get("request_id")||"");
   if(!/^\\d+$/.test(documentId)||!/^[0-9a-f-]{36}$/i.test(requestId))return new Response(JSON.stringify({ok:false,error:"Référence de téléchargement invalide."}),{status:400,headers:jsonHeaders});
