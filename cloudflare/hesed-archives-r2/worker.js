@@ -54,7 +54,7 @@ const cors = {
 "Access-Control-Allow-Headers":
 "Content-Type, Authorization, apikey, Range, If-None-Match, If-Modified-Since, If-Match, If-Unmodified-Since, If-Range",
 "Access-Control-Expose-Headers":
-"Content-Length, Content-Type, Content-Range, Accept-Ranges, ETag, Last-Modified, Content-Disposition",
+"Content-Length, Content-Type, Content-Range, Accept-Ranges, ETag, Last-Modified, Content-Disposition, X-Hesed-Downloads-Remaining",
 "Access-Control-Max-Age": "86400"
 };
 
@@ -111,6 +111,7 @@ if(enforcedDownload&&(!/^\d+$/.test(downloadDocumentId)||!/^[0-9a-f-]{36}$/i.tes
   return new Response(JSON.stringify({ok:false,error:"DOWNLOAD_REFERENCE_INVALID"}),{status:400,headers:jsonHeaders});
 }
 let identity=null;
+let downloadRemaining=null;
 if((request.method!=="GET"&&request.method!=="HEAD")||isPersonalKey||enforcedDownload){
   identity=await authenticateR2(request);
   if(!identity)return new Response(JSON.stringify({ok:false,error:"Authentification Supabase requise."}),{status:401,headers:jsonHeaders});
@@ -170,6 +171,7 @@ headers: cors
 }
 
 const headers = new Headers(cors);
+if(downloadRemaining!==null)headers.set("X-Hesed-Downloads-Remaining",String(downloadRemaining));
 
 object.writeHttpMetadata(headers);
 
@@ -208,6 +210,15 @@ headers
 * nécessaires au début de la lecture d'un gros PDF.
 */
 if(request.method==="GET"){
+const object=await bucket.get(key,{range:request.headers});
+
+if (!object) {
+return new Response("Fichier introuvable", {
+status: 404,
+headers: cors
+});
+
+}
 if(enforcedDownload){
   if(!identity?.userId)return new Response(JSON.stringify({ok:false,error:"Authentification requise pour télécharger."}),{status:401,headers:jsonHeaders});
   const documentId=String(url.searchParams.get("document_id")||""),requestId=String(url.searchParams.get("request_id")||"");
@@ -220,14 +231,9 @@ if(enforcedDownload){
     const detail=await debit.text().catch(()=>""),exhausted=detail.includes("DOWNLOAD_CREDITS_EXHAUSTED"),denied=detail.includes("DOCUMENT_DOWNLOAD_NOT_ALLOWED")||detail.includes("42501");
     return new Response(JSON.stringify({ok:false,error:exhausted?"DOWNLOAD_CREDITS_EXHAUSTED":denied?"DOCUMENT_DOWNLOAD_NOT_ALLOWED":"DOWNLOAD_CREDIT_CHECK_FAILED"}),{status:exhausted?402:denied?403:502,headers:jsonHeaders});
   }
-}
-const object=await bucket.get(key,{range:request.headers});
-
-if (!object) {
-return new Response("Fichier introuvable", {
-status: 404,
-headers: cors
-});
+  const debitResult=await debit.json().catch(()=>null);
+  const remaining=Number(debitResult?.remaining);
+  if(Number.isFinite(remaining)&&remaining>=0)downloadRemaining=remaining;
 }
 
 const headers = new Headers(cors);
