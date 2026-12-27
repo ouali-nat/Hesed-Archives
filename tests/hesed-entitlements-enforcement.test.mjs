@@ -19,6 +19,7 @@ const webhook = await read('supabase/functions/hesed-cloud-saspay-webhook/index.
 const enforcement = await read('supabase/migrations/20261227060000_hesed_entitlement_enforcement.sql');
 const retry = await read('supabase/migrations/20261227060200_hesed_download_idempotency_and_store_payment_retry.sql');
 const expiry = await read('supabase/migrations/20261227060100_hesed_expiry_maintenance.sql');
+const r2Worker = await read('cloudflare/hesed-archives-r2/worker.js');
 
 test('les dépôts privés acceptent PDF et photos et passent par une réservation serveur', () => {
   assert.match(personalFolders, /application\/pdf,image\/jpeg,image\/png,image\/webp/);
@@ -46,6 +47,11 @@ test('le téléchargement facturé est validé côté Worker et débité de mani
   assert.match(retry, /p_request_id uuid/);
   assert.match(retry, /DOWNLOAD_CREDITS_EXHAUSTED/);
   assert.match(retry, /already_consumed/);
+  assert.match(r2Worker, /const enforcedDownload=requestedDownload&&!isPersonalKey/);
+  assert.match(r2Worker, /DOWNLOAD_REFERENCE_INVALID/);
+  assert.match(r2Worker, /DOWNLOAD_CREDITS_EXHAUSTED/);
+  assert.match(pdfReader, /creerIdentifiantRequeteTelechargement/);
+  assert.match(downloadGuard, /createSecureRequestId/);
 });
 
 test('les campagnes publicitaires sont liées à un droit de position et à une période', () => {
