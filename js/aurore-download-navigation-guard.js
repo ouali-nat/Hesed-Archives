@@ -46,6 +46,16 @@
     }catch(e){}
   }
 
+  function createSecureRequestId(){
+    const cryptoApi=globalThis.crypto;
+    if(cryptoApi&&typeof cryptoApi.randomUUID==='function')return cryptoApi.randomUUID();
+    if(!cryptoApi||typeof cryptoApi.getRandomValues!=='function')return null;
+    const bytes=new Uint8Array(16);cryptoApi.getRandomValues(bytes);
+    bytes[6]=(bytes[6]&0x0f)|0x40;bytes[8]=(bytes[8]&0x3f)|0x80;
+    const hex=Array.from(bytes,value=>value.toString(16).padStart(2,'0'));
+    return hex.slice(0,4).join('')+'-'+hex.slice(4,6).join('')+'-'+hex.slice(6,8).join('')+'-'+hex.slice(8,10).join('')+'-'+hex.slice(10,16).join('');
+  }
+
   /* Télécharge le PDF et l'écrit sur le téléphone.
      1) dossier Documents/Aurore ; 2) à défaut (Android récent), cache de l'app.
      Puis ouvre le menu de partage pour l'enregistrer où l'utilisateur veut. */
@@ -110,7 +120,9 @@
           const documentId=String(datasetId).replace(/[^0-9]/g,'');
           if(!documentId){toast('Rechargez la fiche du document puis réessayez.');return;}
           params.set('document_id',documentId);
-          params.set('request_id',crypto.randomUUID());
+          const requestId=createSecureRequestId();
+          if(!requestId){toast('Le téléchargement sécurisé nécessite un navigateur à jour.');return;}
+          params.set('request_id',requestId);
         }
         requestUrl=`${R2_WORKER_URL}/${key.split('/').map(encodeURIComponent).join('/')}?${params.toString()}`;
         headers={Authorization:'Bearer '+token,apikey:anon};
