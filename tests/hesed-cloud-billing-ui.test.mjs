@@ -100,3 +100,30 @@ test('le profil distingue un abonnement de stockage en attente d’un forfait ac
 test('le plafond de stockage affiché suit le plus grand droit actif, comme le contrôle serveur', () => {
   assert.match(billing, /sum\.storage = Math\.max\(sum\.storage, quantity\)/);
 });
+
+
+test('le paiement boutique utilise une interface Softpay Hesed avec réseaux dynamiques', async () => {
+  const softpay = await readFile(new URL('../supabase/functions/hesed-store-softpay/index.ts', import.meta.url), 'utf8');
+  assert.match(billing, /id="hcSoftpayForm"/);
+  assert.match(billing, /hcSoftpayNetwork/);
+  assert.match(billing, /hcSoftpayPhone/);
+  assert.match(billing, /hcSoftpayFeeSummary/);
+  assert.match(billing, /functions\/v1\/hesed-store-softpay/);
+  assert.match(billing, /pollSoftpayPayment/);
+  assert.match(softpay, /\/payments\/softpay\//);
+  assert.match(softpay, /\/pricing\/my-rates\//);
+  assert.match(softpay, /moov_bf/);
+  assert.match(softpay, /orange_bf/);
+  assert.match(softpay, /otp_required/);
+  assert.match(softpay, /Idempotency-Key/);
+});
+
+test('la confirmation Softpay est vérifiée côté serveur avant activation', async () => {
+  const status = await readFile(new URL('../supabase/functions/hesed-store-payment-status/index.ts', import.meta.url), 'utf8');
+  const webhook = await readFile(new URL('../supabase/functions/hesed-cloud-saspay-webhook/index.ts', import.meta.url), 'utf8');
+  assert.match(status, /provider_payload\?\.mode === "softpay"/);
+  assert.match(status, /\/payments\/.*\/verify\//);
+  assert.match(status, /hesed_apply_store_payment/);
+  assert.match(webhook, /provider_payload\?\.mode==="softpay"/);
+  assert.match(webhook, /\/payments\/.*\/verify\//);
+});
