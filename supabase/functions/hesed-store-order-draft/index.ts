@@ -47,7 +47,7 @@ Deno.serve(async (request: Request) => {
     if (!/^Bearer\s+\S+/i.test(authorization)) return json({ error: "AUTH_REQUIRED" }, 401);
 
     const baseUrl = env("SUPABASE_URL");
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const anonKey = env("SUPABASE_ANON_KEY");
     const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
 
     const authResponse = await fetch(baseUrl + "/auth/v1/user", {
