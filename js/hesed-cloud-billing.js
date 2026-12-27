@@ -656,7 +656,7 @@
       card.querySelector('#hesedCloudDocs').textContent = count + (count > 1 ? ' documents' : ' document');
       const extras = (Array.isArray(entitlements) ? entitlements : []).reduce((sum, row) => {
         const quantity = Math.max(0, Number(row.quantity) || 0);
-        if (row.entitlement_type === 'storage_bytes') sum.storage += quantity;
+        if (row.entitlement_type === 'storage_bytes') sum.storage = Math.max(sum.storage, quantity);
         if (row.entitlement_type === 'download_credits') sum.downloads += quantity;
         if (row.entitlement_type === 'ad_slot') sum.ads += quantity;
         return sum;
