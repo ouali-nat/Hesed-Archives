@@ -78,7 +78,7 @@ Deno.serve(async (request: Request) => {
       if (!verifyResponse.ok) return reply(502, { ok: false, status: payment.status, error: "PROVIDER_STATUS_UNAVAILABLE" });
       const providerStatus = String(verified?.status || "").toUpperCase();
       if (providerStatus === "SUCCESS") {
-        const receivedAmount = firstValue(verified?.amount, verified?.requested_amount, verified?.net_amount);
+        const receivedAmount = firstValue(verified?.requested_amount, verified?.amount);
         const receivedCurrency = firstValue(verified?.currency);
         if (receivedAmount === null || Number(receivedAmount) !== Number(payment.amount_minor)) {
           return reply(409, { ok: false, status: "review_required", error: "PAYMENT_AMOUNT_MISMATCH" });
