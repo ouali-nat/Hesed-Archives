@@ -69,44 +69,42 @@ Deno.serve(async (request: Request) => {
       return reply(409, { ok: false, status: payment.status, error: "La session de paiement n'est pas encore prête." });
     }
 
-    const providerResponse = await fetch(
-      providerBase(apiKey) + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/",
-      { headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" } }
-    );
-    const providerText = await providerResponse.text();
-    let providerJson: any = {};
-    try { providerJson = providerText ? JSON.parse(providerText) : {}; } catch { providerJson = {}; }
-    const data = providerJson?.data || providerJson;
-    if (!providerResponse.ok) {
-      console.error("[hesed-cloud-status] SasPay status", providerResponse.status);
-      return reply(502, { ok: false, status: payment.status, error: "Vérification du paiement indisponible." });
+    const baseUrl=providerBase(apiKey);
+    const requestHeaders={Authorization:"Bearer "+apiKey,Accept:"application/json"};
+    const [detailResponse,statusResponse]=await Promise.all([
+      fetch(baseUrl+"/checkout-sessions/"+encodeURIComponent(payment.checkout_reference)+"/",{headers:requestHeaders}),
+      fetch(baseUrl+"/checkout-sessions/"+encodeURIComponent(payment.checkout_reference)+"/status/",{headers:requestHeaders})
+    ]);
+    const detailText=await detailResponse.text(),statusText=await statusResponse.text();
+    let detailJson:any={},statusJson:any={};
+    try{detailJson=detailText?JSON.parse(detailText):{};}catch{}
+    try{statusJson=statusText?JSON.parse(statusText):{};}catch{}
+    const detail=detailJson?.data||detailJson,statusData=statusJson?.data||statusJson;
+    if(!detailResponse.ok||!statusResponse.ok){
+      console.error("[hesed-cloud-status] SasPay status",detailResponse.status,statusResponse.status);
+      return reply(502,{ok:false,status:payment.status,error:"Vérification du paiement indisponible."});
     }
 
-    const checkoutStatus = String(data?.status || "").toUpperCase();
-    const transactionStatus = String(data?.transaction_status || data?.transaction?.status || "").toUpperCase();
-    const paid = checkoutStatus === "PAID" && transactionStatus === "SUCCESS";
+    const checkoutStatus=String(statusData?.status||"").toUpperCase();
+    const transactionStatus=String(statusData?.transaction_status||"").toUpperCase();
+    const paid=checkoutStatus==="PAID"&&transactionStatus==="SUCCESS";
 
-    if (paid) {
-      const receivedAmount = firstValue(data?.amount, data?.transaction?.amount);
-      const receivedCurrency = firstValue(data?.currency, data?.transaction?.currency);
-      if (receivedAmount === null || Number(receivedAmount) !== Number(payment.amount_minor)) {
-        return reply(409, { ok: false, status: "review_required", error: "Le montant confirmé ne correspond pas au montant attendu." });
+    if(paid){
+      const receivedAmount=firstValue(detail?.amount);
+      const receivedCurrency=firstValue(detail?.currency);
+      if(receivedAmount===null||Number(receivedAmount)!==Number(payment.amount_minor)){
+        return reply(409,{ok:false,status:"review_required",error:"Le montant confirmé ne correspond pas au montant attendu."});
       }
-      if (receivedCurrency === null || String(receivedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()) {
-        return reply(409, { ok: false, status: "review_required", error: "La devise confirmée ne correspond pas à la devise attendue." });
+      if(receivedCurrency===null||String(receivedCurrency).toUpperCase()!==String(payment.currency).toUpperCase()){
+        return reply(409,{ok:false,status:"review_required",error:"La devise confirmée ne correspond pas au montant attendu."});
       }
 
-      const providerReference = String(firstValue(
-        data?.reference,
-        data?.transaction_reference,
-        data?.transaction?.reference,
-        data?.transaction_id,
-        data?.transaction?.id
-      ) || payment.checkout_reference);
+      const providerReference=String(firstValue(statusData?.transaction_reference,statusData?.reference,statusData?.transaction_id,detail?.transaction?.reference,detail?.transaction?.id)||"");
+      if(!providerReference)return reply(409,{ok:false,status:"review_required",error:"Référence de transaction absente."});
       await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ provider_reference: providerReference, provider_payload: providerJson }),
+        body: JSON.stringify({ provider_reference: providerReference, provider_payload: { session_detail: detailJson, session_status: statusJson } }),
       });
       const applied = await adminFetch("rpc/hesed_apply_saspay_payment", {
         method: "POST",
@@ -114,7 +112,7 @@ Deno.serve(async (request: Request) => {
         body: JSON.stringify({
           p_payment_id: paymentId,
           p_provider_reference: providerReference,
-          p_paid_at: firstValue(data?.paid_at, data?.transaction?.paid_at) || new Date().toISOString(),
+          p_paid_at: firstValue(detail?.paid_at) || new Date().toISOString(),
         }),
       });
       return reply(200, { ok: true, status: "succeeded", applied, checkout_url: payment.checkout_url });
@@ -127,7 +125,7 @@ Deno.serve(async (request: Request) => {
       await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ status: finalStatus, failed_at: new Date().toISOString(), provider_payload: providerJson }),
+        body: JSON.stringify({ status: finalStatus, failed_at: new Date().toISOString(), provider_payload: { session_detail: detailJson, session_status: statusJson } }),
       });
       await adminFetch("hesed_subscriptions?id=eq." + payment.subscription_id + "&status=eq.pending", {
         method: "PATCH",
