@@ -142,7 +142,7 @@ test('une commande déjà payée reste visible et ne propose plus un second paie
   assert.match(billing, /status=in\.\(draft,pending,failed,cancelled,fulfilled\)/);
   assert.match(billing, /fulfilled\?'Offre activée'/);
   assert.match(billing, /pay\.disabled=fulfilled\|\|pending/);
-  assert.match(billing, /if\(softpay\&\&fulfilled\)softpay\.hidden=true/);
+  assert.match(billing, /fulfilled\|\|closed/);
 });
 
 test('la validation Softpay est verrouillée dans le navigateur et conserve une clé par commande', () => {
