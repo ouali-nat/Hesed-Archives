@@ -228,7 +228,7 @@
     section.querySelector('#hcDraftOrder')?.addEventListener('click', submitDraftOrder);
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
       section.dataset.selectedOfferCode = offer.dataset.hcCode || '';
-      refreshDraftOrderState({ id: offer.dataset.hcOfferId || '', code: offer.dataset.hcCode || '', validation_status: 'draft', is_active: false });
+      refreshDraftOrderState({ code: offer.dataset.hcCode || '', validation_status: 'draft', is_active: false });
       const title = offer.dataset.hcTitle || 'Détail de l’offre';
       const category = title.split(' · ')[0];
       const value = title.split(' · ').slice(1).join(' · ') || title;
@@ -321,21 +321,6 @@
       : '14 offres à valider';
   }
 
-  async function readDraftOrder(offerCode, active) {
-    if (!active || !active.id || !active.access_token || !offerCode) return null;
-    const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_id&user_id=eq.' +
-      encodeURIComponent(active.id) + '&offer_id=eq.' + encodeURIComponent(offerCode) +
-      '&status=eq.draft&order=created_at.desc&limit=1';
-    // The offer id is resolved below; this helper is retained for call sites that pass an offer UUID.
-    const response = await fetch(url, {
-      headers: { ...authHeaders(), Accept: 'application/json' },
-      cache: 'no-store'
-    });
-    if (!response.ok) return null;
-    const rows = await response.json();
-    return Array.isArray(rows) ? (rows[0] || null) : null;
-  }
-
   async function refreshDraftOrderState(offer) {
     if (!card || !offer) return;
     const state = card.querySelector('#hcOrderState');
@@ -349,13 +334,13 @@
       return;
     }
     try {
-      const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_id&user_id=eq.' +
-        encodeURIComponent(active.id) + '&offer_id=eq.' + encodeURIComponent(offer.id) +
-        '&status=eq.draft&order=created_at.desc&limit=1';
+      const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_snapshot&status=eq.draft&order=created_at.desc&limit=100';
       const response = await fetch(url, { headers: { ...authHeaders(), Accept: 'application/json' }, cache: 'no-store' });
       if (!response.ok) throw new Error('ORDER_READ_HTTP_' + response.status);
       const rows = await response.json();
-      const existing = Array.isArray(rows) ? rows[0] : null;
+      const existing = Array.isArray(rows)
+        ? rows.find((row) => row.offer_snapshot && row.offer_snapshot.code === offer.code)
+        : null;
       if (existing) {
         if (state) state.textContent = 'Brouillon enregistré';
         if (hint) hint.textContent = 'Une demande existe déjà pour cette offre. Elle attend la validation des conditions.';
