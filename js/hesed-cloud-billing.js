@@ -453,7 +453,7 @@ section.querySelector('#hcSoftpaySubmit')?.addEventListener('click', submitSoftp
         if(state)state.textContent=fulfilled?'Offre activée':pending?'Paiement en attente':status==='failed'?'Paiement échoué':status==='cancelled'?'Demande annulée':'Demande enregistrée';
 if(hint)hint.textContent=fulfilled?'Le paiement a été confirmé et vos droits sont déjà actifs. Aucun nouveau paiement n’est nécessaire.':pending?'Une session de paiement est en attente. Ne relancez pas la validation : Hesed vérifie déjà la confirmation.':status==='cancelled'?'Cette demande est annulée. Vous pouvez en créer une nouvelle.':status==='failed'?'La tentative précédente a échoué. Créez une nouvelle demande pour recommencer.':'Votre demande est prête. Aucun droit n’est activé avant confirmation effective du paiement.';
 if(foot)foot.textContent=fulfilled?'Cette commande est terminée. Votre quota et vos crédits ont été actualisés.':pending?'L’annulation sera vérifiée avant la fermeture de cette demande.':closed?'Aucun quota ni stockage n’a été activé pour cette demande.':'Vous pouvez encore annuler cette demande avant de payer.';
-if(button){button.disabled=!(closed);button.textContent=closed?'Nouvelle demande':fulfilled?'Offre activée':'Demande enregistrée';}
+if(button){button.disabled=!(closed||fulfilled);button.textContent=closed?'Nouvelle demande':fulfilled?'Acheter à nouveau':'Demande enregistrée';}
 if(pay){pay.hidden=!(draft&&validated);pay.disabled=fulfilled||pending;pay.textContent='Payer maintenant';}
 if(cancel){cancel.hidden=!(draft||pending);cancel.disabled=false;cancel.textContent=pending?'Annuler le paiement':'Annuler la demande';}
 const softpay=card.querySelector('#hcSoftpayForm');if(softpay&&fulfilled)softpay.hidden=true;
