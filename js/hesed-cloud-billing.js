@@ -8,6 +8,7 @@
   const ANON_KEY = window.HES_SUPABASE_ANON_KEY || '';
   let card = null;
   let refreshTimer = null;
+  const orderKeys = new Map();
 
   function currentSession() {
     try { return typeof session !== 'undefined' ? session : null; } catch (_) { return null; }
@@ -115,7 +116,7 @@
       #hesedCloudBillingCard .hc-payment-state{padding:4px 7px;border-radius:99px;background:color-mix(in srgb,var(--hc-accent) 12%,transparent);color:var(--hc-accent);font-size:.55rem;font-weight:850;white-space:nowrap}
       #hesedCloudBillingCard .hc-payment-card p{margin:8px 0 11px;color:var(--hc-muted);font-size:.68rem;line-height:1.5}
       #hesedCloudBillingCard .hc-payment-cta{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-border);border-radius:13px;background:color-mix(in srgb,var(--hc-muted) 13%,var(--hc-paper));color:var(--hc-muted);font-size:.73rem;font-weight:850;cursor:not-allowed;opacity:.88}
-      #hesedCloudBillingCard .hc-payment-foot{display:block;margin-top:8px;color:var(--hc-muted);font-size:.59rem;line-height:1.45;text-align:center}
+      #hesedCloudBillingCard .hc-payment-foot{display:block;margin-top:8px;color:var(--hc-muted);font-size:.59rem;line-height:1.45;text-align:center}\n      #hesedCloudBillingCard .hc-order-button{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-accent);border-radius:13px;background:var(--hc-accent);color:#fff;font-size:.73rem;font-weight:850;cursor:pointer}\n      #hesedCloudBillingCard .hc-order-button:disabled{opacity:.58;cursor:not-allowed}
       #hesedCloudBillingCard .hc-modal-footer{display:flex;justify-content:flex-end;margin-top:13px}
       #hesedCloudBillingCard .hc-modal-footer .hc-button{min-width:104px;min-height:41px}
       @media(max-width:520px){#hesedCloudBillingCard .hc-dialog{width:calc(100vw - 24px);max-height:86dvh;border-radius:24px}#hesedCloudBillingCard .hc-modal-hero{padding:18px 18px 17px}#hesedCloudBillingCard .hc-modal-content{padding:15px 16px 17px}#hesedCloudBillingCard .hc-modal-benefits{gap:7px}}
@@ -153,29 +154,29 @@
         <button class="hc-shop-toggle" id="hesedCloudShopToggle" type="button" aria-expanded="false" aria-controls="hesedCloudShopPanel">
           <span class="hc-shop-mark" aria-hidden="true">H</span>
           <span class="hc-shop-copy"><strong>Boutique Hesed</strong><small>Stockage, téléchargements et visibilité</small></span>
-          <span class="hc-shop-count">14 offres</span><span class="hc-shop-chevron" aria-hidden="true">⌄</span>
+          <span class="hc-shop-count" id="hcShopCount">14 offres à valider</span><span class="hc-shop-chevron" aria-hidden="true">⌄</span>
         </button>
         <div class="hc-shop-panel" id="hesedCloudShopPanel" hidden>
-          <p class="hc-shop-intro">Explorez les offres disponibles. Touchez une ligne pour consulter ses détails.</p>
+          <p class="hc-shop-intro">Consultez le catalogue et enregistrez une demande en brouillon. Les tarifs et conditions ne deviennent applicables qu’après validation.</p>
           <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Stockage Cloud</span><small>+40 quotas avec chaque offre</small></div>
-            <button class="hc-offer" data-hc-title="Stockage · 4 Go" data-hc-price="200 F CFA" data-hc-detail="Ajout de 4 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>4 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>200 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Stockage · 8 Go" data-hc-price="300 F CFA" data-hc-detail="Ajout de 8 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>8 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>300 F</b><i>›</i></button>
-            <button class="hc-offer hc-offer-featured" data-hc-title="Stockage · 16 Go" data-hc-price="450 F CFA" data-hc-detail="Ajout de 16 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>16 Go supplémentaires</strong><small>Offre mise en avant · +40 quotas</small></span><b>450 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Stockage · 32 Go" data-hc-price="700 F CFA" data-hc-detail="Ajout de 32 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>32 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>700 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Stockage · 64 Go" data-hc-price="1 200 F CFA" data-hc-detail="Ajout de 64 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>64 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>1 200 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Stockage · 128 Go" data-hc-price="2 000 F CFA" data-hc-detail="Ajout de 128 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>128 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>2 000 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-4gb-monthly" data-hc-title="Stockage · 4 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 4 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>4 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-8gb-monthly" data-hc-title="Stockage · 8 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 8 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>8 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer hc-offer-featured" data-hc-code="storage-16gb-monthly" data-hc-title="Stockage · 16 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 16 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>16 Go supplémentaires</strong><small>Offre mise en avant · +40 quotas</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-32gb-monthly" data-hc-title="Stockage · 32 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 32 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>32 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-64gb-monthly" data-hc-title="Stockage · 64 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 64 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>64 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-128gb-monthly" data-hc-title="Stockage · 128 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 128 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>128 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
           </div>
           <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Quotas de téléchargement</span><small>1 téléchargement réussi = 1 quota</small></div>
-            <button class="hc-offer" data-hc-title="Quotas · 40 téléchargements" data-hc-price="200 F CFA" data-hc-detail="Ajout de 40 quotas de téléchargement. Les quotas sont cumulables."><span><strong>40 téléchargements</strong><small>Quotas supplémentaires</small></span><b>200 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Quotas · 60 téléchargements" data-hc-price="300 F CFA" data-hc-detail="Ajout de 60 quotas de téléchargement. Les quotas sont cumulables."><span><strong>60 téléchargements</strong><small>Quotas supplémentaires</small></span><b>300 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Quotas · 100 téléchargements" data-hc-price="500 F CFA" data-hc-detail="Ajout de 100 quotas de téléchargement. Les quotas sont cumulables."><span><strong>100 téléchargements</strong><small>Quotas supplémentaires</small></span><b>500 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Quotas · 200 téléchargements" data-hc-price="1 000 F CFA" data-hc-detail="Ajout de 200 quotas de téléchargement. Les quotas sont cumulables."><span><strong>200 téléchargements</strong><small>Quotas supplémentaires</small></span><b>1 000 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Quotas · 300 téléchargements" data-hc-price="1 500 F CFA" data-hc-detail="Ajout de 300 quotas de téléchargement. Les quotas sont cumulables."><span><strong>300 téléchargements</strong><small>Quotas supplémentaires</small></span><b>1 500 F</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Quotas · 400 téléchargements" data-hc-price="2 000 F CFA" data-hc-detail="Ajout de 400 quotas de téléchargement. Les quotas sont cumulables."><span><strong>400 téléchargements</strong><small>Quotas supplémentaires</small></span><b>2 000 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="downloads-40" data-hc-title="Quotas · 40 téléchargements" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 40 quotas de téléchargement. Les quotas sont cumulables."><span><strong>40 téléchargements</strong><small>Quotas supplémentaires</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="downloads-60" data-hc-title="Quotas · 60 téléchargements" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 60 quotas de téléchargement. Les quotas sont cumulables."><span><strong>60 téléchargements</strong><small>Quotas supplémentaires</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="downloads-100" data-hc-title="Quotas · 100 téléchargements" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 100 quotas de téléchargement. Les quotas sont cumulables."><span><strong>100 téléchargements</strong><small>Quotas supplémentaires</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="downloads-200" data-hc-title="Quotas · 200 téléchargements" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 200 quotas de téléchargement. Les quotas sont cumulables."><span><strong>200 téléchargements</strong><small>Quotas supplémentaires</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="downloads-300" data-hc-title="Quotas · 300 téléchargements" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 300 quotas de téléchargement. Les quotas sont cumulables."><span><strong>300 téléchargements</strong><small>Quotas supplémentaires</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="downloads-400" data-hc-title="Quotas · 400 téléchargements" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 400 quotas de téléchargement. Les quotas sont cumulables."><span><strong>400 téléchargements</strong><small>Quotas supplémentaires</small></span><b>À confirmer</b><i>›</i></button>
           </div>
           <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Publicité Hesed</span><small>Disponibilité à confirmer</small></div>
-            <button class="hc-offer" data-hc-title="Publicité · Espace supérieur" data-hc-price="Tarif à confirmer" data-hc-detail="Emplacement publicitaire dans la zone supérieure du carrousel. Le tarif et la durée seront affichés après validation de l’offre."><span><strong>Emplacement supérieur</strong><small>Zone premium · tarif à confirmer</small></span><b>À définir</b><i>›</i></button>
-            <button class="hc-offer" data-hc-title="Publicité · Espace inférieur" data-hc-price="Tarif à confirmer" data-hc-detail="Emplacement publicitaire dans la zone inférieure du carrousel. Le tarif et la durée seront affichés après validation de l’offre."><span><strong>Emplacement inférieur</strong><small>Zone standard · tarif à confirmer</small></span><b>À définir</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="advertising-top-slot" data-hc-title="Publicité · Espace supérieur" data-hc-price="Tarif à confirmer" data-hc-detail="Emplacement publicitaire dans la zone supérieure du carrousel. Le tarif et la durée seront affichés après validation de l’offre."><span><strong>Emplacement supérieur</strong><small>Zone premium · tarif à confirmer</small></span><b>À définir</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="advertising-bottom-slot" data-hc-title="Publicité · Espace inférieur" data-hc-price="Tarif à confirmer" data-hc-detail="Emplacement publicitaire dans la zone inférieure du carrousel. Le tarif et la durée seront affichés après validation de l’offre."><span><strong>Emplacement inférieur</strong><small>Zone standard · tarif à confirmer</small></span><b>À définir</b><i>›</i></button>
           </div>
           <p class="hc-shop-note">Catalogue informatif : les conditions de validité et les modalités de réservation seront précisées avant l’ouverture des services.</p>
         </div>
@@ -203,11 +204,11 @@
             <span class="hc-support-icon" aria-hidden="true">✦</span>
             <div><strong>Votre soutien fait grandir Hesed</strong><p>Les contributions de la boutique aident à financer l’hébergement, le stockage des documents, la sécurité, la maintenance technique et les améliorations continues. En choisissant une offre, vous contribuez aussi à la continuité du service.</p></div>
           </section>
-          <section class="hc-payment-card" aria-label="Paiement et activation du forfait">
-            <div class="hc-payment-head"><strong>Paiement &amp; activation</strong><span class="hc-payment-state">Bientôt disponible</span></div>
-            <p>Le parcours de souscription sera ouvert lorsque le service sera officiellement prêt. L’activation d’un forfait nécessitera une confirmation valide du serveur.</p>
-            <button class="hc-payment-cta" type="button" disabled aria-disabled="true">Paiement indisponible pour le moment</button>
-            <small class="hc-payment-foot">Aucun paiement n’est lancé depuis cette fenêtre pour le moment.</small>
+          <section class="hc-payment-card" aria-label="Demande de souscription">
+            <div class="hc-payment-head"><strong>Demande d’offre</strong><span class="hc-payment-state" id="hcOrderState">En préparation</span></div>
+            <p id="hcOrderHint">Vous pouvez enregistrer une demande en brouillon. Cela ne réserve pas l’offre et ne déclenche aucun paiement.</p>
+            <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
+            <small class="hc-payment-foot">La demande reste en brouillon jusqu’à validation des conditions. Aucun paiement ni quota n’est activé ici.</small>
           </section>
           <div class="hc-modal-footer"><button class="hc-button" type="button" data-hc-close>Fermer</button></div>
         </div>
@@ -224,7 +225,10 @@
       shopPanel.hidden = expanded;
     });
     const dialog = section.querySelector('#hesedCloudOfferDialog');
+    section.querySelector('#hcDraftOrder')?.addEventListener('click', submitDraftOrder);
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
+      section.dataset.selectedOfferCode = offer.dataset.hcCode || '';
+      refreshDraftOrderState({ id: offer.dataset.hcOfferId || '', code: offer.dataset.hcCode || '', validation_status: 'draft', is_active: false });
       const title = offer.dataset.hcTitle || 'Détail de l’offre';
       const category = title.split(' · ')[0];
       const value = title.split(' · ').slice(1).join(' · ') || title;
@@ -239,6 +243,7 @@
       section.querySelector('#hcDialogBonus').textContent = bonus;
       section.querySelector('#hcDialogDetail').textContent = offer.dataset.hcDetail || '';
       if (dialog?.showModal) dialog.showModal();
+      refreshCatalog().catch((error) => console.warn('[Hesed Cloud] catalogue indisponible', error));
     }));
     section.querySelectorAll('[data-hc-close]').forEach((button) => button.addEventListener('click', () => dialog?.close()));
     dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
@@ -276,15 +281,145 @@
   }
 
 
+  function makeIdempotencyKey(offerCode) {
+    const key = orderKeys.get(offerCode);
+    if (key) return key;
+    const value = (window.crypto && typeof window.crypto.randomUUID === 'function')
+      ? window.crypto.randomUUID()
+      : 'hesed-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    orderKeys.set(offerCode, value);
+    return value;
+  }
+
+  function formatCatalogPrice(amount, currency) {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value < 0) return 'À confirmer';
+    const suffix = currency === 'XOF' ? 'F CFA' : String(currency || 'XOF');
+    return value.toLocaleString('fr-FR') + ' ' + suffix;
+  }
+
+  async function refreshCatalog() {
+    if (!card || !SUPABASE_URL) return;
+    const url = SUPABASE_URL + '/rest/v1/hesed_store_offers?select=code,price_minor,currency,is_active,validation_status&is_active=eq.true&validation_status=eq.validated&order=category.asc';
+    const response = await fetch(url, {
+      headers: { apikey: ANON_KEY, Accept: 'application/json' },
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('STORE_CATALOG_HTTP_' + response.status);
+    const rows = await response.json();
+    const activeOffers = new Map((Array.isArray(rows) ? rows : []).map((offer) => [offer.code, offer]));
+    card.querySelectorAll('[data-hc-code]').forEach((button) => {
+      const offer = activeOffers.get(button.dataset.hcCode);
+      const priceText = offer ? formatCatalogPrice(offer.price_minor, offer.currency) : 'À confirmer';
+      button.dataset.hcPrice = priceText;
+      const price = button.querySelector('b');
+      if (price) price.textContent = priceText === 'À confirmer' ? priceText : priceText.replace(' F CFA', ' F');
+    });
+    const counter = card.querySelector('#hcShopCount');
+    if (counter) counter.textContent = activeOffers.size
+      ? activeOffers.size + ' offre' + (activeOffers.size > 1 ? 's' : '') + ' validée' + (activeOffers.size > 1 ? 's' : '')
+      : '14 offres à valider';
+  }
+
+  async function readDraftOrder(offerCode, active) {
+    if (!active || !active.id || !active.access_token || !offerCode) return null;
+    const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_id&user_id=eq.' +
+      encodeURIComponent(active.id) + '&offer_id=eq.' + encodeURIComponent(offerCode) +
+      '&status=eq.draft&order=created_at.desc&limit=1';
+    // The offer id is resolved below; this helper is retained for call sites that pass an offer UUID.
+    const response = await fetch(url, {
+      headers: { ...authHeaders(), Accept: 'application/json' },
+      cache: 'no-store'
+    });
+    if (!response.ok) return null;
+    const rows = await response.json();
+    return Array.isArray(rows) ? (rows[0] || null) : null;
+  }
+
+  async function refreshDraftOrderState(offer) {
+    if (!card || !offer) return;
+    const state = card.querySelector('#hcOrderState');
+    const hint = card.querySelector('#hcOrderHint');
+    const button = card.querySelector('#hcDraftOrder');
+    const active = currentSession();
+    if (!active || !active.access_token) {
+      if (state) state.textContent = 'Connexion requise';
+      if (hint) hint.textContent = 'Connectez-vous pour enregistrer votre demande en brouillon.';
+      if (button) { button.disabled = false; button.textContent = 'Se connecter pour demander'; }
+      return;
+    }
+    try {
+      const url = SUPABASE_URL + '/rest/v1/hesed_store_orders?select=id,status,created_at,offer_id&user_id=eq.' +
+        encodeURIComponent(active.id) + '&offer_id=eq.' + encodeURIComponent(offer.id) +
+        '&status=eq.draft&order=created_at.desc&limit=1';
+      const response = await fetch(url, { headers: { ...authHeaders(), Accept: 'application/json' }, cache: 'no-store' });
+      if (!response.ok) throw new Error('ORDER_READ_HTTP_' + response.status);
+      const rows = await response.json();
+      const existing = Array.isArray(rows) ? rows[0] : null;
+      if (existing) {
+        if (state) state.textContent = 'Brouillon enregistré';
+        if (hint) hint.textContent = 'Une demande existe déjà pour cette offre. Elle attend la validation des conditions.';
+        if (button) { button.disabled = true; button.textContent = 'Demande déjà enregistrée'; }
+      } else {
+        if (state) state.textContent = offer.validation_status === 'validated' && offer.is_active ? 'Offre validée' : 'En préparation';
+        if (hint) hint.textContent = 'La demande sera enregistrée en brouillon, sans paiement ni activation de quota.';
+        if (button) { button.disabled = false; button.textContent = 'Enregistrer ma demande'; }
+      }
+    } catch (error) {
+      console.warn('[Hesed Cloud] lecture des demandes impossible', error);
+      if (state) state.textContent = 'État indisponible';
+      if (hint) hint.textContent = 'Impossible de vérifier les demandes déjà enregistrées. Vous pouvez réessayer.';
+      if (button) { button.disabled = false; button.textContent = 'Réessayer'; }
+    }
+  }
+
+  async function submitDraftOrder() {
+    if (!card) return;
+    const offerCode = card.dataset.selectedOfferCode || '';
+    const button = card.querySelector('#hcDraftOrder');
+    const state = card.querySelector('#hcOrderState');
+    const hint = card.querySelector('#hcOrderHint');
+    const active = currentSession();
+    if (!offerCode) return;
+    if (!active || !active.access_token) {
+      if (state) state.textContent = 'Connexion requise';
+      if (hint) hint.textContent = 'Connectez-vous à votre compte Hesed avant d’enregistrer une demande.';
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = 'Enregistrement…'; }
+    if (state) state.textContent = 'Enregistrement';
+    try {
+      const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-store-order-draft', {
+        method: 'POST',
+        headers: {
+          ...authHeaders(),
+          'Content-Type': 'application/json',
+          'Idempotency-Key': makeIdempotencyKey(offerCode)
+        },
+        body: JSON.stringify({ offer_code: offerCode }),
+        cache: 'no-store'
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'ORDER_DRAFT_HTTP_' + response.status);
+      orderKeys.delete(offerCode);
+      if (state) state.textContent = 'Brouillon enregistré';
+      if (hint) hint.textContent = 'Votre demande est enregistrée. Elle ne déclenche aucun paiement et aucun droit n’a été activé.';
+      if (button) { button.disabled = true; button.textContent = 'Demande enregistrée'; }
+      setMessage('Demande enregistrée en brouillon.', 'success');
+    } catch (error) {
+      console.warn('[Hesed Cloud] création du brouillon impossible', error);
+      if (state) state.textContent = 'Non enregistrée';
+      if (hint) hint.textContent = error.message === 'OFFER_NOT_FOUND'
+        ? 'Cette offre n’est plus disponible dans le catalogue.'
+        : 'Impossible d’enregistrer la demande. Vérifiez la connexion puis réessayez.';
+      if (button) { button.disabled = false; button.textContent = 'Réessayer'; }
+    }
+  }
 
   async function refresh(showErrors) {
     if (!card) createCard();
     if (!card || !SUPABASE_URL) return;
-    try {
-      // Le catalogue intégré est informatif ; le tarif est affiché dans chaque offre.
-    } catch (error) {
-      console.warn('[Hesed Cloud] catalogue indisponible', error);
-    }
+    refreshCatalog().catch((error) => console.warn('[Hesed Cloud] catalogue indisponible', error));
     const active = currentSession();
     const button = card.querySelector('#hesedCloudRefresh');
     if (!active || !active.id || !active.access_token) {
