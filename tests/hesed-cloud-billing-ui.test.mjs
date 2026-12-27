@@ -127,3 +127,27 @@ test('la confirmation Softpay est vérifiée côté serveur avant activation', a
   assert.match(webhook, /provider_payload\?\.mode==="softpay"/);
   assert.match(webhook, /\/payments\/.*\/verify\//);
 });
+
+test('le paiement affiche les réseaux, un USSD copiable et le montant exact du forfait', () => {
+  assert.match(billing, /hcSoftpayNetworkOptions/);
+  assert.match(billing, /hc-network-logo orange/);
+  assert.match(billing, /hc-network-logo moov/);
+  assert.match(billing, /hcSoftpayUssdCode/);
+  assert.match(billing, /Copier le code USSD/);
+  assert.match(billing, /copySoftpayUssd/);
+  assert.match(billing, /replace\('\{amount\}',String\(amountForCode\)\)/);
+});
+
+test('une commande déjà payée reste visible et ne propose plus un second paiement', () => {
+  assert.match(billing, /status=in\.\(draft,pending,failed,cancelled,fulfilled\)/);
+  assert.match(billing, /fulfilled\?'Offre activée'/);
+  assert.match(billing, /pay\.disabled=fulfilled\|\|pending/);
+  assert.match(billing, /if\(softpay\&\&fulfilled\)softpay\.hidden=true/);
+});
+
+test('la validation Softpay est verrouillée dans le navigateur et conserve une clé par commande', () => {
+  assert.match(billing, /if\(!card\|\|softpaySubmitting\)return/);
+  assert.match(billing, /softpayIdempotencyKeys\.get\(orderId\)/);
+  assert.match(billing, /softpayIdempotencyKeys\.set\(orderId,idempotency\)/);
+  assert.match(billing, /button\.disabled=true;button\.textContent='Paiement en cours…'/);
+});
