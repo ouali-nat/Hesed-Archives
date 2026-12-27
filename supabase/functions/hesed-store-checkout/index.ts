@@ -162,7 +162,17 @@ Deno.serve(async (request: Request) => {
         idempotency_key: idempotencyKey,
       }),
     });
-    if (!created.response.ok) return reply(502, { ok: false, error: "PAYMENT_RECORD_CREATE_FAILED" });
+    if (!created.response.ok) {
+      const raced = await adminFetch(
+        "hesed_payment_transactions?select=id,checkout_url,checkout_reference,status&user_id=eq." +
+        encodeURIComponent(user.id) + "&store_order_id=eq." + encodeURIComponent(orderId) +
+        "&status=in.(pending,processing)&order=created_at.desc&limit=1"
+      );
+      if (raced.response.ok && Array.isArray(raced.data) && raced.data[0]?.checkout_url) {
+        return reply(200, { ok:true, payment_id:raced.data[0].id, checkout_url:raced.data[0].checkout_url, reused:true });
+      }
+      return reply(409,{ok:false,error:"PAYMENT_ALREADY_IN_PROGRESS"});
+    }
 
     const updatedOrder = await adminFetch("hesed_store_orders?id=eq." + encodeURIComponent(orderId) + "&user_id=eq." + encodeURIComponent(user.id), {
       method: "PATCH",
