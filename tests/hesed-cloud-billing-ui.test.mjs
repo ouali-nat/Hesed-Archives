@@ -4,25 +4,46 @@ import { readFile } from 'node:fs/promises';
 
 const billing = await readFile(new URL('../js/hesed-cloud-billing.js', import.meta.url), 'utf8');
 
-test('le tarif Hesed Cloud provient du catalogue actif Supabase', () => {
-  assert.match(billing, /async function readPlanCatalog\(/);
-  assert.match(billing, /hesed_storage_plans\?select=/);
-  assert.doesNotMatch(billing, /102 FCFA/);
+test('la boutique présente les forfaits dans le profil Hesed Cloud', () => {
+  assert.match(billing, /Boutique Hesed/);
+  assert.match(billing, /hesedCloudShopPanel/);
+  assert.match(billing, /aria-expanded/);
+  assert.match(billing, /data-hc-title/);
 });
 
-test('la carte affiche un tarif provenant du catalogue plutôt qu’un prix figé', () => {
-  assert.match(billing, /tarif du catalogue/i);
-  assert.match(billing, /price_minor/);
+test('le détail du forfait utilise une fenêtre premium centrée et responsive', () => {
+  assert.match(billing, /id="hesedCloudOfferDialog"/);
+  assert.match(billing, /showModal\(\)/);
+  assert.match(billing, /position:fixed;inset:0;margin:auto/);
+  assert.match(billing, /hc-modal-hero/);
+  assert.match(billing, /hc-modal-benefits/);
+  assert.match(billing, /hc-dialog::backdrop/);
+  assert.match(billing, /prefers-reduced-motion/);
 });
 
-test('le bouton de souscription est piloté par le contrôle serveur', () => {
-  assert.match(billing, /async function readCheckoutAvailability\(/);
-  assert.match(billing, /available === true/);
-  assert.match(billing, /functions\/v1\/hesed-cloud-checkout/);
-  assert.match(billing, /function startCheckout\(/);
-  assert.match(billing, /Idempotency-Key/);
-  assert.match(billing, /ALLOWED_CHECKOUT_HOSTS = new Set\(\['pay\.saspay\.me', 'checkout\.saspay\.me'\]\)/);
-  assert.match(billing, /!ALLOWED_CHECKOUT_HOSTS\.has\(checkoutUrl\.hostname\)/);
-  assert.match(billing, /checkoutUrl\.username \|\| checkoutUrl\.password/);
-  assert.doesNotMatch(billing, /Paiement temporairement indisponible/);
+test('la fenêtre explique la contribution à la maintenance de Hesed', () => {
+  assert.match(billing, /Votre soutien fait grandir Hesed/);
+  assert.match(billing, /hébergement/);
+  assert.match(billing, /stockage des documents/);
+  assert.match(billing, /sécurité/);
+  assert.match(billing, /maintenance technique/);
+  assert.match(billing, /continuité du service/);
+});
+
+test('le bloc de paiement reste explicitement indisponible et ne déclenche aucune transaction', () => {
+  assert.match(billing, /Paiement &amp; activation/);
+  assert.match(billing, /Bientôt disponible/);
+  assert.match(billing, /Paiement indisponible pour le moment/);
+  assert.match(billing, /disabled aria-disabled="true"/);
+  assert.doesNotMatch(billing, /functions\/v1\/hesed-cloud-checkout/);
+  assert.doesNotMatch(billing, /function startCheckout\(/);
+  assert.doesNotMatch(billing, /window\.location\.assign\(checkoutUrl/);
+});
+
+test('les forfaits conservent un prix et un détail accessibles au clic', () => {
+  assert.match(billing, /data-hc-price="200 F CFA"/);
+  assert.match(billing, /data-hc-detail=/);
+  assert.match(billing, /hcDialogPrice/);
+  assert.match(billing, /hcDialogDetail/);
+  assert.match(billing, /data-hc-close/);
 });
