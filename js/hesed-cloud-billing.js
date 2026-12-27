@@ -590,7 +590,7 @@ const selected=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
     const codeCard=card.querySelector('#hcSoftpayUssdCard');
     let command='';
     if(method?.otp_required){
-      const codeMatch=expandedInstruction.match(/\\*[0-9*]+#/);
+      const codeMatch=expandedInstruction.match(/\*[0-9*]+#/);
       command=codeMatch?codeMatch[0]:'';
       // Orange BF officially uses *144*4*6*<amount>#. Moov OTP is normally sent by SMS;
       // never invent a USSD command when the provider does not return one.
