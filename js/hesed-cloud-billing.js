@@ -456,7 +456,7 @@ if(foot)foot.textContent=fulfilled?'Cette commande est terminée. Votre quota et
 if(button){button.disabled=!(closed||fulfilled);button.textContent=closed?'Nouvelle demande':fulfilled?'Acheter à nouveau':'Demande enregistrée';}
 if(pay){pay.hidden=!(draft&&validated);pay.disabled=fulfilled||pending;pay.textContent='Payer maintenant';}
 if(cancel){cancel.hidden=!(draft||pending);cancel.disabled=false;cancel.textContent=pending?'Annuler le paiement':'Annuler la demande';}
-const softpay=card.querySelector('#hcSoftpayForm');if(softpay&&fulfilled)softpay.hidden=true;
+const softpay=card.querySelector('#hcSoftpayForm');if(softpay&&(fulfilled||closed))softpay.hidden=true;
       }else{
         card.dataset.selectedOrderId='';
         if(state)state.textContent=validated?'Offre validée':'En préparation';
