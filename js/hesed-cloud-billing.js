@@ -64,7 +64,33 @@
       #hesedCloudBillingCard .hc-button:disabled{opacity:.55;cursor:not-allowed}
       #hesedCloudBillingCard .hc-message{min-height:19px;margin:10px 0 0;color:var(--hc-muted);font-size:.72rem;line-height:1.45}
       #hesedCloudBillingCard .hc-sandbox{margin-top:10px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--hc-accent) 7%,var(--hc-paper));color:var(--hc-muted);font-size:.67rem;line-height:1.45}
-      @media(max-width:520px){#hesedCloudBillingCard{padding:15px}#hesedCloudBillingCard .hc-plan{align-items:flex-start}#hesedCloudBillingCard .hc-status{max-width:42%}}
+      @media(max-width:520px){#hesedCloudBillingCard{padding:15px}#hesedCloudBillingCard .hc-status{max-width:42%}}
+
+      #hesedCloudBillingCard .hc-shop{margin-top:14px;border:1px solid var(--hc-border);border-radius:17px;overflow:hidden;background:color-mix(in srgb,var(--hc-paper) 94%,var(--hc-accent) 6%)}
+      #hesedCloudBillingCard .hc-shop-toggle{display:flex;width:100%;align-items:center;gap:11px;padding:13px;background:transparent;border:0;color:var(--hc-text);text-align:left;cursor:pointer}
+      #hesedCloudBillingCard .hc-shop-mark{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:12px;background:var(--hc-accent);color:#fff;font-weight:900}
+      #hesedCloudBillingCard .hc-shop-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+      #hesedCloudBillingCard .hc-shop-copy strong{font-size:.82rem}#hesedCloudBillingCard .hc-shop-copy small,#hesedCloudBillingCard .hc-shop-intro{font-size:.67rem;color:var(--hc-muted)}
+      #hesedCloudBillingCard .hc-shop-count{font-size:.62rem;font-weight:800;color:var(--hc-accent);padding:5px 7px;border-radius:99px;background:color-mix(in srgb,var(--hc-accent) 10%,transparent)}
+      #hesedCloudBillingCard .hc-shop-chevron{font-size:1.15rem;transition:transform .2s}#hesedCloudBillingCard .hc-shop-toggle[aria-expanded=true] .hc-shop-chevron{transform:rotate(180deg)}
+      #hesedCloudBillingCard .hc-shop-panel{padding:0 11px 12px}#hesedCloudBillingCard .hc-shop-intro{margin:2px 3px 12px;line-height:1.5}
+      #hesedCloudBillingCard .hc-shop-group{margin-top:10px;padding:10px;border:1px solid var(--hc-border);border-radius:13px;background:var(--hc-paper)}
+      #hesedCloudBillingCard .hc-shop-group-title{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px;color:var(--hc-accent);font-size:.7rem;font-weight:900}
+      #hesedCloudBillingCard .hc-shop-group-title small{color:var(--hc-muted);font-size:.57rem;font-weight:600;text-align:right}
+      #hesedCloudBillingCard .hc-offer{display:flex;width:100%;align-items:center;gap:8px;padding:10px 5px;border:0;border-top:1px solid color-mix(in srgb,var(--hc-border) 65%,transparent);background:transparent;color:var(--hc-text);text-align:left;cursor:pointer}
+      #hesedCloudBillingCard .hc-offer>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}#hesedCloudBillingCard .hc-offer strong{font-size:.7rem}#hesedCloudBillingCard .hc-offer small{font-size:.6rem;color:var(--hc-muted)}
+      #hesedCloudBillingCard .hc-offer>b{white-space:nowrap;font-size:.68rem;color:var(--hc-text)}#hesedCloudBillingCard .hc-offer>i{font-style:normal;color:var(--hc-muted);font-size:1.1rem}
+      #hesedCloudBillingCard .hc-offer:focus-visible,#hesedCloudBillingCard .hc-shop-toggle:focus-visible{outline:2px solid var(--hc-accent);outline-offset:2px}
+      #hesedCloudBillingCard .hc-offer-featured{background:color-mix(in srgb,var(--hc-accent) 7%,transparent);border-radius:9px}
+      #hesedCloudBillingCard .hc-shop-note{margin:11px 3px 0;color:var(--hc-muted);font-size:.61rem;line-height:1.5}
+      #hesedCloudBillingCard .hc-dialog{width:min(420px,calc(100% - 32px));border:1px solid var(--hc-border);border-radius:20px;padding:19px;background:var(--hc-paper);color:var(--hc-text);box-shadow:0 24px 80px rgba(0,0,0,.4)}
+      #hesedCloudBillingCard .hc-dialog::backdrop{background:rgba(5,8,6,.72);backdrop-filter:blur(4px)}
+      #hesedCloudBillingCard .hc-dialog-top{display:flex;align-items:center;justify-content:space-between}
+      #hesedCloudBillingCard .hc-dialog-close{width:34px;height:34px;border:1px solid var(--hc-border);border-radius:50%;background:transparent;color:var(--hc-text);font-size:1.2rem;cursor:pointer}
+      #hesedCloudBillingCard .hc-dialog h3{margin:16px 0 8px}#hesedCloudBillingCard .hc-dialog p{font-size:.78rem;line-height:1.6;color:var(--hc-muted)}
+      #hesedCloudBillingCard .hc-dialog-price{display:block;color:var(--hc-accent);font-size:1rem;margin:8px 0}
+      @media(max-width:520px){#hesedCloudBillingCard .hc-shop-group-title{align-items:flex-start;flex-direction:column;gap:3px}#hesedCloudBillingCard .hc-shop-group-title small{text-align:left}}
+
     `;
     document.head.appendChild(style);
   }
@@ -92,24 +118,63 @@
         </div>
         <div class="hc-usage-line"><span class="hc-small" id="hesedCloudQuota">Quota actuel : —</span><span class="hc-small" id="hesedCloudDocs">—</span></div>
       </div>
-      <div class="hc-plan">
-        <div>
-          <span class="hc-plan-name">Hesed Cloud · 4 Gio</span>
-          <span class="hc-plan-detail">Quota de stockage personnel étendu · renouvellement mensuel</span>
+      <div class="hc-shop">
+        <button class="hc-shop-toggle" id="hesedCloudShopToggle" type="button" aria-expanded="false" aria-controls="hesedCloudShopPanel">
+          <span class="hc-shop-mark" aria-hidden="true">H</span>
+          <span class="hc-shop-copy"><strong>Boutique Hesed</strong><small>Stockage, téléchargements et visibilité</small></span>
+          <span class="hc-shop-count">14 offres</span><span class="hc-shop-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <div class="hc-shop-panel" id="hesedCloudShopPanel" hidden>
+          <p class="hc-shop-intro">Explorez les offres disponibles. Touchez une ligne pour consulter ses détails.</p>
+          <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Stockage Cloud</span><small>+40 quotas avec chaque offre</small></div>
+            <button class="hc-offer" data-hc-title="Stockage · 4 Go" data-hc-price="200 F CFA" data-hc-detail="Ajout de 4 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>4 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>200 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Stockage · 8 Go" data-hc-price="300 F CFA" data-hc-detail="Ajout de 8 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>8 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>300 F</b><i>›</i></button>
+            <button class="hc-offer hc-offer-featured" data-hc-title="Stockage · 16 Go" data-hc-price="450 F CFA" data-hc-detail="Ajout de 16 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>16 Go supplémentaires</strong><small>Offre mise en avant · +40 quotas</small></span><b>450 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Stockage · 32 Go" data-hc-price="700 F CFA" data-hc-detail="Ajout de 32 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>32 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>700 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Stockage · 64 Go" data-hc-price="1 200 F CFA" data-hc-detail="Ajout de 64 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>64 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>1 200 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Stockage · 128 Go" data-hc-price="2 000 F CFA" data-hc-detail="Ajout de 128 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>128 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>2 000 F</b><i>›</i></button>
+          </div>
+          <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Quotas de téléchargement</span><small>1 téléchargement réussi = 1 quota</small></div>
+            <button class="hc-offer" data-hc-title="Quotas · 40 téléchargements" data-hc-price="200 F CFA" data-hc-detail="Ajout de 40 quotas de téléchargement. Les quotas sont cumulables."><span><strong>40 téléchargements</strong><small>Quotas supplémentaires</small></span><b>200 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Quotas · 60 téléchargements" data-hc-price="300 F CFA" data-hc-detail="Ajout de 60 quotas de téléchargement. Les quotas sont cumulables."><span><strong>60 téléchargements</strong><small>Quotas supplémentaires</small></span><b>300 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Quotas · 100 téléchargements" data-hc-price="500 F CFA" data-hc-detail="Ajout de 100 quotas de téléchargement. Les quotas sont cumulables."><span><strong>100 téléchargements</strong><small>Quotas supplémentaires</small></span><b>500 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Quotas · 200 téléchargements" data-hc-price="1 000 F CFA" data-hc-detail="Ajout de 200 quotas de téléchargement. Les quotas sont cumulables."><span><strong>200 téléchargements</strong><small>Quotas supplémentaires</small></span><b>1 000 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Quotas · 300 téléchargements" data-hc-price="1 500 F CFA" data-hc-detail="Ajout de 300 quotas de téléchargement. Les quotas sont cumulables."><span><strong>300 téléchargements</strong><small>Quotas supplémentaires</small></span><b>1 500 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Quotas · 400 téléchargements" data-hc-price="2 000 F CFA" data-hc-detail="Ajout de 400 quotas de téléchargement. Les quotas sont cumulables."><span><strong>400 téléchargements</strong><small>Quotas supplémentaires</small></span><b>2 000 F</b><i>›</i></button>
+          </div>
+          <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Publicité Hesed</span><small>Disponibilité à confirmer</small></div>
+            <button class="hc-offer" data-hc-title="Publicité · Espace supérieur" data-hc-price="1 000 F CFA / 48 h" data-hc-detail="Emplacement publicitaire dans la zone supérieure du carrousel. Cinq emplacements au maximum ; la disponibilité doit être confirmée."><span><strong>Emplacement supérieur</strong><small>Zone premium · 5 places</small></span><b>1 000 F</b><i>›</i></button>
+            <button class="hc-offer" data-hc-title="Publicité · Espace inférieur" data-hc-price="500 F CFA / 48 h" data-hc-detail="Emplacement publicitaire dans la zone inférieure du carrousel. Cinq emplacements au maximum ; la disponibilité doit être confirmée."><span><strong>Emplacement inférieur</strong><small>Zone standard · 5 places</small></span><b>500 F</b><i>›</i></button>
+          </div>
+          <p class="hc-shop-note">Catalogue informatif : les conditions de validité et les modalités de réservation seront précisées avant l’ouverture des services.</p>
         </div>
-        <div class="hc-price" id="hesedCloudPrice">Chargement du tarif<small>depuis le catalogue Hesed</small></div>
       </div>
-      <div class="hc-actions">
-        <button class="hc-button primary" id="hesedCloudCheckout" type="button" disabled aria-disabled="true">Vérification du paiement…</button>
-        <button class="hc-button" id="hesedCloudRefresh" type="button">Actualiser</button>
-      </div>
-      <p class="hc-message" id="hesedCloudMessage" role="status" aria-live="polite">Le suivi du stockage reste disponible. Vérification du parcours de souscription…</p>
-      <div class="hc-sandbox">La souscription devient disponible lorsque le serveur confirme que la configuration SasPay est activée.</div>
+      <div class="hc-actions"><button class="hc-button" id="hesedCloudRefresh" type="button">Actualiser le stockage</button></div>
+      <p class="hc-message" id="hesedCloudMessage" role="status" aria-live="polite">Le suivi de votre espace reste disponible.</p>
+      <dialog class="hc-dialog" id="hesedCloudOfferDialog" aria-labelledby="hcDialogTitle">
+        <div class="hc-dialog-top"><span class="hc-kicker">Détail du forfait</span><button class="hc-dialog-close" type="button" aria-label="Fermer" data-hc-close>×</button></div>
+        <h3 id="hcDialogTitle">Détail de l’offre</h3><strong class="hc-dialog-price" id="hcDialogPrice"></strong><p id="hcDialogDetail"></p><button class="hc-button" type="button" data-hc-close>Fermer</button>
+      </dialog>
     `;
     anchor.insertAdjacentElement('afterend', section);
     card = section;
     section.querySelector('#hesedCloudRefresh')?.addEventListener('click', () => refresh(true));
-    section.querySelector('#hesedCloudCheckout')?.addEventListener('click', startCheckout);
+    const shopToggle = section.querySelector('#hesedCloudShopToggle');
+    const shopPanel = section.querySelector('#hesedCloudShopPanel');
+    shopToggle?.addEventListener('click', () => {
+      const expanded = shopToggle.getAttribute('aria-expanded') === 'true';
+      shopToggle.setAttribute('aria-expanded', String(!expanded));
+      shopPanel.hidden = expanded;
+    });
+    const dialog = section.querySelector('#hesedCloudOfferDialog');
+    section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
+      section.querySelector('#hcDialogTitle').textContent = offer.dataset.hcTitle || 'Détail de l’offre';
+      section.querySelector('#hcDialogPrice').textContent = offer.dataset.hcPrice || '';
+      section.querySelector('#hcDialogDetail').textContent = offer.dataset.hcDetail || '';
+      if (dialog?.showModal) dialog.showModal();
+    }));
+    section.querySelectorAll('[data-hc-close]').forEach((button) => button.addEventListener('click', () => dialog?.close()));
+    dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   }
 
   function setMessage(message, kind) {
@@ -143,95 +208,15 @@
     return Array.isArray(data) ? (data[0] || null) : null;
   }
 
-  async function readPlanCatalog() {
-    const url = SUPABASE_URL + '/rest/v1/hesed_storage_plans?select=price_minor,currency,duration_months,storage_bytes&code=eq.' +
-      encodeURIComponent(PLAN_CODE) + '&is_active=eq.true&limit=1';
-    const response = await fetch(url, {
-      headers: { apikey: ANON_KEY, Accept: 'application/json' },
-      cache: 'no-store'
-    });
-    if (!response.ok) throw new Error('PLAN_CATALOG_HTTP_' + response.status);
-    const rows = await response.json();
-    const plan = Array.isArray(rows) ? rows[0] : null;
-    if (!plan || !Number.isFinite(Number(plan.price_minor)) || Number(plan.price_minor) <= 0) {
-      throw new Error('PLAN_CATALOG_UNAVAILABLE');
-    }
-    return plan;
-  }
 
-  async function readCheckoutAvailability(active) {
-    const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-cloud-checkout', {
-      method: 'GET',
-      headers: authHeaders(),
-      cache: 'no-store'
-    });
-    if (!response.ok) return { available: false, reason: 'CHECKOUT_PREFLIGHT_HTTP_' + response.status };
-    const result = await response.json();
-    return { available: result.available === true, reason: String(result.reason || '') };
-  }
-
-  async function startCheckout() {
-    if (!card) return;
-    const active = currentSession();
-    const button = card.querySelector('#hesedCloudCheckout');
-    if (!active || !active.access_token || !button || button.disabled) return;
-    button.disabled = true;
-    button.textContent = 'Préparation du paiement…';
-    setMessage('Création sécurisée de la session de paiement…');
-    try {
-      const response = await fetch(SUPABASE_URL + '/functions/v1/hesed-cloud-checkout', {
-        method: 'POST',
-        headers: {
-          ...authHeaders(),
-          'Content-Type': 'application/json',
-          'Idempotency-Key': crypto.randomUUID()
-        },
-        body: JSON.stringify({ plan_code: PLAN_CODE }),
-        cache: 'no-store'
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.ok !== true) {
-        throw new Error(result.provider_message || result.error || 'CHECKOUT_HTTP_' + response.status);
-      }
-      const checkoutUrl = new URL(String(result.checkout_url || ''));
-      if (checkoutUrl.protocol !== 'https:' || !ALLOWED_CHECKOUT_HOSTS.has(checkoutUrl.hostname) || checkoutUrl.username || checkoutUrl.password || checkoutUrl.port) {
-        throw new Error('URL de paiement SasPay invalide.');
-      }
-      setMessage('Session créée. Redirection sécurisée vers SasPay…', 'success');
-      window.location.assign(checkoutUrl.toString());
-    } catch (error) {
-      console.warn('[Hesed Cloud] création de session impossible', error);
-      setMessage(String(error?.message || 'Impossible de démarrer le paiement.'), 'error');
-      await refresh(false);
-    }
-  }
-
-  function renderPlanPrice(plan) {
-    if (!card) return;
-    const price = card.querySelector('#hesedCloudPrice');
-    if (!price) return;
-    const caption = document.createElement('small');
-    if (!plan) {
-      price.replaceChildren(document.createTextNode('Tarif indisponible'), caption);
-      caption.textContent = 'Catalogue temporairement inaccessible';
-      return;
-    }
-    const currency = String(plan.currency || '').toUpperCase();
-    const amount = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
-      .format(Number(plan.price_minor));
-    price.replaceChildren(document.createTextNode(amount + ' ' + (currency === 'XOF' ? 'FCFA' : currency)), caption);
-    const months = Math.max(1, Number(plan.duration_months) || 1);
-    caption.textContent = months === 1 ? 'par mois · tarif du catalogue' : 'pour ' + months + ' mois · tarif du catalogue';
-  }
 
   async function refresh(showErrors) {
     if (!card) createCard();
     if (!card || !SUPABASE_URL) return;
     try {
-      renderPlanPrice(await readPlanCatalog());
+      // Le catalogue intégré est informatif ; le tarif est affiché dans chaque offre.
     } catch (error) {
-      renderPlanPrice(null);
-      console.warn('[Hesed Cloud] tarif indisponible', error);
+      console.warn('[Hesed Cloud] catalogue indisponible', error);
     }
     const active = currentSession();
     const button = card.querySelector('#hesedCloudRefresh');
@@ -239,16 +224,11 @@
       card.querySelector('#hesedCloudStatus').textContent = 'Connexion requise';
       card.querySelector('#hesedCloudUsage').textContent = 'Connectez-vous';
       card.querySelector('#hesedCloudQuota').textContent = 'Votre quota apparaîtra ici après connexion.';
-      card.querySelector('#hesedCloudCheckout').disabled = true;
       return;
     }
     if (button) button.disabled = true;
     try {
-      const [usage, subscription, checkoutAvailability] = await Promise.all([
-        readUsage(active),
-        readSubscription(active),
-        readCheckoutAvailability(active)
-      ]);
+      const [usage, subscription] = await Promise.all([readUsage(active), readSubscription(active)]);
       const used = Number(usage.bytes_used) || 0;
       const limit = Number(usage.storage_limit_bytes) || BASE_QUOTA;
       const count = Number(usage.documents_count) || 0;
@@ -261,25 +241,10 @@
       const isActive = subscription && subscription.status === 'active' && subscription.current_period_end && Date.parse(subscription.current_period_end) > Date.now();
       const status = card.querySelector('#hesedCloudStatus');
       status.textContent = isActive ? 'Forfait actif' : 'Quota de base';
-      const checkoutButton = card.querySelector('#hesedCloudCheckout');
       if (isActive) {
         card.querySelector('#hesedCloudQuota').textContent = 'Hesed Cloud actif jusqu’au ' + new Date(subscription.current_period_end).toLocaleDateString('fr-FR');
-        checkoutButton.disabled = true;
-        checkoutButton.textContent = 'Forfait déjà actif';
-      } else if (checkoutAvailability.available) {
-        checkoutButton.disabled = false;
-        checkoutButton.textContent = 'Souscrire à Hesed Cloud';
-        if (showErrors) setMessage('Le parcours de paiement est disponible.', 'success');
-      } else {
-        checkoutButton.disabled = true;
-        checkoutButton.textContent = 'Souscription indisponible';
-        if (checkoutAvailability.reason === 'SASPAY_API_KEY_ENVIRONMENT_INVALID') {
-          setMessage('La clé SasPay côté serveur doit être une clé sk_live_ ou sk_test_ valide.', 'error');
-        } else {
-          setMessage('Le suivi du stockage reste disponible. La souscription n’est pas activée côté serveur.', 'info');
-        }
       }
-      if (showErrors && checkoutAvailability.available) setMessage('Informations de stockage actualisées.', 'success');
+      if (showErrors) setMessage('Informations de stockage actualisées.', 'success');
     } catch (error) {
       console.warn('[Hesed Cloud] actualisation impossible', error);
       if (showErrors) setMessage('Impossible de charger le quota. Réessayez dans un instant.', 'error');
