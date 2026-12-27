@@ -66,7 +66,6 @@ Deno.serve(async (request: Request) => {
     if (!payment.checkout_reference) return reply(409, { ok: false, status: payment.status, error: "CHECKOUT_SESSION_NOT_READY" });
 
     const apiKey = env("SASPAY_API_KEY");
-    const apiKey = env("SASPAY_API_KEY");
     const base = providerBase(apiKey);
     const requestHeaders = { Authorization: "Bearer " + apiKey, Accept: "application/json" };
     const [detailResponse,statusResponse] = await Promise.all([
@@ -95,23 +94,22 @@ Deno.serve(async (request: Request) => {
       if(receivedCurrency===null||String(receivedCurrency).toUpperCase()!==String(payment.currency).toUpperCase()){
         return reply(409,{ok:false,status:"review_required",error:"PAYMENT_CURRENCY_MISMATCH"});
       }
-      const providerReference = String(firstValue(
-        data?.reference, data?.transaction_reference, data?.transaction?.reference,
-        data?.transaction_id, data?.transaction?.id
-      ) || payment.checkout_reference);
-      await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: JSON.stringify({ provider_reference: providerReference, provider_payload: providerJson }),
+      const providerReference=String(firstValue(
+        statusData?.transaction_reference,statusData?.reference,statusData?.transaction_id,
+        detail?.transaction?.reference,detail?.transaction?.id
+      )||"");
+      if(!providerReference)return reply(409,{ok:false,status:"review_required",error:"PROVIDER_REFERENCE_MISSING"});
+      await adminFetch("hesed_payment_transactions?id=eq."+paymentId,{
+        method:"PATCH",
+        headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
+        body:JSON.stringify({provider_reference:providerReference,provider_payload:{session_detail:detailJson,session_status:statusJson}})
       });
-      const applied = await adminFetch("rpc/hesed_apply_store_payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          p_payment_id: paymentId,
-          p_provider_reference: providerReference,
-          p_paid_at: firstValue(data?.paid_at, data?.transaction?.paid_at) || new Date().toISOString(),
-        }),
+      const applied=await adminFetch("rpc/hesed_apply_store_payment",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          p_payment_id:paymentId,p_provider_reference:providerReference,
+          p_paid_at:firstValue(detail?.paid_at)||new Date().toISOString()
+        })
       });
       return reply(200, { ok: true, status: "succeeded", applied, checkout_url: payment.checkout_url });
     }
@@ -127,7 +125,7 @@ Deno.serve(async (request: Request) => {
         body: JSON.stringify({
           status: finalStatus,
           failed_at: new Date().toISOString(),
-          provider_payload: providerJson,
+          provider_payload: { session_detail: detailJson, session_status: statusJson },
         }),
       });
       await adminFetch("hesed_store_orders?id=eq." + encodeURIComponent(payment.store_order_id) +
