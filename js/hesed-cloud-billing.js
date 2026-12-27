@@ -272,7 +272,9 @@
     });
     const dialog = section.querySelector('#hesedCloudOfferDialog');
     section.querySelector('#hcDraftOrder')?.addEventListener('click', submitDraftOrder);
-    section.querySelector('#hcPayOrder')?.addEventListener('click', showSoftpayForm);\n    section.querySelector('#hcSoftpayNetwork')?.addEventListener('change', updateSoftpayOtp);\n    section.querySelector('#hcSoftpaySubmit')?.addEventListener('click', submitSoftpayPayment);
+    section.querySelector('#hcPayOrder')?.addEventListener('click', showSoftpayForm);
+    section.querySelector('#hcSoftpayNetwork')?.addEventListener('change', updateSoftpayOtp);
+    section.querySelector('#hcSoftpaySubmit')?.addEventListener('click', submitSoftpayPayment);
     section.querySelector('#hcCancelOrder')?.addEventListener('click', cancelStoreOrder);
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
       section.dataset.selectedOfferCode = offer.dataset.hcCode || '';
