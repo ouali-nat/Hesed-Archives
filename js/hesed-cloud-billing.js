@@ -588,7 +588,7 @@
       console.warn('[Hesed Store] status check failed',error);
       setMessage('La confirmation n’est pas encore disponible. Hesed conserve la demande et réessaiera automatiquement.','error');
       const message=String(error&&error.message||error);
-      shouldRetry=!/HTTP (400|401|403|404|409)\\b/.test(message);
+            shouldRetry=!['[HTTP 400]','[HTTP 401]','[HTTP 403]','[HTTP 404]','[HTTP 409]'].some(code=>message.includes(code));
     }finally{
       storeReturnCheckInFlight=false;
       if(shouldRetry&&storeReturnRetryCount<STORE_RETURN_MAX_RETRIES){
