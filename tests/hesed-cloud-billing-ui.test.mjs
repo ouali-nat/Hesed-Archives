@@ -88,3 +88,10 @@ test('le profil affiche un indicateur de crédits séparé et se rafraîchit apr
   assert.match(billing, /hesed:quota-updated/);
   assert.match(billing, /Crédits de téléchargement/);
 });
+
+
+test('le profil distingue un abonnement de stockage en attente d’un forfait actif', () => {
+  assert.match(billing, /status=in\.\(active,pending,grace_period,suspended\)/);
+  assert.match(billing, /Activation en attente/);
+  assert.match(billing, /activation après confirmation du paiement/);
+});
