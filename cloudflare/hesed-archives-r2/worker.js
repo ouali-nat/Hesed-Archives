@@ -171,7 +171,6 @@ headers: cors
 }
 
 const headers = new Headers(cors);
-if(downloadRemaining!==null)headers.set("X-Hesed-Downloads-Remaining",String(downloadRemaining));
 
 object.writeHttpMetadata(headers);
 
@@ -239,6 +238,7 @@ if(enforcedDownload){
 const headers = new Headers(cors);
 
 object.writeHttpMetadata(headers);
+if(downloadRemaining!==null)headers.set("X-Hesed-Downloads-Remaining",String(downloadRemaining));
 
 headers.set("ETag", object.httpEtag);
 headers.set("Accept-Ranges", "bytes");
