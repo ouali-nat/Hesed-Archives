@@ -83,12 +83,43 @@
       #hesedCloudBillingCard .hc-offer:focus-visible,#hesedCloudBillingCard .hc-shop-toggle:focus-visible{outline:2px solid var(--hc-accent);outline-offset:2px}
       #hesedCloudBillingCard .hc-offer-featured{background:color-mix(in srgb,var(--hc-accent) 7%,transparent);border-radius:9px}
       #hesedCloudBillingCard .hc-shop-note{margin:11px 3px 0;color:var(--hc-muted);font-size:.61rem;line-height:1.5}
-      #hesedCloudBillingCard .hc-dialog{width:min(420px,calc(100% - 32px));border:1px solid var(--hc-border);border-radius:20px;padding:19px;background:var(--hc-paper);color:var(--hc-text);box-shadow:0 24px 80px rgba(0,0,0,.4)}
-      #hesedCloudBillingCard .hc-dialog::backdrop{background:rgba(5,8,6,.72);backdrop-filter:blur(4px)}
-      #hesedCloudBillingCard .hc-dialog-top{display:flex;align-items:center;justify-content:space-between}
-      #hesedCloudBillingCard .hc-dialog-close{width:34px;height:34px;border:1px solid var(--hc-border);border-radius:50%;background:transparent;color:var(--hc-text);font-size:1.2rem;cursor:pointer}
-      #hesedCloudBillingCard .hc-dialog h3{margin:16px 0 8px}#hesedCloudBillingCard .hc-dialog p{font-size:.78rem;line-height:1.6;color:var(--hc-muted)}
-      #hesedCloudBillingCard .hc-dialog-price{display:block;color:var(--hc-accent);font-size:1rem;margin:8px 0}
+      #hesedCloudBillingCard .hc-dialog{position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 28px));max-width:520px;max-height:min(88dvh,760px);overflow-y:auto;padding:0;border:1px solid color-mix(in srgb,var(--hc-accent) 38%,var(--hc-border));border-radius:28px;background:linear-gradient(155deg,color-mix(in srgb,var(--hc-accent) 13%,var(--hc-paper)),var(--hc-paper) 48%,color-mix(in srgb,#0b1710 8%,var(--hc-paper)));color:var(--hc-text);box-shadow:0 32px 110px rgba(0,0,0,.58),0 0 0 1px rgba(255,255,255,.035) inset;overscroll-behavior:contain}
+      #hesedCloudBillingCard .hc-dialog[open]{animation:hcModalIn .24s cubic-bezier(.2,.8,.2,1) both}
+      #hesedCloudBillingCard .hc-dialog::backdrop{background:rgba(2,7,4,.78);backdrop-filter:blur(9px) saturate(.8)}
+      @keyframes hcModalIn{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+      #hesedCloudBillingCard .hc-modal-hero{position:relative;overflow:hidden;padding:21px 22px 19px;background:radial-gradient(circle at 92% 8%,color-mix(in srgb,var(--hc-accent) 33%,transparent),transparent 38%),linear-gradient(135deg,color-mix(in srgb,var(--hc-accent) 17%,var(--hc-paper)),color-mix(in srgb,var(--hc-paper) 96%,#07100b));border-bottom:1px solid var(--hc-border)}
+      #hesedCloudBillingCard .hc-modal-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+      #hesedCloudBillingCard .hc-modal-brand{display:flex;align-items:center;gap:9px;font-size:.7rem;font-weight:950;letter-spacing:.13em}
+      #hesedCloudBillingCard .hc-modal-brand small{display:block;margin-top:3px;color:var(--hc-muted);font-size:.55rem;font-weight:700;letter-spacing:.1em}
+      #hesedCloudBillingCard .hc-modal-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,var(--hc-accent),color-mix(in srgb,var(--hc-accent) 66%,#101b12));color:#fff;font-size:1rem;font-weight:950;box-shadow:0 7px 18px color-mix(in srgb,var(--hc-accent) 28%,transparent)}
+      #hesedCloudBillingCard .hc-dialog-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--hc-border);border-radius:50%;background:color-mix(in srgb,var(--hc-paper) 70%,transparent);color:var(--hc-text);font-size:1.25rem;cursor:pointer}
+      #hesedCloudBillingCard .hc-modal-hero .hc-kicker{font-size:.61rem;letter-spacing:.1em}
+      #hesedCloudBillingCard .hc-modal-hero h3{position:relative;z-index:1;margin:11px 0 6px;font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.2;letter-spacing:-.035em}
+      #hesedCloudBillingCard .hc-modal-lead{position:relative;z-index:1;max-width:390px;margin:0;color:var(--hc-muted);font-size:.78rem;line-height:1.55}
+      #hesedCloudBillingCard .hc-modal-price{display:flex;align-items:baseline;gap:8px;margin-top:16px}
+      #hesedCloudBillingCard .hc-dialog-price{display:block;color:var(--hc-accent);font-size:1.55rem;font-weight:950;letter-spacing:-.04em}
+      #hesedCloudBillingCard .hc-modal-price small{color:var(--hc-muted);font-size:.65rem}
+      #hesedCloudBillingCard .hc-modal-content{padding:18px 20px 20px}
+      #hesedCloudBillingCard .hc-modal-benefits{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+      #hesedCloudBillingCard .hc-modal-benefit{padding:12px;border:1px solid var(--hc-border);border-radius:15px;background:color-mix(in srgb,var(--hc-paper) 89%,var(--hc-accent) 11%)}
+      #hesedCloudBillingCard .hc-modal-benefit strong{display:block;margin-bottom:5px;color:var(--hc-muted);font-size:.59rem;text-transform:uppercase;letter-spacing:.08em}
+      #hesedCloudBillingCard .hc-modal-benefit span{display:block;font-size:.75rem;font-weight:850;line-height:1.35}
+      #hesedCloudBillingCard .hc-modal-detail{margin:0 1px 16px;color:var(--hc-muted);font-size:.75rem;line-height:1.65}
+      #hesedCloudBillingCard .hc-support-card{display:flex;gap:11px;padding:14px;border:1px solid color-mix(in srgb,var(--hc-accent) 35%,var(--hc-border));border-radius:17px;background:linear-gradient(120deg,color-mix(in srgb,var(--hc-accent) 12%,var(--hc-paper)),color-mix(in srgb,var(--hc-paper) 96%,var(--hc-accent)))}
+      #hesedCloudBillingCard .hc-support-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:11px;background:color-mix(in srgb,var(--hc-accent) 18%,transparent);color:var(--hc-accent);font-size:1rem}
+      #hesedCloudBillingCard .hc-support-card strong{display:block;margin:1px 0 5px;font-size:.78rem}
+      #hesedCloudBillingCard .hc-support-card p{margin:0;color:var(--hc-muted);font-size:.69rem;line-height:1.55}
+      #hesedCloudBillingCard .hc-payment-card{margin-top:13px;padding:14px;border:1px solid var(--hc-border);border-radius:17px;background:color-mix(in srgb,var(--hc-paper) 94%,#050a07)}
+      #hesedCloudBillingCard .hc-payment-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      #hesedCloudBillingCard .hc-payment-head strong{font-size:.76rem}
+      #hesedCloudBillingCard .hc-payment-state{padding:4px 7px;border-radius:99px;background:color-mix(in srgb,var(--hc-accent) 12%,transparent);color:var(--hc-accent);font-size:.55rem;font-weight:850;white-space:nowrap}
+      #hesedCloudBillingCard .hc-payment-card p{margin:8px 0 11px;color:var(--hc-muted);font-size:.68rem;line-height:1.5}
+      #hesedCloudBillingCard .hc-payment-cta{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-border);border-radius:13px;background:color-mix(in srgb,var(--hc-muted) 13%,var(--hc-paper));color:var(--hc-muted);font-size:.73rem;font-weight:850;cursor:not-allowed;opacity:.88}
+      #hesedCloudBillingCard .hc-payment-foot{display:block;margin-top:8px;color:var(--hc-muted);font-size:.59rem;line-height:1.45;text-align:center}
+      #hesedCloudBillingCard .hc-modal-footer{display:flex;justify-content:flex-end;margin-top:13px}
+      #hesedCloudBillingCard .hc-modal-footer .hc-button{min-width:104px;min-height:41px}
+      @media(max-width:520px){#hesedCloudBillingCard .hc-dialog{width:calc(100vw - 24px);max-height:86dvh;border-radius:24px}#hesedCloudBillingCard .hc-modal-hero{padding:18px 18px 17px}#hesedCloudBillingCard .hc-modal-content{padding:15px 16px 17px}#hesedCloudBillingCard .hc-modal-benefits{gap:7px}}
+      @media(prefers-reduced-motion:reduce){#hesedCloudBillingCard .hc-dialog[open]{animation:none}}
       @media(max-width:520px){#hesedCloudBillingCard .hc-shop-group-title{align-items:flex-start;flex-direction:column;gap:3px}#hesedCloudBillingCard .hc-shop-group-title small{text-align:left}}
 
     `;
@@ -152,8 +183,34 @@
       <div class="hc-actions"><button class="hc-button" id="hesedCloudRefresh" type="button">Actualiser le stockage</button></div>
       <p class="hc-message" id="hesedCloudMessage" role="status" aria-live="polite">Le suivi de votre espace reste disponible.</p>
       <dialog class="hc-dialog" id="hesedCloudOfferDialog" aria-labelledby="hcDialogTitle">
-        <div class="hc-dialog-top"><span class="hc-kicker">Détail du forfait</span><button class="hc-dialog-close" type="button" aria-label="Fermer" data-hc-close>×</button></div>
-        <h3 id="hcDialogTitle">Détail de l’offre</h3><strong class="hc-dialog-price" id="hcDialogPrice"></strong><p id="hcDialogDetail"></p><button class="hc-button" type="button" data-hc-close>Fermer</button>
+        <div class="hc-modal-hero">
+          <div class="hc-modal-top">
+            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true">H</span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
+            <button class="hc-dialog-close" type="button" aria-label="Fermer" data-hc-close>×</button>
+          </div>
+          <span class="hc-kicker">Offre sélectionnée</span>
+          <h3 id="hcDialogTitle">Détail de l’offre</h3>
+          <p class="hc-modal-lead">Choisissez les ressources qui accompagnent votre usage de Hesed.</p>
+          <div class="hc-modal-price"><strong class="hc-dialog-price" id="hcDialogPrice"></strong><small>Tarif du forfait présenté</small></div>
+        </div>
+        <div class="hc-modal-content">
+          <div class="hc-modal-benefits">
+            <div class="hc-modal-benefit"><strong>Votre offre</strong><span id="hcDialogBenefit">Ressource sélectionnée</span></div>
+            <div class="hc-modal-benefit"><strong>Avantage inclus</strong><span id="hcDialogBonus">Selon le forfait</span></div>
+          </div>
+          <p class="hc-modal-detail" id="hcDialogDetail"></p>
+          <section class="hc-support-card" aria-label="Contribution à la maintenance de Hesed">
+            <span class="hc-support-icon" aria-hidden="true">✦</span>
+            <div><strong>Votre soutien fait grandir Hesed</strong><p>Les contributions de la boutique aident à financer l’hébergement, le stockage des documents, la sécurité, la maintenance technique et les améliorations continues. En choisissant une offre, vous contribuez aussi à la continuité du service.</p></div>
+          </section>
+          <section class="hc-payment-card" aria-label="Paiement et activation du forfait">
+            <div class="hc-payment-head"><strong>Paiement &amp; activation</strong><span class="hc-payment-state">Bientôt disponible</span></div>
+            <p>Le parcours de souscription sera ouvert lorsque le service sera officiellement prêt. L’activation d’un forfait nécessitera une confirmation valide du serveur.</p>
+            <button class="hc-payment-cta" type="button" disabled aria-disabled="true">Paiement indisponible pour le moment</button>
+            <small class="hc-payment-foot">Aucun paiement n’est lancé depuis cette fenêtre pour le moment.</small>
+          </section>
+          <div class="hc-modal-footer"><button class="hc-button" type="button" data-hc-close>Fermer</button></div>
+        </div>
       </dialog>
     `;
     anchor.insertAdjacentElement('afterend', section);
@@ -168,8 +225,18 @@
     });
     const dialog = section.querySelector('#hesedCloudOfferDialog');
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
-      section.querySelector('#hcDialogTitle').textContent = offer.dataset.hcTitle || 'Détail de l’offre';
+      const title = offer.dataset.hcTitle || 'Détail de l’offre';
+      const category = title.split(' · ')[0];
+      const value = title.split(' · ').slice(1).join(' · ') || title;
+      const bonus = category === 'Stockage'
+        ? '+40 quotas de téléchargement'
+        : category === 'Quotas'
+          ? 'Téléchargements supplémentaires'
+          : 'Visibilité dans le carrousel Hesed';
+      section.querySelector('#hcDialogTitle').textContent = title;
       section.querySelector('#hcDialogPrice').textContent = offer.dataset.hcPrice || '';
+      section.querySelector('#hcDialogBenefit').textContent = value;
+      section.querySelector('#hcDialogBonus').textContent = bonus;
       section.querySelector('#hcDialogDetail').textContent = offer.dataset.hcDetail || '';
       if (dialog?.showModal) dialog.showModal();
     }));
