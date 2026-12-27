@@ -4,6 +4,15 @@ on:
   pull_request:
     paths:
       - 'js/hesed-cloud-billing.js'
+      - 'js/aurore-personal-folders.js'
+      - 'js/aurore-pdf-reader.js'
+      - 'js/aurore-download-navigation-guard.js'
+      - 'js/hesed-ad-crossfade.js'
+      - 'js/hesed-paid-ad-campaigns.js'
+      - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+      - 'index.html'
+      - 'tests/hesed-entitlements-enforcement.test.mjs'
       - 'tests/hesed-cloud-billing-ui.test.mjs'
       - 'package.json'
       - '.github/workflows/hesed-cloud-billing-ui-tests.yml'
