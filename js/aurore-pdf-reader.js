@@ -13,6 +13,20 @@
   // pdf.js (~300 Ko) n'est nécessaire que lorsqu'un document est réellement
   // ouvert : le charger ici plutôt qu'au démarrage de la page évite de
   // bloquer l'affichage initial pour les visiteurs qui ne lisent aucun PDF.
+  function creerIdentifiantRequeteTelechargement() {
+    const cryptoApi = globalThis.crypto;
+    if (cryptoApi && typeof cryptoApi.randomUUID === 'function') return cryptoApi.randomUUID();
+    if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
+      throw new Error('SECURE_UUID_UNAVAILABLE');
+    }
+    const bytes = new Uint8Array(16);
+    cryptoApi.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (value) => value.toString(16).padStart(2, '0'));
+    return hex.slice(0, 4).join('') + '-' + hex.slice(4, 6).join('') + '-' +
+      hex.slice(6, 8).join('') + '-' + hex.slice(8, 10).join('') + '-' + hex.slice(10, 16).join('');
+  }
   let PDFJS_CHARGEMENT = null;
   function chargerPdfJs() {
     if (typeof pdfjsLib !== 'undefined') return Promise.resolve(pdfjsLib);
@@ -960,7 +974,7 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
             const documentId=String(doc.id||'').replace(/[^0-9]/g,'');
             if(!documentId)throw new Error('DOCUMENT_ID_REQUIRED_FOR_DOWNLOAD');
             params.set('document_id',documentId);
-            params.set('request_id',globalThis.crypto?.randomUUID?crypto.randomUUID():('dl-'+Date.now()+'-'+Math.random().toString(36).slice(2)));
+            params.set('request_id',creerIdentifiantRequeteTelechargement());
           }
           const workerUrl=`${R2_WORKER_URL}/${cle.split('/').map(encodeURIComponent).join('/')}?${params.toString()}`;
           try{res=await fetch(workerUrl,optionsSource);}catch(error){if(error?.name==='AbortError')throw error;throw new Error('DOWNLOAD_WORKER_UNAVAILABLE');}
