@@ -102,7 +102,7 @@ Deno.serve(async(request:Request)=>{
       if(!verified.response.ok)return reply(502,{ok:false,error:"PROVIDER_PAYMENT_VERIFY_FAILED"});
       const status=String(verified.data?.status||"").toUpperCase();
       if(status==="SUCCESS"){
-        const amount=firstValue(verified.data?.amount,verified.data?.requested_amount,verified.data?.net_amount,transaction?.requested_amount);
+        const amount=firstValue(verified.data?.requested_amount,verified.data?.amount,transaction?.requested_amount);
         const currency=firstValue(verified.data?.currency,transaction?.currency);
         if(amount===null||Number(amount)!==Number(payment.amount_minor))return reply(409,{ok:false,error:"PAYMENT_AMOUNT_MISMATCH"});
         if(currency===null||String(currency).toUpperCase()!==String(payment.currency).toUpperCase())return reply(409,{ok:false,error:"PAYMENT_CURRENCY_MISMATCH"});
