@@ -110,8 +110,6 @@ const enforcedDownload=requestedDownload&&!isPersonalKey&&hasDownloadReference;
 if(enforcedDownload&&(!/^\d+$/.test(downloadDocumentId)||!/^[0-9a-f-]{36}$/i.test(downloadRequestId))){
   return new Response(JSON.stringify({ok:false,error:"DOWNLOAD_REFERENCE_INVALID"}),{status:400,headers:jsonHeaders});
 }
-  return new Response(JSON.stringify({ok:false,error:"DOWNLOAD_REFERENCE_INVALID"}),{status:400,headers:jsonHeaders});
-}
 let identity=null;
 if((request.method!=="GET"&&request.method!=="HEAD")||isPersonalKey||enforcedDownload){
   identity=await authenticateR2(request);
