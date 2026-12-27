@@ -42,7 +42,9 @@ async function adminFetch(path: string, init: RequestInit = {}) {
   });
   const text = await response.text();
   if (!response.ok) throw new Error("SUPABASE_HTTP_" + response.status + ":" + text.slice(0, 500));
-  return text ? JSON.parse(text) : null;
+  let data: any = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+  return { response, data, text };
 }
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -58,7 +60,7 @@ Deno.serve(async (request: Request) => {
       "hesed_payment_transactions?select=id,user_id,store_order_id,provider_reference,checkout_reference,amount_minor,currency,status,checkout_url,provider_payload&user_id=eq." +
       encodeURIComponent(user.id) + "&id=eq." + encodeURIComponent(paymentId) + "&limit=1"
     );
-    const payment = Array.isArray(rows) ? rows[0] : null;
+    const payment = Array.isArray(rows.data) ? rows.data[0] : null;
     if (!payment || !payment.store_order_id) return reply(404, { ok: false, error: "STORE_PAYMENT_NOT_FOUND" });
     if (payment.status === "succeeded") {
       return reply(200, { ok: true, status: "succeeded", already_applied: true, checkout_url: payment.checkout_url });
@@ -144,11 +146,12 @@ Deno.serve(async (request: Request) => {
         detail?.transaction?.reference,detail?.transaction?.id
       )||"");
       if(!providerReference)return reply(409,{ok:false,status:"review_required",error:"PROVIDER_REFERENCE_MISSING"});
-      await adminFetch("hesed_payment_transactions?id=eq."+paymentId,{
+      const referenceSaved=await adminFetch("hesed_payment_transactions?id=eq."+paymentId,{
         method:"PATCH",
         headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
         body:JSON.stringify({provider_reference:providerReference,provider_payload:{session_detail:detailJson,session_status:statusJson}})
       });
+      if(!referenceSaved.response.ok)return reply(502,{ok:false,status:payment.status,error:"PAYMENT_REFERENCE_SAVE_FAILED"});
       const applied=await adminFetch("rpc/hesed_apply_store_payment",{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
@@ -156,7 +159,8 @@ Deno.serve(async (request: Request) => {
           p_paid_at:firstValue(detail?.paid_at)||new Date().toISOString()
         })
       });
-      return reply(200, { ok: true, status: "succeeded", applied, checkout_url: payment.checkout_url });
+      if(!applied.response.ok)return reply(502,{ok:false,status:payment.status,error:"PAYMENT_FULFILLMENT_FAILED"});
+      return reply(200, { ok: true, status: "succeeded", applied: applied.data, checkout_url: payment.checkout_url });
     }
 
     if (["FAILED", "CANCELLED", "EXPIRED"].includes(checkoutStatus) ||
