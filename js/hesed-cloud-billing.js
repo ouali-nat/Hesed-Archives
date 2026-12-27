@@ -72,7 +72,17 @@
       #hesedCloudBillingCard .hc-button:disabled{opacity:.55;cursor:not-allowed}
       #hesedCloudBillingCard .hc-message{min-height:19px;margin:10px 0 0;color:var(--hc-muted);font-size:.72rem;line-height:1.45}
       #hesedCloudBillingCard .hc-sandbox{margin-top:10px;padding:9px 11px;border-radius:12px;background:color-mix(in srgb,var(--hc-accent) 7%,var(--hc-paper));color:var(--hc-muted);font-size:.67rem;line-height:1.45}
-      @media(max-width:520px){#hesedCloudBillingCard{padding:15px}#hesedCloudBillingCard .hc-status{max-width:42%}}
+      #hesedCloudBillingCard .hc-downloads{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:12px;padding:14px;border:1px solid var(--hc-border);border-radius:16px;background:linear-gradient(125deg,color-mix(in srgb,var(--hc-accent) 8%,var(--hc-paper)),var(--hc-paper))}
+      #hesedCloudBillingCard .hc-download-copy{min-width:0}
+      #hesedCloudBillingCard .hc-download-label{color:var(--hc-muted);font-size:.7rem;font-weight:750}
+      #hesedCloudBillingCard .hc-download-count{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+      #hesedCloudBillingCard .hc-download-count strong{color:var(--hc-text);font-size:1.55rem;font-weight:950;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+      #hesedCloudBillingCard .hc-download-count span{color:var(--hc-muted);font-size:.69rem}
+      #hesedCloudBillingCard .hc-download-track{height:7px;margin-top:9px;overflow:hidden;border-radius:99px;background:color-mix(in srgb,var(--hc-accent) 12%,transparent)}
+      #hesedCloudBillingCard .hc-download-progress{height:100%;width:0;border-radius:inherit;background:var(--hc-accent);transition:width .25s ease}
+      #hesedCloudBillingCard .hc-download-foot{display:block;margin-top:7px;color:var(--hc-muted);font-size:.64rem;line-height:1.4}
+      #hesedCloudBillingCard .hc-download-mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--hc-border);border-radius:13px;background:color-mix(in srgb,var(--hc-accent) 12%,var(--hc-paper));color:var(--hc-accent);font-size:1.05rem;font-weight:900}
+      @media(max-width:520px){#hesedCloudBillingCard{padding:15px}#hesedCloudBillingCard .hc-status{max-width:42%}#hesedCloudBillingCard .hc-downloads{grid-template-columns:minmax(0,1fr) 36px;padding:12px}#hesedCloudBillingCard .hc-download-mark{width:36px;height:36px}}
 
       #hesedCloudBillingCard .hc-shop{margin-top:14px;border:1px solid var(--hc-border);border-radius:17px;overflow:hidden;background:color-mix(in srgb,var(--hc-paper) 94%,var(--hc-accent) 6%)}
       #hesedCloudBillingCard .hc-shop-toggle{display:flex;width:100%;align-items:center;gap:11px;padding:13px;background:transparent;border:0;color:var(--hc-text);text-align:left;cursor:pointer}
@@ -158,6 +168,15 @@
         <div class="hc-usage-line"><span class="hc-small" id="hesedCloudQuota">Quota actuel : —</span><span class="hc-small" id="hesedCloudDocs">—</span></div>
         <div class="hc-usage-line"><span class="hc-small" id="hesedCloudEntitlements">Droits supplémentaires actifs : —</span></div>
       </div>
+      <section class="hc-downloads" aria-label="Quota de téléchargements">
+        <div class="hc-download-copy">
+          <div class="hc-download-label">Crédits de téléchargement</div>
+          <div class="hc-download-count"><strong id="hesedDownloadBalance">—</strong><span id="hesedDownloadTotal">sur — crédits</span></div>
+          <div class="hc-download-track" role="progressbar" aria-label="Crédits de téléchargement consommés" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hesedDownloadTrack"><div class="hc-download-progress" id="hesedDownloadProgress"></div></div>
+          <small class="hc-download-foot" id="hesedDownloadFoot">Votre solde sera actualisé automatiquement après chaque téléchargement.</small>
+        </div>
+        <span class="hc-download-mark" aria-hidden="true">↓</span>
+      </section>
       <div class="hc-shop">
         <button class="hc-shop-toggle" id="hesedCloudShopToggle" type="button" aria-expanded="false" aria-controls="hesedCloudShopPanel">
           <span class="hc-shop-mark" aria-hidden="true">H</span>
@@ -290,7 +309,7 @@
       headers: { ...authHeaders(), Accept: 'application/json' },
       cache: 'no-store'
     });
-    if (!response.ok) return [];
+    if (!response.ok) throw new Error('ENTITLEMENTS_HTTP_' + response.status);
     const rows = await response.json();
     const now = Date.now();
     return (Array.isArray(rows) ? rows : []).filter((row) => {
@@ -320,7 +339,7 @@
       encodeURIComponent(active.id) + '&status=eq.active&order=current_period_end.desc.nullslast&limit=1',
       { headers: { ...authHeaders(), Accept: 'application/json' }, cache: 'no-store' }
     );
-    if (!response.ok) return null;
+    if (!response.ok) throw new Error('SUBSCRIPTION_HTTP_' + response.status);
     const data = await response.json();
     return Array.isArray(data) ? (data[0] || null) : null;
   }
@@ -643,9 +662,19 @@
         return sum;
       }, { storage: 0, downloads: 0, ads: 0 });
       const extraParts = [];
-      if (extras.storage) extraParts.push('Stockage : ' + formatBytes(extras.storage));
-      if (downloadBalance > 0 || extras.downloads > 0) extraParts.push(downloadBalance.toLocaleString('fr-FR') + ' téléchargements restants (sur ' + extras.downloads.toLocaleString('fr-FR') + ' achetés)');
+      if (extras.storage) extraParts.push('Stockage acheté : ' + formatBytes(extras.storage));
       if (extras.ads) extraParts.push(extras.ads.toLocaleString('fr-FR') + ' emplacement(s) publicitaire(s)');
+      const downloadTotal = Math.max(0, extras.downloads);
+      const downloadRemaining = Math.min(downloadTotal, Math.max(0, Number(downloadBalance) || 0));
+      const downloadUsed = Math.max(0, downloadTotal - downloadRemaining);
+      const downloadPercent = downloadTotal > 0 ? Math.min(100, downloadUsed / downloadTotal * 100) : 0;
+      card.querySelector('#hesedDownloadBalance').textContent = downloadRemaining.toLocaleString('fr-FR');
+      card.querySelector('#hesedDownloadTotal').textContent = 'sur ' + downloadTotal.toLocaleString('fr-FR') + ' crédits';
+      card.querySelector('#hesedDownloadProgress').style.width = downloadPercent.toFixed(1) + '%';
+      card.querySelector('#hesedDownloadTrack').setAttribute('aria-valuenow', String(Math.round(downloadPercent)));
+      card.querySelector('#hesedDownloadFoot').textContent = downloadTotal > 0
+        ? downloadUsed.toLocaleString('fr-FR') + ' déjà utilisés · ' + (downloadRemaining === 0 ? 'Quota épuisé. La boutique permet de recharger votre solde.' : 'Solde actualisé après chaque téléchargement.')
+        : 'Aucun crédit de téléchargement actif. Consultez la Boutique Hesed pour choisir un pack.';
       card.querySelector('#hesedCloudEntitlements').textContent = extraParts.length
         ? 'Droits supplémentaires actifs : ' + extraParts.join(' · ')
         : 'Droits supplémentaires actifs : aucun';
@@ -653,9 +682,14 @@
       card.querySelector('#hesedCloudTrack').setAttribute('aria-valuenow', String(Math.round(percent)));
       const isActive = subscription && subscription.status === 'active' && subscription.current_period_end && Date.parse(subscription.current_period_end) > Date.now();
       const status = card.querySelector('#hesedCloudStatus');
-      status.textContent = isActive ? 'Forfait actif' : 'Quota de base';
-      if (isActive) {
+      const storageEntitlement = (Array.isArray(entitlements) ? entitlements : []).filter(row => row.entitlement_type === 'storage_bytes').sort((a,b) => Number(b.quantity||0)-Number(a.quantity||0))[0];
+      const storageUntil = storageEntitlement?.valid_until || null;
+      const hasPaidStorage = isActive || extras.storage > 0;
+      status.textContent = hasPaidStorage ? 'Stockage actif' : 'Quota de base';
+      if (isActive && subscription.current_period_end) {
         card.querySelector('#hesedCloudQuota').textContent = 'Hesed Cloud actif jusqu’au ' + new Date(subscription.current_period_end).toLocaleDateString('fr-FR');
+      } else if (storageEntitlement) {
+        card.querySelector('#hesedCloudQuota').textContent = 'Quota Hesed Cloud' + (storageUntil ? ' · actif jusqu’au ' + new Date(storageUntil).toLocaleDateString('fr-FR') : ' · sans expiration');
       }
       if (showErrors) setMessage('Informations de stockage actualisées.', 'success');
     } catch (error) {
@@ -665,6 +699,8 @@
       if (button) button.disabled = false;
     }
   }
+
+  window.addEventListener('hesed:quota-updated', () => refresh(false));
 
   function init() {
     createCard();
