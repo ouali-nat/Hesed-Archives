@@ -6,3 +6,6 @@ verify_jwt = false
 
 [functions.eneles-sync-android-icon]
 verify_jwt = true
+
+[functions.hesed-store-order-draft]
+verify_jwt = true
