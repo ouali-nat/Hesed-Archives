@@ -949,8 +949,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
         let res=null,cle=null,isPrivateR2=!!doc?.privateDocumentId;
         try{
           const u=new URL(source,window.location.href);
-          if(u.origin===new URL(R2_PUBLIC_URL).origin)cle=decodeURIComponent(u.pathname.replace(/^\\//,''));
-          else if(u.origin===new URL(R2_WORKER_URL).origin)cle=decodeURIComponent(u.pathname.replace(/^\\//,''));
+          if(u.origin===new URL(R2_PUBLIC_URL).origin)cle=decodeURIComponent(u.pathname.replace(/^\//,''));
+          else if(u.origin===new URL(R2_WORKER_URL).origin)cle=decodeURIComponent(u.pathname.replace(/^\//,''));
         }catch(_){}
         if(cle){
           const params=new URLSearchParams();
