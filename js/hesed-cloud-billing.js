@@ -310,6 +310,7 @@
   }
 
   function formatCatalogPrice(amount, currency) {
+    if (amount === null || amount === undefined || amount === '') return 'À confirmer';
     const value = Number(amount);
     if (!Number.isFinite(value) || value < 0) return 'À confirmer';
     const suffix = currency === 'XOF' ? 'F CFA' : String(currency || 'XOF');
@@ -328,7 +329,8 @@
     const activeOffers = new Map((Array.isArray(rows) ? rows : []).map((offer) => [offer.code, offer]));
     card.querySelectorAll('[data-hc-code]').forEach((button) => {
       const offer = activeOffers.get(button.dataset.hcCode);
-      const priceText = offer ? formatCatalogPrice(offer.price_minor, offer.currency) : 'À confirmer';
+      const cadence = offer && offer.billing_interval === 'month' ? ' / mois' : offer && offer.billing_interval === 'day' ? ' / jour' : '';
+      const priceText = offer ? formatCatalogPrice(offer.price_minor, offer.currency) + cadence : 'À confirmer';
       button.dataset.hcPrice = priceText;
       const price = button.querySelector('b');
       if (price) price.textContent = priceText === 'À confirmer' ? priceText : priceText.replace(' F CFA', ' F');
