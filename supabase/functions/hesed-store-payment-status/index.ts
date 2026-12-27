@@ -67,7 +67,7 @@ Deno.serve(async (request: Request) => {
 
     const apiKey = env("SASPAY_API_KEY");
     const providerResponse = await fetch(
-      providerBase(apiKey) + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/status/",
+      providerBase(apiKey) + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/",
       { headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" } }
     );
     const providerText = await providerResponse.text();
