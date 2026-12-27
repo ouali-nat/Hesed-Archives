@@ -336,7 +336,7 @@
   async function readSubscription(active) {
     const response = await fetch(
       SUPABASE_URL + '/rest/v1/hesed_subscriptions?select=status,current_period_end,started_at&user_id=eq.' +
-      encodeURIComponent(active.id) + '&status=eq.active&order=current_period_end.desc.nullslast&limit=1',
+      encodeURIComponent(active.id) + '&status=in.(active,pending,grace_period,suspended)&order=status.asc,created_at.desc&limit=1',
       { headers: { ...authHeaders(), Accept: 'application/json' }, cache: 'no-store' }
     );
     if (!response.ok) throw new Error('SUBSCRIPTION_HTTP_' + response.status);
@@ -681,15 +681,24 @@
       card.querySelector('#hesedCloudProgress').style.width = percent.toFixed(1) + '%';
       card.querySelector('#hesedCloudTrack').setAttribute('aria-valuenow', String(Math.round(percent)));
       const isActive = subscription && subscription.status === 'active' && subscription.current_period_end && Date.parse(subscription.current_period_end) > Date.now();
+      const isPending = subscription && subscription.status === 'pending';
+      const isGrace = subscription && subscription.status === 'grace_period';
+      const isSuspended = subscription && subscription.status === 'suspended';
       const status = card.querySelector('#hesedCloudStatus');
       const storageEntitlement = (Array.isArray(entitlements) ? entitlements : []).filter(row => row.entitlement_type === 'storage_bytes').sort((a,b) => Number(b.quantity||0)-Number(a.quantity||0))[0];
       const storageUntil = storageEntitlement?.valid_until || null;
       const hasPaidStorage = isActive || extras.storage > 0;
-      status.textContent = hasPaidStorage ? 'Stockage actif' : 'Quota de base';
+      status.textContent = hasPaidStorage ? 'Stockage actif' : isPending ? 'Activation en attente' : isGrace ? 'Paiement à régulariser' : isSuspended ? 'Forfait suspendu' : 'Quota de base';
       if (isActive && subscription.current_period_end) {
         card.querySelector('#hesedCloudQuota').textContent = 'Hesed Cloud actif jusqu’au ' + new Date(subscription.current_period_end).toLocaleDateString('fr-FR');
       } else if (storageEntitlement) {
         card.querySelector('#hesedCloudQuota').textContent = 'Quota Hesed Cloud' + (storageUntil ? ' · actif jusqu’au ' + new Date(storageUntil).toLocaleDateString('fr-FR') : ' · sans expiration');
+      } else if (isPending) {
+        card.querySelector('#hesedCloudQuota').textContent = 'Demande de stockage enregistrée · activation après confirmation du paiement. Quota actuel : ' + formatBytes(limit);
+      } else if (isGrace) {
+        card.querySelector('#hesedCloudQuota').textContent = 'Abonnement à régulariser. Quota actuellement appliqué : ' + formatBytes(limit);
+      } else if (isSuspended) {
+        card.querySelector('#hesedCloudQuota').textContent = 'Forfait suspendu. Quota actuellement appliqué : ' + formatBytes(limit);
       }
       if (showErrors) setMessage('Informations de stockage actualisées.', 'success');
     } catch (error) {
