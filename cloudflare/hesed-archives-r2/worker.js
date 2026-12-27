@@ -104,8 +104,12 @@ const isAdKey=key.startsWith("hesed_ad_");
 const requestedDownload=url.searchParams.get("download")==="1"||url.searchParams.get("download")==="true";
 const downloadDocumentId=String(url.searchParams.get("document_id")||"");
 const downloadRequestId=String(url.searchParams.get("request_id")||"");
-const enforcedDownload=requestedDownload&&!isPersonalKey;
+// Transitional: old Vercel clients send download=1 without a debit reference. New clients send both values.
+const hasDownloadReference=Boolean(downloadDocumentId||downloadRequestId);
+const enforcedDownload=requestedDownload&&!isPersonalKey&&hasDownloadReference;
 if(enforcedDownload&&(!/^\d+$/.test(downloadDocumentId)||!/^[0-9a-f-]{36}$/i.test(downloadRequestId))){
+  return new Response(JSON.stringify({ok:false,error:"DOWNLOAD_REFERENCE_INVALID"}),{status:400,headers:jsonHeaders});
+}
   return new Response(JSON.stringify({ok:false,error:"DOWNLOAD_REFERENCE_INVALID"}),{status:400,headers:jsonHeaders});
 }
 let identity=null;
