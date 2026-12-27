@@ -66,26 +66,34 @@ Deno.serve(async (request: Request) => {
     if (!payment.checkout_reference) return reply(409, { ok: false, status: payment.status, error: "CHECKOUT_SESSION_NOT_READY" });
 
     const apiKey = env("SASPAY_API_KEY");
-    const providerResponse = await fetch(
-      providerBase(apiKey) + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/",
-      { headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" } }
-    );
-    const providerText = await providerResponse.text();
-    let providerJson: any = {};
-    try { providerJson = providerText ? JSON.parse(providerText) : {}; } catch { providerJson = {}; }
-    const data = providerJson?.data || providerJson;
-    if (!providerResponse.ok) return reply(502, { ok: false, status: payment.status, error: "PROVIDER_STATUS_UNAVAILABLE" });
+    const apiKey = env("SASPAY_API_KEY");
+    const base = providerBase(apiKey);
+    const requestHeaders = { Authorization: "Bearer " + apiKey, Accept: "application/json" };
+    const [detailResponse,statusResponse] = await Promise.all([
+      fetch(base + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/", { headers: requestHeaders }),
+      fetch(base + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/status/", { headers: requestHeaders }),
+    ]);
+    const detailText = await detailResponse.text();
+    const statusText = await statusResponse.text();
+    let detailJson:any={},statusJson:any={};
+    try{detailJson=detailText?JSON.parse(detailText):{};}catch{}
+    try{statusJson=statusText?JSON.parse(statusText):{};}catch{}
+    const detail=detailJson?.data||detailJson;
+    const statusData=statusJson?.data||statusJson;
+    if(!detailResponse.ok||!statusResponse.ok){
+      return reply(502,{ok:false,status:payment.status,error:"PROVIDER_STATUS_UNAVAILABLE"});
+    }
 
-    const checkoutStatus = String(data?.status || "").toUpperCase();
-    const transactionStatus = String(data?.transaction_status || data?.transaction?.status || "").toUpperCase();
-    if (checkoutStatus === "PAID" && transactionStatus === "SUCCESS") {
-      const receivedAmount = firstValue(data?.amount, data?.transaction?.amount);
-      const receivedCurrency = firstValue(data?.currency, data?.transaction?.currency);
-      if (receivedAmount === null || Number(receivedAmount) !== Number(payment.amount_minor)) {
-        return reply(409, { ok: false, status: "review_required", error: "PAYMENT_AMOUNT_MISMATCH" });
+    const checkoutStatus=String(statusData?.status||"").toUpperCase();
+    const transactionStatus=String(statusData?.transaction_status||"").toUpperCase();
+    if(checkoutStatus==="PAID"&&transactionStatus==="SUCCESS"){
+      const receivedAmount=firstValue(detail?.amount);
+      const receivedCurrency=firstValue(detail?.currency);
+      if(receivedAmount===null||Number(receivedAmount)!==Number(payment.amount_minor)){
+        return reply(409,{ok:false,status:"review_required",error:"PAYMENT_AMOUNT_MISMATCH"});
       }
-      if (receivedCurrency === null || String(receivedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()) {
-        return reply(409, { ok: false, status: "review_required", error: "PAYMENT_CURRENCY_MISMATCH" });
+      if(receivedCurrency===null||String(receivedCurrency).toUpperCase()!==String(payment.currency).toUpperCase()){
+        return reply(409,{ok:false,status:"review_required",error:"PAYMENT_CURRENCY_MISMATCH"});
       }
       const providerReference = String(firstValue(
         data?.reference, data?.transaction_reference, data?.transaction?.reference,
