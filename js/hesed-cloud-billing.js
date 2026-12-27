@@ -149,6 +149,7 @@
           <div class="hc-progress" id="hesedCloudProgress"></div>
         </div>
         <div class="hc-usage-line"><span class="hc-small" id="hesedCloudQuota">Quota actuel : —</span><span class="hc-small" id="hesedCloudDocs">—</span></div>
+        <div class="hc-usage-line"><span class="hc-small" id="hesedCloudEntitlements">Droits supplémentaires actifs : —</span></div>
       </div>
       <div class="hc-shop">
         <button class="hc-shop-toggle" id="hesedCloudShopToggle" type="button" aria-expanded="false" aria-controls="hesedCloudShopPanel">
@@ -267,6 +268,23 @@
     if (!response.ok) throw new Error('STORAGE_USAGE_HTTP_' + response.status);
     const data = await response.json();
     return Array.isArray(data) ? (data[0] || {}) : (data || {});
+  }
+
+  async function readEntitlements(active) {
+    const url = SUPABASE_URL + '/rest/v1/hesed_user_entitlements?select=entitlement_type,quantity,valid_from,valid_until,metadata&user_id=eq.' +
+      encodeURIComponent(active.id) + '&status=eq.active&order=valid_from.desc';
+    const response = await fetch(url, {
+      headers: { ...authHeaders(), Accept: 'application/json' },
+      cache: 'no-store'
+    });
+    if (!response.ok) return [];
+    const rows = await response.json();
+    const now = Date.now();
+    return (Array.isArray(rows) ? rows : []).filter((row) => {
+      const from = row.valid_from ? Date.parse(row.valid_from) : 0;
+      const until = row.valid_until ? Date.parse(row.valid_until) : Infinity;
+      return (!Number.isFinite(from) || from <= now) && (!Number.isFinite(until) || until > now);
+    });
   }
 
   async function readSubscription(active) {
@@ -415,7 +433,11 @@
     }
     if (button) button.disabled = true;
     try {
-      const [usage, subscription] = await Promise.all([readUsage(active), readSubscription(active)]);
+      const [usage, subscription, entitlements] = await Promise.all([
+        readUsage(active),
+        readSubscription(active),
+        readEntitlements(active).catch(() => [])
+      ]);
       const used = Number(usage.bytes_used) || 0;
       const limit = Number(usage.storage_limit_bytes) || BASE_QUOTA;
       const count = Number(usage.documents_count) || 0;
@@ -423,6 +445,20 @@
       card.querySelector('#hesedCloudUsage').textContent = formatBytes(used) + ' / ' + formatBytes(limit);
       card.querySelector('#hesedCloudQuota').textContent = 'Quota actuel : ' + formatBytes(limit);
       card.querySelector('#hesedCloudDocs').textContent = count + (count > 1 ? ' documents' : ' document');
+      const extras = (Array.isArray(entitlements) ? entitlements : []).reduce((sum, row) => {
+        const quantity = Math.max(0, Number(row.quantity) || 0);
+        if (row.entitlement_type === 'storage_bytes') sum.storage += quantity;
+        if (row.entitlement_type === 'download_credits') sum.downloads += quantity;
+        if (row.entitlement_type === 'ad_slot') sum.ads += quantity;
+        return sum;
+      }, { storage: 0, downloads: 0, ads: 0 });
+      const extraParts = [];
+      if (extras.storage) extraParts.push('+' + formatBytes(extras.storage));
+      if (extras.downloads) extraParts.push('+' + extras.downloads.toLocaleString('fr-FR') + ' téléchargements');
+      if (extras.ads) extraParts.push(extras.ads.toLocaleString('fr-FR') + ' emplacement(s) publicitaire(s)');
+      card.querySelector('#hesedCloudEntitlements').textContent = extraParts.length
+        ? 'Droits supplémentaires actifs : ' + extraParts.join(' · ')
+        : 'Droits supplémentaires actifs : aucun';
       card.querySelector('#hesedCloudProgress').style.width = percent.toFixed(1) + '%';
       card.querySelector('#hesedCloudTrack').setAttribute('aria-valuenow', String(Math.round(percent)));
       const isActive = subscription && subscription.status === 'active' && subscription.current_period_end && Date.parse(subscription.current_period_end) > Date.now();
