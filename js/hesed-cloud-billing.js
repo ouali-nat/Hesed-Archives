@@ -265,7 +265,7 @@
                 <p class="hc-softpay-note">Payez directement depuis Hesed. Une demande de validation sera envoyée sur votre téléphone selon le réseau choisi.</p>
                 <div class="hc-softpay-network"><span class="hc-softpay-note">Réseau mobile money</span><div class="hc-network-options" id="hcSoftpayNetworkOptions" role="radiogroup" aria-label="Réseau mobile money"></div><select class="hc-network-select" id="hcSoftpayNetwork" aria-hidden="true" tabindex="-1"><option value="">Choisir un réseau</option></select></div>
 <label>Numéro de téléphone<input id="hcSoftpayPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 70 12 34 56" maxlength="16"></label>
-<div id="hcSoftpayOtpWrap" hidden><p class="hc-softpay-note" id="hcSoftpayOtpHint"></p><div class="hc-ussd-card"><span class="hc-softpay-note">Code USSD à composer pour obtenir votre code de paiement</span><code class="hc-ussd-code" id="hcSoftpayUssdCode">—</code><button class="hc-ussd-copy" id="hcSoftpayCopyUssd" type="button">Copier le code USSD</button><label>Code préalable de paiement<input id="hcSoftpayOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu après composition" maxlength="8"></label></div></div>
+<div id="hcSoftpayOtpWrap" hidden><p class="hc-softpay-note" id="hcSoftpayOtpHint"></p><div class="hc-ussd-card" id="hcSoftpayUssdCard" hidden><span class="hc-softpay-note">Code USSD à composer pour obtenir votre code OTP</span><code class="hc-ussd-code" id="hcSoftpayUssdCode">—</code><button class="hc-ussd-copy" id="hcSoftpayCopyUssd" type="button">Copier le code USSD</button><label>Code préalable de paiement<input id="hcSoftpayOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code reçu après composition" maxlength="8"></label></div></div>
 <p class="hc-softpay-note" id="hcSoftpayFeeSummary">Les frais éventuels seront indiqués avant la validation.</p>
 <p class="hc-softpay-note" id="hcSoftpayStatus" role="status" aria-live="polite"></p>
 <button class="hc-softpay-submit" id="hcSoftpaySubmit" type="button">Envoyer la demande de paiement</button>
@@ -572,7 +572,7 @@ const softpayIdempotencyKeys = new Map();
       softpayMethods=payload.methods;
       const select=card.querySelector('#hcSoftpayNetwork'),options=card.querySelector('#hcSoftpayNetworkOptions');
 if(select)select.innerHTML='<option value="">Choisir un réseau</option>'+softpayMethods.map(m=>'<option value="'+escapeHtml(m.code)+'">'+escapeHtml(m.name)+'</option>').join('');
-if(options)options.innerHTML=softpayMethods.map(m=>{const orange=m.code==='orange_bf';const logo=orange?'<span class="hc-network-logo orange"><img src="https://apollo.orange.bf/assets/images/logo-orange.jpg" alt="Logo officiel Orange" loading="lazy"></span>':'<span class="hc-network-logo moov"><img src="https://cfinance.news/images/Moov_1er%20Trim.png" alt="Logo Moov Africa" loading="lazy"></span>';return '<button class="hc-network-option" type="button" role="radio" aria-checked="false" data-hc-network="'+escapeHtml(m.code)+'">'+logo+'<span class="hc-network-name">'+escapeHtml(m.name)+'</span></button>';}).join('');
+if(options)options.innerHTML=softpayMethods.map(m=>{const orange=m.code==='orange_bf';const logo=orange?'<span class="hc-network-logo orange"><img src="https://apollo.orange.bf/assets/images/logo-orange.jpg" alt="Logo officiel Orange Burkina" loading="lazy" onerror="this.hidden=true"></span>':'<span class="hc-network-logo moov"><img src="https://yenga.app/_next/static/media/moov-money.33464324.png" alt="Logo Moov Africa Burkina" loading="lazy" onerror="this.hidden=true"></span>';return '<button class="hc-network-option" type="button" role="radio" aria-checked="false" data-hc-network="'+escapeHtml(m.code)+'">'+logo+'<span class="hc-network-name">'+escapeHtml(m.name)+'</span></button>';}).join('');
 if(softpayMethods.length===1&&select)select.value=softpayMethods[0].code;
 updateSoftpayOtp();
       if(status)status.textContent=softpayMethods.length?'Choisissez votre réseau et renseignez votre numéro.':'Aucun réseau disponible pour le moment.';
@@ -584,15 +584,20 @@ updateSoftpayOtp();
 const selected=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
     const amountForCode=Math.round(Number(selected?.price_minor||0));
     const instruction=String(method?.otp_instructions||'').trim();
-    const expandedInstruction=instruction.replace(/\\{amount\\}/gi,String(amountForCode));
+    const expandedInstruction=instruction.split('{amount}').join(String(amountForCode));
     if(wrap)wrap.hidden=!(method&&method.otp_required);
-    if(hint&&method)hint.textContent=expandedInstruction||'Un code préalable est requis.';
-    if(ussd&&method&&method.otp_required){
+    if(hint&&method)hint.textContent=expandedInstruction||'Suivez les instructions de votre opérateur pour obtenir votre code de validation.';
+    const codeCard=card.querySelector('#hcSoftpayUssdCard');
+    let command='';
+    if(method?.otp_required){
       const codeMatch=expandedInstruction.match(/\\*[0-9*]+#/);
-      const command=codeMatch?codeMatch[0]:'';
-      ussd.textContent=command||'Consultez les instructions de votre opérateur.';
-      ussd.dataset.copyValue=command;
+      command=codeMatch?codeMatch[0]:'';
+      // Orange BF officially uses *144*4*6*<amount>#. Moov OTP is normally sent by SMS;
+      // never invent a USSD command when the provider does not return one.
+      if(!command&&method.code==='orange_bf')command='*144*4*6*'+String(amountForCode)+'#';
     }
+    if(codeCard)codeCard.hidden=!command;
+    if(ussd){ussd.textContent=command;ussd.dataset.copyValue=command;}
 card.querySelectorAll('[data-hc-network]').forEach(option=>option.setAttribute('aria-checked',String(option.dataset.hcNetwork===method?.code)));
 const fee=card.querySelector('#hcSoftpayFeeSummary');
     const offer=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
