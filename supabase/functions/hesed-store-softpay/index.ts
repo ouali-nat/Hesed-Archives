@@ -78,11 +78,11 @@ Deno.serve(async (request: Request) => {
         currency: row.currency,
         otp_required: row.payin?.otp_required === true,
         otp_instructions: String(row.payin?.otp_instructions || ""),
-        fee_charge_mode: row.payin?.tiers?.[0]?.fee_charge_mode || null,
-        fee_percent: row.payin?.tiers?.[0]?.percent || null,
-        fee_fixed: row.payin?.tiers?.[0]?.fixed || null,
-        min_amount: row.payin?.tiers?.[0]?.min_amount || null,
-        max_amount: row.payin?.tiers?.[0]?.max_amount || null,
+        tiers: Array.isArray(row.payin?.tiers) ? row.payin.tiers.map((tier: any) => ({
+          min_amount: tier.min_amount, max_amount: tier.max_amount, percent: tier.percent,
+          fixed: tier.fixed, floor_amount: tier.floor_amount, cap_amount: tier.cap_amount,
+          fee_charge_mode: tier.fee_charge_mode,
+        })) : [],
       }));
       return reply(200, { ok: true, country: "BF", currency: "XOF", methods });
     }
