@@ -314,15 +314,38 @@
       try{
         const headers=(typeof HEADERS!=='undefined'&&HEADERS)?HEADERS:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY};
         const url=SUPABASE_URL+'/rest/v1/'+TABLE+'?select=id,carousel_id,slide_order,image_url,alt_text,link_url,description,active,updated_at&active=eq.true&order=updated_at.desc,slide_order.asc';
-        const response=await fetch(url,{headers,cache:'no-store',signal:controller.signal});
+        const paidUrl=SUPABASE_URL+'/rest/v1/hesed_ad_campaigns?select=id,position,title,image_url,target_url,description,starts_at,ends_at,status&status=eq.approved&starts_at=lte.'+encodeURIComponent(new Date().toISOString())+'&ends_at=gt.'+encodeURIComponent(new Date().toISOString())+'&order=starts_at.asc';
+        const [response,paidResponse]=await Promise.all([
+          fetch(url,{headers,cache:'no-store',signal:controller.signal}),
+          fetch(paidUrl,{headers,cache:'no-store',signal:controller.signal}).catch(()=>null)
+        ]);
         if(!response.ok)throw new Error('Publicites HTTP '+response.status);
         const rows=await response.json();
+        const paidRows=paidResponse&&paidResponse.ok?await paidResponse.json():[];
         if(run!==generation)return rows;
-        const campaigns=groupRows(rows);
-        const assignments=all.map((slot,i)=>({slot,slides:campaigns.length?campaigns[i%campaigns.length]:[],index:0}));
+        const paidSlides=(Array.isArray(paidRows)?paidRows:[]).map(item=>({
+          id:'paid-'+item.id,carousel_id:'paid-'+item.id,slide_order:0,image_url:item.image_url,
+          alt_text:item.title||'Campagne sponsorisée',link_url:item.target_url,description:item.description,
+          active:true,updated_at:item.starts_at||item.ends_at,hesed_paid_position:item.position
+        }));
+        const paidGroups=groupRows(paidSlides);
+        const regularGroups=groupRows(rows);
+        const paidByPosition={
+          top:paidGroups.filter(group=>group[0]?.hesed_paid_position==='top'),
+          bottom:paidGroups.filter(group=>group[0]?.hesed_paid_position==='bottom')
+        };
+        const cursors={top:0,bottom:0};
+        const assignments=all.map((slot,i)=>{
+          const position=/-2$/.test(slot.id)?'bottom':'top';
+          const selected=paidByPosition[position];
+          const slides=selected.length
+            ? selected[cursors[position]++%selected.length]
+            : (regularGroups.length?regularGroups[i%regularGroups.length]:[]);
+          return {slot,slides,index:0};
+        });
         assignments.forEach(item=>renderSlot(item.slot,item.slides,0));
         window.__hesedPublicitesAssignments=assignments;
-        return rows;
+        return {public:rows,paid:paidRows};
       }catch(error){
         console.warn('[Hesed publicités] Chargement public indisponible :',error);
         if(run===generation)all.forEach(s=>{s.replaceChildren();s.hidden=true;});
