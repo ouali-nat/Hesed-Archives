@@ -47,7 +47,9 @@ test('le téléchargement facturé est validé côté Worker et débité de mani
   assert.match(retry, /p_request_id uuid/);
   assert.match(retry, /DOWNLOAD_CREDITS_EXHAUSTED/);
   assert.match(retry, /already_consumed/);
-  assert.match(r2Worker, /const enforcedDownload=requestedDownload&&!isPersonalKey/);
+  assert.match(r2Worker, /const hasDownloadReference=Boolean\(downloadDocumentId\|\|downloadRequestId\)/);
+  assert.match(r2Worker, /const enforcedDownload=requestedDownload&&!isPersonalKey&&hasDownloadReference/);
+  assert.match(r2Worker, /Transitional: old Vercel clients/);
   assert.match(r2Worker, /DOWNLOAD_REFERENCE_INVALID/);
   assert.match(r2Worker, /DOWNLOAD_CREDITS_EXHAUSTED/);
   assert.match(pdfReader, /creerIdentifiantRequeteTelechargement/);
