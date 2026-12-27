@@ -117,7 +117,7 @@
       #hesedCloudBillingCard .hc-payment-state{padding:4px 7px;border-radius:99px;background:color-mix(in srgb,var(--hc-accent) 12%,transparent);color:var(--hc-accent);font-size:.55rem;font-weight:850;white-space:nowrap}
       #hesedCloudBillingCard .hc-payment-card p{margin:8px 0 11px;color:var(--hc-muted);font-size:.68rem;line-height:1.5}
       #hesedCloudBillingCard .hc-payment-cta{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-border);border-radius:13px;background:color-mix(in srgb,var(--hc-muted) 13%,var(--hc-paper));color:var(--hc-muted);font-size:.73rem;font-weight:850;cursor:not-allowed;opacity:.88}
-      #hesedCloudBillingCard .hc-payment-foot{display:block;margin-top:8px;color:var(--hc-muted);font-size:.59rem;line-height:1.45;text-align:center}\n      #hesedCloudBillingCard .hc-order-button{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-accent);border-radius:13px;background:var(--hc-accent);color:#fff;font-size:.73rem;font-weight:850;cursor:pointer}\n      #hesedCloudBillingCard .hc-order-button:disabled{opacity:.58;cursor:not-allowed}
+      #hesedCloudBillingCard .hc-payment-foot{display:block;margin-top:8px;color:var(--hc-muted);font-size:.59rem;line-height:1.45;text-align:center}\n      #hesedCloudBillingCard .hc-order-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}\n      #hesedCloudBillingCard .hc-order-button{display:block;width:100%;min-height:46px;margin:0;padding:11px 13px;border:1px solid var(--hc-accent);border-radius:13px;background:var(--hc-accent);color:#fff;font-size:.73rem;font-weight:850;cursor:pointer}\n      #hesedCloudBillingCard .hc-order-button[hidden]{display:none!important}\n      #hesedCloudBillingCard .hc-order-button.secondary{border-color:var(--hc-border);background:transparent;color:var(--hc-text)}\n      #hesedCloudBillingCard .hc-order-button:disabled{opacity:.58;cursor:not-allowed}
       #hesedCloudBillingCard .hc-modal-footer{display:flex;justify-content:flex-end;margin-top:13px}
       #hesedCloudBillingCard .hc-modal-footer .hc-button{min-width:104px;min-height:41px}
       @media(max-width:520px){#hesedCloudBillingCard .hc-dialog{width:calc(100vw - 24px);max-height:86dvh;border-radius:24px}#hesedCloudBillingCard .hc-modal-hero{padding:18px 18px 17px}#hesedCloudBillingCard .hc-modal-content{padding:15px 16px 17px}#hesedCloudBillingCard .hc-modal-benefits{gap:7px}}
@@ -209,9 +209,12 @@
           <section class="hc-payment-card" aria-label="Demande de souscription">
             <div class="hc-payment-head"><strong>Demande d’offre</strong><span class="hc-payment-state" id="hcOrderState">En préparation</span></div>
             <p id="hcOrderHint">Vous pouvez enregistrer une demande en brouillon. Cela ne réserve pas l’offre et ne déclenche aucun paiement.</p>
-            <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
-            <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
-            <small class="hc-payment-foot">La demande reste en brouillon jusqu’à validation des conditions. Aucun paiement ni quota n’est activé ici.</small>
+            <div class="hc-order-actions">
+              <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
+              <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
+              <button class="hc-order-button secondary" id="hcCancelOrder" type="button" hidden>Annuler la demande</button>
+            </div>
+            <small class="hc-payment-foot" id="hcOrderFoot">Une demande enregistrée ne réserve aucun quota et ne déclenche aucun paiement.</small>
           </section>
           <div class="hc-modal-footer"><button class="hc-button" type="button" data-hc-close>Fermer</button></div>
         </div>
@@ -230,6 +233,7 @@
     const dialog = section.querySelector('#hesedCloudOfferDialog');
     section.querySelector('#hcDraftOrder')?.addEventListener('click', submitDraftOrder);
     section.querySelector('#hcPayOrder')?.addEventListener('click', startStoreCheckout);
+    section.querySelector('#hcCancelOrder')?.addEventListener('click', cancelStoreOrder);
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
       section.dataset.selectedOfferCode = offer.dataset.hcCode || '';
       refreshDraftOrderState(activeStoreOffers.get(offer.dataset.hcCode||'')||{code:offer.dataset.hcCode||'',validation_status:'draft',is_active:false});
@@ -359,52 +363,112 @@
   async function refreshDraftOrderState(offer) {
     if(!card||!offer)return;
     const state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    const foot=card.querySelector('#hcOrderFoot');
     const button=card.querySelector('#hcDraftOrder'),pay=card.querySelector('#hcPayOrder');
+    const cancel=card.querySelector('#hcCancelOrder');
     const active=currentSession(),liveOffer=activeStoreOffers.get(offer.code);
     if(!active?.access_token){
       if(state)state.textContent='Connexion requise';
-      if(hint)hint.textContent='Connectez-vous pour enregistrer votre demande.';
+      if(hint)hint.textContent='Connectez-vous pour enregistrer ou gérer une demande.';
+      if(foot)foot.textContent='Aucun paiement ne peut être lancé sans connexion.';
       if(button){button.disabled=false;button.textContent='Se connecter pour demander';}
       if(pay)pay.hidden=true;
+      if(cancel)cancel.hidden=true;
       return;
     }
     try{
-      const url=SUPABASE_URL+'/rest/v1/hesed_store_orders?select=id,status,created_at,offer_snapshot&status=in.(draft,pending,failed,cancelled)&offer_snapshot->>code=eq.'+
+      const url=SUPABASE_URL+'/rest/v1/hesed_store_orders?select=id,status,created_at,offer_snapshot,payment_transaction_id&status=in.(draft,pending,failed,cancelled)&offer_snapshot->>code=eq.'+
         encodeURIComponent(offer.code)+'&order=created_at.desc&limit=1';
       const response=await fetch(url,{headers:{...authHeaders(),Accept:'application/json'},cache:'no-store'});
       if(!response.ok)throw new Error('ORDER_READ_HTTP_'+response.status);
       const rows=await response.json();
       const existing=Array.isArray(rows)?rows.find(row=>row.offer_snapshot?.code===offer.code):null;
-      const canPay=!!liveOffer&&liveOffer.is_active===true&&liveOffer.validation_status==='validated';
+      const validated=!!liveOffer&&liveOffer.is_active===true&&liveOffer.validation_status==='validated';
       if(existing){
         card.dataset.selectedOrderId=existing.id;
         const status=existing.status;
-        if(state)state.textContent=status==='pending'?'Paiement en attente':status==='failed'?'Paiement échoué':status==='cancelled'?'Demande annulée':'Demande enregistrée';
-        if(hint)hint.textContent=status==='pending'
-          ?'Un paiement est déjà en cours. Reprenez la même demande depuis votre historique si nécessaire.'
-          :status==='failed'||status==='cancelled'
-            ?'Cette demande peut être retentée lorsque le paiement sera disponible.'
-            :'Votre demande est prête. Aucun droit n’est activé tant que le paiement n’est pas confirmé.';
-        if(button){button.disabled=true;button.textContent='Demande enregistrée';}
-        if(pay){pay.hidden=!canPay||status==='pending';pay.disabled=false;pay.textContent=status==='failed'||status==='cancelled'?'Réessayer le paiement':'Payer maintenant';}
+        const draft=status==='draft',pending=status==='pending',closed=status==='failed'||status==='cancelled';
+        if(state)state.textContent=pending?'Paiement en attente':status==='failed'?'Paiement échoué':status==='cancelled'?'Demande annulée':'Demande enregistrée';
+        if(hint)hint.textContent=pending
+          ?'Une session de paiement est ouverte chez SasPay. Vous pouvez annuler cette demande pour invalider la session.'
+          :status==='cancelled'
+            ?'Cette demande est annulée. Vous pouvez en créer une nouvelle.'
+            :status==='failed'
+              ?'La tentative précédente a échoué. Créez une nouvelle demande pour recommencer.'
+              :'Votre demande est prête. Aucun droit n’est activé avant confirmation effective du paiement.';
+        if(foot)foot.textContent=pending
+          ?'L’annulation sera confirmée auprès de SasPay avant la fermeture de cette demande.'
+          :closed
+            ?'Aucun quota ni stockage n’a été activé pour cette demande.'
+            :'Vous pouvez encore annuler cette demande avant de payer.';
+        if(button){
+          button.disabled=!(closed);
+          button.textContent=closed?'Nouvelle demande':'Demande enregistrée';
+        }
+        if(pay){pay.hidden=!(draft&&validated);pay.disabled=false;pay.textContent='Payer maintenant';}
+        if(cancel){cancel.hidden=!(draft||pending);cancel.disabled=false;cancel.textContent=pending?'Annuler le paiement':'Annuler la demande';}
       }else{
         card.dataset.selectedOrderId='';
-        if(state)state.textContent=canPay?'Offre validée':'En préparation';
-        if(hint)hint.textContent=canPay
-          ?'Enregistrez d’abord votre demande ; vous pourrez ensuite régler cette offre.'
+        if(state)state.textContent=validated?'Offre validée':'En préparation';
+        if(hint)hint.textContent=validated
+          ?'Enregistrez une demande pour cette offre ; le paiement ne démarre qu’après votre action.'
           :'Cette offre attend encore la validation de son prix et de ses conditions.';
+        if(foot)foot.textContent='Une demande enregistrée ne réserve aucun quota et ne déclenche aucun paiement.';
         if(button){button.disabled=false;button.textContent='Enregistrer ma demande';}
         if(pay)pay.hidden=true;
+        if(cancel)cancel.hidden=true;
       }
     }catch(error){
       console.warn('[Hesed Cloud] lecture des demandes impossible',error);
       if(state)state.textContent='État indisponible';
       if(hint)hint.textContent='Impossible de vérifier les demandes déjà enregistrées. Réessayez.';
+      if(foot)foot.textContent='Aucun nouveau paiement ne sera lancé tant que le statut de la demande n’a pas été vérifié.';
       if(button){button.disabled=false;button.textContent='Réessayer';}
       if(pay)pay.hidden=true;
+      if(cancel)cancel.hidden=true;
     }
   }
 
+  async function cancelStoreOrder(){
+    if(!card)return;
+    const active=currentSession(),orderId=card.dataset.selectedOrderId||'';
+    const button=card.querySelector('#hcCancelOrder'),draft=card.querySelector('#hcDraftOrder'),pay=card.querySelector('#hcPayOrder');
+    const state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    if(!active?.access_token||!orderId){
+      if(hint)hint.textContent='Connectez-vous et sélectionnez une demande avant de l’annuler.';
+      return;
+    }
+    if(button){button.disabled=true;button.textContent='Annulation…';}
+    if(draft)draft.disabled=true;
+    if(pay)pay.disabled=true;
+    if(state)state.textContent='Vérification de l’annulation';
+    try{
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-order-cancel',{
+        method:'POST',
+        headers:{...authHeaders(),'Content-Type':'application/json'},
+        body:JSON.stringify({order_id:orderId}),
+        cache:'no-store'
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error||'ORDER_CANCEL_HTTP_'+response.status);
+      await refreshDraftOrderState(activeStoreOffers.get(card.dataset.selectedOfferCode||'')||{code:card.dataset.selectedOfferCode||'',validation_status:'draft',is_active:false});
+      setMessage('Demande annulée. La session de paiement a été vérifiée auprès de SasPay.', 'success');
+    }catch(error){
+      console.warn('[Hesed Store] cancellation failed',error);
+      const message=error.message==='PAYMENT_ALREADY_SUCCEEDED'
+        ?'Le paiement semble déjà confirmé. Les droits seront vérifiés avant toute autre action.'
+        :error.message==='SASPAY_CANCELLATION_UNCONFIRMED'
+          ?'SasPay n’a pas confirmé l’annulation. La demande reste ouverte.'
+          :error.message==='PAYMENT_SESSION_NOT_READY'
+            ?'La session de paiement est encore en préparation. Réessayez dans un instant.'
+            :'Impossible d’annuler cette demande pour le moment.';
+      if(state)state.textContent='Annulation non confirmée';
+      if(hint)hint.textContent=message;
+      if(button){button.disabled=false;button.textContent='Réessayer l’annulation';}
+      if(draft)draft.disabled=false;
+      if(pay)pay.disabled=false;
+    }
+  }
   async function submitDraftOrder(){
     if(!card)return;
     const offerCode=card.dataset.selectedOfferCode||'';
