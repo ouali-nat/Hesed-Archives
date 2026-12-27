@@ -55,7 +55,7 @@ Deno.serve(async (request: Request) => {
     if (!/^[0-9a-f-]{36}$/i.test(paymentId)) return reply(400, { ok: false, error: "INVALID_PAYMENT_ID" });
 
     const rows = await adminFetch(
-      "hesed_payment_transactions?select=id,user_id,store_order_id,provider_reference,checkout_reference,amount_minor,currency,status,checkout_url&user_id=eq." +
+      "hesed_payment_transactions?select=id,user_id,store_order_id,provider_reference,checkout_reference,amount_minor,currency,status,checkout_url,provider_payload&user_id=eq." +
       encodeURIComponent(user.id) + "&id=eq." + encodeURIComponent(paymentId) + "&limit=1"
     );
     const payment = Array.isArray(rows) ? rows[0] : null;
@@ -68,6 +68,49 @@ Deno.serve(async (request: Request) => {
     const apiKey = env("SASPAY_API_KEY");
     const base = providerBase(apiKey);
     const requestHeaders = { Authorization: "Bearer " + apiKey, Accept: "application/json" };
+
+    if (payment.provider_payload?.mode === "softpay") {
+      const verifyResponse = await fetch(base + "/payments/" + encodeURIComponent(payment.checkout_reference) + "/verify/", { headers: requestHeaders, cache: "no-store" });
+      const verifyText = await verifyResponse.text();
+      let verifyJson: any = {};
+      try { verifyJson = verifyText ? JSON.parse(verifyText) : {}; } catch {}
+      const verified = verifyJson?.data || verifyJson;
+      if (!verifyResponse.ok) return reply(502, { ok: false, status: payment.status, error: "PROVIDER_STATUS_UNAVAILABLE" });
+      const providerStatus = String(verified?.status || "").toUpperCase();
+      if (providerStatus === "SUCCESS") {
+        const receivedAmount = firstValue(verified?.amount, verified?.requested_amount, verified?.net_amount);
+        const receivedCurrency = firstValue(verified?.currency);
+        if (receivedAmount === null || Number(receivedAmount) !== Number(payment.amount_minor)) {
+          return reply(409, { ok: false, status: "review_required", error: "PAYMENT_AMOUNT_MISMATCH" });
+        }
+        if (receivedCurrency === null || String(receivedCurrency).toUpperCase() !== String(payment.currency).toUpperCase()) {
+          return reply(409, { ok: false, status: "review_required", error: "PAYMENT_CURRENCY_MISMATCH" });
+        }
+        const providerReference = String(firstValue(verified?.reference, verified?.transaction_reference, verified?.id, payment.checkout_reference) || "");
+        await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
+          method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ provider_reference: providerReference, provider_payload: { ...payment.provider_payload, verification: verifyJson } }),
+        });
+        const applied = await adminFetch("rpc/hesed_apply_store_payment", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ p_payment_id: paymentId, p_provider_reference: providerReference, p_paid_at: firstValue(verified?.paid_at, verified?.updated_at) || new Date().toISOString() }),
+        });
+        return reply(200, { ok: true, status: "succeeded", applied, push: true });
+      }
+      if (["FAILED", "CANCELLED", "EXPIRED"].includes(providerStatus)) {
+        const finalStatus = providerStatus.toLowerCase();
+        await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
+          method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ status: finalStatus, failed_at: new Date().toISOString(), provider_payload: { ...payment.provider_payload, verification: verifyJson } }),
+        });
+        await adminFetch("hesed_store_orders?id=eq." + encodeURIComponent(payment.store_order_id) + "&payment_transaction_id=eq." + paymentId + "&status=eq.pending", {
+          method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ status: finalStatus === "cancelled" ? "cancelled" : "failed", updated_at: new Date().toISOString() }),
+        });
+        return reply(200, { ok: true, status: finalStatus, push: true });
+      }
+      return reply(200, { ok: true, status: "pending", push: true });
+    }
     const [detailResponse,statusResponse] = await Promise.all([
       fetch(base + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/", { headers: requestHeaders }),
       fetch(base + "/checkout-sessions/" + encodeURIComponent(payment.checkout_reference) + "/status/", { headers: requestHeaders }),
