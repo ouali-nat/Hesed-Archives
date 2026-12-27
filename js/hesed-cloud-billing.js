@@ -304,9 +304,14 @@
     const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/hesed_download_credit_balance', {
       method:'POST',headers:{...authHeaders(),'Content-Type':'application/json',Accept:'application/json'},body:'{}',cache:'no-store'
     });
-    if(!response.ok) return 0;
+    if(!response.ok) {
+      const detail=await response.text().catch(()=> '');
+      throw new Error('DOWNLOAD_BALANCE_HTTP_'+response.status+(detail?' '+detail.slice(0,180):''));
+    }
     const value=await response.json();
-    return Math.max(0,Number(value)||0);
+    const balance=Number(value);
+    if(!Number.isFinite(balance)||balance<0) throw new Error('DOWNLOAD_BALANCE_INVALID_RESPONSE');
+    return balance;
   }
 
   async function readSubscription(active) {
@@ -620,8 +625,8 @@
       const [usage, subscription, entitlements, downloadBalance] = await Promise.all([
         readUsage(active),
         readSubscription(active),
-        readEntitlements(active).catch(() => []),
-        readDownloadBalance().catch(() => 0)
+        readEntitlements(active),
+        readDownloadBalance()
       ]);
       const used = Number(usage.bytes_used) || 0;
       const limit = Number(usage.storage_limit_bytes) || BASE_QUOTA;
@@ -639,7 +644,7 @@
       }, { storage: 0, downloads: 0, ads: 0 });
       const extraParts = [];
       if (extras.storage) extraParts.push('Stockage : ' + formatBytes(extras.storage));
-      if (extras.downloads) extraParts.push(downloadBalance.toLocaleString('fr-FR') + ' téléchargements restants');
+      if (downloadBalance > 0 || extras.downloads > 0) extraParts.push(downloadBalance.toLocaleString('fr-FR') + ' téléchargements restants (sur ' + extras.downloads.toLocaleString('fr-FR') + ' achetés)');
       if (extras.ads) extraParts.push(extras.ads.toLocaleString('fr-FR') + ' emplacement(s) publicitaire(s)');
       card.querySelector('#hesedCloudEntitlements').textContent = extraParts.length
         ? 'Droits supplémentaires actifs : ' + extraParts.join(' · ')
