@@ -22,7 +22,9 @@ function providerBase(apiKey: string): string {
   throw new Error("SASPAY_API_KEY_ENVIRONMENT_INVALID");
 }
 function enabled() {
-  return (Deno.env.get("SASPAY_CHECKOUT_ENABLED") || "").trim().toLowerCase() === "true";
+  // The store has an independent release switch. Turning on legacy Hesed Cloud
+  // checkout must never silently open purchases in the new catalogue.
+  return (Deno.env.get("HESED_STORE_CHECKOUT_ENABLED") || "").trim().toLowerCase() === "true";
 }
 async function authUser(request: Request) {
   const authorization = request.headers.get("Authorization") || "";
