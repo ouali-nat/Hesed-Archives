@@ -100,7 +100,7 @@
         const anon=typeof SUPABASE_ANON_KEY!=='undefined'?SUPABASE_ANON_KEY:'';
         if(!token||!anon){toast('Reconnectez-vous pour télécharger ce document.');return;}
         let key='';
-        try{const u=new URL(url);key=decodeURIComponent(u.pathname.replace(/^\\//,''));}catch(_){}
+        try{const u=new URL(url);key=decodeURIComponent(u.pathname.replace(/^\//,''));}catch(_){}
         if(!key){toast('Adresse du document invalide.');return;}
         const params=new URLSearchParams({download:'1',filename});
         const personal=key.startsWith('perso_');
