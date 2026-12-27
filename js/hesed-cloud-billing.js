@@ -438,6 +438,7 @@
       if(hint)hint.textContent='Connectez-vous et sélectionnez une demande avant de l’annuler.';
       return;
     }
+    if(!window.confirm('Annuler cette demande ? Si un paiement SasPay est en attente, sa session sera également annulée. Un paiement déjà confirmé ne peut pas être annulé ici.'))return;
     if(button){button.disabled=true;button.textContent='Annulation…';}
     if(draft)draft.disabled=true;
     if(pay)pay.disabled=true;
