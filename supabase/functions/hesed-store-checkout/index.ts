@@ -107,7 +107,7 @@ Deno.serve(async (request: Request) => {
     if (order.status === "fulfilled") return reply(409, { ok: false, error: "ORDER_ALREADY_FULFILLED" });
 
     const offers = await adminFetch(
-      "hesed_store_offers?select=id,code,category,name,description,price_minor,currency,billing_interval,duration_days,storage_bytes,download_credits,ad_position,entitlements,is_active,validation_status& id=eq." +
+      "hesed_store_offers?select=id,code,category,name,description,price_minor,currency,billing_interval,duration_days,storage_bytes,download_credits,ad_position,entitlements,is_active,validation_status&id=eq." +
       encodeURIComponent(order.offer_id) + "&limit=1"
     );
     if (!offers.response.ok) return reply(502, { ok: false, error: "OFFER_LOOKUP_FAILED" });
