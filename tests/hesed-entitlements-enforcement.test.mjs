@@ -66,7 +66,7 @@ test('le paiement boutique exige une offre active, un prix exact et une confirma
   assert.match(storeStatus, /PAYMENT_AMOUNT_MISMATCH/);
   assert.match(storeStatus, /PAYMENT_CURRENCY_MISMATCH/);
   assert.match(enforcement, /hesed_apply_store_payment/);
-  assert.match(enforcement, /ORDER_ALREADY_FULFILLED/);
+  assert.match(retry, /ORDER_ALREADY_FULFILLED/);
   assert.match(webhook, /X-Webhook-Signature/);
   assert.match(webhook, /hesed_apply_store_payment/);
   assert.match(billing, /hesed-store-checkout/);
