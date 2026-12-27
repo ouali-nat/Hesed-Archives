@@ -41,6 +41,12 @@ async function adminFetch(path:string,init:RequestInit={}){
   let data:any=null;try{data=text?JSON.parse(text):null;}catch{data={raw:text};}
   return {response,data,text};
 }
+async function providerGet(base:string,path:string,key:string){
+  const response=await fetch(base+path,{headers:{Authorization:"Bearer "+key,Accept:"application/json"},cache:"no-store"});
+  const text=await response.text();
+  let json:any={};try{json=text?JSON.parse(text):{};}catch{}
+  return {response,data:json?.data||json,raw:json};
+}
 Deno.serve(async(request:Request)=>{
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:CORS});
   if(request.method!=="POST")return reply(405,{ok:false,error:"METHOD_NOT_ALLOWED"});
@@ -60,43 +66,58 @@ Deno.serve(async(request:Request)=>{
     let payload:any;try{payload=JSON.parse(rawBody);}catch{return reply(400,{ok:false,error:"INVALID_JSON"});}
     const event=String(payload?.event||request.headers.get("X-Webhook-Event")||"");
     const data=payload?.data||{};
-    let paymentId=String(data?.metadata?.hesed_payment_id||data?.metadata?.payment_id||"");
-    const sessionId=String(data?.id||data?.checkout_session_id||data?.session_id||"");
-    if(!/^[0-9a-f-]{36}$/i.test(paymentId)){
-      if(sessionId){
-        const bySession=await adminFetch("hesed_payment_transactions?select=id&checkout_reference=eq."+encodeURIComponent(sessionId)+"&limit=1");
-        if(Array.isArray(bySession.data)&&bySession.data[0])paymentId=String(bySession.data[0].id);
-      }
-    }
-    if(!/^[0-9a-f-]{36}$/i.test(paymentId))return reply(200,{ok:true,received:true,event,reconciled:false,reason:"PAYMENT_REFERENCE_NOT_FOUND"});
+    if(!event.startsWith("transaction."))return reply(200,{ok:true,received:true,event,ignored:true});
 
-    const rows=await adminFetch("hesed_payment_transactions?select=id,user_id,subscription_id,store_order_id,checkout_reference,provider_reference,amount_minor,currency,status,checkout_url&id=eq."+encodeURIComponent(paymentId)+"&limit=1");
+    const apiKey=env("SASPAY_API_KEY"),base=providerBase(apiKey);
+    const transactionId=String(data?.id||"");
+    let transaction:any=null;
+    if(/^[0-9a-f-]{36}$/i.test(transactionId)){
+      const lookup=await providerGet(base+"/transactions/"+encodeURIComponent(transactionId)+"/",apiKey);
+      if(!lookup.response.ok)return reply(502,{ok:false,error:"PROVIDER_TRANSACTION_LOOKUP_FAILED"});
+      transaction=lookup.data;
+    }
+
+    let paymentId=String(firstValue(data?.metadata?.hesed_payment_id,data?.metadata?.payment_id,transaction?.metadata?.hesed_payment_id)||"");
+    if(!/^[0-9a-f-]{36}$/i.test(paymentId)){
+      const description=String(firstValue(transaction?.description,data?.description)||"");
+      const match=description.match(/hesed_payment_id:([0-9a-f-]{36})/i);
+      paymentId=match?.[1]||"";
+    }
+    if(!/^[0-9a-f-]{36}$/i.test(paymentId)){
+      return reply(202,{ok:true,received:true,event,reconciled:false,reason:"PAYMENT_REFERENCE_NOT_LINKED"});
+    }
+
+    const rows=await adminFetch(
+      "hesed_payment_transactions?select=id,user_id,subscription_id,store_order_id,checkout_reference,provider_reference,amount_minor,currency,status,checkout_url&id=eq."+
+      encodeURIComponent(paymentId)+"&limit=1"
+    );
     if(!rows.response.ok)return reply(502,{ok:false,error:"PAYMENT_LOOKUP_FAILED"});
     const payment=Array.isArray(rows.data)?rows.data[0]:null;
-    if(!payment)return reply(200,{ok:true,received:true,event,reconciled:false,reason:"PAYMENT_NOT_FOUND"});
+    if(!payment)return reply(202,{ok:true,received:true,event,reconciled:false,reason:"LOCAL_PAYMENT_NOT_FOUND"});
     if(payment.status==="succeeded")return reply(200,{ok:true,received:true,event,reconciled:true,already_applied:true,payment_id:payment.id});
     if(!payment.checkout_reference)return reply(202,{ok:true,received:true,event,reconciled:false,reason:"CHECKOUT_SESSION_NOT_READY"});
 
-    const apiKey=env("SASPAY_API_KEY");
-    const providerResponse=await fetch(providerBase(apiKey)+"/checkout-sessions/"+encodeURIComponent(payment.checkout_reference)+"/",{
-      headers:{Authorization:"Bearer "+apiKey,Accept:"application/json"},cache:"no-store"
-    });
-    const providerText=await providerResponse.text();
-    let providerJson:any={};try{providerJson=providerText?JSON.parse(providerText):{};}catch{}
-    const session=providerJson?.data||providerJson;
-    if(!providerResponse.ok)return reply(502,{ok:false,error:"PROVIDER_STATUS_UNAVAILABLE"});
-    const sessionStatus=String(session?.status||"").toUpperCase();
-    const transactionStatus=String(session?.transaction?.status||session?.transaction_status||"").toUpperCase();
+    const [detailResult,statusResult]=await Promise.all([
+      providerGet(base+"/checkout-sessions/"+encodeURIComponent(payment.checkout_reference)+"/",apiKey),
+      providerGet(base+"/checkout-sessions/"+encodeURIComponent(payment.checkout_reference)+"/status/",apiKey)
+    ]);
+    if(!detailResult.response.ok||!statusResult.response.ok){
+      return reply(502,{ok:false,error:"PROVIDER_CHECKOUT_STATUS_UNAVAILABLE"});
+    }
+    const detail=detailResult.data,statusData=statusResult.data;
+    const sessionStatus=String(statusData?.status||detail?.status||"").toUpperCase();
+    const transactionStatus=String(firstValue(statusData?.transaction_status,transaction?.status)||"").toUpperCase();
 
     if(sessionStatus==="PAID"&&transactionStatus==="SUCCESS"){
-      const amount=firstValue(session?.amount,session?.transaction?.amount);
-      const currency=firstValue(session?.currency,session?.transaction?.currency);
+      const amount=firstValue(detail?.amount,transaction?.requested_amount,data?.amount);
+      const currency=firstValue(detail?.currency,transaction?.currency,data?.currency);
       if(amount===null||Number(amount)!==Number(payment.amount_minor))return reply(409,{ok:false,error:"PAYMENT_AMOUNT_MISMATCH"});
       if(currency===null||String(currency).toUpperCase()!==String(payment.currency).toUpperCase())return reply(409,{ok:false,error:"PAYMENT_CURRENCY_MISMATCH"});
-      const providerReference=String(firstValue(session?.transaction?.reference,session?.transaction?.id,session?.reference,session?.id)||payment.checkout_reference);
+      const providerReference=String(firstValue(statusData?.transaction_reference,data?.reference,transaction?.reference,transaction?.id)||"");
+      if(!providerReference)return reply(409,{ok:false,error:"PROVIDER_REFERENCE_MISSING"});
       const patched=await adminFetch("hesed_payment_transactions?id=eq."+paymentId,{
         method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
-        body:JSON.stringify({provider_reference:providerReference,provider_payload:{webhook_event:event,provider_session:providerJson}})
+        body:JSON.stringify({provider_reference:providerReference,provider_payload:{webhook_event:event,transaction,checkout_detail:detailResult.raw,checkout_status:statusResult.raw}})
       });
       if(!patched.response.ok)return reply(502,{ok:false,error:"PAYMENT_REFERENCE_SAVE_FAILED"});
       const rpc=payment.store_order_id?"hesed_apply_store_payment":"hesed_apply_saspay_payment";
@@ -104,7 +125,7 @@ Deno.serve(async(request:Request)=>{
         method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
           p_payment_id:paymentId,p_provider_reference:providerReference,
-          p_paid_at:firstValue(session?.paid_at,session?.transaction?.paid_at)||new Date().toISOString()
+          p_paid_at:firstValue(detail?.paid_at,transaction?.updated_at)||new Date().toISOString()
         })
       });
       if(!applied.response.ok)return reply(502,{ok:false,error:"PAYMENT_FULFILLMENT_FAILED"});
@@ -114,11 +135,11 @@ Deno.serve(async(request:Request)=>{
     if(["FAILED","CANCELLED","EXPIRED"].includes(sessionStatus)||["FAILED","CANCELLED","EXPIRED"].includes(transactionStatus)){
       const finalStatus=sessionStatus==="EXPIRED"||transactionStatus==="EXPIRED"?"expired":
         sessionStatus==="CANCELLED"||transactionStatus==="CANCELLED"?"cancelled":"failed";
-      const update=await adminFetch("hesed_payment_transactions?id=eq."+paymentId,{
+      const patched=await adminFetch("hesed_payment_transactions?id=eq."+paymentId,{
         method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
-        body:JSON.stringify({status:finalStatus,failed_at:new Date().toISOString(),provider_payload:{webhook_event:event,provider_session:providerJson}})
+        body:JSON.stringify({status:finalStatus,failed_at:new Date().toISOString(),provider_payload:{webhook_event:event,transaction,checkout_detail:detailResult.raw,checkout_status:statusResult.raw}})
       });
-      if(!update.response.ok)return reply(502,{ok:false,error:"PAYMENT_STATUS_SAVE_FAILED"});
+      if(!patched.response.ok)return reply(502,{ok:false,error:"PAYMENT_STATUS_SAVE_FAILED"});
       if(payment.store_order_id){
         await adminFetch("hesed_store_orders?id=eq."+encodeURIComponent(payment.store_order_id)+"&payment_transaction_id=eq."+paymentId+"&status=eq.pending",{
           method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},
