@@ -455,6 +455,7 @@ section.querySelector('#hcSoftpaySubmit')?.addEventListener('click', submitSoftp
         card.dataset.selectedOrderId=existing.id;
         const status=existing.status;
         const draft=status==='draft',pending=status==='pending',fulfilled=status==='fulfilled',closed=status==='failed'||status==='cancelled';
+        if(pending&&existing.payment_transaction_id)pollSoftpayPayment(existing.payment_transaction_id);
         if(state)state.textContent=fulfilled?'Offre activée':pending?'Paiement en attente':status==='failed'?'Paiement échoué':status==='cancelled'?'Demande annulée':'Demande enregistrée';
 if(hint)hint.textContent=fulfilled?'Le paiement a été confirmé et vos droits sont déjà actifs. Aucun nouveau paiement n’est nécessaire.':pending?'Une session de paiement est en attente. Ne relancez pas la validation : Hesed vérifie déjà la confirmation.':status==='cancelled'?'Cette demande est annulée. Vous pouvez en créer une nouvelle.':status==='failed'?'La tentative précédente a échoué. Créez une nouvelle demande pour recommencer.':'Votre demande est prête. Aucun droit n’est activé avant confirmation effective du paiement.';
 if(foot)foot.textContent=fulfilled?'Cette commande est terminée. Votre quota et vos crédits ont été actualisés.':pending?'L’annulation sera vérifiée avant la fermeture de cette demande.':closed?'Aucun quota ni stockage n’a été activé pour cette demande.':'Vous pouvez encore annuler cette demande avant de payer.';
@@ -558,6 +559,7 @@ const softpay=card.querySelector('#hcSoftpayForm');if(softpay&&(fulfilled||close
 let softpayPollingTimer = null;
 let softpayPollingId = '';
 let softpaySubmitting = false;
+let softpayResumeInFlight = false;
 const softpayIdempotencyKeys = new Map();
   async function showSoftpayForm(){
     if(!card)return;
@@ -636,18 +638,41 @@ if(['PAYMENT_INITIATION_FAILED','ORDER_ALREADY_FULFILLED','PAYMENT_ATTEMPT_ALREA
 }finally{softpaySubmitting=false;}
 }
   function pollSoftpayPayment(paymentId){
-    if(softpayPollingTimer)window.clearTimeout(softpayPollingTimer);softpayPollingId=paymentId;let attempts=0;
+    if(!paymentId||softpayPollingId===paymentId)return;
+    if(softpayPollingTimer)window.clearTimeout(softpayPollingTimer);
+    softpayPollingTimer=null;softpayPollingId=paymentId;let attempts=0;
     const poll=async()=>{
       if(softpayPollingId!==paymentId||!currentSession()?.access_token)return;attempts++;
       try{
         const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-payment-status',{method:'POST',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({payment_id:paymentId}),cache:'no-store'});
         const result=await response.json().catch(()=>({}));
-        if(response.ok&&result.status==='succeeded'){softpayIdempotencyKeys.delete(card?.dataset.selectedOrderId||'');const s=card?.querySelector('#hcSoftpayStatus');if(s)s.textContent='Paiement confirmé. Votre offre est activée.';setMessage('Paiement confirmé. Votre offre est activée.','success');window.dispatchEvent(new CustomEvent('hesed:quota-updated',{detail:{source:'store-payment',payment_id:paymentId}}));await refresh(true);if(card?.dataset.selectedOfferCode)await refreshDraftOrderState(activeStoreOffers.get(card.dataset.selectedOfferCode)||{code:card.dataset.selectedOfferCode});return;}
-if(response.ok&&['failed','cancelled','expired'].includes(result.status)){softpayIdempotencyKeys.delete(card?.dataset.selectedOrderId||'');const st=card?.querySelector('#hcSoftpayStatus');if(st)st.textContent='Le paiement n’a pas abouti. Vous pouvez créer une nouvelle demande.';const b=card?.querySelector('#hcSoftpaySubmit');if(b){b.disabled=false;b.textContent='Réessayer';}setMessage('Le paiement n’a pas abouti. Aucun droit n’a été activé.','error');return;}
+        if(response.ok&&result.status==='succeeded'){softpayPollingId='';softpayIdempotencyKeys.delete(card?.dataset.selectedOrderId||'');const s=card?.querySelector('#hcSoftpayStatus');if(s)s.textContent='Paiement confirmé. Votre offre est activée.';setMessage('Paiement confirmé. Votre offre est activée.','success');window.dispatchEvent(new CustomEvent('hesed:quota-updated',{detail:{source:'store-payment',payment_id:paymentId}}));await refresh(true);if(card?.dataset.selectedOfferCode)await refreshDraftOrderState(activeStoreOffers.get(card.dataset.selectedOfferCode)||{code:card.dataset.selectedOfferCode});return;}
+if(response.ok&&['failed','cancelled','expired'].includes(result.status)){softpayPollingId='';softpayIdempotencyKeys.delete(card?.dataset.selectedOrderId||'');const st=card?.querySelector('#hcSoftpayStatus');if(st)st.textContent='Le paiement n’a pas abouti. Vous pouvez créer une nouvelle demande.';const b=card?.querySelector('#hcSoftpaySubmit');if(b){b.disabled=false;b.textContent='Réessayer';}setMessage('Le paiement n’a pas abouti. Aucun droit n’a été activé.','error');return;}
       }catch(_){}
-      if(attempts<24)softpayPollingTimer=window.setTimeout(poll,10000);else{const s=card?.querySelector('#hcSoftpayStatus');if(s)s.textContent='La confirmation prend plus de temps. Revenez vérifier votre paiement.';}
+      if(attempts<24)softpayPollingTimer=window.setTimeout(poll,10000);else{softpayPollingId='';const s=card?.querySelector('#hcSoftpayStatus');if(s)s.textContent='La confirmation prend plus de temps. Hesed reprendra automatiquement le contrôle ; ne relancez pas le paiement.';}
     };poll();
   }
+  async function resumePendingStorePayment(){
+    const active=currentSession();
+    if(!active?.access_token||!SUPABASE_URL||softpayResumeInFlight)return;
+    const params=new URLSearchParams(window.location.search);
+    if(params.get('hesed_store_return')==='1')return;
+    softpayResumeInFlight=true;
+    try{
+      const response=await fetch(SUPABASE_URL+'/rest/v1/hesed_store_orders?select=payment_transaction_id&status=eq.pending&payment_transaction_id=not.is.null&order=created_at.desc&limit=1',{
+        headers:{...authHeaders(),Accept:'application/json'},cache:'no-store'
+      });
+      if(!response.ok)throw new Error('PENDING_STORE_PAYMENT_HTTP_'+response.status);
+      const rows=await response.json();
+      const paymentId=Array.isArray(rows)?rows[0]?.payment_transaction_id:null;
+      if(paymentId)pollSoftpayPayment(paymentId);
+    }catch(error){
+      console.warn('[Hesed Store] reprise du contrôle de paiement impossible',error);
+    }finally{
+      softpayResumeInFlight=false;
+    }
+  }
+
   function clearStorePaymentReturn(params){
     params.delete('hesed_store_return');
     params.delete('payment_id');
@@ -799,11 +824,14 @@ if(response.ok&&['failed','cancelled','expired'].includes(result.status)){softpa
   function init() {
     createCard();
     refresh(false);
-    const waitReturn=()=>{if(currentSession()?.access_token){processStorePaymentReturn();return;}setTimeout(waitReturn,500);};
+    const waitReturn=()=>{if(currentSession()?.access_token){processStorePaymentReturn();resumePendingStorePayment();return;}setTimeout(waitReturn,500);};
     waitReturn();
     if (refreshTimer) window.clearInterval(refreshTimer);
     refreshTimer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refresh(false);
+      if (document.visibilityState === 'visible') {
+        refresh(false);
+        resumePendingStorePayment();
+      }
     }, 30000);
   }
 
@@ -811,11 +839,13 @@ if(response.ok&&['failed','cancelled','expired'].includes(result.status)){softpa
   window.addEventListener('focus', () => {
     refresh(false);
     processStorePaymentReturn(true);
+    resumePendingStorePayment();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       refresh(false);
       processStorePaymentReturn(true);
+      resumePendingStorePayment();
     }
   });
   // Le session globale arrive parfois après les scripts différés (retour OAuth).
