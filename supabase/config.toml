@@ -9,3 +9,15 @@ verify_jwt = true
 
 [functions.hesed-store-order-draft]
 verify_jwt = true
+
+[functions.hesed-personal-upload-reserve]
+verify_jwt = true
+
+[functions.hesed-store-checkout]
+verify_jwt = true
+
+[functions.hesed-store-payment-status]
+verify_jwt = true
+
+[functions.hesed-ad-campaign-submit]
+verify_jwt = true
