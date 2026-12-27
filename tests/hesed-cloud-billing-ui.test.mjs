@@ -19,6 +19,7 @@ test('la boutique présente les 14 offres et les relie au catalogue Supabase', (
 test('les prix restent non publiés tant que les offres ne sont pas validées', () => {
   assert.match(billing, /Prix à confirmer/);
   assert.match(billing, /À confirmer/);
+  assert.match(billing, /amount === null \|\| amount === undefined/);
   assert.match(billing, /tarifs et conditions ne deviennent applicables qu’après validation/);
 });
 
