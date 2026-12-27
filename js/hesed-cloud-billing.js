@@ -578,7 +578,7 @@ updateSoftpayOtp();
     const wrap=card.querySelector('#hcSoftpayOtpWrap'),hint=card.querySelector('#hcSoftpayOtpHint'),ussd=card.querySelector('#hcSoftpayUssdCode');
 if(wrap)wrap.hidden=!(method&&method.otp_required);
 if(hint&&method)hint.textContent=method.otp_instructions||'Un code préalable est requis.';
-if(ussd&&method&&method.otp_required){const selected=activeStoreOffers.get(card.dataset.selectedOfferCode||'');const amountForCode=Math.round(Number(selected?.price_minor||0));const match=String(method.otp_instructions||'').match(/(?:\\*|\\#)[^\\s]*\\{amount\\}[^\\s]*/i);const command=match?match[0].replace(/\\{amount\\}/gi,String(amountForCode)):'';ussd.textContent=command||'Consultez les instructions de votre opérateur.';ussd.dataset.copyValue=command;}
+if(ussd&&method&&method.otp_required){const selected=activeStoreOffers.get(card.dataset.selectedOfferCode||'');const amountForCode=Math.round(Number(selected?.price_minor||0));const instruction=String(method.otp_instructions||'');const token=instruction.indexOf('{amount}');const start=token>=0?instruction.lastIndexOf('*',token):-1;const end=token>=0?instruction.indexOf('#',token):-1;const command=start>=0&&end>token?instruction.slice(start,end+1).replace('{amount}',String(amountForCode)):'';ussd.textContent=command||'Consultez les instructions de votre opérateur.';ussd.dataset.copyValue=command;}
 card.querySelectorAll('[data-hc-network]').forEach(option=>option.setAttribute('aria-checked',String(option.dataset.hcNetwork===method?.code)));
 const fee=card.querySelector('#hcSoftpayFeeSummary');
     const offer=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
