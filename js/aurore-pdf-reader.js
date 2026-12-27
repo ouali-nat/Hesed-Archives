@@ -938,6 +938,7 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
 
     try {
       let octets = null;
+      let soldeTelechargements = null;
 
       // Quand le document est déjà ouvert avec PDF.js, getData() réutilise les
       // données chargées et complète uniquement les octets manquants au besoin.
@@ -978,6 +979,11 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
           }
           const workerUrl=`${R2_WORKER_URL}/${cle.split('/').map(encodeURIComponent).join('/')}?${params.toString()}`;
           try{res=await fetch(workerUrl,optionsSource);}catch(error){if(error?.name==='AbortError')throw error;throw new Error('DOWNLOAD_WORKER_UNAVAILABLE');}
+          const quotaHeader=res.headers?.get('X-Hesed-Downloads-Remaining');
+          if(quotaHeader!==null&&quotaHeader!==undefined&&quotaHeader!==''){
+            const parsedQuota=Number(quotaHeader);
+            if(Number.isFinite(parsedQuota)&&parsedQuota>=0)soldeTelechargements=parsedQuota;
+          }
           if(res.status===402)throw new Error('DOWNLOAD_CREDITS_EXHAUSTED');
           if(res.status===401)throw new Error('DOWNLOAD_AUTH_REQUIRED');
           if(res.status===403)throw new Error('DOCUMENT_DOWNLOAD_NOT_ALLOWED');
@@ -1059,6 +1065,7 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       }
 
       await enregistrerTelechargementPersonnel(doc);
+      window.dispatchEvent(new CustomEvent('hesed:quota-updated',{detail:{downloadCreditsRemaining:soldeTelechargements}}));
 
       const detailSucces = mode === 'full'
         ? 'Document complet téléchargé.'
@@ -1070,7 +1077,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
             ? detailSucces + ' Fichier préparé dans ' + stockageNatif.emplacement + ' ; le menu de partage permet de choisir où l’enregistrer.'
             : detailSucces + ' Fichier enregistré dans ' + stockageNatif.emplacement + ' de l’application.')
         : detailSucces + ' Le téléchargement du navigateur a été déclenché.';
-      afficherCarteTelechargement(doc,'succes',100,blob.size,blob.size,detailAppareil);
+      const detailQuota = soldeTelechargements === null ? '' : ' Il vous reste ' + soldeTelechargements.toLocaleString('fr-FR') + ' téléchargement(s).';
+      afficherCarteTelechargement(doc,'succes',100,blob.size,blob.size,detailAppareil + detailQuota);
     } catch (e) {
       if (e?.name === 'AbortError') {
         afficherCarteTelechargement(doc,'annule',null,null,null,'Le téléchargement a été annulé.');
