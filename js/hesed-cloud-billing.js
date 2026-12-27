@@ -143,9 +143,10 @@
 #hesedCloudBillingCard .hc-network-option{display:flex;align-items:center;gap:9px;min-height:58px;padding:9px 11px;border:1px solid var(--hc-border);border-radius:13px;background:var(--hc-paper);color:var(--hc-text);font:inherit;text-align:left;cursor:pointer}
 #hesedCloudBillingCard .hc-network-option[aria-checked=true]{border-color:var(--hc-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--hc-accent) 18%,transparent)}
 #hesedCloudBillingCard .hc-network-logo{display:grid;place-items:center;width:54px;height:38px;flex:none;overflow:hidden;border-radius:8px;background:#fff}
-#hesedCloudBillingCard .hc-network-logo img{display:block;width:100%;height:100%;object-fit:contain}
-#hesedCloudBillingCard .hc-network-logo.orange{background:#f47721}
+#hesedCloudBillingCard .hc-network-logo img,#hesedCloudBillingCard .hc-network-logo svg{display:block;width:100%;height:100%;object-fit:contain}
+#hesedCloudBillingCard .hc-network-logo.orange{background:#fff}
 #hesedCloudBillingCard .hc-network-logo.moov{background:#fff}
+#hesedCloudBillingCard .hc-softpay-brand img{width:36px;height:36px;object-fit:contain;border-radius:9px;background:var(--hc-paper)}
 #hesedCloudBillingCard .hc-softpay-brand{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 #hesedCloudBillingCard .hc-softpay-brand img{width:36px;height:36px;object-fit:contain;border-radius:9px}
 #hesedCloudBillingCard .hc-softpay-brand strong{font-size:.78rem;font-weight:900}
@@ -261,7 +262,7 @@
               <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
               <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
               <section class="hc-softpay" id="hcSoftpayForm" hidden aria-label="Paiement sécurisé Hesed">
-                <div class="hc-softpay-brand"><img src="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" alt="Logo actuel Hesed Archives"><strong>Paiement sécurisé Hesed</strong></div>
+                <div class="hc-softpay-brand"><img src="/icon-512-1.png" alt="Logo Hesed Archives" onerror="this.hidden=true;this.nextElementSibling.textContent='Hesed Archives'"><strong>Paiement sécurisé Hesed</strong></div>
                 <p class="hc-softpay-note">Payez directement depuis Hesed. Une demande de validation sera envoyée sur votre téléphone selon le réseau choisi.</p>
                 <div class="hc-softpay-network"><span class="hc-softpay-note">Réseau mobile money</span><div class="hc-network-options" id="hcSoftpayNetworkOptions" role="radiogroup" aria-label="Réseau mobile money"></div><select class="hc-network-select" id="hcSoftpayNetwork" aria-hidden="true" tabindex="-1"><option value="">Choisir un réseau</option></select></div>
 <label>Numéro de téléphone<input id="hcSoftpayPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 70 12 34 56" maxlength="16"></label>
@@ -574,7 +575,13 @@ const softpayIdempotencyKeys = new Map();
       softpayMethods=payload.methods;
       const select=card.querySelector('#hcSoftpayNetwork'),options=card.querySelector('#hcSoftpayNetworkOptions');
 if(select)select.innerHTML='<option value="">Choisir un réseau</option>'+softpayMethods.map(m=>'<option value="'+escapeHtml(m.code)+'">'+escapeHtml(m.name)+'</option>').join('');
-if(options)options.innerHTML=softpayMethods.map(m=>{const orange=m.code==='orange_bf';const logo=orange?'<span class="hc-network-logo orange"><img src="https://apollo.orange.bf/assets/images/logo-orange.jpg" alt="Logo officiel Orange Burkina" loading="lazy" onerror="this.hidden=true"></span>':'<span class="hc-network-logo moov"><img src="https://yenga.app/_next/static/media/moov-money.33464324.png" alt="Logo Moov Africa Burkina" loading="lazy" onerror="this.hidden=true"></span>';return '<button class="hc-network-option" type="button" role="radio" aria-checked="false" data-hc-network="'+escapeHtml(m.code)+'">'+logo+'<span class="hc-network-name">'+escapeHtml(m.name)+'</span></button>';}).join('');
+if(options)options.innerHTML=softpayMethods.map(m=>{
+  const orange=m.code==='orange_bf';
+  const logo=orange
+    ?'<span class="hc-network-logo orange" aria-label="Orange Money"><svg viewBox="0 0 120 72" role="img" aria-hidden="true"><rect x="10" y="4" width="64" height="64" rx="8" fill="#f47721"/><text x="42" y="42" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle">orange</text><text x="82" y="35" fill="#252525" font-family="Arial,sans-serif" font-size="13" font-weight="700">Money</text></svg></span>'
+    :'<span class="hc-network-logo moov" aria-label="Moov Money"><svg viewBox="0 0 120 72" role="img" aria-hidden="true"><path d="M87 13c-9-9-25-10-35 0-9 9-9 23 0 32" fill="none" stroke="#f28b22" stroke-width="9" stroke-linecap="round"/><path d="M94 21c-6-6-15-6-21 0-6 6-6 15 0 21" fill="none" stroke="#0875bd" stroke-width="8" stroke-linecap="round"/><text x="8" y="36" fill="#075b9b" font-family="Arial,sans-serif" font-size="20" font-weight="800">MOOV</text><text x="10" y="57" fill="#075b9b" font-family="Arial,sans-serif" font-size="13" font-weight="700">MONEY</text></svg></span>';
+  return '<button class="hc-network-option" type="button" role="radio" aria-checked="false" data-hc-network="'+escapeHtml(m.code)+'">'+logo+'<span class="hc-network-name">'+escapeHtml(m.name)+'</span></button>';
+}).join('');
 if(softpayMethods.length===1&&select)select.value=softpayMethods[0].code;
 updateSoftpayOtp();
       if(status)status.textContent=softpayMethods.length?'Choisissez votre réseau et renseignez votre numéro.':'Aucun réseau disponible pour le moment.';
