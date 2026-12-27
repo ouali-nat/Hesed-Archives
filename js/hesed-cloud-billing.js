@@ -142,9 +142,13 @@
 #hesedCloudBillingCard .hc-network-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #hesedCloudBillingCard .hc-network-option{display:flex;align-items:center;gap:9px;min-height:58px;padding:9px 11px;border:1px solid var(--hc-border);border-radius:13px;background:var(--hc-paper);color:var(--hc-text);font:inherit;text-align:left;cursor:pointer}
 #hesedCloudBillingCard .hc-network-option[aria-checked=true]{border-color:var(--hc-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--hc-accent) 18%,transparent)}
-#hesedCloudBillingCard .hc-network-logo{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:9px;color:#fff;font-size:.63rem;font-weight:950}
+#hesedCloudBillingCard .hc-network-logo{display:grid;place-items:center;width:54px;height:38px;flex:none;overflow:hidden;border-radius:8px;background:#fff}
+#hesedCloudBillingCard .hc-network-logo img{display:block;width:100%;height:100%;object-fit:contain}
 #hesedCloudBillingCard .hc-network-logo.orange{background:#f47721}
-#hesedCloudBillingCard .hc-network-logo.moov{background:#0878c9}
+#hesedCloudBillingCard .hc-network-logo.moov{background:#fff}
+#hesedCloudBillingCard .hc-softpay-brand{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+#hesedCloudBillingCard .hc-softpay-brand img{width:36px;height:36px;object-fit:contain;border-radius:9px}
+#hesedCloudBillingCard .hc-softpay-brand strong{font-size:.78rem;font-weight:900}
 #hesedCloudBillingCard .hc-network-name{font-size:.72rem;font-weight:850}
 #hesedCloudBillingCard .hc-network-select{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 #hesedCloudBillingCard .hc-ussd-card{display:grid;gap:8px;padding:12px;border:1px solid var(--hc-border);border-radius:13px;background:color-mix(in srgb,var(--hc-accent) 8%,var(--hc-paper))}
@@ -257,6 +261,7 @@
               <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
               <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
               <section class="hc-softpay" id="hcSoftpayForm" hidden aria-label="Paiement sécurisé Hesed">
+                <div class="hc-softpay-brand"><img src="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" alt="Logo actuel Hesed Archives"><strong>Paiement sécurisé Hesed</strong></div>
                 <p class="hc-softpay-note">Payez directement depuis Hesed. Une demande de validation sera envoyée sur votre téléphone selon le réseau choisi.</p>
                 <div class="hc-softpay-network"><span class="hc-softpay-note">Réseau mobile money</span><div class="hc-network-options" id="hcSoftpayNetworkOptions" role="radiogroup" aria-label="Réseau mobile money"></div><select class="hc-network-select" id="hcSoftpayNetwork" aria-hidden="true" tabindex="-1"><option value="">Choisir un réseau</option></select></div>
 <label>Numéro de téléphone<input id="hcSoftpayPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 70 12 34 56" maxlength="16"></label>
@@ -567,7 +572,7 @@ const softpayIdempotencyKeys = new Map();
       softpayMethods=payload.methods;
       const select=card.querySelector('#hcSoftpayNetwork'),options=card.querySelector('#hcSoftpayNetworkOptions');
 if(select)select.innerHTML='<option value="">Choisir un réseau</option>'+softpayMethods.map(m=>'<option value="'+escapeHtml(m.code)+'">'+escapeHtml(m.name)+'</option>').join('');
-if(options)options.innerHTML=softpayMethods.map(m=>{const orange=m.code==='orange_bf';const logo=orange?'<span class="hc-network-logo orange" aria-hidden="true"><svg viewBox="0 0 36 36" width="28" height="28"><circle cx="18" cy="18" r="11" fill="none" stroke="white" stroke-width="4"/><circle cx="18" cy="18" r="3" fill="white"/></svg></span>':'<span class="hc-network-logo moov" aria-hidden="true"><svg viewBox="0 0 54 36" width="32" height="24"><path d="M6 18 14 8l8 10-8 10z" fill="white"/><text x="24" y="23" fill="white" font-size="11" font-weight="900" font-family="Arial,sans-serif">MOOV</text></svg></span>';return '<button class="hc-network-option" type="button" role="radio" aria-checked="false" data-hc-network="'+escapeHtml(m.code)+'">'+logo+'<span class="hc-network-name">'+escapeHtml(m.name)+'</span></button>';}).join('');
+if(options)options.innerHTML=softpayMethods.map(m=>{const orange=m.code==='orange_bf';const logo=orange?'<span class="hc-network-logo orange"><img src="https://apollo.orange.bf/assets/images/logo-orange.jpg" alt="Logo officiel Orange" loading="lazy"></span>':'<span class="hc-network-logo moov"><img src="https://cfinance.news/images/Moov_1er%20Trim.png" alt="Logo Moov Africa" loading="lazy"></span>';return '<button class="hc-network-option" type="button" role="radio" aria-checked="false" data-hc-network="'+escapeHtml(m.code)+'">'+logo+'<span class="hc-network-name">'+escapeHtml(m.name)+'</span></button>';}).join('');
 if(softpayMethods.length===1&&select)select.value=softpayMethods[0].code;
 updateSoftpayOtp();
       if(status)status.textContent=softpayMethods.length?'Choisissez votre réseau et renseignez votre numéro.':'Aucun réseau disponible pour le moment.';
@@ -576,9 +581,18 @@ updateSoftpayOtp();
   function updateSoftpayOtp(){
     if(!card)return;const method=softpayMethods.find(m=>m.code===(card.querySelector('#hcSoftpayNetwork')?.value||''));
     const wrap=card.querySelector('#hcSoftpayOtpWrap'),hint=card.querySelector('#hcSoftpayOtpHint'),ussd=card.querySelector('#hcSoftpayUssdCode');
-if(wrap)wrap.hidden=!(method&&method.otp_required);
-if(hint&&method)hint.textContent=method.otp_instructions||'Un code préalable est requis.';
-if(ussd&&method&&method.otp_required){const selected=activeStoreOffers.get(card.dataset.selectedOfferCode||'');const amountForCode=Math.round(Number(selected?.price_minor||0));const instruction=String(method.otp_instructions||'');const token=instruction.indexOf('{amount}');const start=token>=0?instruction.lastIndexOf('*',token):-1;const end=token>=0?instruction.indexOf('#',token):-1;const command=start>=0&&end>token?instruction.slice(start,end+1).replace('{amount}',String(amountForCode)):'';ussd.textContent=command||'Consultez les instructions de votre opérateur.';ussd.dataset.copyValue=command;}
+const selected=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
+    const amountForCode=Math.round(Number(selected?.price_minor||0));
+    const instruction=String(method?.otp_instructions||'').trim();
+    const expandedInstruction=instruction.replace(/\\{amount\\}/gi,String(amountForCode));
+    if(wrap)wrap.hidden=!(method&&method.otp_required);
+    if(hint&&method)hint.textContent=expandedInstruction||'Un code préalable est requis.';
+    if(ussd&&method&&method.otp_required){
+      const codeMatch=expandedInstruction.match(/\\*[0-9*]+#/);
+      const command=codeMatch?codeMatch[0]:'';
+      ussd.textContent=command||'Consultez les instructions de votre opérateur.';
+      ussd.dataset.copyValue=command;
+    }
 card.querySelectorAll('[data-hc-network]').forEach(option=>option.setAttribute('aria-checked',String(option.dataset.hcNetwork===method?.code)));
 const fee=card.querySelector('#hcSoftpayFeeSummary');
     const offer=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
