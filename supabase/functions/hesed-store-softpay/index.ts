@@ -135,6 +135,8 @@ Deno.serve(async (request: Request) => {
     const order = Array.isArray(orders.data) ? orders.data[0] : null;
     if (!order) return reply(404, { ok: false, error: "ORDER_NOT_FOUND" });
     if (order.status === "fulfilled") return reply(409, { ok: false, error: "ORDER_ALREADY_FULFILLED" });
+    // A failed/cancelled order must be replaced by a fresh draft; never revive an old checkout.
+    if (order.status !== "draft") return reply(409, { ok: false, error: "ORDER_NOT_PAYABLE" });
 
     const offers = await adminFetch(
       "hesed_store_offers?select=id,code,category,name,description,price_minor,currency,billing_interval,duration_days,storage_bytes,download_credits,ad_position,entitlements,is_active,validation_status&id=eq." +
