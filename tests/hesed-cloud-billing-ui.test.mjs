@@ -166,3 +166,11 @@ test('la fonction de statut conserve la réponse HTTP et le JSON pour valider le
   assert.match(status, /applied\.response\.ok/);
   assert.match(status, /applied: applied\.data/);
 });
+
+test('une commande Softpay en attente reprend sa vérification après retour ou rechargement', () => {
+  assert.match(billing, /resumePendingStorePayment/);
+  assert.match(billing, /payment_transaction_id=not\.is\.null/);
+  assert.match(billing, /if\(pending&&existing\.payment_transaction_id\)pollSoftpayPayment/);
+  assert.match(billing, /resumePendingStorePayment\(\);/);
+  assert.match(billing, /Hesed reprendra automatiquement le contrôle/);
+});
