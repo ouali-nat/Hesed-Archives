@@ -135,9 +135,12 @@ Deno.serve(async (request: Request) => {
       "&status=eq.pending&order=created_at.desc&limit=1"
     );
     if (!existingPending.response.ok) return reply(502, { ok: false, error: "PAYMENT_LOOKUP_FAILED" });
-    if (Array.isArray(existingPending.data) && existingPending.data[0]?.checkout_url) {
+    if (Array.isArray(existingPending.data) && existingPending.data[0]) {
       const payment = existingPending.data[0];
-      return reply(200, { ok: true, payment_id: payment.id, checkout_url: payment.checkout_url, reused: true });
+      if(payment.checkout_url){
+        return reply(200, { ok: true, payment_id: payment.id, checkout_url: payment.checkout_url, reused: true });
+      }
+      return reply(409, {ok:false,error:"CHECKOUT_SESSION_NOT_READY"});
     }
 
     const paymentId = crypto.randomUUID();
