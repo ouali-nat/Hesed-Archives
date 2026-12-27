@@ -78,3 +78,13 @@ test('les forfaits restent accessibles au clic et fermables au clavier ou à la 
   assert.match(billing, /hcDialogDetail/);
   assert.match(billing, /data-hc-close/);
 });
+
+
+test('le profil affiche un indicateur de crédits séparé et se rafraîchit après un téléchargement', () => {
+  assert.match(billing, /class="hc-downloads"/);
+  assert.match(billing, /id="hesedDownloadBalance"/);
+  assert.match(billing, /id="hesedDownloadTotal"/);
+  assert.match(billing, /id="hesedDownloadProgress"/);
+  assert.match(billing, /hesed:quota-updated/);
+  assert.match(billing, /Crédits de téléchargement/);
+});
