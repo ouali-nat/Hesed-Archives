@@ -87,15 +87,17 @@ Deno.serve(async (request: Request) => {
           return reply(409, { ok: false, status: "review_required", error: "PAYMENT_CURRENCY_MISMATCH" });
         }
         const providerReference = String(firstValue(verified?.reference, verified?.transaction_reference, verified?.id, payment.checkout_reference) || "");
-        await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
+        const referenceSaved = await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
           method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
           body: JSON.stringify({ provider_reference: providerReference, provider_payload: { ...payment.provider_payload, verification: verifyJson } }),
         });
+        if (!referenceSaved.response.ok) return reply(502, { ok: false, status: payment.status, error: "PAYMENT_REFERENCE_SAVE_FAILED" });
         const applied = await adminFetch("rpc/hesed_apply_store_payment", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ p_payment_id: paymentId, p_provider_reference: providerReference, p_paid_at: firstValue(verified?.paid_at, verified?.updated_at) || new Date().toISOString() }),
         });
-        return reply(200, { ok: true, status: "succeeded", applied, push: true });
+        if (!applied.response.ok) return reply(502, { ok: false, status: payment.status, error: "PAYMENT_FULFILLMENT_FAILED" });
+        return reply(200, { ok: true, status: "succeeded", applied: applied.data, push: true });
       }
       if (["FAILED", "CANCELLED", "EXPIRED"].includes(providerStatus)) {
         const finalStatus = providerStatus.toLowerCase();
