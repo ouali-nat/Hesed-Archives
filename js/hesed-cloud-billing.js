@@ -109,7 +109,7 @@
       #hesedCloudBillingCard .hc-modal-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
       #hesedCloudBillingCard .hc-modal-brand{display:flex;align-items:center;gap:9px;font-size:.7rem;font-weight:950;letter-spacing:.13em}
       #hesedCloudBillingCard .hc-modal-brand small{display:block;margin-top:3px;color:var(--hc-muted);font-size:.55rem;font-weight:700;letter-spacing:.1em}
-      #hesedCloudBillingCard .hc-modal-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,var(--hc-accent),color-mix(in srgb,var(--hc-accent) 66%,#101b12));color:#fff;font-size:1rem;font-weight:950;box-shadow:0 7px 18px color-mix(in srgb,var(--hc-accent) 28%,transparent)}
+      #hesedCloudBillingCard .hc-modal-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:13px;object-fit:contain;background:transparent;box-shadow:none}
       #hesedCloudBillingCard .hc-dialog-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--hc-border);border-radius:50%;background:color-mix(in srgb,var(--hc-paper) 70%,transparent);color:var(--hc-text);font-size:1.25rem;cursor:pointer}
       #hesedCloudBillingCard .hc-modal-hero .hc-kicker{font-size:.61rem;letter-spacing:.1em}
       #hesedCloudBillingCard .hc-modal-hero h3{position:relative;z-index:1;margin:11px 0 6px;font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.2;letter-spacing:-.035em}
@@ -213,7 +213,7 @@
       <dialog class="hc-dialog" id="hesedCloudOfferDialog" aria-labelledby="hcDialogTitle">
         <div class="hc-modal-hero">
           <div class="hc-modal-top">
-            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true">H</span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
+            <span class="hc-modal-brand"><img class="hc-modal-mark" src="/icon-192-1.png" alt="Logo Hesed"><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
             <button class="hc-dialog-close" type="button" aria-label="Fermer" data-hc-close>×</button>
           </div>
           <span class="hc-kicker">Offre sélectionnée</span>
@@ -420,14 +420,14 @@
         const draft=status==='draft',pending=status==='pending',closed=status==='failed'||status==='cancelled';
         if(state)state.textContent=pending?'Paiement en attente':status==='failed'?'Paiement échoué':status==='cancelled'?'Demande annulée':'Demande enregistrée';
         if(hint)hint.textContent=pending
-          ?'Une session de paiement est ouverte chez SasPay. Vous pouvez annuler cette demande pour invalider la session.'
+          ?'Une session de paiement est en attente. Vous pouvez annuler cette demande.'
           :status==='cancelled'
             ?'Cette demande est annulée. Vous pouvez en créer une nouvelle.'
             :status==='failed'
               ?'La tentative précédente a échoué. Créez une nouvelle demande pour recommencer.'
               :'Votre demande est prête. Aucun droit n’est activé avant confirmation effective du paiement.';
         if(foot)foot.textContent=pending
-          ?'L’annulation sera confirmée auprès de SasPay avant la fermeture de cette demande.'
+          ?'L’annulation sera vérifiée avant la fermeture de cette demande.'
           :closed
             ?'Aucun quota ni stockage n’a été activé pour cette demande.'
             :'Vous pouvez encore annuler cette demande avant de payer.';
@@ -468,7 +468,7 @@
       if(hint)hint.textContent='Connectez-vous et sélectionnez une demande avant de l’annuler.';
       return;
     }
-    if(!window.confirm('Annuler cette demande ? Si un paiement SasPay est en attente, sa session sera également annulée. Un paiement déjà confirmé ne peut pas être annulé ici.'))return;
+    if(!window.confirm('Annuler cette demande ? Un paiement déjà confirmé ne peut pas être annulé ici.'))return;
     if(button){button.disabled=true;button.textContent='Annulation…';}
     if(draft)draft.disabled=true;
     if(pay)pay.disabled=true;
@@ -483,13 +483,13 @@
       const payload=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(payload.error||'ORDER_CANCEL_HTTP_'+response.status);
       await refreshDraftOrderState(activeStoreOffers.get(card.dataset.selectedOfferCode||'')||{code:card.dataset.selectedOfferCode||'',validation_status:'draft',is_active:false});
-      setMessage('Demande annulée. La session de paiement a été vérifiée auprès de SasPay.', 'success');
+      setMessage('Demande annulée.', 'success');
     }catch(error){
       console.warn('[Hesed Store] cancellation failed',error);
       const message=error.message==='PAYMENT_ALREADY_SUCCEEDED'
         ?'Le paiement semble déjà confirmé. Les droits seront vérifiés avant toute autre action.'
         :error.message==='SASPAY_CANCELLATION_UNCONFIRMED'
-          ?'SasPay n’a pas confirmé l’annulation. La demande reste ouverte.'
+          ?'L’annulation n’a pas pu être confirmée. La demande reste ouverte.'
           :error.message==='PAYMENT_SESSION_NOT_READY'
             ?'La session de paiement est encore en préparation. Réessayez dans un instant.'
             :'Impossible d’annuler cette demande pour le moment.';
@@ -549,7 +549,7 @@
       if(!response.ok)throw new Error(payload.error||'STORE_CHECKOUT_HTTP_'+response.status);
       const checkout=new URL(String(payload.checkout_url||''));
       if(checkout.protocol!=='https:'||!['pay.saspay.me','checkout.saspay.me'].includes(checkout.hostname))throw new Error('CHECKOUT_URL_NOT_ALLOWED');
-      if(state)state.textContent='Redirection vers SasPay';
+      if(state)state.textContent='Ouverture du paiement sécurisé';
       window.location.assign(checkout.href);
     }catch(error){
       console.warn('[Hesed Store] checkout failed',error);
@@ -605,7 +605,7 @@
         setMessage(result.status==='expired'?'La session de paiement a expiré.':'Le prestataire indique que le paiement n’a pas abouti.','error');
         clearStorePaymentReturn(params);
       }else{
-        setMessage('Paiement en attente de confirmation. Hesed vérifie automatiquement auprès de SasPay…');
+        setMessage('Paiement en attente de confirmation. Hesed vérifie automatiquement votre règlement…');
         shouldRetry=true;
       }
     }catch(error){
