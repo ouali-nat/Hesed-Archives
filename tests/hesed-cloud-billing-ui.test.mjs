@@ -135,7 +135,11 @@ test('le paiement affiche les réseaux, un USSD copiable et le montant exact du 
   assert.match(billing, /hcSoftpayUssdCode/);
   assert.match(billing, /Copier le code USSD/);
   assert.match(billing, /copySoftpayUssd/);
-  assert.match(billing, /replace\('\{amount\}',String\(amountForCode\)\)/);
+  assert.match(billing, /expandedInstruction=instruction\.replace\(/);
+  assert.match(billing, /expandedInstruction\.match\(\/\\\*[0-9*]+#\//);
+  assert.match(billing, /site-logo-1797084437124-5cxx8j\.png/);
+  assert.match(billing, /apollo\.orange\.bf\/assets\/images\/logo-orange\.jpg/);
+  assert.match(billing, /Moov_1er%20Trim\.png/);
 });
 
 test('une commande déjà payée reste visible et ne propose plus un second paiement', () => {
