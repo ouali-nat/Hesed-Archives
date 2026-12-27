@@ -70,7 +70,7 @@ Deno.serve(async(request:Request)=>{
     }
     if(!/^[0-9a-f-]{36}$/i.test(paymentId))return reply(200,{ok:true,received:true,event,reconciled:false,reason:"PAYMENT_REFERENCE_NOT_FOUND"});
 
-    const rows=await adminFetch("hesed_payment_transactions?select=id,user_id,subscription_id,store_order_id,checkout_reference,provider_reference,amount_minor,currency,status,checkout_url& id=eq."+encodeURIComponent(paymentId)+"&limit=1");
+    const rows=await adminFetch("hesed_payment_transactions?select=id,user_id,subscription_id,store_order_id,checkout_reference,provider_reference,amount_minor,currency,status,checkout_url&id=eq."+encodeURIComponent(paymentId)+"&limit=1");
     if(!rows.response.ok)return reply(502,{ok:false,error:"PAYMENT_LOOKUP_FAILED"});
     const payment=Array.isArray(rows.data)?rows.data[0]:null;
     if(!payment)return reply(200,{ok:true,received:true,event,reconciled:false,reason:"PAYMENT_NOT_FOUND"});
