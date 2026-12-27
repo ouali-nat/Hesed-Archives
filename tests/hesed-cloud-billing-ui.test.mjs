@@ -14,6 +14,7 @@ test('la boutique présente les 14 offres et les relie au catalogue Supabase', (
   assert.match(billing, /hesed_store_offers/);
   assert.match(billing, /is_active=eq\.true/);
   assert.match(billing, /validation_status=eq\.validated/);
+  assert.match(billing, /offer_snapshot->>code=eq/);
 });
 
 test('les prix restent non publiés tant que les offres ne sont pas validées', () => {
