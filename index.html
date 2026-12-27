@@ -3016,9 +3016,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
   // pas à la prochaine visite. Échoue silencieusement tant que la table n'a pas
   // été créée côté Supabase (aucune casse du reste du site).
   async function chargerNotificationsPersonnelles() {
-    if (!session || !session.id) return;
+    const overlayActuel = document.getElementById('notifOverlay');
+    if (!session || !session.id || !overlayActuel || overlayActuel.style.display === 'flex') return;
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/Notifications?select=*&user_id=eq.${session.id}&lue=eq.false&order=created_at.desc`, { headers: headersAdmin() });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/Notifications?select=*&user_id=eq.${session.id}&lue=eq.false&order=created_at.desc&limit=6`, { headers: headersAdmin() });
       if (!res.ok) return; // table absente ou policy non encore en place : rien à afficher
       const data = await res.json();
       if (!data || data.length === 0) return;
@@ -3052,6 +3053,24 @@ body:not(.site-locked) #accessLock{display:none!important;}
       // le reste du chargement de la page.
     }
   }
+
+  // Les avis de quota, paiements et stockage sont vérifiés régulièrement
+  // pendant une session active, en respectant l'état de visibilité de la page.
+  window.hesedRefreshPersonalNotifications = chargerNotificationsPersonnelles;
+  let hesedNotificationPollTimer = null;
+  function demarrerSurveillanceNotificationsHesed() {
+    if (hesedNotificationPollTimer) return;
+    hesedNotificationPollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible' && session?.id) chargerNotificationsPersonnelles();
+    }, 60000);
+  }
+  demarrerSurveillanceNotificationsHesed();
+  window.addEventListener('focus', () => {
+    if (session?.id) chargerNotificationsPersonnelles();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && session?.id) chargerNotificationsPersonnelles();
+  });
 
   // Applique une photo de profil (Google) sur une balise <img>, avec repli
   // silencieux sur l'icône générique si aucune photo n'est disponible ou si
