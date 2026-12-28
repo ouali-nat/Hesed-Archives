@@ -262,7 +262,7 @@
               <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
               <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
               <section class="hc-softpay" id="hcSoftpayForm" hidden aria-label="Paiement sécurisé Hesed">
-                <div class="hc-softpay-brand"><img src="/icon-192-1.png" alt="Logo Hesed Archives"><strong>Paiement sécurisé Hesed</strong></div>
+                <div class="hc-softpay-brand"><img src="/assets/hesed-violet.svg" alt="Logo Hesed"><strong>Paiement sécurisé Hesed</strong></div>
                 <p class="hc-softpay-note">Payez directement depuis Hesed. Une demande de validation sera envoyée sur votre téléphone selon le réseau choisi.</p>
                 <div class="hc-softpay-network"><span class="hc-softpay-note">Réseau mobile money</span><div class="hc-network-options" id="hcSoftpayNetworkOptions" role="radiogroup" aria-label="Réseau mobile money"></div><select class="hc-network-select" id="hcSoftpayNetwork" aria-hidden="true" tabindex="-1"><option value="">Choisir un réseau</option></select></div>
 <label>Numéro de téléphone<input id="hcSoftpayPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 70 12 34 56" maxlength="16"></label>
@@ -578,8 +578,8 @@ if(select)select.innerHTML='<option value="">Choisir un réseau</option>'+softpa
 if(options)options.innerHTML=softpayMethods.map(m=>{
   const orange=m.code==='orange_bf';
   const logo=orange
-    ?'<span class="hc-network-logo orange" aria-label="Logo Orange Money"><img src="https://www.sarl-afrikar.com/assets/orange-money-logo-B2MlLEAg.jpeg" alt="Orange Money"></span>'
-    :'<span class="hc-network-logo moov" aria-label="Logo Moov Money"><img src="https://moov-money.bf/Merchant/assets/moov/images/logo-home.png" alt="Moov Money"></span>';
+    ?'<span class="hc-network-logo orange" aria-label="Logo Orange Money"><img src="/assets/orange-money-original.svg" alt="Orange Money"></span>'
+    :'<span class="hc-network-logo moov" aria-label="Logo Moov Money"><img src="/assets/moov-money-original.svg" alt="Moov Money"></span>';
   return '<button class="hc-network-option" type="button" role="radio" aria-checked="false" data-hc-network="'+escapeHtml(m.code)+'">'+logo+'<span class="hc-network-name">'+escapeHtml(m.name)+'</span></button>';
 }).join('');
 if(softpayMethods.length===1&&select)select.value=softpayMethods[0].code;
