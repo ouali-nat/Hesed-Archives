@@ -614,7 +614,10 @@ const selected=activeStoreOffers.get(card.dataset.selectedOfferCode||'');
     const chargeMode=String(tier?.fee_charge_mode||'ADD_ON').toUpperCase();
     const amountForCode=amount+(chargeMode==='DEDUCTED'?0:Math.round(feeCharge));
     const instruction=String(method?.otp_instructions||'').trim();
-    const expandedInstruction=instruction.split('{amount}').join(String(amountForCode));
+    let expandedInstruction=instruction.split('{amount}').join(String(amountForCode));
+    // SasPay may return either an {amount} placeholder or a literal sample Orange USSD amount.
+    // Always replace the amount segment with the fee-inclusive amount for Orange BF.
+    if(method?.code==='orange_bf'&&amountForCode>0)expandedInstruction=expandedInstruction.replace(/\*144\*4\*6\*[0-9]+#/g,'*144*4*6*'+amountForCode+'#');
     if(wrap)wrap.hidden=!(method&&method.otp_required);
     if(hint&&method)hint.textContent=expandedInstruction||'Suivez les instructions de votre opérateur pour obtenir votre code de validation.';
     const codeCard=card.querySelector('#hcSoftpayUssdCard');
