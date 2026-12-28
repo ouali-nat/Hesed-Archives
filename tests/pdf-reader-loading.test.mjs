@@ -23,3 +23,23 @@ test('une erreur de rendu remonte au gestionnaire d’ouverture', () => {
   assert.ok(renderFunction.includes('throw err;'));
   assert.ok(!renderFunction.includes('afficherErreurLecteur('));
 });
+
+test('le rendu PDF capture une session stable et protège le canvas Android', () => {
+  const start = reader.indexOf('async function rendreUnePagePDF');
+  const end = reader.indexOf('function installerRenduProgressifPDF', start);
+  const renderFunction = reader.slice(start, end);
+  assert.ok(renderFunction.includes('const pdfSession = PDF_EN_COURS;'));
+  assert.ok(renderFunction.includes('PDF_EN_COURS !== pdfSession'));
+  assert.ok(renderFunction.includes('canvas.getContext(\'2d\', {alpha:false}) || canvas.getContext(\'2d\')'));
+  assert.ok(renderFunction.includes('Math.sqrt(8000000'));
+  assert.ok(renderFunction.includes('tentative<2'));
+});
+
+test('une annulation transitoire du canvas est retentée sans masquer une vraie erreur', () => {
+  const start = reader.indexOf('async function rendreUnePagePDF');
+  const end = reader.indexOf('function installerRenduProgressifPDF', start);
+  const renderFunction = reader.slice(start, end);
+  assert.ok(renderFunction.includes('annule && PDF_EN_COURS === pdfSession'));
+  assert.ok(renderFunction.includes('canvas.replaceWith(nouveauCanvas)'));
+  assert.ok(renderFunction.includes('throw error;'));
+});
