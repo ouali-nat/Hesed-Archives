@@ -1,17 +1,15 @@
-/* Hesed — espace Cartes : carrousel public et publication administrateur. */
+/* Hesed — espace Cartes : galerie masonry publique et publication administrateur. */
 (function () {
   'use strict';
 
   const TABLE = 'hesed_library_cards';
   const MAX_IMAGE = 8 * 1024 * 1024;
   const MAX_IMAGES_PER_BATCH = 10;
-  const CARDS_PER_PAGE = 2;
   const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
   const $ = id => document.getElementById(id);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const local = () => window.HES_LOCAL_PREVIEW === true;
   let cards = [];
-  let activeIndex = 0;
   let adminCards = [];
   let editingId = '';
   let pointerStart = null;
@@ -51,23 +49,12 @@
     if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' Ko';
     return (n / 1024 / 1024).toFixed(1) + ' Mo';
   }
-  function setPage(index) {
-    if (!cards.length) { activeIndex = 0; renderCarousel(); return; }
-    const pageCount = Math.max(1, Math.ceil(cards.length / CARDS_PER_PAGE));
-    activeIndex = (index + pageCount) % pageCount;
-    renderCarousel();
-  }
   function renderCarousel() {
     const host = $('hesedCardsCarousel');
-    const dots = $('hesedCardsDots');
     const counter = $('hesedCardsCounter');
     if (!host) return;
     host.replaceChildren();
-    if (dots) dots.replaceChildren();
-    const pageCount = Math.max(1, Math.ceil(cards.length / CARDS_PER_PAGE));
-    const firstIndex = activeIndex * CARDS_PER_PAGE;
-    const visibleCards = cards.slice(firstIndex, firstIndex + CARDS_PER_PAGE);
-    if (counter) counter.textContent = cards.length ? `${firstIndex + 1}–${firstIndex + visibleCards.length} / ${cards.length}` : '';
+    if (counter) counter.textContent = cards.length ? `${cards.length} image${cards.length > 1 ? 's' : ''}` : '';
     if (!cards.length) {
       const empty = document.createElement('div');
       empty.className = 'hesed-cards-empty';
@@ -76,21 +63,19 @@
       return;
     }
     const grid = document.createElement('div');
-    grid.className = 'hesed-cards-grid';
-    visibleCards.forEach((card, offset) => {
-      const absoluteIndex = firstIndex + offset;
+    grid.className = 'hesed-cards-masonry';
+    grid.setAttribute('aria-label', 'Galerie des cartes disponibles');
+    cards.forEach((card, absoluteIndex) => {
       const article = document.createElement('article');
       article.className = 'hesed-library-card ad-slot-card';
-      article.setAttribute('aria-roledescription', 'carte de bibliothèque');
+      article.setAttribute('aria-roledescription', 'image de la galerie');
       const media = document.createElement('div');
       media.className = 'hesed-library-card-media ad-media';
-      media.setAttribute('role', 'group');
-      media.setAttribute('aria-label', 'Carte ' + (absoluteIndex + 1) + ' sur ' + cards.length);
       const image = document.createElement('img');
       image.className = 'hesed-library-card-cover ad-slot-image';
       image.src = safeHttpUrl(card.cover_url);
-      image.alt = card.title ? 'Illustration : ' + card.title : 'Illustration de la carte';
-      image.loading = 'lazy';
+      image.alt = card.title ? card.title : 'Image de la bibliothèque Hesed';
+      image.loading = absoluteIndex < 4 ? 'eager' : 'lazy';
       image.decoding = 'async';
       image.draggable = false;
       media.appendChild(image);
@@ -100,7 +85,7 @@
       const menuButton = document.createElement('button');
       menuButton.type = 'button';
       menuButton.className = 'hesed-library-card-menu-button';
-      menuButton.setAttribute('aria-label', 'Options de téléchargement');
+      menuButton.setAttribute('aria-label', 'Options de ' + (card.title || 'cette image'));
       menuButton.setAttribute('aria-expanded', 'false');
       menuButton.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
       const menu = document.createElement('div');
@@ -123,38 +108,23 @@
 
       const body = document.createElement('div');
       body.className = 'hesed-library-card-body ad-content';
-      const title = document.createElement('h3');
-      title.className = 'hesed-library-card-title ad-title';
-      title.textContent = card.title || 'Carte Hesed';
-      body.appendChild(title);
-      if (card.description) {
-        const description = document.createElement('p');
-        description.className = 'hesed-library-card-description ad-description';
-        description.textContent = card.description;
-        body.appendChild(description);
+      if (card.title || card.description) {
+        const title = document.createElement('h3');
+        title.className = 'hesed-library-card-title ad-title';
+        title.textContent = card.title || '';
+        if (card.title) body.appendChild(title);
+        if (card.description) {
+          const description = document.createElement('p');
+          description.className = 'hesed-library-card-description ad-description';
+          description.textContent = card.description;
+          body.appendChild(description);
+        }
       }
-      const meta = document.createElement('div');
-      meta.className = 'hesed-library-card-meta';
-      meta.textContent = (String(card.file_name || 'Fichier').split('.').pop() || 'Fichier').toUpperCase() + ' · ' + formatSize(card.file_size);
-      body.appendChild(meta);
-      article.append(media, body);
+      article.append(media);
+      if (body.childElementCount) article.appendChild(body);
       grid.appendChild(article);
     });
     host.appendChild(grid);
-
-    if (dots) Array.from({ length: pageCount }, (_, index) => {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.className = index === activeIndex ? 'is-active' : '';
-      dot.setAttribute('aria-label', 'Afficher le groupe de cartes ' + (index + 1));
-      dot.setAttribute('aria-current', index === activeIndex ? 'true' : 'false');
-      dot.addEventListener('click', () => setPage(index));
-      dots.appendChild(dot);
-    });
-    const previous = $('hesedCardsPrevious');
-    const next = $('hesedCardsNext');
-    if (previous) previous.disabled = pageCount < 2;
-    if (next) next.disabled = pageCount < 2;
   }
   async function loadPublicCards(force) {
     if (loadingPublic && !force) return loadingPublic;
@@ -166,7 +136,6 @@
         });
         const rows = await parseResponse(response);
         cards = Array.isArray(rows) ? rows.filter(row => safeHttpUrl(row.cover_url) && safeHttpUrl(row.file_url)) : [];
-        activeIndex = Math.min(activeIndex, Math.max(0, Math.ceil(cards.length / CARDS_PER_PAGE) - 1));
         loadedPublic = true;
         renderCarousel();
         const count = $('hesedCardsPublicCount');
@@ -586,24 +555,6 @@
     let rememberedPage = 'library';
     try { rememberedPage = sessionStorage.getItem('hesed:library-inner-page') === 'cards' ? 'cards' : 'library'; } catch (_) {}
     root.querySelectorAll('[data-hesed-library-tab]').forEach(tab => tab.addEventListener('click', () => switchLibraryPage(tab.dataset.hesedLibraryTab)));
-    $('hesedCardsPrevious')?.addEventListener('click', () => setPage(activeIndex - 1));
-    $('hesedCardsNext')?.addEventListener('click', () => setPage(activeIndex + 1));
-    const carousel = $('hesedCardsCarousel');
-    let carouselStart = null;
-    carousel?.addEventListener('pointerdown', event => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (event.target.closest('button,a,[data-no-carousel-swipe]')) return;
-      carouselStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
-    }, { passive: true });
-    carousel?.addEventListener('pointerup', event => {
-      if (!carouselStart || carouselStart.id !== event.pointerId) return;
-      const dx = event.clientX - carouselStart.x;
-      const dy = event.clientY - carouselStart.y;
-      carouselStart = null;
-      if (Math.abs(dx) < 35 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
-      if (Math.ceil(cards.length / CARDS_PER_PAGE) > 1) setPage(activeIndex + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-    carousel?.addEventListener('pointercancel', () => { carouselStart = null; }, { passive: true });
     initSwipe();
     if (rememberedPage === 'cards') switchLibraryPage('cards');
     document.addEventListener('click', event => {

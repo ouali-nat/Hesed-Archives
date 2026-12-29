@@ -97,3 +97,26 @@ html[data-theme="dark"] .hesed-library-card-description,html[data-theme="dark"] 
 #downloadProgressToast .download-progress-percent{color:var(--theme-primary,#7c3aed)}
 #downloadProgressToast .download-progress-track{background:color-mix(in srgb,var(--theme-primary,#7c3aed) 12%,transparent)}
 #downloadProgressToast .download-progress-bar{background:linear-gradient(90deg,var(--theme-primary,#7c3aed),var(--theme-secondary,#c084fc))}
+
+/* Galerie Pinterest : colonnes masonry continues, images à leur hauteur naturelle. */
+.hesed-cards-masonry{column-count:2;column-gap:12px;column-fill:balance;min-width:0;}
+.hesed-cards-masonry>.hesed-library-card.ad-slot-card{display:inline-block;vertical-align:top;width:100%;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid;overflow:hidden!important;border-radius:15px;box-shadow:0 3px 13px rgba(0,0,0,.07);}
+.hesed-cards-masonry .hesed-library-card-media.ad-media{display:block;position:relative;width:100%;min-height:0;height:auto;max-height:none;overflow:hidden;border-radius:14px;background:transparent;}
+.hesed-cards-masonry .hesed-library-card-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;border-radius:14px;background:transparent;}
+.hesed-cards-masonry .hesed-library-card-body.ad-content{padding:9px 10px 11px;}
+.hesed-cards-masonry .hesed-library-card-title{font-size:clamp(.75rem,2.8vw,.9rem);line-height:1.3;overflow-wrap:anywhere;}
+.hesed-cards-masonry .hesed-library-card-description{margin-top:4px;font-size:clamp(.68rem,2.35vw,.78rem);line-height:1.4;overflow-wrap:anywhere;}
+.hesed-cards-masonry .hesed-library-card-menu-wrap{top:7px;right:7px;}
+.hesed-cards-masonry .hesed-library-card-menu-button{width:34px;height:34px;}
+.hesed-cards-masonry .hesed-library-card-menu{min-width:145px;}
+#hesedCardsCarousel{min-width:0;}
+#hesedCardsCarousel .hesed-cards-empty{column-span:all;}
+html[data-theme="light"] .hesed-cards-masonry .hesed-library-card.ad-slot-card{background:#fff;border-color:#e7e4ec;color:#17151d;}
+html[data-theme="light"] .hesed-cards-masonry .hesed-library-card-title{color:#17151d;}
+html[data-theme="light"] .hesed-cards-masonry .hesed-library-card-description{color:#55515f;}
+html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card.ad-slot-card{background:#171522;border-color:#393447;color:#f7f5ff;}
+html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card-title{color:#f7f5ff;}
+html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card-description{color:#c4bfd0;}
+@media(max-width:350px){.hesed-cards-masonry{column-gap:8px}.hesed-cards-masonry>.hesed-library-card.ad-slot-card{margin-bottom:8px}.hesed-cards-masonry .hesed-library-card-body.ad-content{padding:7px 8px 9px}}
+@media(min-width:760px){.hesed-cards-masonry{column-gap:16px}.hesed-cards-masonry>.hesed-library-card.ad-slot-card{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.hesed-cards-masonry>.hesed-library-card.ad-slot-card{animation:none}}
