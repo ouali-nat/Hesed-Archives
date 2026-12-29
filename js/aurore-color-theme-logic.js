@@ -513,6 +513,18 @@
       }
       html[data-color-theme="noir-pur"] .aurora-personal-end-inner :is(h2,p,.aurora-personal-end-kicker){color:#F0F0F0!important;-webkit-text-fill-color:#F0F0F0!important;opacity:1!important;}
 
+
+      html[data-color-theme="blanc-pur"] #themeSwitch .theme-switch-btn[aria-pressed="true"]{
+        background:#171717!important;color:#FFFFFF!important;border-color:#171717!important;
+      }
+      html[data-color-theme="noir-pur"] #themeSwitch .theme-switch-btn[aria-pressed="true"]{
+        background:#F2F2F2!important;color:#111111!important;border-color:#F2F2F2!important;
+      }
+      html[data-color-theme="blanc-pur"] #themeSwitch .theme-switch-btn svg{color:#222222!important;stroke:currentColor!important;}
+      html[data-color-theme="noir-pur"] #themeSwitch .theme-switch-btn svg{color:#EAEAEA!important;stroke:currentColor!important;}
+      html[data-color-theme="blanc-pur"] #themeSwitch .theme-switch-btn[aria-pressed="true"] svg{color:#FFFFFF!important;}
+      html[data-color-theme="noir-pur"] #themeSwitch .theme-switch-btn[aria-pressed="true"] svg{color:#111111!important;}
+
       /* Le sélecteur indique clairement son verrouillage. */
       html[data-color-theme="blanc-pur"] #themeSwitch .theme-switch-btn:disabled,
       html[data-color-theme="noir-pur"] #themeSwitch .theme-switch-btn:disabled{
