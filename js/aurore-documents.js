@@ -767,16 +767,25 @@
    * (.doc-row) ; les cartes admin et l'espace personnel continuent d'utiliser
    * le portail global ci-dessus, inchangé.
    */
+  let auroreCarteActionsPortailActif = null;
+  let auroreCarteActionsPortailRow = null;
+
   function fermerToutesCartesActionsDocument(exceptRow) {
     document.querySelectorAll('.doc-row.aurore-carte-menu-ouverte').forEach(r => {
       if (r === exceptRow) return;
-      r.classList.remove('aurore-carte-menu-ouverte');
-      r.querySelector(':scope > .doc-more-btn')?.setAttribute('aria-expanded', 'false');
+      fermerCarteActionsDocument(r);
     });
   }
 
   function fermerCarteActionsDocument(row) {
     if (!row) return;
+    const actions = row.querySelector(':scope > .doc-actions') || (auroreCarteActionsPortailRow === row ? auroreCarteActionsPortailActif : null);
+    if (actions?.classList.contains('aurore-actions-portaled')) {
+      actions.classList.remove('aurore-actions-portaled');
+      actions.style.cssText = '';
+      row.appendChild(actions);
+      if (auroreCarteActionsPortailRow === row) { auroreCarteActionsPortailActif = null; auroreCarteActionsPortailRow = null; }
+    }
     row.classList.remove('aurore-carte-menu-ouverte');
     row.querySelector(':scope > .doc-more-btn')?.setAttribute('aria-expanded', 'false');
   }
@@ -786,8 +795,35 @@
     const dejaOuverte = row.classList.contains('aurore-carte-menu-ouverte');
     fermerToutesCartesActionsDocument(row);
     fermerMenusPartageDocuments();
-    row.classList.toggle('aurore-carte-menu-ouverte', !dejaOuverte);
-    moreBtn?.setAttribute('aria-expanded', String(!dejaOuverte));
+    if (dejaOuverte) {
+      fermerCarteActionsDocument(row);
+      return;
+    }
+    const actions = row.querySelector(':scope > .doc-actions');
+    if (!actions) return;
+    row.classList.add('aurore-carte-menu-ouverte');
+    moreBtn?.setAttribute('aria-expanded', 'true');
+    // Le panneau est rendu dans body : aucun overflow, transform ou conteneur
+    // de grille ne peut rogner les libellés sur petit écran.
+    const rect = moreBtn.getBoundingClientRect();
+    const margin = 12;
+    const width = Math.min(260, window.innerWidth - margin * 2);
+    actions.classList.add('aurore-actions-portaled');
+    auroreCarteActionsPortailActif = actions;
+    auroreCarteActionsPortailRow = row;
+    document.body.appendChild(actions);
+    actions.style.width = width + 'px';
+    actions.style.maxWidth = 'calc(100vw - ' + (margin * 2) + 'px)';
+    actions.style.maxHeight = 'calc(100dvh - ' + (margin * 2) + 'px)';
+    actions.style.overflowY = 'auto';
+    actions.style.overflowX = 'hidden';
+    const height = actions.getBoundingClientRect().height;
+    let left = Math.max(margin, Math.min(rect.right - width, window.innerWidth - width - margin));
+    let top = rect.bottom + 8;
+    if (top + height > window.innerHeight - margin) top = rect.top - height - 8;
+    top = Math.max(margin, Math.min(top, window.innerHeight - height - margin));
+    actions.style.left = left + 'px';
+    actions.style.top = top + 'px';
   }
 
   function fermerTouteInterfaceActionsDocument() {
@@ -835,7 +871,7 @@
 
     if (
       !target?.closest?.('#auroreDocumentShareMenu') &&
-      !target?.closest?.('.doc-row.aurore-carte-menu-ouverte .doc-actions')
+      !target?.closest?.('.doc-row.aurore-carte-menu-ouverte .doc-actions, .doc-actions.aurore-actions-portaled')
     ) {
       fermerTouteInterfaceActionsDocument();
     }
