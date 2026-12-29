@@ -97,3 +97,54 @@ test('l’annulation est authentifiée, limitée au propriétaire et aux brouill
   assert.match(cancelFunction, /status: "cancelled"/);
   assert.match(billing, /ORDER_NOT_CANCELLABLE/);
 });
+
+const softpay = await readFile(new URL('../supabase/functions/hesed-store-softpay/index.ts', import.meta.url), 'utf8');
+const paymentStatus = await readFile(new URL('../supabase/functions/hesed-store-payment-status/index.ts', import.meta.url), 'utf8');
+
+test('la boutique expose le formulaire SoftPay intégré avec les réseaux BF et leurs champs requis', () => {
+  assert.match(billing, /id="hcSoftpay"/);
+  assert.match(billing, /id="hcPayPhone"/);
+  assert.match(billing, /id="hcMethodOrange"/);
+  assert.match(billing, /id="hcMethodMoov"/);
+  assert.match(billing, /id="hcPayOtp"/);
+  assert.match(billing, /functions\/v1\/hesed-store-softpay/);
+  assert.doesNotMatch(billing, /window\.location\.assign\(checkout/);
+});
+
+test('SoftPay serveur vérifie propriétaire, offre, numéro BF, réseau, idempotence et ne renvoie pas de checkout', () => {
+  assert.match(softpay, /auth\/v1\/user/);
+  assert.match(softpay, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(softpay, /payments\/softpay\//);
+  assert.match(softpay, /orange_bf/);
+  assert.match(softpay, /moov_bf/);
+  assert.match(softpay, /Idempotency-Key/);
+  assert.match(softpay, /NETWORK_REQUIRES_HOSTED_CHECKOUT/);
+  assert.match(softpay, /checkout_url:""/);
+});
+
+test('la confirmation SoftPay vérifie le paiement fournisseur avant activation des droits', () => {
+  assert.match(paymentStatus, /payments\/" \+ encodeURIComponent\(payment\.provider_reference\) \+ "\/verify\//);
+  assert.match(paymentStatus, /providerStatus === "SUCCESS"/);
+  assert.match(paymentStatus, /hesed_apply_store_payment/);
+  assert.match(paymentStatus, /PAYMENT_AMOUNT_MISMATCH/);
+  assert.match(paymentStatus, /PAYMENT_CURRENCY_MISMATCH/);
+});
+
+test('les moyens de paiement ont des marques compactes, un code USSD copiable et un total frais inclus', () => {
+  assert.match(billing, /assets\/payment\/orange-money-logo\.webp/);
+  assert.match(billing, /assets\/payment\/moov-money-logo\.webp/);
+  assert.match(billing, /object-fit:contain/);
+  assert.match(billing, /grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(billing, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(billing, /Orange Money ajoute les frais opérateur au débit/);
+  assert.match(billing, /Total estimé \(offre \+ frais opérateur\)/);
+  assert.match(billing, /hc-softpay-logo-orange/);
+  assert.match(billing, /hc-softpay-logo-moov/);
+  assert.match(billing, /id="hcUssdCode"/);
+  assert.match(billing, /id="hcCopyUssd"/);
+  assert.match(billing, /\*144\*4\*6\*/);
+  assert.match(billing, /\*555\*6#/);
+  assert.match(billing, /Math\.ceil\(base\*rate\)/);
+  assert.match(billing, /id="hcSoftpayFees"/);
+  assert.match(billing, /id="hcSoftpayAmount"/);
+});

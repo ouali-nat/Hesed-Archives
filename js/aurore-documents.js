@@ -1,6 +1,16 @@
 // ---------- DOCUMENTS (connecté à Supabase) ----------
   let documentsCourants = [];
   const CLE_CACHE_DOCUMENTS_PUBLICS='hesed_public_documents_offline_v1:';
+  const CLE_VUE_BIBLIOTHEQUE_RECHARGEMENT='hesed-library-view-reload-v1';
+  function memoriserVueBibliothequeRechargement(view){
+    try{sessionStorage.setItem(CLE_VUE_BIBLIOTHEQUE_RECHARGEMENT,JSON.stringify(view));}catch(_){}
+  }
+  function oublierVueBibliothequeRechargement(){
+    try{sessionStorage.removeItem(CLE_VUE_BIBLIOTHEQUE_RECHARGEMENT);}catch(_){}
+  }
+  window.HesedLireVueBibliothequeRechargement=function(){
+    try{const value=JSON.parse(sessionStorage.getItem(CLE_VUE_BIBLIOTHEQUE_RECHARGEMENT)||'null');return value&&typeof value==='object'?value:null;}catch(_){return null;}
+  };
   function cleCacheDocumentsPublics(matiere,genre){
     const parts=[etat?.categorie?.nom,etat?.classe?.nom,etat?.feuilleArbre?.nom,etat?.sousNiveau?.nom,etat?.filiere,etat?.division,matiere?.nom,genre?.nom].map(v=>String(v||'').trim());
     return CLE_CACHE_DOCUMENTS_PUBLICS+encodeURIComponent(parts.join('|'));
@@ -1146,6 +1156,7 @@
   }
 
   function ouvrirVueRessourceAuroreCommunaute() {
+    oublierVueBibliothequeRechargement();
     const items = (documentsCourants || []).filter(doc => !estDocumentAurore(doc));
     const content = document.getElementById('docsContent');
     if (!content) return;
@@ -1209,6 +1220,7 @@
   }
 
   function ouvrirVueRessourceAurore(type, titre) {
+    oublierVueBibliothequeRechargement();
     const items = (documentsCourants || [])
       .filter(estDocumentAurore)
       .filter(doc => typeRessourceAurore(doc) === type);
@@ -1435,6 +1447,7 @@
   }
 
   async function allerDocuments(matiere) {
+    oublierVueBibliothequeRechargement();
     // Les sections scolaires utilisent elles aussi la couverture de première page.
     COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
     etat.matiere = matiere;
@@ -1597,6 +1610,7 @@
 
   // ---------- LIVRES ET ROMANS ----------
   async function allerLivres() {
+    memoriserVueBibliothequeRechargement({view:'genres'});
     const grid = document.getElementById('genreGrid');
     const loadingId = window.HesedLoading?.show(grid, {variant:'tiles', count:6, label:'Chargement des rayons de la bibliothèque'});
     if (!loadingId) grid.innerHTML = '<p style="color:var(--gris);">Chargement de la bibliothèque…</p>';
@@ -1664,6 +1678,7 @@
   }
 
   async function allerDocumentsLivre(genre) {
+    memoriserVueBibliothequeRechargement({view:'genre',genre:String(genre?.nom||'').trim()});
     // Les couvertures sont actives uniquement ici, dans l'emplacement Romans.
     COUVERTURES_PREMIERE_PAGE_ACTIVES = true;
     document.getElementById('docsTitle').textContent = `Bibliothèque — ${genre.nom}`;

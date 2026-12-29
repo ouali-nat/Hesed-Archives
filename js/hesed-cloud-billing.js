@@ -123,6 +123,32 @@
       #hesedCloudBillingCard .hc-payment-foot{display:block;margin-top:8px;color:var(--hc-muted);font-size:.59rem;line-height:1.45;text-align:center}\n      #hesedCloudBillingCard .hc-order-button{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-accent);border-radius:13px;background:var(--hc-accent);color:#fff;font-size:.73rem;font-weight:850;cursor:pointer}\n      #hesedCloudBillingCard .hc-order-button:disabled{opacity:.58;cursor:not-allowed}
       #hesedCloudBillingCard .hc-cancel-order{width:100%;min-height:40px;margin-top:8px;padding:9px 13px;border:1px solid #b42318;border-radius:12px;background:transparent;color:#b42318;font-size:.72rem;font-weight:850;cursor:pointer}
       #hesedCloudBillingCard .hc-cancel-order:disabled{opacity:.55;cursor:wait}
+      #hesedCloudBillingCard .hc-softpay{margin:12px 0;padding:13px;border:1px solid var(--hc-border);border-radius:14px;background:var(--hc-paper)}
+      #hesedCloudBillingCard .hc-softpay[hidden]{display:none!important}
+      #hesedCloudBillingCard .hc-softpay-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+      #hesedCloudBillingCard .hc-softpay label{display:grid;gap:6px;min-width:0;color:var(--hc-muted);font-size:.7rem;font-weight:800}
+      #hesedCloudBillingCard .hc-softpay input{width:100%;min-width:0;min-height:43px;padding:10px 11px;border:1px solid var(--hc-border);border-radius:11px;background:var(--hc-paper);color:var(--hc-text);font:inherit;font-size:16px}
+      #hesedCloudBillingCard .hc-softpay .hc-field-wide,#hesedCloudBillingCard .hc-softpay-help{grid-column:1/-1}
+      #hesedCloudBillingCard .hc-softpay-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px;min-width:0}
+      #hesedCloudBillingCard .hc-softpay-method{display:flex;min-width:0;align-items:center;justify-content:flex-start;gap:9px;min-height:52px;padding:7px 10px;border:1px solid var(--hc-border);border-radius:11px;background:var(--hc-paper);color:var(--hc-text);font-size:.7rem;font-weight:850;cursor:pointer}
+      #hesedCloudBillingCard .hc-softpay-method>span:last-child{min-width:0;overflow-wrap:anywhere;text-align:left}
+      #hesedCloudBillingCard .hc-softpay-method[aria-pressed=true]{border-color:var(--hc-accent);background:color-mix(in srgb,var(--hc-accent) 10%,var(--hc-paper))}
+      #hesedCloudBillingCard .hc-softpay-logo{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:4px;overflow:hidden;border-radius:11px;background:var(--hc-paper);box-shadow:0 1px 3px rgba(0,0,0,.12);box-sizing:border-box}#hesedCloudBillingCard .hc-softpay-logo img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+      #hesedCloudBillingCard .hc-softpay-logo-orange{background:#111820}
+      #hesedCloudBillingCard .hc-softpay-logo-moov{background:#0868b5}
+      #hesedCloudBillingCard .hc-softpay-method{border-radius:14px;min-height:48px}
+      #hesedCloudBillingCard .hc-softpay-code{display:grid;gap:7px;padding:10px;border:1px solid var(--hc-border);border-radius:11px;background:color-mix(in srgb,var(--hc-accent) 5%,var(--hc-paper))}
+      #hesedCloudBillingCard .hc-softpay-code>span{font-size:.65rem;font-weight:850;color:var(--hc-muted)}
+      #hesedCloudBillingCard .hc-softpay-code>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;min-width:0}
+      #hesedCloudBillingCard .hc-softpay-code code{min-width:0;font-size:1rem;font-weight:900;letter-spacing:.03em;color:var(--hc-text);overflow-wrap:anywhere}
+      #hesedCloudBillingCard .hc-copy-ussd{border:1px solid var(--hc-border);border-radius:9px;padding:7px 10px;background:var(--hc-paper);color:var(--hc-text);font:inherit;font-size:.65rem;font-weight:850}
+      #hesedCloudBillingCard .hc-softpay-breakdown{display:grid;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--hc-border);font-size:.7rem}
+      #hesedCloudBillingCard .hc-softpay-breakdown>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;min-width:0}#hesedCloudBillingCard .hc-softpay-breakdown strong{text-align:right;overflow-wrap:anywhere}
+      #hesedCloudBillingCard .hc-softpay-breakdown>div>span{color:var(--hc-muted)}
+      #hesedCloudBillingCard .hc-softpay-total{margin-top:2px;padding-top:8px;font-size:.78rem;font-weight:900}
+      #hesedCloudBillingCard .hc-softpay-help{margin:0;color:var(--hc-muted);font-size:.65rem;line-height:1.45}
+      #hesedCloudBillingCard .hc-softpay-total{display:flex;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;border-top:1px solid var(--hc-border);font-size:.73rem}
+      @media(max-width:420px){#hesedCloudBillingCard .hc-softpay-methods{grid-template-columns:1fr}#hesedCloudBillingCard .hc-softpay-method{min-height:48px}}
       #hesedCloudBillingCard .hc-modal-footer{display:flex;justify-content:flex-end;margin-top:13px}
       #hesedCloudBillingCard .hc-modal-footer .hc-button{min-width:104px;min-height:41px}
       @media(max-width:520px){#hesedCloudBillingCard .hc-dialog{width:calc(100vw - 24px);max-height:86dvh;border-radius:24px}#hesedCloudBillingCard .hc-modal-hero{padding:18px 18px 17px}#hesedCloudBillingCard .hc-modal-content{padding:15px 16px 17px}#hesedCloudBillingCard .hc-modal-benefits{gap:7px}}
@@ -259,6 +285,19 @@
           <section class="hc-payment-card" aria-label="Demande de souscription">
             <div class="hc-payment-head"><strong>Demande d’offre</strong><span class="hc-payment-state" id="hcOrderState">En préparation</span></div>
             <p id="hcOrderHint">Vous pouvez enregistrer une demande en brouillon. Cela ne réserve pas l’offre et ne déclenche aucun paiement.</p>
+            <div class="hc-softpay" id="hcSoftpay" hidden>
+              <div class="hc-softpay-methods" role="group" aria-label="Réseau de paiement">
+                <button class="hc-softpay-method hc-softpay-orange" id="hcMethodOrange" type="button" aria-pressed="false"><span class="hc-softpay-logo hc-softpay-logo-orange"><img src="assets/payment/orange-money-logo.webp" alt="Logo Orange Money" width="112" height="112"></span><span>Orange Money</span></button>
+                <button class="hc-softpay-method hc-softpay-moov" id="hcMethodMoov" type="button" aria-pressed="true"><span class="hc-softpay-logo hc-softpay-logo-moov"><img src="assets/payment/moov-money-logo.webp" alt="Logo Moov Money" width="112" height="75"></span><span>Moov Money</span></button>
+              </div>
+              <div class="hc-softpay-grid">
+                <label class="hc-field-wide">Numéro Mobile Money<input id="hcPayPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 70 00 00 00" maxlength="18"></label>
+                <div class="hc-field-wide hc-softpay-code" id="hcUssdBox"><span id="hcUssdLabel">Code à composer</span><div><code id="hcUssdCode">*555*6#</code><button type="button" id="hcCopyUssd" class="hc-copy-ussd">Copier</button></div></div>
+                <label class="hc-field-wide" id="hcOtpField" hidden>Code OTP reçu par SMS<input id="hcPayOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Saisissez le code reçu" maxlength="8"></label>
+                <p class="hc-softpay-help" id="hcSoftpayHelp">Composez le code sur votre téléphone puis suivez les instructions de Moov Money.</p>
+              </div>
+              <div class="hc-softpay-breakdown"><div><span>Montant de l’offre</span><strong id="hcSoftpayBase">—</strong></div><div><span>Frais de paiement estimés</span><strong id="hcSoftpayFees">—</strong></div><div class="hc-softpay-total"><span>Total à payer</span><strong id="hcSoftpayAmount">—</strong></div></div>
+            </div>
             <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
             <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
             <button class="hc-cancel-order" id="hcCancelOrder" type="button" hidden>Annuler cette demande</button>
@@ -280,7 +319,12 @@
     });
     const dialog = section.querySelector('#hesedCloudOfferDialog');
     section.querySelector('#hcDraftOrder')?.addEventListener('click', submitDraftOrder);
-    section.querySelector('#hcPayOrder')?.addEventListener('click', startStoreCheckout);
+    section.querySelector('#hcPayOrder')?.addEventListener('click', ()=>{const id=card?.dataset.activePaymentId;if(id){verifierPaiementBoutique(id);return;}startStoreCheckout();});
+    section.querySelector('#hcMethodOrange')?.addEventListener('click',()=>selectSoftpayNetwork('orange_bf'));
+    section.querySelector('#hcMethodMoov')?.addEventListener('click',()=>selectSoftpayNetwork('moov_bf'));
+    section.querySelector('#hcPayPhone')?.addEventListener('input',(event)=>{event.target.value=event.target.value.replace(/[^+0-9\s-]/g,'').slice(0,18);});
+    section.querySelector('#hcPayOtp')?.addEventListener('input',(event)=>{event.target.value=event.target.value.replace(/\D/g,'').slice(0,8);});
+    section.querySelector('#hcCopyUssd')?.addEventListener('click',async()=>{const code=section.querySelector('#hcUssdCode')?.textContent||'';try{await navigator.clipboard.writeText(code);section.querySelector('#hcCopyUssd').textContent='Copié';}catch(_){const range=document.createRange(),node=section.querySelector('#hcUssdCode');if(node){range.selectNodeContents(node);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);section.querySelector('#hcCopyUssd').textContent='Sélectionné';}}});
     section.querySelector('#hcCancelOrder')?.addEventListener('click', cancelDraftOrder);
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
       section.dataset.selectedOfferCode = offer.dataset.hcCode || '';
@@ -411,7 +455,7 @@
   async function refreshDraftOrderState(offer) {
     if(!card||!offer)return;
     const state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
-    const button=card.querySelector('#hcDraftOrder'),pay=card.querySelector('#hcPayOrder'),cancel=card.querySelector('#hcCancelOrder');
+    const button=card.querySelector('#hcDraftOrder'),pay=card.querySelector('#hcPayOrder'),cancel=card.querySelector('#hcCancelOrder'),softpay=card.querySelector('#hcSoftpay');
     const active=currentSession(),liveOffer=activeStoreOffers.get(offer.code);
     if(!active?.access_token){
       if(state)state.textContent='Connexion requise';
@@ -419,6 +463,7 @@
       if(button){button.disabled=false;button.textContent='Se connecter pour demander';}
       if(pay)pay.hidden=true;
       if(cancel)cancel.hidden=true;
+      if(softpay)softpay.hidden=true;
       return;
     }
     try{
@@ -447,6 +492,8 @@
           if(pay){pay.hidden=!canPay||status==='pending';pay.disabled=false;pay.textContent=status==='failed'?'Réessayer le paiement':'Payer maintenant';}
         }
         if(cancel){cancel.hidden=status!=='draft';cancel.disabled=false;cancel.textContent='Annuler cette demande';}
+        if(softpay){softpay.hidden=!canPay||!['draft','failed'].includes(status);if(!softpay.hidden)refreshSoftpayPreview(offer);}
+        refreshSoftpayPreview(offer);
       }else{
         card.dataset.selectedOrderId='';
         if(state)state.textContent=canPay?'Offre validée':'En préparation';
@@ -456,6 +503,7 @@
         if(button){button.disabled=false;button.textContent='Enregistrer ma demande';}
         if(pay)pay.hidden=true;
         if(cancel)cancel.hidden=true;
+        if(softpay)softpay.hidden=true;
       }
     }catch(error){
       console.warn('[Hesed Cloud] lecture des demandes impossible',error);
@@ -464,6 +512,7 @@
       if(button){button.disabled=false;button.textContent='Réessayer';}
       if(pay)pay.hidden=true;
       if(cancel)cancel.hidden=true;
+      if(softpay)softpay.hidden=true;
     }
   }
 
@@ -523,38 +572,81 @@
     }
   }
 
+  function refreshSoftpayPreview(offer){
+    if(!card)return;
+    const current=offer||activeStoreOffers.get(card.dataset.selectedOfferCode||'');
+    if(!current||current.price_minor==null)return;
+    const base=Math.round(Number(current.price_minor)),network=card.dataset.softpayNetwork||'moov_bf';
+    const rate=network==='orange_bf'?0.04:0.0375;
+    const fee=Math.ceil(base*rate),total=base+fee,currency=current.currency||'XOF';
+    const fmt=n=>Number(n).toLocaleString('fr-FR')+' '+currency;
+    const baseNode=card.querySelector('#hcSoftpayBase'),feeNode=card.querySelector('#hcSoftpayFees'),totalNode=card.querySelector('#hcSoftpayAmount');
+    if(baseNode)baseNode.textContent=fmt(base);
+    if(feeNode)feeNode.textContent=fmt(fee);
+    if(totalNode)totalNode.textContent=fmt(total);
+    const totalLabel=card.querySelector('.hc-softpay-total span');if(totalLabel)totalLabel.textContent='Total estimé (offre + frais opérateur)';
+    const ussd=card.querySelector('#hcUssdCode'),label=card.querySelector('#hcUssdLabel');
+    if(ussd)ussd.textContent=network==='orange_bf'?'*144*4*6*'+base+'#':'*555*6#';
+    if(label)label.textContent=network==='orange_bf'?'Code Orange · montant de l’offre hors frais':'Code Moov pour confirmer le paiement';
+  }
+  function selectSoftpayNetwork(network){
+    if(!card)return;
+    const orange=network==='orange_bf';card.dataset.softpayNetwork=network;
+    const a=card.querySelector('#hcMethodOrange'),m=card.querySelector('#hcMethodMoov');
+    if(a)a.setAttribute('aria-pressed',String(orange));if(m)m.setAttribute('aria-pressed',String(!orange));
+    const otp=card.querySelector('#hcOtpField'),help=card.querySelector('#hcSoftpayHelp');
+    if(otp)otp.hidden=!orange;
+    if(help)help.textContent=orange
+      ?'Composez le code avec le montant de l’offre (hors frais). Orange Money ajoute les frais opérateur au débit ; saisissez ensuite le code OTP reçu par SMS.'
+      :'Copiez *555*6# et composez-le sur votre téléphone Moov Money pour suivre les instructions de confirmation. Si une demande de paiement apparaît, validez-la sur votre téléphone.';
+    refreshSoftpayPreview();
+  }
   async function startStoreCheckout(){
     if(!card)return;
     const active=currentSession(),orderId=card.dataset.selectedOrderId||'';
     const button=card.querySelector('#hcPayOrder'),state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    const phone=(card.querySelector('#hcPayPhone')?.value||'').trim().replace(/[\s-]/g,'');
+    const network=card.dataset.softpayNetwork||'moov_bf';
+    const otp=(card.querySelector('#hcPayOtp')?.value||'').trim();
     if(!active?.access_token||!orderId){if(hint)hint.textContent='Connectez-vous et enregistrez une demande avant de payer.';return;}
-    const offerCode=card.dataset.selectedOfferCode||'';
-    if(!activeStoreOffers.has(offerCode)){if(hint)hint.textContent='Le prix et les conditions de cette offre ne sont pas encore validés.';return;}
-    if(button){button.disabled=true;button.textContent='Préparation du paiement…';}
-    if(state)state.textContent='Connexion sécurisée au prestataire';
+    if(!/^\+?226[0-9]{8}$/.test(phone)){if(hint)hint.textContent='Saisissez un numéro burkinabè valide au format +226 XX XX XX XX.';card.querySelector('#hcPayPhone')?.focus();return;}
+    if(network==='orange_bf'&&!/^\d{4,8}$/.test(otp)){if(hint)hint.textContent='Saisissez le code préalable fourni par Orange après la procédure USSD.';card.querySelector('#hcPayOtp')?.focus();return;}
+    const offerCode=card.dataset.selectedOfferCode||'',offer=activeStoreOffers.get(offerCode);
+    if(!offer||offer.is_active!==true||offer.validation_status!=='validated'){if(hint)hint.textContent='Le prix et les conditions de cette offre ne sont pas encore validés.';return;}
+    if(button){button.disabled=true;button.textContent='Envoi de la demande…';}
+    if(state)state.textContent='Préparation du paiement sécurisé';
     try{
       const idempotency=(window.crypto&&typeof window.crypto.randomUUID==='function')?window.crypto.randomUUID():('hesed-pay-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-checkout',{
-        method:'POST',
-        headers:{...authHeaders(),'Content-Type':'application/json','Idempotency-Key':idempotency},
-        body:JSON.stringify({order_id:orderId,idempotency_key:idempotency}),cache:'no-store'
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-softpay',{
+        method:'POST',headers:{...authHeaders(),'Content-Type':'application/json','Idempotency-Key':idempotency},
+        body:JSON.stringify({order_id:orderId,idempotency_key:idempotency,phone,network,otp:otp||null}),cache:'no-store'
       });
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(payload.error||'STORE_CHECKOUT_HTTP_'+response.status);
-      const checkout=new URL(String(payload.checkout_url||''));
-      if(checkout.protocol!=='https:'||!['pay.saspay.me','checkout.saspay.me'].includes(checkout.hostname))throw new Error('CHECKOUT_URL_NOT_ALLOWED');
-      if(state)state.textContent='Redirection vers SasPay';
-      window.location.assign(checkout.href);
+      const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'STORE_SOFTPAY_HTTP_'+response.status);
+      if(payload.checkout_url)throw new Error('NETWORK_REQUIRES_HOSTED_CHECKOUT');
+      if(!payload.payment_id)throw new Error('SOFTPAY_PAYMENT_ID_MISSING');
+      card.dataset.activePaymentId=payload.payment_id;card.dataset.paymentPolls='0';
+      if(state)state.textContent='Demande envoyée';
+      if(hint)hint.textContent=payload.instructions||'La demande de paiement a été envoyée à votre téléphone. Confirmez-la sur votre appareil.';
+      if(button){button.disabled=false;button.textContent='Vérifier le paiement';}
+      verifierPaiementBoutique(payload.payment_id);
     }catch(error){
-      console.warn('[Hesed Store] checkout failed',error);
-      if(state)state.textContent='Paiement non démarré';
-      if(hint)hint.textContent=error.message==='CHECKOUT_DISABLED'
-        ?'Les paiements de la boutique ne sont pas encore ouverts.'
-        :error.message==='OFFER_NOT_ACTIVE'
-          ?'Cette offre n’est pas encore disponible.'
-          :'Le paiement n’a pas pu être préparé. Aucun forfait n’a été activé.';
+      console.warn('[Hesed Store] softpay failed',error);if(state)state.textContent='Paiement non démarré';
+      if(hint)hint.textContent=error.message==='NETWORK_REQUIRES_HOSTED_CHECKOUT'?'Ce réseau a renvoyé une page de paiement externe. Aucun forfait n’a été activé ; choisissez Moov ou contactez le support.':error.message==='ORANGE_PREPAYMENT_OTP_REQUIRED'?'Orange demande le code préalable USSD avant le paiement.':error.message==='CHECKOUT_DISABLED'?'Les paiements de la boutique ne sont pas encore activés côté serveur.':'Le paiement n’a pas pu être préparé. Aucun quota ni forfait n’a été activé.';
       if(button){button.disabled=false;button.textContent='Réessayer le paiement';}
     }
+  }
+  async function verifierPaiementBoutique(paymentId){
+    if(!card||!paymentId)return;const active=currentSession(),button=card.querySelector('#hcPayOrder'),state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');if(!active?.access_token)return;
+    if(button){button.disabled=true;button.textContent='Vérification…';}
+    try{
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-payment-status',{method:'POST',headers:{...authHeaders(),'Content-Type':'application/json'},body:JSON.stringify({payment_id:paymentId}),cache:'no-store'});
+      const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'PAYMENT_STATUS_HTTP_'+response.status);
+      if(result.status==='succeeded'){if(state)state.textContent='Paiement confirmé';if(hint)hint.textContent='Paiement confirmé. Votre offre est maintenant activée.';card.dataset.activePaymentId='';if(button)button.hidden=true;await refresh(true);return;}
+      if(['failed','cancelled','expired'].includes(result.status)){if(state)state.textContent='Paiement non abouti';if(hint)hint.textContent='Le paiement n’a pas été confirmé. Vous pouvez réessayer.';card.dataset.activePaymentId='';if(button){button.disabled=false;button.textContent='Réessayer le paiement';}return;}
+      if(state)state.textContent='En attente de confirmation';if(hint)hint.textContent='Validez la demande sur votre téléphone. Hesed vérifie automatiquement la confirmation.';
+      if(button){button.disabled=false;button.textContent='Vérifier le paiement';}
+      if(card.dataset.activePaymentId===paymentId){const attempts=Number(card.dataset.paymentPolls||0)+1;card.dataset.paymentPolls=String(attempts);if(attempts<24)window.setTimeout(()=>verifierPaiementBoutique(paymentId),5000);}
+    }catch(error){console.warn('[Hesed Store] payment status unavailable',error);if(state)state.textContent='Vérification momentanément indisponible';if(hint)hint.textContent='La demande a été envoyée. Réessayez de vérifier le statut dans quelques instants.';if(button){button.disabled=false;button.textContent='Vérifier le paiement';}}
   }
 
   async function processStorePaymentReturn(){

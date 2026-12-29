@@ -512,3 +512,8 @@ html[style*="zoom"] body #pdfViewerOverlay .pdf-reader-shell{
   #pdfViewerOverlay .pdf-reader-scrollbar{right:4px!important;}
   #pdfViewerOverlay .pdf-reader-scrollbar-page{right:15px!important;padding:3px 6px;font-size:10px;}
 }
+
+/* Dock miniatures et plan : intégré à l'en-tête Hesed et masqué avec lui en lecture immersive. */
+.pdf-reader-topbar{position:relative;z-index:8;overflow:visible!important;}
+#pdfViewerOverlay.pdf-immersive .pdf-reader-topbar #apxDock,
+#pdfViewerOverlay.pdf-immersive .pdf-reader-topbar #apxSide{opacity:0!important;visibility:hidden!important;pointer-events:none!important;}

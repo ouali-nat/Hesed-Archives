@@ -1,0 +1,63 @@
+/* Hesed — navigation Bibliothèque / Cartes et carrousel des cartes. */
+#hesedLibraryExperience{--hesed-cards-border:color-mix(in srgb,var(--text-color,#24212a) 12%,transparent);margin:0 0 18px;min-width:0}
+#screen-home{touch-action:pan-y}
+.hesed-library-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;margin:0 0 16px;border:1px solid var(--hesed-cards-border);border-radius:17px;background:var(--surface-2,var(--papier,Canvas));}
+.hesed-library-switch button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:9px 12px;border:0;border-radius:12px;background:transparent;color:var(--texte,var(--text-color,CanvasText));font-family:inherit;font-size:.82rem;font-weight:700;line-height:1.2;cursor:pointer;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.hesed-library-switch button.is-active{background:var(--theme-primary,#6d28d9);color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.hesed-library-switch button:focus-visible,.hesed-library-card-menu-button:focus-visible,.hesed-library-card-menu button:focus-visible{outline:2px solid var(--theme-secondary,#c084fc);outline-offset:3px}
+.hesed-library-pages{position:relative;overflow:hidden;min-width:0;touch-action:pan-y}
+.hesed-library-page{display:none;min-width:0;animation:hesedLibraryPageIn .2s ease both}
+#hesedLibraryExperience[data-page="library"] [data-hesed-library-page="library"],#hesedLibraryExperience[data-page="cards"] [data-hesed-library-page="cards"]{display:block}
+@keyframes hesedLibraryPageIn{from{opacity:.72;transform:translateX(9px)}to{opacity:1;transform:translateX(0)}}
+@keyframes hesedCardEnter{from{opacity:.72;transform:translateX(12px) scale(.99)}to{opacity:1;transform:translateX(0) scale(1)}}
+.hesed-cards-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.hesed-cards-heading h3{margin:0;font-size:1rem;font-weight:800;color:var(--texte,var(--text-color,CanvasText))}
+.hesed-cards-heading span{font-size:.72rem;color:var(--gris,var(--muted,#777))}
+.hesed-cards-carousel{position:relative;min-width:0}
+.hesed-library-card.ad-slot-card{animation:hesedCardEnter .24s ease both;position:relative;overflow:visible!important;display:flex;flex-direction:column;min-width:0;border:1px solid var(--hesed-cards-border);border-radius:19px;background:var(--surface,var(--papier,Canvas));box-shadow:0 7px 24px rgba(0,0,0,.08)}
+.hesed-library-card-media.ad-media{position:relative;display:flex;align-items:center;justify-content:center;min-height:180px;max-height:520px;overflow:hidden;border-radius:18px 18px 0 0;background:color-mix(in srgb,var(--theme-primary,#6d28d9) 5%,var(--surface,var(--papier,Canvas)))}
+.hesed-library-card-cover{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;object-position:center;background:transparent}
+.hesed-library-card-menu-wrap{position:absolute;top:10px;right:10px;z-index:5}
+.hesed-library-card-menu-button{display:grid;place-items:center;width:39px;height:39px;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:rgba(20,20,24,.68);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.18);backdrop-filter:blur(12px);cursor:pointer}
+.hesed-library-card-menu-button svg{fill:currentColor}
+.hesed-library-card-menu{position:absolute;top:45px;right:0;min-width:170px;padding:5px;border:1px solid var(--hesed-cards-border);border-radius:13px;background:var(--surface,var(--papier,Canvas));box-shadow:0 10px 28px rgba(0,0,0,.2);z-index:8}
+.hesed-library-card-menu[hidden]{display:none}
+.hesed-library-card-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:11px 12px;border:0;border-radius:9px;background:transparent;color:var(--texte,var(--text-color,CanvasText));text-align:left;font-family:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
+.hesed-library-card-menu button:active{background:var(--surface-2,rgba(127,127,127,.12))}
+.hesed-library-card-body.ad-content{padding:15px 16px 16px}
+.hesed-library-card-title{margin:0;color:var(--texte,var(--text-color,CanvasText));font-size:1rem;font-weight:800;line-height:1.35}
+.hesed-library-card-description{margin:7px 0 0;color:var(--gris,var(--muted,#777));font-size:.82rem;line-height:1.55;white-space:pre-wrap}
+.hesed-library-card-meta{margin-top:11px;color:var(--gris,var(--muted,#777));font-size:.68rem;font-weight:700;letter-spacing:.035em}
+.hesed-cards-navigation{display:flex;align-items:center;justify-content:center;gap:15px;margin:12px 0 4px}
+.hesed-cards-navigation button{display:grid;place-items:center;width:35px;height:35px;border:1px solid var(--hesed-cards-border);border-radius:50%;background:var(--surface,var(--papier,Canvas));color:var(--texte,var(--text-color,CanvasText));font-size:1.2rem;cursor:pointer}
+.hesed-cards-navigation button:disabled{opacity:.35;cursor:default}
+.hesed-cards-dots{display:flex;align-items:center;justify-content:center;gap:7px;min-height:30px}
+.hesed-cards-dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--gris,#999);opacity:.38;cursor:pointer}
+.hesed-cards-dots button.is-active{width:19px;border-radius:8px;background:var(--theme-primary,#6d28d9);opacity:1}
+.hesed-cards-empty{display:grid;justify-items:center;gap:9px;min-height:210px;padding:28px 18px;border:1px dashed var(--hesed-cards-border);border-radius:18px;color:var(--gris,var(--muted,#777));text-align:center}
+.hesed-cards-empty strong{color:var(--texte,var(--text-color,CanvasText));font-size:.9rem}
+.hesed-cards-empty p{margin:0;font-size:.78rem;line-height:1.5}
+.hesed-cards-empty-icon{font-size:2rem;opacity:.55}
+.hesed-cards-notice{margin:10px 0;padding:10px 12px;border-radius:11px;font-size:.76rem;line-height:1.45;background:var(--surface-2,rgba(127,127,127,.1));color:var(--texte,var(--text-color,CanvasText))}
+.hesed-cards-notice[hidden]{display:none}
+.hesed-cards-notice.is-error,.hesed-cards-notice.err{color:#b42318}
+.hesed-cards-notice.is-success,.hesed-cards-notice.ok{color:#16803c}
+.hesed-cards-download-fallback{color:var(--theme-primary,#6d28d9);font-weight:750;margin-left:4px}
+#adminDetail .hesed-card-admin-editor{display:grid;gap:12px;padding:15px;border:1px solid var(--hesed-cards-border);border-radius:16px;background:var(--surface,var(--papier,Canvas))}
+.hesed-card-admin-editor .form-row{margin:0}
+.hesed-card-admin-editor label{display:block;margin-bottom:5px;font-size:.75rem;font-weight:750}
+.hesed-card-admin-editor input:not([type="checkbox"]),.hesed-card-admin-editor textarea{width:100%;min-width:0;box-sizing:border-box}
+.hesed-card-admin-editor textarea{min-height:88px;resize:vertical}
+.hesed-card-upload-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+.hesed-card-cover-preview{display:grid;place-items:center;min-height:110px;overflow:hidden;border:1px dashed var(--hesed-cards-border);border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08));color:var(--gris,#777);font-size:.7rem;text-align:center}
+.hesed-card-cover-preview img{display:block;width:100%;max-height:190px;object-fit:contain}
+.hesed-card-admin-list{display:grid;gap:9px;margin-top:15px}
+.hesed-card-admin-item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border:1px solid var(--hesed-cards-border);border-radius:13px;background:var(--surface,var(--papier,Canvas))}
+.hesed-card-admin-item>img{width:76px;height:76px;object-fit:cover;border-radius:9px;background:var(--surface-2,rgba(127,127,127,.1))}
+.hesed-card-admin-info{display:grid;gap:4px;min-width:0}
+.hesed-card-admin-info strong{font-size:.78rem;overflow-wrap:anywhere;color:var(--texte,var(--text-color,CanvasText))}
+.hesed-card-admin-info small{font-size:.68rem;color:var(--gris,#777)}
+.hesed-card-admin-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.hesed-card-admin-actions .admin-btn{min-height:34px;padding:7px 10px;font-size:.7rem}
+@media(max-width:560px){.hesed-library-card-media.ad-media{min-height:150px}.hesed-library-card-cover{max-height:430px}.hesed-card-upload-grid{grid-template-columns:1fr}.hesed-card-admin-item{grid-template-columns:62px minmax(0,1fr)}.hesed-card-admin-item>img{width:62px;height:62px}}
+@media(prefers-reduced-motion:reduce){.hesed-library-page,.hesed-library-card.ad-slot-card{animation:none}.hesed-library-switch button{transition:none}}

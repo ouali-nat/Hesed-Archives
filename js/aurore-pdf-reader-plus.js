@@ -449,6 +449,8 @@
   function choisirOnglet(t) {
     side.tab = t;
     $('apxTabThumbs').classList.toggle('on', t === 'thumbs'); $('apxTabOutline').classList.toggle('on', t === 'outline');
+    $('apxDockThumbs')?.setAttribute('aria-pressed', String(t === 'thumbs'));
+    $('apxDockOutline')?.setAttribute('aria-pressed', String(t === 'outline'));
     $('apxThumbs').hidden = t !== 'thumbs'; $('apxOutline').hidden = t !== 'outline';
     if (t === 'thumbs') construireMiniatures();
     if (t === 'outline' && side.outlineFor !== S.pdf) chargerPlan();
@@ -550,19 +552,26 @@
       '.apx-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:16px;padding:6px 4px}' +
       '.apx-count{font-size:.74rem;opacity:.7;white-space:nowrap}' +
       '.apx-ib{width:34px;height:34px;flex:none;border:0;border-radius:10px;background:rgba(127,127,127,.14);color:inherit;font-size:14px;cursor:pointer}' +
-      '.apx-side-back{position:fixed;inset:0;z-index:2147482998;background:transparent;display:none;pointer-events:none}.apx-side-back.open{display:block;pointer-events:none}' +
-      '.apx-side{position:fixed;top:auto;bottom:max(12px,env(safe-area-inset-bottom,12px));left:50%;width:min(94vw,560px);height:min(34dvh,280px);max-height:34dvh;z-index:2147482999;background:color-mix(in srgb,var(--fond,#fff) 92%,transparent);color:var(--encre,#111827);border:1px solid color-mix(in srgb,var(--bordure,#d1d5db) 75%,transparent);border-radius:22px;backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);transform:translate(-50%,125%);transition:transform .24s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:0;box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden}' +
-      '.apx-side.open{transform:translate(-50%,0)}' +
+      '.apx-side-back{display:none;pointer-events:none}' +
+      '.pdf-reader-topbar{position:relative;z-index:8;overflow:visible!important}' +
+      '.apx-dock{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}' +
+      '.apx-dock-btn{min-height:34px;padding:6px 11px;border:1px solid var(--bordure);border-radius:10px;background:var(--fond);color:var(--encre);font:inherit;font-size:.76rem;font-weight:750;cursor:pointer}' +
+      '.apx-dock-btn:active,.apx-dock-btn:focus-visible{border-color:var(--violet);outline:none}' +
+      '.apx-dock-btn[aria-pressed=true]{border-color:var(--violet);background:color-mix(in srgb,var(--violet) 10%,var(--fond))}' +
+      '.apx-side{position:absolute;top:calc(100% + 7px);right:10px;left:auto;width:min(94vw,560px);height:min(34dvh,280px);max-height:34dvh;z-index:2147482999;background:var(--papier);color:var(--encre);border:1px solid var(--bordure);border-radius:16px;transform:translateY(-8px) scale(.985);transform-origin:top right;opacity:0;visibility:hidden;pointer-events:none;transition:transform .2s ease,opacity .2s ease,visibility .2s;display:flex;flex-direction:column;padding:0;box-shadow:0 14px 38px rgba(0,0,0,.2);overflow:hidden}' +
+      '.apx-side.open{transform:translateY(0) scale(1);opacity:1;visibility:visible;pointer-events:auto}' +
       '.apx-side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--bordure,#e5e7eb);background:transparent;flex:none}' +
       '.apx-tabs{display:flex;gap:6px}.apx-tabs button{border:0;border-radius:999px;padding:7px 14px;background:rgba(127,127,127,.14);color:inherit;font:inherit;font-size:.82rem;cursor:pointer}' +
-      '.apx-tabs button.on{background:var(--encre,#111827);color:var(--fond,#fff)}' +
+      '.apx-tabs button.on{background:var(--violet);color:var(--fond)}' +
       '.apx-list{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px 10px 12px;display:flex;flex-direction:row;gap:10px;align-items:flex-start;scrollbar-width:thin}' +
       '.apx-list[hidden]{display:none}' +
       '.apx-th{display:flex;flex:0 0 104px;flex-direction:column;align-items:center;gap:5px;border:1px solid var(--bordure,#d1d5db);border-radius:13px;background:rgba(127,127,127,.07);padding:7px;color:inherit;cursor:pointer;width:104px;min-height:0!important}' +
       '.apx-th canvas{background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25);max-width:100%}.apx-th span{font-size:.72rem;opacity:.75}' +
-      '.apx-th.on{border:2px solid #7c3aed;background:rgba(124,58,237,.09)}' +
+      '.apx-th.on{border:2px solid var(--violet);background:color-mix(in srgb,var(--violet) 10%,var(--papier))}' +
       '#apxOutline{flex-direction:column;align-items:stretch;gap:2px}.apx-ol{border:0;background:none;color:inherit;font:inherit;font-size:.86rem;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer}.apx-ol:hover{background:rgba(127,127,127,.14)}' +
-      '.apx-empty{font-size:.85rem;opacity:.7;text-align:center;padding:18px 8px}';
+      '.apx-empty{font-size:.85rem;opacity:.7;text-align:center;padding:18px 8px}' +
+      '@media(max-width:560px){.apx-dock{gap:4px}.apx-dock-btn{padding:5px 8px;font-size:.7rem;min-height:32px}.apx-side{right:6px;width:min(96vw,560px)}}' +
+      '#pdfViewerOverlay.pdf-immersive .apx-dock,#pdfViewerOverlay.pdf-immersive .apx-side{opacity:0!important;visibility:hidden!important;pointer-events:none!important}';
     document.head.appendChild(s);
   }
   function mb(id, icon, label) { return '<button type="button" class="apx-mb" id="' + id + '">' + icon + '<span>' + label + '</span></button>'; }
@@ -585,11 +594,15 @@
       '<button type="button" class="apx-ib" id="apxNext" aria-label="Résultat suivant">▼</button>' +
       '<button type="button" class="apx-ib" id="apxClose" aria-label="Fermer la recherche">✕</button>';
     ov.appendChild(bar);
+    var topbar = ov.querySelector('.pdf-reader-topbar');
+    var dock = document.createElement('div'); dock.id = 'apxDock'; dock.className = 'apx-dock';
+    dock.innerHTML = '<button type="button" id="apxDockOutline" class="apx-dock-btn">Plan</button><button type="button" id="apxDockThumbs" class="apx-dock-btn">Miniatures</button>';
+    if (topbar) topbar.appendChild(dock);
     var back = document.createElement('div'); back.id = 'apxSideBack'; back.className = 'apx-side-back'; ov.appendChild(back);
     var sd = document.createElement('aside'); sd.id = 'apxSide'; sd.className = 'apx-side'; sd.setAttribute('aria-hidden', 'true');
     sd.innerHTML = '<div class="apx-side-head"><div class="apx-tabs"><button type="button" id="apxTabThumbs" class="on">Pages</button><button type="button" id="apxTabOutline">Plan</button></div>' +
       '<button type="button" class="apx-ib" id="apxSideClose" aria-label="Fermer">✕</button></div><div class="apx-list" id="apxThumbs"></div><div class="apx-list" id="apxOutline" hidden></div>';
-    ov.appendChild(sd);
+    if (topbar) topbar.appendChild(sd); else ov.appendChild(sd);
     var inp = $('apxQ'), deb = null;
     inp.addEventListener('input', function () { clearTimeout(deb); deb = setTimeout(function () { chercher(inp.value); }, 300); });
     inp.addEventListener('keydown', function (e) {
@@ -601,6 +614,8 @@
     $('apxPrev').addEventListener('click', function () { aller(S.idx - 1); });
     $('apxClose').addEventListener('click', fermerRecherche);
     $('apxSideClose').addEventListener('click', fermerPanneau); back.addEventListener('click', fermerPanneau);
+    $('apxDockOutline').addEventListener('click', function (e) { e.stopPropagation(); side.open && side.tab === 'outline' ? fermerPanneau() : ouvrirPanneau('outline'); });
+    $('apxDockThumbs').addEventListener('click', function (e) { e.stopPropagation(); side.open && side.tab === 'thumbs' ? fermerPanneau() : ouvrirPanneau('thumbs'); });
     // Sur mobile, toucher la page derrière le panneau le ferme sans bloquer
     // le geste de lecture/défilement destiné à la page.
     document.addEventListener('pointerdown', function (event) {

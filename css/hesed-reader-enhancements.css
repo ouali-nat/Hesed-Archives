@@ -108,3 +108,8 @@ html[data-theme="light"] #pdfViewerOverlay .hesed-pdf-nav-panel{
 #pdfViewerOverlay .hesed-pdf-thumb{background:var(--fond,#090812)!important;border-color:var(--bordure,#383344)!important;color:var(--encre,#F7F5FF)!important;}
 #pdfViewerOverlay .hesed-pdf-thumb canvas{background:#fff!important;filter:none!important;mix-blend-mode:normal!important;}
 #pdfViewerOverlay .hesed-pdf-thumb.failed:after{color:var(--gris,#aaa)!important;}
+
+/* Le plan et les miniatures sont désormais intégrés à la barre supérieure du lecteur.
+   Neutralise l'ancien panneau injecté par le module historique pour éviter le doublon. */
+#pdfViewerOverlay #hesedPdfNavigation{display:none!important;}
+#pdfViewerOverlay .pdf-reader-zone{padding-top:18px!important;}
