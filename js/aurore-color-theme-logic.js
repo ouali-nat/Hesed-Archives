@@ -73,14 +73,15 @@
     if(label) label.textContent=NOMS[choix]||'Violet';
     const flyoutLabel=document.getElementById('colorThemeFlyoutCurrent');
     if(flyoutLabel) flyoutLabel.textContent=NOMS[choix]||'Violet';
+    const modeAffiche=root.getAttribute('data-theme')==='light'?'light':'dark';
     const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute('content',META[choix]||META.violet);
-    const scheme=choix==='blanc-pur'?'light':choix==='noir-pur'?'dark':'light dark';
+    if(meta) meta.setAttribute('content',modeAffiche==='light'?'#FFFFFF':'#000000');
+    const scheme=modeAffiche;
     root.style.colorScheme=scheme;
+    const appleStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if(appleStatus) appleStatus.setAttribute('content',modeAffiche==='light'?'default':'black');
     const metaScheme=document.querySelector('meta[name="color-scheme"]');
     if(metaScheme) metaScheme.setAttribute('content',scheme);
-    const appleStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-    if(appleStatus) appleStatus.setAttribute('content',choix==='blanc-pur'?'default':'black');
   }
 
   // ---- Panneau glissant "Couleur du site", ancré près du sélecteur de thème ----
@@ -623,6 +624,119 @@
       html[data-color-theme="blanc-pur"] :is(label,.form-label,.field-label,.helper-text,.form-hint,.form-description){color:#444444!important;-webkit-text-fill-color:#444444!important;opacity:1!important;}
       html[data-color-theme="noir-pur"] :is(label,.form-label,.field-label,.helper-text,.form-hint,.form-description){color:#D0D0D0!important;-webkit-text-fill-color:#D0D0D0!important;opacity:1!important;}
 
+
+      /* AUDIT NEUTRE COMPLET : Noir = #000 partout, Blanc = #fff partout.
+         Les séparations viennent des bordures, jamais de surfaces grisâtres. */
+      html[data-color-theme="noir-pur"]{
+        --fond:#000000!important;--papier:#000000!important;--encre:#FFFFFF!important;
+        --gris:#C8C8C8!important;--bordure:#3A3A3A!important;
+        --auraster-bg:#000000!important;--auraster-panel:#000000!important;--auraster-panel-2:#000000!important;
+        --auraster-white:#FFFFFF!important;--surface:#000000!important;--surface-color:#000000!important;
+        --surface-alt:#000000!important;--text-color:#FFFFFF!important;--muted-text-color:#C8C8C8!important;
+      }
+      html[data-color-theme="blanc-pur"]{
+        --fond:#FFFFFF!important;--papier:#FFFFFF!important;--encre:#111111!important;
+        --gris:#555555!important;--bordure:#D8D8D8!important;
+        --auraster-bg:#FFFFFF!important;--auraster-panel:#FFFFFF!important;--auraster-panel-2:#FFFFFF!important;
+        --auraster-white:#111111!important;--surface:#FFFFFF!important;--surface-color:#FFFFFF!important;
+        --surface-alt:#FFFFFF!important;--text-color:#111111!important;--muted-text-color:#555555!important;
+      }
+      html[data-color-theme="noir-pur"] body,
+      html[data-color-theme="noir-pur"] #screen-home,
+      html[data-color-theme="noir-pur"] main,
+      html[data-color-theme="noir-pur"] .page,
+      html[data-color-theme="noir-pur"] .page-content,
+      html[data-color-theme="noir-pur"] .section,
+      html[data-color-theme="noir-pur"] .card,
+      html[data-color-theme="noir-pur"] .panel,
+      html[data-color-theme="noir-pur"] .modal,
+      html[data-color-theme="noir-pur"] .dialog,
+      html[data-color-theme="noir-pur"] .form-card,
+      html[data-color-theme="noir-pur"] .content-card,
+      html[data-color-theme="noir-pur"] .profile-card,
+      html[data-color-theme="noir-pur"] .hc-dialog,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-modal-hero,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-modal-content,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-payment-card,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-support-card,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-modal-benefit{
+        background:#000000!important;background-image:none!important;color:#FFFFFF!important;
+      }
+      html[data-color-theme="blanc-pur"] body,
+      html[data-color-theme="blanc-pur"] #screen-home,
+      html[data-color-theme="blanc-pur"] main,
+      html[data-color-theme="blanc-pur"] .page,
+      html[data-color-theme="blanc-pur"] .page-content,
+      html[data-color-theme="blanc-pur"] .section,
+      html[data-color-theme="blanc-pur"] .card,
+      html[data-color-theme="blanc-pur"] .panel,
+      html[data-color-theme="blanc-pur"] .modal,
+      html[data-color-theme="blanc-pur"] .dialog,
+      html[data-color-theme="blanc-pur"] .form-card,
+      html[data-color-theme="blanc-pur"] .content-card,
+      html[data-color-theme="blanc-pur"] .profile-card,
+      html[data-color-theme="blanc-pur"] .hc-dialog,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-modal-hero,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-modal-content,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-payment-card,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-support-card,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-modal-benefit{
+        background:#FFFFFF!important;background-image:none!important;color:#111111!important;
+      }
+      html[data-color-theme="noir-pur"] :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,label,small,li,dt,dd,legend,summary,th,td,.hc-modal-lead,.hc-modal-detail,.hc-modal-price small,.hc-payment-foot,.hc-message,.hc-description,.hc-muted){
+        color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+      }
+      html[data-color-theme="noir-pur"] :is(.muted,.subtitle,.description,.meta,.helper-text,.form-hint,.form-description,.hc-muted,.hc-modal-lead,.hc-modal-detail,.hc-payment-card p,.hc-payment-foot,.hc-modal-benefit strong,.hc-support-card p,.hc-description){
+        color:#C8C8C8!important;-webkit-text-fill-color:#C8C8C8!important;opacity:1!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(h1,h2,h3,h4,h5,h6,p,span,strong,b,label,small,li,dt,dd,legend,summary,th,td,.hc-modal-lead,.hc-modal-detail,.hc-modal-price small,.hc-payment-foot,.hc-message,.hc-description,.hc-muted){
+        color:#111111!important;-webkit-text-fill-color:#111111!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(.muted,.subtitle,.description,.meta,.helper-text,.form-hint,.form-description,.hc-muted,.hc-modal-lead,.hc-modal-detail,.hc-payment-card p,.hc-payment-foot,.hc-modal-benefit strong,.hc-support-card p,.hc-description){
+        color:#555555!important;-webkit-text-fill-color:#555555!important;opacity:1!important;
+      }
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard :is(.hc-payment-cta,.hc-order-button,.hc-button.primary):disabled{
+        background:#242424!important;background-image:none!important;border-color:#666666!important;
+        color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important;cursor:not-allowed!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard :is(.hc-payment-cta,.hc-order-button,.hc-button.primary):disabled{
+        background:#E8E8E8!important;background-image:none!important;border-color:#BDBDBD!important;
+        color:#333333!important;-webkit-text-fill-color:#333333!important;opacity:1!important;cursor:not-allowed!important;
+      }
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard :is(.hc-button,.hc-payment-cta,.hc-order-button,.hc-dialog-close){
+        border-color:#666666!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard :is(.hc-button,.hc-payment-cta,.hc-order-button,.hc-dialog-close){
+        border-color:#BDBDBD!important;
+      }
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-dialog-price,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-kicker,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-payment-state{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;}
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-dialog-price,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-kicker,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-payment-state{color:#111111!important;-webkit-text-fill-color:#111111!important;}
+      html[data-color-theme="noir-pur"] :is(input,textarea,select),
+      html[data-color-theme="noir-pur"] input::placeholder,
+      html[data-color-theme="noir-pur"] textarea::placeholder{
+        background:#000000!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border-color:#555555!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(input,textarea,select){
+        background:#FFFFFF!important;color:#111111!important;-webkit-text-fill-color:#111111!important;border-color:#BDBDBD!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(input,textarea)::placeholder{
+        color:#666666!important;-webkit-text-fill-color:#666666!important;opacity:1!important;
+      }
+      html[data-color-theme="noir-pur"] :is(button,a,[role="button"]):not(:disabled):not([aria-disabled="true"]){text-shadow:none!important;}
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-button.primary,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-order-button:not(:disabled){
+        background:#FFFFFF!important;color:#000000!important;-webkit-text-fill-color:#000000!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-button.primary,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-order-button:not(:disabled){
+        background:#000000!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+      }
       /* Mobile : hero plus court, sans grand volume vide sous la recherche. */
       @media(max-width:760px){
         html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph,

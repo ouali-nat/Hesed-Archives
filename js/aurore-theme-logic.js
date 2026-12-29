@@ -24,6 +24,14 @@
     const affiche = resoudreThemeAffiche(choix);
     root.setAttribute('data-theme', affiche === 'clair' ? 'light' : 'dark');
     root.setAttribute('data-theme-choix', choix);
+    const modeAffiche = affiche === 'clair' ? 'light' : 'dark';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', modeAffiche === 'light' ? '#FFFFFF' : '#000000');
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    if (metaScheme) metaScheme.setAttribute('content', modeAffiche);
+    root.style.colorScheme = modeAffiche;
+    const appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (appleStatus) appleStatus.setAttribute('content', modeAffiche === 'light' ? 'default' : 'black');
     try { localStorage.setItem(THEME_CLE, choix); } catch (e) {}
 
     document.querySelectorAll('.theme-switch-btn').forEach(btn => {
