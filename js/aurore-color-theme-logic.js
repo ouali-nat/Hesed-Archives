@@ -336,6 +336,226 @@
     css+='html[data-color-theme][data-theme="light"] '+H+' .eyebrow{color:var(--hero-word-light)!important;}\n';
     css+='html[data-color-theme][data-theme="dark"] '+H+' .eyebrow{color:var(--hero-word-dark)!important;}\n';
 
+
+    // 6) Audit final accessibilité / présentation des thèmes monochromes.
+    // Le logo Hesed (image de marque) et les cartes "Explorer par niveau"
+    // ne sont pas recolorés par ces règles.
+    css+=`
+      html[data-color-theme="blanc-pur"]{
+        --fond:#FFFFFF!important;--papier:#FFFFFF!important;--encre:#171717!important;
+        --gris:#555555!important;--bordure:#D8D8D8!important;
+        --theme-primary:#222222!important;--theme-secondary:#555555!important;--theme-strong:#111111!important;
+        --theme-soft:rgba(0,0,0,.055)!important;--theme-softer:rgba(0,0,0,.03)!important;
+        --theme-border:#D8D8D8!important;--theme-shadow:rgba(0,0,0,.08)!important;--theme-on-accent:#FFFFFF!important;
+        --text-color:#171717!important;--muted-text-color:#555555!important;
+        --surface:#FFFFFF!important;--surface-color:#FFFFFF!important;--surface-alt:#F3F3F3!important;
+      }
+      html[data-color-theme="noir-pur"]{
+        --fond:#000000!important;--papier:#151515!important;--encre:#F5F5F5!important;
+        --gris:#BDBDBD!important;--bordure:#3A3A3A!important;
+        --theme-primary:#E8E8E8!important;--theme-secondary:#C5C5C5!important;--theme-strong:#FFFFFF!important;
+        --theme-soft:rgba(255,255,255,.075)!important;--theme-softer:rgba(255,255,255,.04)!important;
+        --theme-border:#3A3A3A!important;--theme-shadow:rgba(0,0,0,.32)!important;--theme-on-accent:#111111!important;
+        --text-color:#F5F5F5!important;--muted-text-color:#BDBDBD!important;
+        --surface:#151515!important;--surface-color:#151515!important;--surface-alt:#202020!important;
+      }
+
+      /* Le fichier logo reste inchangé : seule sa surface de support retrouve
+         son dégradé violet/bleu d'origine, indépendamment des thèmes neutres. */
+      html[data-color-theme="blanc-pur"] body>header #brandLogo,
+      html[data-color-theme="noir-pur"] body>header #brandLogo,
+      html[data-color-theme="blanc-pur"] .brand-logo,
+      html[data-color-theme="noir-pur"] .brand-logo{
+        background:linear-gradient(135deg,#8B5CF6 0%,#C084FC 48%,#8B5CF6 76%,#6D28D9 100%)!important;
+      }
+
+      /* Contraste global des textes éditoriaux et des métadonnées. */
+      html[data-color-theme="blanc-pur"] body{background:#FFFFFF!important;color:#171717!important;}
+      html[data-color-theme="noir-pur"] body{background:#000000!important;color:#F5F5F5!important;}
+      html[data-color-theme="blanc-pur"] :is(.section-title,.home-hierarchy-note,.home-video-desc,.ad-title,.ad-description,.ad-slot-title,.ad-slot-desc){color:#171717!important;opacity:1!important;}
+      html[data-color-theme="noir-pur"] :is(.section-title,.home-hierarchy-note,.home-video-desc,.ad-title,.ad-description,.ad-slot-title,.ad-slot-desc){color:#F0F0F0!important;opacity:1!important;}
+      html[data-color-theme="blanc-pur"] :is(.muted,.subtitle,.description,.meta,.helper-text,.home-recents-kicker,.aurora-personal-end-kicker){color:#555555!important;opacity:1!important;}
+      html[data-color-theme="noir-pur"] :is(.muted,.subtitle,.description,.meta,.helper-text,.home-recents-kicker,.aurora-personal-end-kicker){color:#BDBDBD!important;opacity:1!important;}
+      html[data-color-theme="blanc-pur"] .breadcrumb :is(button,.current){color:#242424!important;}
+      html[data-color-theme="noir-pur"] .breadcrumb :is(button,.current){color:#E8E8E8!important;}
+
+      /* Hero d'accueil : un vrai panneau éditorial, plus de grande forme qui
+         traverse l'écran. Le contenu et la recherche gardent une hiérarchie claire. */
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph,
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph{
+        display:flex!important;align-items:center!important;justify-content:center!important;
+        box-sizing:border-box!important;width:100%!important;height:auto!important;
+        min-height:270px!important;padding:34px clamp(18px,4vw,42px)!important;
+        margin:14px 0 20px!important;border-radius:28px!important;overflow:hidden!important;
+        isolation:isolate!important;clip-path:none!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph{
+        background:#F7F7F7!important;background-image:none!important;
+        border:1px solid #E1E1E1!important;box-shadow:0 12px 32px rgba(0,0,0,.055)!important;
+      }
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph{
+        background:#101010!important;background-image:none!important;
+        border:1px solid #303030!important;box-shadow:0 14px 34px rgba(0,0,0,.24)!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph::before{
+        content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+        clip-path:none!important;border-radius:inherit!important;opacity:1!important;
+        background:radial-gradient(circle at 92% 8%,rgba(0,0,0,.035),transparent 34%),linear-gradient(135deg,#FFFFFF,#F2F2F2)!important;
+        transition:none!important;will-change:auto!important;
+      }
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph::before{
+        content:""!important;position:absolute!important;inset:0!important;z-index:0!important;
+        clip-path:none!important;border-radius:inherit!important;opacity:1!important;
+        background:radial-gradient(circle at 92% 8%,rgba(255,255,255,.045),transparent 34%),linear-gradient(135deg,#171717,#101010)!important;
+        transition:none!important;will-change:auto!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph::after,
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph::after,
+      html[data-color-theme="blanc-pur"] #screen-home .hero .hero-motif,
+      html[data-color-theme="noir-pur"] #screen-home .hero .hero-motif,
+      html[data-color-theme="blanc-pur"] #screen-home .hero .hero-glow,
+      html[data-color-theme="noir-pur"] #screen-home .hero .hero-glow,
+      html[data-color-theme="blanc-pur"] #screen-home .hero .hero-split-blob,
+      html[data-color-theme="noir-pur"] #screen-home .hero .hero-split-blob{
+        display:none!important;opacity:0!important;filter:none!important;box-shadow:none!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .hero-inner,
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .hero-inner{
+        position:relative!important;z-index:2!important;display:flex!important;flex-direction:column!important;
+        align-items:stretch!important;justify-content:center!important;width:100%!important;
+        max-width:820px!important;margin:0 auto!important;padding:0!important;text-align:left!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .eyebrow{
+        display:inline-flex!important;align-self:flex-start!important;width:max-content!important;
+        margin:0 0 15px!important;padding:7px 11px!important;border:1px solid #D8D8D8!important;
+        border-radius:999px!important;background:#FFFFFF!important;color:#333333!important;
+        font-size:.68rem!important;font-weight:800!important;letter-spacing:.12em!important;
+      }
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .eyebrow{
+        display:inline-flex!important;align-self:flex-start!important;width:max-content!important;
+        margin:0 0 15px!important;padding:7px 11px!important;border:1px solid #444444!important;
+        border-radius:999px!important;background:#1D1D1D!important;color:#E8E8E8!important;
+        font-size:.68rem!important;font-weight:800!important;letter-spacing:.12em!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .hero-inner *,
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph h1,
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph p{
+        color:#171717!important;-webkit-text-fill-color:#171717!important;
+      }
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .hero-inner *,
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph h1,
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph p{
+        color:#F5F5F5!important;-webkit-text-fill-color:#F5F5F5!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search,
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search input{
+        background:#FFFFFF!important;color:#171717!important;-webkit-text-fill-color:#171717!important;
+        border-color:#D1D1D1!important;
+      }
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search,
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search input{
+        background:#171717!important;color:#F5F5F5!important;-webkit-text-fill-color:#F5F5F5!important;
+        border-color:#454545!important;
+      }
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search input::placeholder{color:#666666!important;-webkit-text-fill-color:#666666!important;opacity:1!important;}
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search input::placeholder{color:#BDBDBD!important;-webkit-text-fill-color:#BDBDBD!important;opacity:1!important;}
+      html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .home-search-icon{color:#333333!important;}
+      html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .home-search-icon{color:#E5E5E5!important;}
+
+      /* Actions primaires : texte, icônes et fond ont toujours des contrastes opposés.
+         Ne pas appliquer le fond aux descendants : cela masquait les pictogrammes. */
+      html[data-color-theme="blanc-pur"] :is(#btnDeposer,.deposer-btn,#homeSearchSubmit,.home-search-submit,.btn-primary,.btn-deposer,.admin-btn.primary,.form-submit,.access-btn,.go,.aurora-personal-end-btn,.ad-action-interested,.ad-slot-cta){
+        background:#171717!important;background-image:none!important;border-color:#171717!important;
+        color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important;text-shadow:none!important;
+      }
+      html[data-color-theme="noir-pur"] :is(#btnDeposer,.deposer-btn,#homeSearchSubmit,.home-search-submit,.btn-primary,.btn-deposer,.admin-btn.primary,.form-submit,.access-btn,.go,.aurora-personal-end-btn,.ad-action-interested,.ad-slot-cta){
+        background:#F2F2F2!important;background-image:none!important;border-color:#F2F2F2!important;
+        color:#111111!important;-webkit-text-fill-color:#111111!important;opacity:1!important;text-shadow:none!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(#btnDeposer,.deposer-btn,#homeSearchSubmit,.home-search-submit,.btn-primary,.btn-deposer,.admin-btn.primary,.form-submit,.access-btn,.go,.aurora-personal-end-btn,.ad-action-interested,.ad-slot-cta) :is(span,strong,b,i,svg){
+        color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important;
+      }
+      html[data-color-theme="noir-pur"] :is(#btnDeposer,.deposer-btn,#homeSearchSubmit,.home-search-submit,.btn-primary,.btn-deposer,.admin-btn.primary,.form-submit,.access-btn,.go,.aurora-personal-end-btn,.ad-action-interested,.ad-slot-cta) :is(span,strong,b,i,svg){
+        color:#111111!important;-webkit-text-fill-color:#111111!important;opacity:1!important;
+      }
+      html[data-color-theme="blanc-pur"] #btnDeposer #uploadIconHost,
+      html[data-color-theme="noir-pur"] #btnDeposer #uploadIconHost{
+        display:inline-flex!important;align-items:center!important;justify-content:center!important;
+        background:transparent!important;border:0!important;color:inherit!important;opacity:1!important;
+      }
+      html[data-color-theme="blanc-pur"] #btnDeposer #uploadIconHost svg,
+      html[data-color-theme="blanc-pur"] #btnDeposer #uploadIconHost svg *,
+      html[data-color-theme="noir-pur"] #btnDeposer #uploadIconHost svg,
+      html[data-color-theme="noir-pur"] #btnDeposer #uploadIconHost svg *{
+        color:inherit!important;stroke:currentColor!important;opacity:1!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(.ad-action-ignore,.ad-action-mask,.ad-action-hide,.aurora-personal-end-btn-secondary){
+        background:#F3F3F3!important;border-color:#D8D8D8!important;color:#222222!important;-webkit-text-fill-color:#222222!important;
+      }
+      html[data-color-theme="noir-pur"] :is(.ad-action-ignore,.ad-action-mask,.ad-action-hide,.aurora-personal-end-btn-secondary){
+        background:#171717!important;border-color:#444444!important;color:#F0F0F0!important;-webkit-text-fill-color:#F0F0F0!important;
+      }
+      html[data-color-theme="blanc-pur"] .ad-slot-user-actions>button:not(.ad-action-interested),
+      html[data-color-theme="blanc-pur"] .ad-slot-user-actions>button:not(.ad-action-interested) *{color:#222222!important;-webkit-text-fill-color:#222222!important;}
+      html[data-color-theme="noir-pur"] .ad-slot-user-actions>button:not(.ad-action-interested),
+      html[data-color-theme="noir-pur"] .ad-slot-user-actions>button:not(.ad-action-interested) *{color:#EAEAEA!important;-webkit-text-fill-color:#EAEAEA!important;}
+
+      /* Bouton de l'espace personnel en fin d'accueil : le libellé ne disparaît plus
+         quand le fond est inversé par le thème. */
+      html[data-color-theme="blanc-pur"] .aurora-personal-end-inner{
+        background:#FFFFFF!important;background-image:none!important;color:#171717!important;border-color:#D8D8D8!important;
+        box-shadow:0 12px 28px rgba(0,0,0,.06)!important;
+      }
+      html[data-color-theme="blanc-pur"] .aurora-personal-end-inner :is(h2,p,.aurora-personal-end-kicker){color:#171717!important;-webkit-text-fill-color:#171717!important;opacity:1!important;}
+      html[data-color-theme="noir-pur"] .aurora-personal-end-inner{
+        background:#151515!important;background-image:none!important;color:#F5F5F5!important;border-color:#3A3A3A!important;
+        box-shadow:0 12px 28px rgba(0,0,0,.25)!important;
+      }
+      html[data-color-theme="noir-pur"] .aurora-personal-end-inner :is(h2,p,.aurora-personal-end-kicker){color:#F0F0F0!important;-webkit-text-fill-color:#F0F0F0!important;opacity:1!important;}
+
+      /* Le sélecteur indique clairement son verrouillage. */
+      html[data-color-theme="blanc-pur"] #themeSwitch .theme-switch-btn:disabled,
+      html[data-color-theme="noir-pur"] #themeSwitch .theme-switch-btn:disabled{
+        opacity:.28!important;filter:grayscale(1)!important;cursor:not-allowed!important;
+        box-shadow:none!important;
+      }
+      html[data-color-theme="blanc-pur"] #themeSwitch .theme-switch-btn[aria-pressed="true"],
+      html[data-color-theme="noir-pur"] #themeSwitch .theme-switch-btn[aria-pressed="true"]{
+        opacity:1!important;filter:none!important;
+      }
+
+      /* Champs, icônes et bordures des contrôles dans les deux modes. */
+      html[data-color-theme="blanc-pur"] :is(input,select,textarea,.search-box,.user-chip){
+        background:#FFFFFF!important;color:#171717!important;border-color:#D0D0D0!important;
+      }
+      html[data-color-theme="noir-pur"] :is(input,select,textarea,.search-box,.user-chip){
+        background:#171717!important;color:#F5F5F5!important;border-color:#444444!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(input,textarea)::placeholder{color:#666666!important;opacity:1!important;}
+      html[data-color-theme="noir-pur"] :is(input,textarea)::placeholder{color:#BDBDBD!important;opacity:1!important;}
+      html[data-color-theme="blanc-pur"] .user-chip :is(span,button){color:#222222!important;-webkit-text-fill-color:#222222!important;}
+      html[data-color-theme="noir-pur"] .user-chip :is(span,button){color:#EEEEEE!important;-webkit-text-fill-color:#EEEEEE!important;}
+
+      /* Mobile : hero plus court, sans grand volume vide sous la recherche. */
+      @media(max-width:760px){
+        html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph,
+        html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph{
+          min-height:235px!important;padding:25px 17px!important;margin:10px 0 16px!important;border-radius:22px!important;
+        }
+        html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search,
+        html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search{
+          margin-top:8px!important;min-height:54px!important;padding:5px!important;border-radius:16px!important;
+        }
+        html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search input,
+        html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .auraster-home-search input{
+          padding-left:10px!important;font-size:.86rem!important;min-width:0!important;
+        }
+        html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph .home-search-icon,
+        html[data-color-theme="noir-pur"] #screen-home .hero.aurore-hero-morph .home-search-icon{
+          width:42px!important;flex:0 0 42px!important;
+        }
+      }
+    `;
     // 5) Rapidité : aucune transition pendant le changement de couleur.
     css+='html.color-switching *,html.color-switching *::before,html.color-switching *::after{transition:none!important;}\n';
     style.textContent=css;
