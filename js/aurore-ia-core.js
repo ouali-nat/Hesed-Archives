@@ -2087,18 +2087,6 @@
     row.className='aurore-ia-message '+type;
     const bubble=document.createElement('div');bubble.className='aurore-ia-bubble';bubble.textContent=text;
     row.appendChild(bubble);
-    const copy=document.createElement('button');
-    copy.type='button';copy.className='aurore-ia-copy-action aurore-ia-user-copy';
-    copy.setAttribute('aria-label','Copier mon message');copy.title='Copier mon message';
-    copy.innerHTML='<span aria-hidden="true">⧉</span><span>Copier</span>';
-    copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();copierTexteAurora(text,copy);});
-    const actions=document.createElement('div');actions.className='aurore-ia-message-actions';actions.appendChild(copy);
-    const share=document.createElement('button');
-    share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
-    share.setAttribute('aria-label','Partager mon message');share.title='Partager mon message';
-    share.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg><span>Partager</span>';
-    share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('MOI\n'+String(text||''),share,'Message Hesed');});
-    actions.appendChild(share);row.appendChild(actions);
     conversation.appendChild(row);if(wasBottom)scrollBottom(false);
     return row;
   }
@@ -2174,12 +2162,13 @@
     bouton.addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();copierTexteAurora(texte,bouton);});
     const row=bubble.parentElement;
     if(row){
-      const actions=document.createElement('div');actions.className='aurore-ia-message-actions';actions.appendChild(bouton);
-      const share=document.createElement('button');
-      share.type='button';share.className='aurore-ia-copy-action aurore-ia-share-action';
+      const actions=document.createElement('div');actions.className='aurore-ia-message-actions';
+      actions.appendChild(bouton);
+      const share=document.createElement('button');share.type='button';
+      share.className='aurore-ia-chat-action share';
       share.setAttribute('aria-label','Partager la réponse d’Hesed');share.title='Partager la réponse';
-      share.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg><span>Partager</span>';
-      share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('HESED\n'+String(texte||''),share,'Réponse Hesed');});
+      share.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"/></svg>';
+      share.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();partagerTexteAurora('HESED\\n'+String(texte||''),share,'Réponse Hesed');});
       actions.appendChild(share);row.appendChild(actions);
     }
   }

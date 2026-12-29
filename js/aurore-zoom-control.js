@@ -6,7 +6,7 @@
    comportement cohérent, sans casser les éléments en position fixed. */
 (function(){
   const CLE_STOCKAGE='aurore_site_zoom_v1';
-  const MIN=40, MAX=160, PAS=1, DEFAUT=100;
+  const MIN=40, MAX=160, PAS=2, DEFAUT=100;
 
   function lireZoomSauvegarde(){
     try{
@@ -20,18 +20,44 @@
   }
 
   let zoomActuel=lireZoomSauvegarde();
-  // Applique tout de suite le zoom sauvegardé, sans attendre la construction
-  // du bouton, pour éviter un flash à 100 % au chargement de la page.
-  document.documentElement.style.zoom=(zoomActuel/100);
-
+  let sauvegardeZoomTimer=0;
+  let zoomFrame=0;
+  // Le zoom natif sur <html> recalculait toute la page à chaque pression.
+  // On transforme uniquement le contenu principal : le navigateur peut
+  // composer le changement visuel sans remaquetter chaque carte du catalogue.
+  function appliquerZoomVisuel(v){
+    const contenu=document.querySelector('main.wrap');
+    if(!contenu) return;
+    const facteur=v/100;
+    contenu.style.transformOrigin='top center';
+    contenu.style.transform='scale('+facteur+')';
+    // La largeur reste stable : le zoom est purement visuel et évite une
+    // recomposition des colonnes et des cartes à chaque pression.
+    // Le transform ne modifie pas la hauteur dans le flux : on compense pour
+    // conserver une zone de défilement exacte, sans espace mort en bas.
+    const hauteur=contenu.offsetHeight;
+    contenu.style.marginBottom=((facteur-1)*hauteur)+'px';
+    contenu.dataset.siteZoom=String(v);
+  }
   function appliquerZoomSite(v){
     zoomActuel=Math.max(MIN,Math.min(MAX,v));
-    document.documentElement.style.zoom=(zoomActuel/100);
-    ecrireZoomSauvegarde(zoomActuel);
+    if(zoomFrame) cancelAnimationFrame(zoomFrame);
+    zoomFrame=requestAnimationFrame(()=>{
+      zoomFrame=0;
+      appliquerZoomVisuel(zoomActuel);
+    });
     const niveau=document.getElementById('aurore-zoom-level');
     const curseur=document.getElementById('aurore-zoom-range');
     if(niveau) niveau.textContent=zoomActuel+'%';
     if(curseur) curseur.value=String(zoomActuel);
+    // La sauvegarde n'est jamais sur le chemin critique de l'interaction.
+    clearTimeout(sauvegardeZoomTimer);
+    sauvegardeZoomTimer=setTimeout(()=>ecrireZoomSauvegarde(zoomActuel),180);
+  }
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',()=>appliquerZoomVisuel(zoomActuel),{once:true});
+  }else{
+    appliquerZoomVisuel(zoomActuel);
   }
 
   function afficherRappelZoom(){

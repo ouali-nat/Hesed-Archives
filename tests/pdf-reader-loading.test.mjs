@@ -12,7 +12,7 @@ test('le rendu de la première page est rattaché au jeton et au document couran
 
 test('le lecteur ne passe pas à l’état prêt si la première page n’a pas été rendue', () => {
   assert.ok(reader.includes('await rendreUnePagePDF(1,true);'));
-  assert.ok(reader.includes('if (!pdfPagesRendues.has(numero)) throw new Error'));
+  assert.ok(reader.includes('if (!pdfPagesRendues.has(1)) throw new Error'));
   assert.ok(reader.includes('await rendrePagePDF(1,jeton);'));
 });
 

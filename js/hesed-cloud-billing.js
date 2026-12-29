@@ -70,7 +70,10 @@
 
       #hesedCloudBillingCard .hc-shop{margin-top:14px;border:1px solid var(--hc-border);border-radius:17px;overflow:hidden;background:color-mix(in srgb,var(--hc-paper) 94%,var(--hc-accent) 6%)}
       #hesedCloudBillingCard .hc-shop-toggle{display:flex;width:100%;align-items:center;gap:11px;padding:13px;background:transparent;border:0;color:var(--hc-text);text-align:left;cursor:pointer}
-      #hesedCloudBillingCard .hc-shop-mark{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:12px;background:var(--hc-accent);color:#fff;font-weight:900}
+      #hesedCloudBillingCard .hc-shop-mark{display:grid;place-items:center;width:42px;height:42px;flex:none;overflow:hidden;border-radius:14px;background:#fff;border:1px solid rgba(20,20,20,.08);box-shadow:0 7px 18px rgba(20,15,35,.16),0 2px 5px rgba(20,15,35,.10);transform:translateY(-1px)}
+      #hesedCloudBillingCard .hc-shop-mark img{display:block;width:100%;height:100%;object-fit:contain;padding:3px}
+      #hesedCloudBillingCard .hc-modal-mark{display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:14px;background:#fff;border:1px solid rgba(20,20,20,.08);box-shadow:0 7px 18px rgba(20,15,35,.16),0 2px 5px rgba(20,15,35,.10)}
+      #hesedCloudBillingCard .hc-modal-mark img{display:block;width:100%;height:100%;object-fit:contain;padding:3px}
       #hesedCloudBillingCard .hc-shop-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
       #hesedCloudBillingCard .hc-shop-copy strong{font-size:.82rem}#hesedCloudBillingCard .hc-shop-copy small,#hesedCloudBillingCard .hc-shop-intro{font-size:.67rem;color:var(--hc-muted)}
       #hesedCloudBillingCard .hc-shop-count{font-size:.62rem;font-weight:800;color:var(--hc-accent);padding:5px 7px;border-radius:99px;background:color-mix(in srgb,var(--hc-accent) 10%,transparent)}
@@ -93,7 +96,7 @@
       #hesedCloudBillingCard .hc-modal-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
       #hesedCloudBillingCard .hc-modal-brand{display:flex;align-items:center;gap:9px;font-size:.7rem;font-weight:950;letter-spacing:.13em}
       #hesedCloudBillingCard .hc-modal-brand small{display:block;margin-top:3px;color:var(--hc-muted);font-size:.55rem;font-weight:700;letter-spacing:.1em}
-      #hesedCloudBillingCard .hc-modal-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,var(--hc-accent),color-mix(in srgb,var(--hc-accent) 66%,#101b12));color:#fff;font-size:1rem;font-weight:950;box-shadow:0 7px 18px color-mix(in srgb,var(--hc-accent) 28%,transparent)}
+      #hesedCloudBillingCard .hc-modal-mark{display:grid;place-items:center;width:42px;height:42px;overflow:hidden;border-radius:14px;background:#fff;border:1px solid rgba(20,20,20,.08);box-shadow:0 7px 18px rgba(20,15,35,.16),0 2px 5px rgba(20,15,35,.10)}
       #hesedCloudBillingCard .hc-dialog-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--hc-border);border-radius:50%;background:color-mix(in srgb,var(--hc-paper) 70%,transparent);color:var(--hc-text);font-size:1.25rem;cursor:pointer}
       #hesedCloudBillingCard .hc-modal-hero .hc-kicker{font-size:.61rem;letter-spacing:.1em}
       #hesedCloudBillingCard .hc-modal-hero h3{position:relative;z-index:1;margin:11px 0 6px;font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.2;letter-spacing:-.035em}
@@ -199,7 +202,7 @@
       </div>
       <div class="hc-shop">
         <button class="hc-shop-toggle" id="hesedCloudShopToggle" type="button" aria-expanded="false" aria-controls="hesedCloudShopPanel">
-          <span class="hc-shop-mark" aria-hidden="true">H</span>
+          <span class="hc-shop-mark" aria-hidden="true"><img src="android-app/icon.png" alt="" width="42" height="42"></span>
           <span class="hc-shop-copy"><strong>Boutique Hesed</strong><small>Stockage, téléchargements et visibilité</small></span>
           <span class="hc-shop-count" id="hcShopCount">14 offres à valider</span><span class="hc-shop-chevron" aria-hidden="true">⌄</span>
         </button>
@@ -233,7 +236,7 @@
       <dialog class="hc-dialog" id="hesedCloudOfferDialog" aria-labelledby="hcDialogTitle">
         <div class="hc-modal-hero">
           <div class="hc-modal-top">
-            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true">H</span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
+            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true"><img src="android-app/icon.png" alt="" width="42" height="42"></span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
             <button class="hc-dialog-close" type="button" aria-label="Fermer" data-hc-close>×</button>
           </div>
           <span class="hc-kicker">Offre sélectionnée</span>

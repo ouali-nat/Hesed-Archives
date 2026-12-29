@@ -225,9 +225,12 @@
     // dépendre d'un code_verifier stocké dans le WebView avant de quitter l'appli.
     // Cette différence est strictement limitée à l'application native.
     const flowType = auroreEstAppliNative() ? 'implicit' : 'pkce';
+    const url = window.HES_SUPABASE_URL;
+    const anonKey = window.HES_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) throw new Error('Configuration Supabase locale absente.');
     return auroreAdapterClientNatif(window.supabase.createClient(
-      "https://qseownsycfvocxenvkwp.supabase.co",
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzZW93bnN5Y2Z2b2N4ZW52a3dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwMzg2ODMsImV4cCI6MjExMTYxNDY4M30.3W2oO7EhSeDsPKk0dToFPkUiabkl7GKnN97a-qYv6jY",
+      url,
+      anonKey,
       { auth: { flowType, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, storage: creerStockageOAuthPersistant() } }
     ));
   }
@@ -331,6 +334,13 @@
   // redevient utilisable pour déclencher une nouvelle tentative.
   window.__AURORE_AUTH_GOOGLE_READY_PROMISE = assurerClientAuthGoogle()
     .then(client => {
+      if (!client) {
+        window.__AURORE_AUTH_GOOGLE_STATE = 'preview-disabled';
+        window.__AURORE_AUTH_GOOGLE_READY = false;
+        window.__AURORE_AUTH_GOOGLE_ERROR = null;
+        emettreEtatAuthGoogle('aurore-auth-google-preview-disabled', {});
+        return null;
+      }
       window.__AURORE_AUTH_GOOGLE_STATE = 'ready';
       window.__AURORE_AUTH_GOOGLE_READY = true;
       window.__AURORE_AUTH_GOOGLE_ERROR = null;

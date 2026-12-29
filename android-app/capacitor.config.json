@@ -19,13 +19,13 @@
   },
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#090812"
+    "backgroundColor": "#000000"
   },
   "plugins": {
     "StatusBar": {
       "overlaysWebView": false,
-      "style": "DARK",
-      "backgroundColor": "#090812"
+      "style": "LIGHT",
+      "backgroundColor": "#000000"
     }
   }
 }

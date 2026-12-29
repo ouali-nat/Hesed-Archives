@@ -776,8 +776,15 @@
       window.scrollTo({top:0,behavior:'smooth'});
       setTimeout(ouvrirFlyoutCouleur, 320);
     });
-    let choix='violet';
-    try{choix=localStorage.getItem(COLOR_THEME_KEY)||'violet';}catch(e){}
+    let choix='blanc-pur';
+    try{
+      const migrationKey='hesed:white-base-default-v1';
+      if(localStorage.getItem(migrationKey)!=='1'){
+        localStorage.setItem(COLOR_THEME_KEY,'blanc-pur');
+        localStorage.setItem(migrationKey,'1');
+      }
+      choix=localStorage.getItem(COLOR_THEME_KEY)||'blanc-pur';
+    }catch(e){}
     appliquerCouleurSite(choix);
   }
 

@@ -240,11 +240,11 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" rel="icon" sizes="192x192" type="image/png"/>
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" rel="icon" sizes="512x512" type="image/png"/>
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" rel="shortcut icon"/>
-<meta content="#090812" name="theme-color"/>
-<meta content="light dark" name="color-scheme"/>
+<meta content="#FFFFFF" name="theme-color"/>
+<meta content="light" name="color-scheme"/>
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
-<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="default" name="apple-mobile-web-app-status-bar-style"/>
 <meta content="Hesed" name="apple-mobile-web-app-title"/>
 <!-- iOS n'utilise jamais l'icône 512 pour l'écran d'accueil/l'onglet Safari :
      il veut une taille proche de 180x180, sinon il génère lui-même une
@@ -413,6 +413,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 (function(){try{if(new URLSearchParams(location.search).has('sectionShare')||/^\/s\/[a-f0-9]+$/i.test(location.pathname))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
 </script>
 <link rel="stylesheet" href="./css/aurora-ia.css?v=20261213-hesed-line-reveal-share1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/hesed-ai-chat-polish.css?v=20261229-pastel-answer-capsule-v2">
 <link rel="stylesheet" href="./css/aurora-attachments.css?v=20261213-hesed-attachments-editor1" media="print" onload="this.media='all'">
 
 <link rel="stylesheet" href="./css/aurora-content-factory-create.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
@@ -707,9 +708,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-structures-admin.css?v=20261217-structures-admin1">
 <link rel="stylesheet" href="./css/hesed-progressive-loading.css?v=20261218-progressive-loading1">
 <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261219-home-five-second-loading">
-  <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261229-monochrome-cards-v2">
+  <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261229-contest-catalog-v3">
 <link rel="stylesheet" href="./css/hesed-offline-documents.css?v=20261229-offline-reliable-cards-v1">
-<link rel="stylesheet" href="css/hesed-reader-enhancements.css?v=20261222-reader-ux-v2">
+<link rel="stylesheet" href="css/hesed-reader-enhancements.css?v=20261229-reader-theme-v4">
 <link rel="stylesheet" href="./css/hesed-editorial-polish.css?v=20261224-editorial-neutral1">
 <link rel="stylesheet" href="./css/hesed-ad-image-rebuild.css?v=20261226-ad-natural-ratio-v1">
 <link rel="stylesheet" href="./css/hesed-editorial-cleanup.css?v=20261229-sitewide-editorial-v1">
@@ -2482,7 +2483,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
   ══════════════════════════════════════════════════════════════════════════
 -->
 <link rel="preload" as="script" crossorigin href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"><script async crossorigin id="aurore-supabase-sdk" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js" onload="window.__AURORE_SUPABASE_SDK_LOADED=true" onerror="window.__AURORE_SUPABASE_SDK_FAILED=true"></script>
-<script src="https://hesed-archives.vercel.app/api/supabase-config.js"></script>
+<script src="/api/supabase-config.js"></script>
 <script defer src="js/aurore-auth-bootstrap.js?v=20261201-hesed-oauth-config-fix1"></script>
 <script defer src="js/aurore-connector-link.js?v=20261030-1"></script>
 <script>
@@ -2503,6 +2504,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
   // R2_PUBLIC_URL : URL publique de lecture du bucket R2 "lsnb-documents".
   // Rien d'autre à changer : Supabase reste utilisé pour tout le reste
   // (auth, rôles, profils, table Document, statistiques).
+  // En preview local, les lectures passent par le Worker (CORS permissif) ;
+  // les écritures restent bloquées par les garde-fous fetch + XMLHttpRequest.
   const R2_WORKER_URL = "https://hesed-archives-r2.oualikevin9.workers.dev";
   const R2_PUBLIC_URL = "https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev";
 
@@ -2584,6 +2587,11 @@ body:not(.site-locked) #accessLock{display:none!important;}
   // Connexion centralisée Hesed ID via le fournisseur OIDC personnalisé.
   // Le client Supabase et le retour PKCE restent identiques au parcours Google.
   async function demarrerConnexionAuroreID() {
+    if (window.HES_LOCAL_PREVIEW) {
+      const msg = document.getElementById('accessMessage');
+      if (msg) { msg.textContent = 'Hesed ID est désactivé dans la prévisualisation locale.'; msg.className = 'access-message err'; msg.style.display = 'block'; }
+      return;
+    }
     if (auroreConnexionGoogleEnCours) return;
     auroreConnexionGoogleEnCours = true;
     try {
@@ -2631,6 +2639,22 @@ body:not(.site-locked) #accessLock{display:none!important;}
       clearTimeout(timer);
       if (!res.ok) return null;
       data = await res.json();
+      if (window.HES_LOCAL_PREVIEW &&
+          String(data.email || '').toLowerCase() !== String(window.HES_LOCAL_ADMIN_EMAIL || '').toLowerCase()) {
+        try {
+          const clientAuth = await assurerClientAuthGoogle();
+          await clientAuth?.auth?.signOut?.({ scope: 'local' });
+        } catch (logoutError) {
+          console.warn('[Hesed local preview] Déconnexion du compte non autorisé impossible :', logoutError);
+        }
+        const message = document.getElementById('accessMessage');
+        if (message) {
+          message.textContent = 'Ce compte Google n’est pas autorisé dans ce laboratoire local.';
+          message.className = 'access-message err';
+          message.style.display = 'block';
+        }
+        return null;
+      }
     } catch (e) {
       console.error('[Google Auth] Impossible de joindre Supabase Auth :', e);
       return null;
@@ -5421,10 +5445,10 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-admin-duplicates.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-admin-claims.js?aurore_fresh=20261101-location-remove-font-render-fix1"></script>
 <script defer src="js/aurore-publicites.js?v=20261213-r2-auth1"></script>
-<script defer src="js/aurore-pdf-reader.js?v=20261222-offline-reader-v2"></script>
+<script defer src="js/aurore-pdf-reader.js?v=20261229-reader-render-v5"></script>
 <script defer src="js/hesed-pdf-enhancements.js?v=20261222-bookmarks-compact-recent-hide3"></script>
 <script defer src="js/aurore-navigation.js?v=20261226-profile-gate-fix1"></script>
-<script defer src="js/hesed-contests-community.js?v=20261222-contest-card-unified-v1"></script>
+<script defer src="js/hesed-contests-community.js?v=20261229-contest-catalog-v3"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-statusbar-sync-v3"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
@@ -5687,7 +5711,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div aria-hidden="true" class="aurore-ia-resize-handle" id="auroreIAResizeHandle" title="Redimensionner Hesed"></div>
 </div>
 </section>
-<script defer src="js/aurore-ia-core.js?v=20261213-hesed-ai-history-share1"></script>
+<script defer src="js/aurore-ia-core.js?v=20261229-chat-actions-v2"></script>
 <script defer src="js/aurore-ia-input.js?v=20261213-attachment-submit1"></script>
 <!-- ===== AURORA — CENTRE DE DIAGNOSTIC (admin uniquement) =====
      Ajout ciblé et réversible : ne modifie aucune fonction existante,
@@ -5707,7 +5731,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-editorial-task-admin.js?v=20261005-b-selection-cachefix1&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-hero-morph.js?v=20261110-admin-sidebar-dropdown1"></script>
 <script defer src="js/hesed-hero-controls.js?v=20261217-visibility-only-v4"></script>
-<script defer src="js/aurore-zoom-control.js?aurore_fresh=20261010-temporary-no-cache1"></script>
+<script defer src="js/aurore-zoom-control.js?v=20261229-zoom-compositor-v2"></script>
 <script defer src="js/aurore-custom-selects.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
 <script defer src="js/aurore-document-verifier.js?v=20261101-unpublished-publication-link1&aurore_fresh=20261101-qr-publication-link1"></script>
@@ -5725,6 +5749,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 <script defer src="js/hesed-scroll-lock-guard.js?v=20261218-scroll-lock-guard1"></script>
 <div id="hesedOfflineTransfer" class="hesed-offline-transfer" role="status" aria-live="polite" hidden></div>
-<script src="js/hesed-reader-enhancements.js?v=20261222-reader-ux-v1"></script>
+<script src="js/hesed-reader-enhancements.js?v=20261229-reader-theme-v4"></script>
 </body>
 </html>
