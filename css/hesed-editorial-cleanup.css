@@ -173,3 +173,21 @@ img,canvas,svg{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;}
 }
+
+/* Marques de service sobres, à la place des étincelles décoratives. */
+.aurore-ia-header-btn .hesed-ai-mark{
+  display:grid!important;
+  place-items:center!important;
+  width:26px!important;height:26px!important;
+  border-radius:8px!important;
+  background:color-mix(in srgb,var(--theme-primary,#6D28D9) 16%,transparent)!important;
+  color:var(--theme-primary,#6D28D9)!important;
+  font:800 .78rem/1 var(--hesed-ui-font)!important;
+}
+.admin-category-icon{
+  font-family:var(--hesed-ui-font)!important;
+  font-size:.72rem!important;
+  font-weight:750!important;
+  letter-spacing:-.02em!important;
+}
+.cf-studio-status i{display:none!important}
