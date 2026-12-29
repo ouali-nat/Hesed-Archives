@@ -75,6 +75,12 @@
     if(flyoutLabel) flyoutLabel.textContent=NOMS[choix]||'Violet';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute('content',META[choix]||META.violet);
+    const scheme=choix==='blanc-pur'?'light':choix==='noir-pur'?'dark':'light dark';
+    root.style.colorScheme=scheme;
+    const metaScheme=document.querySelector('meta[name="color-scheme"]');
+    if(metaScheme) metaScheme.setAttribute('content',scheme);
+    const appleStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if(appleStatus) appleStatus.setAttribute('content',choix==='blanc-pur'?'default':'black');
   }
 
   // ---- Panneau glissant "Couleur du site", ancré près du sélecteur de thème ----
@@ -582,6 +588,40 @@
       html[data-color-theme="noir-pur"] .ad-slot-card .ad-slot-user-actions .ad-action-interested{
         background:#F2F2F2!important;color:#111111!important;-webkit-text-fill-color:#111111!important;
       }
+
+
+      /* Contraste des formulaires et boutons de contribution sur toutes les pages.
+         Les états désactivés restent lisibles : désactivé ne signifie pas invisible. */
+      html[data-color-theme="blanc-pur"] :is(button,input[type="submit"],input[type="button"],[role="button"]):disabled,
+      html[data-color-theme="blanc-pur"] :is(button,input[type="submit"],input[type="button"],[role="button"])[aria-disabled="true"]{
+        background:#E8E8E8!important;background-image:none!important;border-color:#C8C8C8!important;
+        color:#4A4A4A!important;-webkit-text-fill-color:#4A4A4A!important;opacity:1!important;
+        text-shadow:none!important;filter:none!important;box-shadow:none!important;
+      }
+      html[data-color-theme="noir-pur"] :is(button,input[type="submit"],input[type="button"],[role="button"]):disabled,
+      html[data-color-theme="noir-pur"] :is(button,input[type="submit"],input[type="button"],[role="button"])[aria-disabled="true"]{
+        background:#292929!important;background-image:none!important;border-color:#555555!important;
+        color:#E5E5E5!important;-webkit-text-fill-color:#E5E5E5!important;opacity:1!important;
+        text-shadow:none!important;filter:none!important;box-shadow:none!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(form button[type="submit"],form input[type="submit"],button[class*="submit"],button[class*="primary"],button[class*="depot"],button[class*="upload"]):not(:disabled):not([aria-disabled="true"]){
+        background:#171717!important;background-image:none!important;border-color:#171717!important;
+        color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important;text-shadow:none!important;
+      }
+      html[data-color-theme="noir-pur"] :is(form button[type="submit"],form input[type="submit"],button[class*="submit"],button[class*="primary"],button[class*="depot"],button[class*="upload"]):not(:disabled):not([aria-disabled="true"]){
+        background:#F2F2F2!important;background-image:none!important;border-color:#F2F2F2!important;
+        color:#111111!important;-webkit-text-fill-color:#111111!important;opacity:1!important;text-shadow:none!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(form button[type="submit"],button[class*="submit"],button[class*="primary"],button[class*="depot"],button[class*="upload"]) :is(span,strong,b,svg,i),
+      html[data-color-theme="blanc-pur"] :is(form button[type="submit"],button[class*="submit"],button[class*="primary"],button[class*="depot"],button[class*="upload"]) svg *{
+        color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;stroke:currentColor!important;opacity:1!important;
+      }
+      html[data-color-theme="noir-pur"] :is(form button[type="submit"],button[class*="submit"],button[class*="primary"],button[class*="depot"],button[class*="upload"]) :is(span,strong,b,svg,i),
+      html[data-color-theme="noir-pur"] :is(form button[type="submit"],button[class*="submit"],button[class*="primary"],button[class*="depot"],button[class*="upload"]) svg *{
+        color:#111111!important;-webkit-text-fill-color:#111111!important;stroke:currentColor!important;opacity:1!important;
+      }
+      html[data-color-theme="blanc-pur"] :is(label,.form-label,.field-label,.helper-text,.form-hint,.form-description){color:#444444!important;-webkit-text-fill-color:#444444!important;opacity:1!important;}
+      html[data-color-theme="noir-pur"] :is(label,.form-label,.field-label,.helper-text,.form-hint,.form-description){color:#D0D0D0!important;-webkit-text-fill-color:#D0D0D0!important;opacity:1!important;}
 
       /* Mobile : hero plus court, sans grand volume vide sous la recherche. */
       @media(max-width:760px){
