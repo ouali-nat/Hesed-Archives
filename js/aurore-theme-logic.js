@@ -13,16 +13,36 @@
   }
 
   function appliquerChoixTheme(choix) {
+    const root = document.documentElement;
+    const couleur = root.getAttribute('data-color-theme');
+    const verrouille = couleur === 'blanc-pur' ? 'clair' : (couleur === 'noir-pur' ? 'sombre' : null);
+
+    // Garde-fou central : même un clic programmatique ne peut pas créer
+    // Blanc + sombre, ni Noir + clair. Les autres palettes restent libres.
+    if (verrouille) choix = verrouille;
+
     const affiche = resoudreThemeAffiche(choix);
-    // Même correspondance que le script d'amorçage en tête de <head> : le CSS
-    // du thème clair cible [data-theme="light"], jamais "clair"/"sombre".
-    document.documentElement.setAttribute('data-theme', affiche === 'clair' ? 'light' : 'dark');
-    document.documentElement.setAttribute('data-theme-choix', choix);
+    root.setAttribute('data-theme', affiche === 'clair' ? 'light' : 'dark');
+    root.setAttribute('data-theme-choix', choix);
     try { localStorage.setItem(THEME_CLE, choix); } catch (e) {}
+
     document.querySelectorAll('.theme-switch-btn').forEach(btn => {
+      const incompatible = !!verrouille && btn.dataset.themeChoice !== verrouille;
+      btn.disabled = incompatible;
+      btn.setAttribute('aria-disabled', incompatible ? 'true' : 'false');
       btn.setAttribute('aria-pressed', btn.dataset.themeChoice === choix ? 'true' : 'false');
+      if (incompatible) {
+        btn.title = couleur === 'blanc-pur'
+          ? 'Le thème Blanc utilise obligatoirement le mode clair.'
+          : 'Le thème Noir utilise obligatoirement le mode sombre.';
+      } else {
+        btn.title = btn.dataset.themeChoice === 'clair' ? 'Thème clair'
+          : btn.dataset.themeChoice === 'sombre' ? 'Thème sombre' : 'Thème système';
+      }
     });
   }
+
+  window.__hesedApplyThemeChoice = appliquerChoixTheme;
 
   document.querySelectorAll('.theme-switch-btn').forEach(btn => {
     const host = btn.querySelector('.theme-icon-host');
