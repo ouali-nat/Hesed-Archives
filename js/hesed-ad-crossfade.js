@@ -7,6 +7,23 @@
   const slots=()=>Array.from(document.querySelectorAll('.ad-slot[id^="ad-"]'));
   function installActionStyles(){}
   let generation=0;
+  const preloadedCampaignImages=new Map();
+
+  // Précharge chaque visuel d'une campagne dès la réception des données.
+  // Le premier glissement ne doit pas déclencher le téléchargement de l'autre image.
+  function prechargerImagesAlternance(groups){
+    (Array.isArray(groups)?groups:[]).forEach(slides=>{
+      (Array.isArray(slides)?slides:[]).forEach(row=>{
+        const url=safeUrl(row&&row.image_url);
+        if(!url||preloadedCampaignImages.has(url))return;
+        const image=new Image();
+        image.decoding='async';
+        image.loading='eager';
+        preloadedCampaignImages.set(url,image);
+        image.src=url;
+      });
+    });
+  }
 
   function safeUrl(value){
     try{const u=new URL(String(value||''),location.href);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}
@@ -330,6 +347,8 @@
         }));
         const paidGroups=groupRows(paidSlides);
         const regularGroups=groupRows(rows);
+        // Toutes les variantes sont prêtes avant la première interaction tactile.
+        prechargerImagesAlternance([...paidGroups,...regularGroups]);
         const paidByPosition={
           top:paidGroups.filter(group=>group[0]?.hesed_paid_position==='top'),
           bottom:paidGroups.filter(group=>group[0]?.hesed_paid_position==='bottom')
