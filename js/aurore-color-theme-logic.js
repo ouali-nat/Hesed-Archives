@@ -75,6 +75,12 @@
     if(flyoutLabel) flyoutLabel.textContent=NOMS[choix]||'Violet';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute('content',META[choix]||META.violet);
+    const scheme=choix==='blanc-pur'?'light':choix==='noir-pur'?'dark':'light dark';
+    root.style.colorScheme=scheme;
+    const metaScheme=document.querySelector('meta[name="color-scheme"]');
+    if(metaScheme) metaScheme.setAttribute('content',scheme);
+    const appleStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if(appleStatus) appleStatus.setAttribute('content',choix==='blanc-pur'?'default':'black');
   }
 
   // ---- Panneau glissant "Couleur du site", ancré près du sélecteur de thème ----
