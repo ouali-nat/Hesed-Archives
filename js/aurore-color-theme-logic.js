@@ -41,6 +41,19 @@
     fermerFlyoutCouleur();
     root.classList.add('color-switching');
     root.setAttribute('data-color-theme',choix);
+    // Les thèmes Noir et Blanc imposent leur mode de luminosité correspondant.
+    // Le mode et la couleur restent synchronisés après rechargement.
+    if(choix==='blanc-pur'){
+      root.setAttribute('data-theme','light');
+      root.setAttribute('data-theme-choix','clair');
+      try{localStorage.setItem('auraster-theme','clair');}catch(e){}
+      document.querySelectorAll('.theme-switch-btn').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.themeChoice==='clair'?'true':'false'));
+    }else if(choix==='noir-pur'){
+      root.setAttribute('data-theme','dark');
+      root.setAttribute('data-theme-choix','sombre');
+      try{localStorage.setItem('auraster-theme','sombre');}catch(e){}
+      document.querySelectorAll('.theme-switch-btn').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.themeChoice==='sombre'?'true':'false'));
+    }
     const fin=()=>root.classList.remove('color-switching');
     requestAnimationFrame(()=>requestAnimationFrame(fin));
     setTimeout(fin,800);
