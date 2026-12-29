@@ -18,16 +18,18 @@ test('la page Bibliothèque contient les deux onglets et leurs panneaux accessib
   assert.doesNotMatch(html, /hesedCardCoverInput|hesedCardFileInput/);
 });
 
-test('le carrousel permet de passer de carte en carte et d’ouvrir les options de téléchargement', () => {
+test('la galerie masonry affiche les images en continu et conserve le téléchargement individuel', () => {
   assert.match(script, /pointerup/);
   assert.match(script, /start\.screen === 'screen-home'/);
   assert.match(script, /typeof allerLivres === 'function'/);
   assert.match(script, /hesed:library-inner-page/);
-  assert.match(script, /stepSlot|setPage/);
-  assert.match(script, /CARDS_PER_PAGE = 2/);
-  assert.match(script, /hesedCardsCarousel/);
-  assert.match(script, /Math\.ceil\(cards\.length \/ CARDS_PER_PAGE\)/);
-  assert.match(script, /Options de téléchargement/);
+  assert.match(script, /hesed-cards-masonry/);
+  assert.match(script, /cards\.forEach/);
+  assert.match(script, /is-image-unavailable/);
+  assert.match(script, /Image indisponible/);
+  assert.doesNotMatch(script, /CARDS_PER_PAGE|setPage|hesedCardsPrevious|hesedCardsNext/);
+  assert.doesNotMatch(html, /hesed-cards-navigation|hesedCardsPrevious|hesedCardsNext|hesedCardsDots/);
+  assert.match(script, /Options de '\s*\+ \(card\.title/);
   assert.match(script, /Télécharger/);
   assert.match(script, /URL\.createObjectURL\(blob\)/);
 });
@@ -60,7 +62,11 @@ test('le design conserve les visuels entiers et propose une navigation tactile',
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /hesed-library-card-menu-button/);
   assert.match(css, /hesed-card-selected-image/);
-  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /column-count:2/);
+  assert.match(css, /break-inside:avoid/);
+  assert.match(css, /height:auto!important/);
+  assert.match(css, /aspect-ratio:auto!important/);
+  assert.match(css, /hesed-card-image-fallback/);
   assert.match(css, /object-fit:contain/);
   assert.match(css, /hesedCardDownloadSpin/);
   assert.match(css, /html\[data-theme=\"dark\"\]/);

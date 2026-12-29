@@ -97,3 +97,37 @@ html[data-theme="dark"] .hesed-library-card-description,html[data-theme="dark"] 
 #downloadProgressToast .download-progress-percent{color:var(--theme-primary,#7c3aed)}
 #downloadProgressToast .download-progress-track{background:color-mix(in srgb,var(--theme-primary,#7c3aed) 12%,transparent)}
 #downloadProgressToast .download-progress-bar{background:linear-gradient(90deg,var(--theme-primary,#7c3aed),var(--theme-secondary,#c084fc))}
+
+/* Galerie Pinterest : colonnes masonry continues, images à leur hauteur naturelle. */
+.hesed-cards-masonry{column-count:2;column-gap:12px;column-fill:balance;min-width:0;}
+.hesed-cards-masonry>.hesed-library-card.ad-slot-card{display:inline-block;vertical-align:top;width:100%;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid;overflow:hidden!important;border-radius:15px;box-shadow:0 3px 13px rgba(0,0,0,.07);}
+.hesed-cards-masonry .hesed-library-card-media.ad-media{display:block;position:relative;width:100%;min-height:0;height:auto;max-height:none;overflow:hidden;border-radius:14px;background:transparent;}
+.hesed-cards-masonry .hesed-library-card-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;border-radius:14px;background:transparent;}
+.hesed-cards-masonry .hesed-library-card-body.ad-content{padding:9px 10px 11px;}
+.hesed-cards-masonry .hesed-library-card-title{font-size:clamp(.75rem,2.8vw,.9rem);line-height:1.3;overflow-wrap:anywhere;}
+.hesed-cards-masonry .hesed-library-card-description{margin-top:4px;font-size:clamp(.68rem,2.35vw,.78rem);line-height:1.4;overflow-wrap:anywhere;}
+.hesed-cards-masonry .hesed-library-card-menu-wrap{top:7px;right:7px;}
+.hesed-cards-masonry .hesed-library-card-menu-button{width:34px;height:34px;}
+.hesed-cards-masonry .hesed-library-card-menu{min-width:145px;}
+#hesedCardsCarousel{min-width:0;}
+#hesedCardsCarousel .hesed-cards-empty{column-span:all;}
+html[data-theme="light"] .hesed-cards-masonry .hesed-library-card.ad-slot-card{background:#fff;border-color:#e7e4ec;color:#17151d;}
+html[data-theme="light"] .hesed-cards-masonry .hesed-library-card-title{color:#17151d;}
+html[data-theme="light"] .hesed-cards-masonry .hesed-library-card-description{color:#55515f;}
+html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card.ad-slot-card{background:#171522;border-color:#393447;color:#f7f5ff;}
+html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card-title{color:#f7f5ff;}
+html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card-description{color:#c4bfd0;}
+@media(max-width:350px){.hesed-cards-masonry{column-gap:8px}.hesed-cards-masonry>.hesed-library-card.ad-slot-card{margin-bottom:8px}.hesed-cards-masonry .hesed-library-card-body.ad-content{padding:7px 8px 9px}}
+@media(min-width:760px){.hesed-cards-masonry{column-gap:16px}.hesed-cards-masonry>.hesed-library-card.ad-slot-card{margin-bottom:16px}}
+@media(prefers-reduced-motion:reduce){.hesed-cards-masonry>.hesed-library-card.ad-slot-card{animation:none}}
+
+
+/* Masonry safety reset: never inherit fixed media ratios/heights from the former carousel. */
+.hesed-cards-masonry>.hesed-library-card.ad-slot-card{display:inline-block!important;box-sizing:border-box;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;vertical-align:top;}
+.hesed-cards-masonry .hesed-library-card-media.ad-media{display:block!important;box-sizing:border-box;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;overflow:hidden!important;}
+.hesed-cards-masonry .hesed-library-card-cover{display:block!important;box-sizing:border-box;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;}
+.hesed-cards-masonry .hesed-library-card-body.ad-content{display:block;box-sizing:border-box;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+.hesed-card-image-fallback{display:grid;place-items:center;gap:7px;min-height:130px;padding:18px 10px;text-align:center;color:var(--gris,var(--muted,#777));background:var(--surface-2,rgba(127,127,127,.08));}
+.hesed-card-image-fallback>span{font-size:1.7rem;opacity:.65}
+.hesed-card-image-fallback strong{font-size:.78rem;color:var(--texte,var(--text-color,CanvasText))}
+.hesed-card-image-fallback small{font-size:.66rem;line-height:1.35}
