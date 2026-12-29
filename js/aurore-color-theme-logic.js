@@ -275,14 +275,14 @@
     // Sinon les panneaux Auraster, les halos du hero et les surfaces décoratives
     // conservent leur teinte violette malgré le choix Noir ou Blanc.
     ['dark','light'].forEach(mode=>{
-      css+='html[data-color-theme="noir-pur"][data-theme="'+mode+'"]{--fond:#000000;--papier:#080808;--encre:#FFFFFF;--gris:#C7C7C7;--bordure:#303030;--auraster-bg:#000000;--auraster-panel:#080808;--auraster-panel-2:#101010;--auraster-white:#FFFFFF;}\\n';
-      css+='html[data-color-theme="blanc-pur"][data-theme="'+mode+'"]{--fond:#FFFFFF;--papier:#FFFFFF;--encre:#111111;--gris:#4A4A4A;--bordure:#D8D8D8;--auraster-bg:#FFFFFF;--auraster-panel:#FFFFFF;--auraster-panel-2:#F5F5F5;--auraster-white:#111111;}\\n';
-      css+='html[data-color-theme="gris-pur"][data-theme="'+mode+'"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111111;--gris:#444444;--bordure:#BDBDBD;--auraster-bg:#E5E5E5;--auraster-panel:#F5F5F5;--auraster-panel-2:#EEEEEE;--auraster-white:#111111;}\\n';
+      css+='html[data-color-theme="noir-pur"][data-theme="'+mode+'"]{--fond:#000000;--papier:#080808;--encre:#FFFFFF;--gris:#C7C7C7;--bordure:#303030;--auraster-bg:#000000;--auraster-panel:#080808;--auraster-panel-2:#101010;--auraster-white:#FFFFFF;}\n';
+      css+='html[data-color-theme="blanc-pur"][data-theme="'+mode+'"]{--fond:#FFFFFF;--papier:#FFFFFF;--encre:#111111;--gris:#4A4A4A;--bordure:#D8D8D8;--auraster-bg:#FFFFFF;--auraster-panel:#FFFFFF;--auraster-panel-2:#F5F5F5;--auraster-white:#111111;}\n';
+      css+='html[data-color-theme="gris-pur"][data-theme="'+mode+'"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111111;--gris:#444444;--bordure:#BDBDBD;--auraster-bg:#E5E5E5;--auraster-panel:#F5F5F5;--auraster-panel-2:#EEEEEE;--auraster-white:#111111;}\n';
     });
-    css+='html[data-color-theme="noir-pur"] body,html[data-color-theme="noir-pur"] #screen-home{background-color:#000!important;color:#fff;}\\n';
-    css+='html[data-color-theme="blanc-pur"] body,html[data-color-theme="blanc-pur"] #screen-home{background-color:#fff!important;color:#111;}\\n';
-    css+='html[data-color-theme="gris-pur"] body,html[data-color-theme="gris-pur"] #screen-home{background-color:#e5e5e5!important;color:#111;}\\n';
-    css+='html[data-color-theme="noir-pur"] .hero-glow,html[data-color-theme="blanc-pur"] .hero-glow,html[data-color-theme="gris-pur"] .hero-glow{display:none!important;}\\n';
+    css+='html[data-color-theme="noir-pur"] body,html[data-color-theme="noir-pur"] #screen-home{background-color:#000!important;color:#fff;}\n';
+    css+='html[data-color-theme="blanc-pur"] body,html[data-color-theme="blanc-pur"] #screen-home{background-color:#fff!important;color:#111;}\n';
+    css+='html[data-color-theme="gris-pur"] body,html[data-color-theme="gris-pur"] #screen-home{background-color:#e5e5e5!important;color:#111;}\n';
+    css+='html[data-color-theme="noir-pur"] .hero-glow,html[data-color-theme="blanc-pur"] .hero-glow,html[data-color-theme="gris-pur"] .hero-glow{display:none!important;}\n';
 
     // 2) Palettes mixtes restantes : pastille à UNE couleur (la dominante réellement appliquée).
     //    L'anneau gris garde visibles les teintes très sombres ou très claires.
