@@ -196,11 +196,14 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
       return;
     }
     actualiserAffichageChargement('Actualisation…');
-    // Le Service Worker applique réseau-d’abord puis reprend la copie locale si nécessaire.
-    window.setTimeout(function(){window.location.reload();},240);
+    // Sur Mon profil, actualiser chaque bloc séparément sans recharger la page.
+    var profilActif=document.getElementById('screen-profil')?.classList.contains('active');
+    if(profilActif){window.dispatchEvent(new CustomEvent('hesed:profile-refresh',{detail:{source:'pull-to-refresh'}}));}
+    else{window.setTimeout(function(){window.location.reload();},240);}
   }
   document.addEventListener('touchend',terminerPull,{passive:true,capture:true});
   document.addEventListener('touchcancel',function(){if(!pullRefreshing)reinitialiserProgressionPull();},{passive:true,capture:true});
+  window.addEventListener('hesed:profile-refresh-complete',function(){window.setTimeout(reinitialiserProgressionPull,280);});
   window.addEventListener('load',function(){checkReady();},{once:true});
 
   window.addEventListener('pagehide',function(){
@@ -5485,6 +5488,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-personal-folders.js?v=20261113-storage-quota-works1"></script>
 <script defer src="js/hesed-cloud-billing.js?v=20261227-profile-shop1"></script>
 <script defer src="js/hesed-paid-ad-campaigns.js?v=20261227-paid-ad-entitlements1"></script>
+<script defer src="js/hesed-profile-refresh.js?v=20261229-independent-blocks-v1"></script>
 <!-- Menu principal style ChatGPT : accès rapide à l'historique Hesed et à sa réduction. -->
 <button aria-expanded="false" aria-haspopup="menu" aria-label="Ouvrir le menu Hesed" class="aurore-home-menu-btn" id="auroreHomeMenuBtn" title="Menu Hesed" type="button">
   <span aria-hidden="true"><i></i><i></i><i></i></span>

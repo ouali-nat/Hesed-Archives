@@ -403,9 +403,11 @@
         panel.hidden=!active;
       });
     });
-    document.getElementById('personalRefresh')?.addEventListener('click',()=>chargerDonneesEspacePersonnel());
+    document.getElementById('personalRefresh')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('hesed:profile-refresh')));
   }
 
+  window.hesedRefreshPersonalActivity=chargerDonneesEspacePersonnel;
+  window.hesedRefreshPersonalFavorites=rendreFavorisPersonnels;
   initialiserEspacePersonnel();
   const _ouvrirProfilOriginal=window.ouvrirEspacePersonnelObligatoire;
   document.getElementById('btnOuvrirProfil')?.addEventListener('click',()=>{ if(document.getElementById('screen-profil')?.classList.contains('active')) return; chargerDonneesEspacePersonnel(); });
