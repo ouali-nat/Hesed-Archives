@@ -1,16 +1,17 @@
 (function(){
 'use strict';
 if(window.__hesedProfileRefreshReady)return;window.__hesedProfileRefreshReady=true;
-var running=new Map();var activityJob=null;
+var running=new Map();var activityJob=null;var actionsJob=null;
 function refreshActivity(){if(activityJob)return activityJob;activityJob=Promise.resolve().then(function(){return window.hesedRefreshPersonalActivity?.();}).finally(function(){activityJob=null;});return activityJob;}
+function refreshActions(){if(actionsJob)return actionsJob;actionsJob=Promise.resolve().then(function(){return window.synchroniserRessourcesSupabase?.();}).finally(function(){actionsJob=null;});return actionsJob;}
 var blocks=[
 {id:'cloud',selector:'#hesedCloudBillingCard',label:'Hesed Cloud',run:function(){return window.hesedCloudRefresh?.();}},
 {id:'folders',selector:'#personalFolders',label:'Mes cases',run:function(){return window.chargerCasesPersonnelles?.();}},
 {id:'offline',selector:'#personalPanelOffline',label:'Documents hors ligne',run:function(){return window.HesedOffline?.refresh?.();}},
 {id:'documents',selector:'#personalPanelDocuments',label:'Mes documents',run:refreshActivity},
-{id:'books',selector:'#personalPanelBooks',label:'Mes livres',run:function(){return window.hesedRefreshPersonalActivity?.();}},
-{id:'favorites',selector:'#personalPanelFavorites',label:'Mes favoris',run:function(){return window.hesedRefreshPersonalFavorites?.();}},
-{id:'downloads',selector:'#personalPanelDownloads',label:'Téléchargements',run:function(){return window.synchroniserRessourcesSupabase?.();}},
+{id:'books',selector:'#personalPanelBooks',label:'Mes livres',run:refreshActivity},
+{id:'favorites',selector:'#personalPanelFavorites',label:'Mes favoris',run:refreshActions},
+{id:'downloads',selector:'#personalPanelDownloads',label:'Téléchargements',run:refreshActions},
 {id:'ads',selector:'#hesedPaidAdCampaignCard',label:'Campagnes publicitaires',run:function(){return window.hesedPaidAdRefresh?.();}}
 ];
 function hostFor(b){return document.querySelector(b.selector);}
