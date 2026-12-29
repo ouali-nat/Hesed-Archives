@@ -78,3 +78,22 @@ test('les forfaits restent accessibles au clic et fermables au clavier ou à la 
   assert.match(billing, /hcDialogDetail/);
   assert.match(billing, /data-hc-close/);
 });
+
+
+const cancelFunction = await readFile(new URL('../supabase/functions/hesed-store-order-cancel/index.ts', import.meta.url), 'utf8');
+
+test('la boutique permet d’annuler une demande en brouillon', () => {
+  assert.match(billing, /id="hcCancelOrder"/);
+  assert.match(billing, /functions\/v1\/hesed-store-order-cancel/);
+  assert.match(billing, /Annuler cette demande/);
+  assert.match(billing, /Créer une nouvelle demande/);
+});
+
+test('l’annulation est authentifiée, limitée au propriétaire et aux brouillons sans paiement', () => {
+  assert.match(cancelFunction, /auth\/v1\/user/);
+  assert.match(cancelFunction, /user_id=eq\./);
+  assert.match(cancelFunction, /status=eq\.draft/);
+  assert.match(cancelFunction, /payment_transaction_id=is\.null/);
+  assert.match(cancelFunction, /status: "cancelled"/);
+  assert.match(billing, /ORDER_NOT_CANCELLABLE/);
+});

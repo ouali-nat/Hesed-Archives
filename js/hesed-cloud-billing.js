@@ -121,6 +121,8 @@
       #hesedCloudBillingCard .hc-payment-card p{margin:8px 0 11px;color:var(--hc-muted);font-size:.68rem;line-height:1.5}
       #hesedCloudBillingCard .hc-payment-cta{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-border);border-radius:13px;background:color-mix(in srgb,var(--hc-muted) 13%,var(--hc-paper));color:var(--hc-muted);font-size:.73rem;font-weight:850;cursor:not-allowed;opacity:.88}
       #hesedCloudBillingCard .hc-payment-foot{display:block;margin-top:8px;color:var(--hc-muted);font-size:.59rem;line-height:1.45;text-align:center}\n      #hesedCloudBillingCard .hc-order-button{width:100%;min-height:44px;padding:11px 13px;border:1px solid var(--hc-accent);border-radius:13px;background:var(--hc-accent);color:#fff;font-size:.73rem;font-weight:850;cursor:pointer}\n      #hesedCloudBillingCard .hc-order-button:disabled{opacity:.58;cursor:not-allowed}
+      #hesedCloudBillingCard .hc-cancel-order{width:100%;min-height:40px;margin-top:8px;padding:9px 13px;border:1px solid #b42318;border-radius:12px;background:transparent;color:#b42318;font-size:.72rem;font-weight:850;cursor:pointer}
+      #hesedCloudBillingCard .hc-cancel-order:disabled{opacity:.55;cursor:wait}
       #hesedCloudBillingCard .hc-modal-footer{display:flex;justify-content:flex-end;margin-top:13px}
       #hesedCloudBillingCard .hc-modal-footer .hc-button{min-width:104px;min-height:41px}
       @media(max-width:520px){#hesedCloudBillingCard .hc-dialog{width:calc(100vw - 24px);max-height:86dvh;border-radius:24px}#hesedCloudBillingCard .hc-modal-hero{padding:18px 18px 17px}#hesedCloudBillingCard .hc-modal-content{padding:15px 16px 17px}#hesedCloudBillingCard .hc-modal-benefits{gap:7px}}
@@ -259,6 +261,7 @@
             <p id="hcOrderHint">Vous pouvez enregistrer une demande en brouillon. Cela ne réserve pas l’offre et ne déclenche aucun paiement.</p>
             <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
             <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
+            <button class="hc-cancel-order" id="hcCancelOrder" type="button" hidden>Annuler cette demande</button>
             <small class="hc-payment-foot">La demande reste en brouillon jusqu’à validation des conditions. Aucun paiement ni quota n’est activé ici.</small>
           </section>
           <div class="hc-modal-footer"><button class="hc-button" type="button" data-hc-close>Fermer</button></div>
@@ -278,6 +281,7 @@
     const dialog = section.querySelector('#hesedCloudOfferDialog');
     section.querySelector('#hcDraftOrder')?.addEventListener('click', submitDraftOrder);
     section.querySelector('#hcPayOrder')?.addEventListener('click', startStoreCheckout);
+    section.querySelector('#hcCancelOrder')?.addEventListener('click', cancelDraftOrder);
     section.querySelectorAll('[data-hc-title]').forEach((offer) => offer.addEventListener('click', () => {
       section.dataset.selectedOfferCode = offer.dataset.hcCode || '';
       refreshDraftOrderState(activeStoreOffers.get(offer.dataset.hcCode||'')||{code:offer.dataset.hcCode||'',validation_status:'draft',is_active:false});
@@ -407,13 +411,14 @@
   async function refreshDraftOrderState(offer) {
     if(!card||!offer)return;
     const state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
-    const button=card.querySelector('#hcDraftOrder'),pay=card.querySelector('#hcPayOrder');
+    const button=card.querySelector('#hcDraftOrder'),pay=card.querySelector('#hcPayOrder'),cancel=card.querySelector('#hcCancelOrder');
     const active=currentSession(),liveOffer=activeStoreOffers.get(offer.code);
     if(!active?.access_token){
       if(state)state.textContent='Connexion requise';
       if(hint)hint.textContent='Connectez-vous pour enregistrer votre demande.';
       if(button){button.disabled=false;button.textContent='Se connecter pour demander';}
       if(pay)pay.hidden=true;
+      if(cancel)cancel.hidden=true;
       return;
     }
     try{
@@ -433,8 +438,15 @@
           :status==='failed'||status==='cancelled'
             ?'Cette demande peut être retentée lorsque le paiement sera disponible.'
             :'Votre demande est prête. Aucun droit n’est activé tant que le paiement n’est pas confirmé.';
-        if(button){button.disabled=true;button.textContent='Demande enregistrée';}
-        if(pay){pay.hidden=!canPay||status==='pending';pay.disabled=false;pay.textContent=status==='failed'||status==='cancelled'?'Réessayer le paiement':'Payer maintenant';}
+        if(status==='cancelled'){
+          card.dataset.selectedOrderId='';
+          if(button){button.disabled=false;button.textContent='Créer une nouvelle demande';}
+          if(pay)pay.hidden=true;
+        }else{
+          if(button){button.disabled=true;button.textContent='Demande enregistrée';}
+          if(pay){pay.hidden=!canPay||status==='pending';pay.disabled=false;pay.textContent=status==='failed'?'Réessayer le paiement':'Payer maintenant';}
+        }
+        if(cancel){cancel.hidden=status!=='draft';cancel.disabled=false;cancel.textContent='Annuler cette demande';}
       }else{
         card.dataset.selectedOrderId='';
         if(state)state.textContent=canPay?'Offre validée':'En préparation';
@@ -443,6 +455,7 @@
           :'Cette offre attend encore la validation de son prix et de ses conditions.';
         if(button){button.disabled=false;button.textContent='Enregistrer ma demande';}
         if(pay)pay.hidden=true;
+        if(cancel)cancel.hidden=true;
       }
     }catch(error){
       console.warn('[Hesed Cloud] lecture des demandes impossible',error);
@@ -450,6 +463,7 @@
       if(hint)hint.textContent='Impossible de vérifier les demandes déjà enregistrées. Réessayez.';
       if(button){button.disabled=false;button.textContent='Réessayer';}
       if(pay)pay.hidden=true;
+      if(cancel)cancel.hidden=true;
     }
   }
 
@@ -479,6 +493,33 @@
       if(state)state.textContent='Non enregistrée';
       if(hint)hint.textContent=error.message==='OFFER_NOT_FOUND'?'Cette offre n’est plus disponible.':'Impossible d’enregistrer la demande. Vérifiez votre connexion puis réessayez.';
       if(button){button.disabled=false;button.textContent='Réessayer';}
+    }
+  }
+
+  async function cancelDraftOrder(){
+    if(!card)return;
+    const active=currentSession(),orderId=card.dataset.selectedOrderId||'';
+    const button=card.querySelector('#hcCancelOrder'),state=card.querySelector('#hcOrderState'),hint=card.querySelector('#hcOrderHint');
+    if(!active?.access_token||!orderId){if(hint)hint.textContent='Connectez-vous et sélectionnez une demande à annuler.';return;}
+    if(!window.confirm('Annuler cette demande en brouillon ? Aucun paiement ne sera effectué.'))return;
+    if(button){button.disabled=true;button.textContent='Annulation…';}
+    if(state)state.textContent='Annulation en cours';
+    try{
+      const response=await fetch(SUPABASE_URL+'/functions/v1/hesed-store-order-cancel',{
+        method:'POST',headers:{...authHeaders(),'Content-Type':'application/json'},
+        body:JSON.stringify({order_id:orderId}),cache:'no-store'
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(payload.error||'ORDER_CANCEL_HTTP_'+response.status);
+      card.dataset.selectedOrderId='';
+      if(state)state.textContent='Demande annulée';
+      if(hint)hint.textContent='Votre demande a été annulée. Aucun paiement ni droit n’a été activé.';
+      await refreshDraftOrderState(activeStoreOffers.get(card.dataset.selectedOfferCode||'')||{code:card.dataset.selectedOfferCode||'',validation_status:'draft',is_active:false});
+    }catch(error){
+      console.warn('[Hesed Store] annulation impossible',error);
+      if(state)state.textContent='Annulation impossible';
+      if(hint)hint.textContent=error.message==='ORDER_NOT_CANCELLABLE'?'Cette demande a déjà un paiement en cours ou a été traitée. Contactez le support pour une annulation sécurisée.':'Impossible d’annuler la demande pour le moment. Réessayez.';
+      if(button){button.disabled=false;button.textContent='Réessayer l’annulation';}
     }
   }
 

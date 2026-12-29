@@ -1244,19 +1244,71 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
   let pdfRenduObserver = null;
   let pdfPagesRendues = new Set();
   let pdfRendusEnCours = new Map();
+
+  // Logger partagé par le moteur de rendu et la fonction d'ouverture.
+  // diagLog() local à ouvrirLecteurPDF n'est pas visible ici (scope JS).
+  function diagLogLecteurPDF(message) {
+    const el = document.getElementById('pdfViewerDiagLog');
+    const box = document.getElementById('pdfViewerDiagBox');
+    if (box && box.style.display !== 'none' && el) el.textContent += String(message) + '\n';
+    console.log('[Diag lecteur PDF]', message);
+  }
   let pdfLargeurBase = 0;
 
   async function rendreUnePagePDF(n, force=false) {
-    if (!PDF_EN_COURS || (!force && pdfPagesRendues.has(n))) return;
-    if (pdfRendusEnCours.has(n)) return pdfRendusEnCours.get(n);
-    const wrapper = document.querySelector('#pdfViewerPages .pdf-reader-page[data-page="'+n+'"]');
-    if (!wrapper) return;
+    // Chaque rendu conserve sa propre instance PDF. Un changement rapide de
+    // document ne doit jamais faire poursuivre un rendu avec le PDF suivant.
+    const pdfSession = PDF_EN_COURS;
+    const jetonSession = PDF_JETON_OUVERTURE;
+    const pagesRoot = document.getElementById('pdfViewerPages');
+    const etat = (phase, detail='') => diagLogLecteurPDF('PDF_RENDER page='+n+' phase='+phase+' force='+force+' token='+jetonSession+'/'+PDF_JETON_OUVERTURE+' session='+Boolean(PDF_EN_COURS===pdfSession)+' '+detail);
+    etat('entrée', 'root='+Boolean(pagesRoot)+' rendered='+pdfPagesRendues.has(n)+' pending='+pdfRendusEnCours.has(n));
+    if (!pdfSession) {
+      etat('arrêt', 'cause=session_pdf_absente');
+      if (force) throw new Error('Rendu page '+n+' impossible : session PDF absente.');
+      return;
+    }
+    if (!force && pdfPagesRendues.has(n)) { etat('déjà_rendue'); return; }
+    if (pdfRendusEnCours.has(n)) {
+      const renduExistant = pdfRendusEnCours.get(n);
+      etat('attente_rendu_existant');
+      if (!force) return renduExistant;
+      // Le rendu prioritaire de la page 1 ne doit jamais considérer comme
+      // terminé un ancien rendu déjà en file d'attente qui n'a rien dessiné.
+      diagLogLecteurPDF('→ Page '+n+' : attente du rendu déjà en cours.');
+      await renduExistant;
+      if (pdfPagesRendues.has(n)) return;
+      if (PDF_EN_COURS !== pdfSession || PDF_JETON_OUVERTURE !== jetonSession) {
+        throw new Error('Rendu page '+n+' interrompu : le document a changé pendant l’attente.');
+      }
+      pdfRendusEnCours.delete(n);
+      diagLogLecteurPDF('→ Page '+n+' : le rendu précédent ne l’a pas validée, nouvelle tentative.');
+    }
+    const wrapper = pagesRoot?.querySelector('.pdf-reader-page[data-page="'+n+'"]');
+    if (!wrapper) {
+      etat('arrêt', 'cause=wrapper_absent rootChildren='+String(pagesRoot?.children?.length));
+      if (force) throw new Error('Rendu page '+n+' impossible : conteneur de page introuvable.');
+      return;
+    }
     const canvas = wrapper.querySelector('canvas');
-    if (!canvas) return;
+    if (!canvas) {
+      etat('arrêt', 'cause=canvas_absent');
+      if (force) throw new Error('Rendu page '+n+' impossible : canvas introuvable.');
+      return;
+    }
 
     const promesse = (async()=>{
-      const page = await PDF_EN_COURS.getPage(n);
-      if (!PDF_EN_COURS || !wrapper.isConnected) return;
+      etat('getPage_début');
+      const page = await pdfSession.getPage(n);
+      etat('getPage_ok', 'viewport_api='+Boolean(page?.getViewport)+' render_api='+Boolean(page?.render));
+      const pageToujoursPresente = pagesRoot?.contains(wrapper);
+      if (PDF_EN_COURS !== pdfSession || PDF_JETON_OUVERTURE !== jetonSession || !pageToujoursPresente) {
+        const raison = PDF_EN_COURS !== pdfSession ? 'session PDF remplacée' : PDF_JETON_OUVERTURE !== jetonSession ? 'jeton d’ouverture modifié' : 'conteneur retiré du lecteur';
+        etat('annulé_après_getPage', 'cause='+raison);
+        diagLogLecteurPDF('→ Rendu page '+n+' interrompu : '+raison+'.');
+        if (force) throw new Error('Rendu page '+n+' interrompu : '+raison+'.');
+        return;
+      }
       const zoneLecteur = document.getElementById('pdfViewerZone');
       const largeurFenetre = zoneLecteur ? Math.max(1, zoneLecteur.clientWidth - 20) : 1;
       const largeurDispo = pdfLargeurBase > 0 ? Math.min(pdfLargeurBase, largeurFenetre) : Math.min(980, largeurFenetre);
@@ -1264,63 +1316,54 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       const echelleAjustement = largeurDispo / Math.max(1, vpBase.width);
       const echelle = Math.max(0.25, Math.min(8, echelleAjustement * PDF_ZOOM));
       const viewport = page.getViewport({scale:echelle, rotation:PDF_ROTATION});
-      // Haute résolution : jusqu'à 3x la densité physique de l'écran (au lieu
-      // de 2x) pour un rendu net du texte sur les téléphones/tablettes à
-      // forte densité, tout en restant borné pour ne pas saturer la mémoire.
-      // Densité bornée à 2x pour éviter les canvases trop volumineux sur Android.
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Rendu principal volontairement aligné sur le chemin des miniatures :
+      // un canvas 1x, un contexte 2D standard, aucun transform DPR. Le chemin
+      // précédent combinait canvas haute densité + transform PDF.js + règles
+      // CSS width:auto!important, ce qui est fragile sur certains Android.
+      const dpr = 1;
+      etat('viewport_prêt', 'zone='+zoneLecteur?.clientWidth+'x'+zoneLecteur?.clientHeight+' css='+viewport.width+'x'+viewport.height+' dpr=1 scale='+echelle);
 
-      // Toutes les pages utilisent exactement la même largeur CSS disponible.
-      // Seule la hauteur varie selon le ratio propre à chaque page.
-      // La largeur du wrapper suit exactement celle de la page rendue.
-      // Cela évite tout effet de double échelle ou de centrage ambigu.
-      wrapper.style.width = Math.max(1, Math.round(viewport.width)) + 'px';
-      wrapper.style.maxWidth = 'none';
-      wrapper.style.marginLeft = 'auto';
-      wrapper.style.marginRight = 'auto';
+      wrapper.style.setProperty('width', Math.max(1, Math.round(viewport.width)) + 'px', 'important');
+      wrapper.style.setProperty('max-width', 'none', 'important');
+      wrapper.style.setProperty('margin-left', 'auto', 'important');
+      wrapper.style.setProperty('margin-right', 'auto', 'important');
 
-      canvas.width = Math.max(1, Math.round(viewport.width * dpr));
-      canvas.height = Math.max(1, Math.round(viewport.height * dpr));
-      canvas.style.width = viewport.width + 'px';
-      canvas.style.height = viewport.height + 'px';
-      canvas.style.maxWidth = 'none';
-      canvas.style.display = 'block';
-      canvas.style.marginLeft = 'auto';
-      canvas.style.marginRight = 'auto';
-      const ctx = canvas.getContext('2d', {alpha:false});
-      if (!ctx) throw new Error('Le navigateur ne peut pas créer le canevas de lecture.');
+      // Toujours remplacer le canvas avant rendu : aucun contexte ou état
+      // résiduel d'une tentative précédente ne peut contaminer cette page.
+      const cible = document.createElement('canvas');
+      cible.setAttribute('aria-label','Page '+n+' sur '+pdfSession.numPages);
+      cible.width = Math.max(1, Math.ceil(viewport.width));
+      cible.height = Math.max(1, Math.ceil(viewport.height));
+      cible.style.setProperty('display', 'block', 'important');
+      cible.style.setProperty('width', viewport.width + 'px', 'important');
+      cible.style.setProperty('height', viewport.height + 'px', 'important');
+      cible.style.setProperty('max-width', 'none', 'important');
+      cible.style.setProperty('margin-left', 'auto', 'important');
+      cible.style.setProperty('margin-right', 'auto', 'important');
+      canvas.replaceWith(cible);
+
+      const contexte = cible.getContext('2d');
+      etat('canvas_context', 'density=1 canvas='+cible.width+'x'+cible.height+' context='+Boolean(contexte));
+      if (!contexte) throw new Error('Contexte Canvas 2D indisponible sur le canvas principal.');
+      etat('page_render_début', 'density=1 mode=miniature-compatible');
       try {
-        await page.render({canvasContext:ctx, viewport, transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;
+        await page.render({canvasContext:contexte, viewport}).promise;
+        etat('page_render_ok', 'density=1');
       } catch (error) {
-        const message = String(error?.message || error || '');
-        if (/rendering\s+cancelled|RenderingCancelled/i.test(message)) { if (force) throw new Error('Le rendu de la page '+n+' a été annulé avant son affichage.'); return; }
-        // Certains WebView Android refusent les grands canevas haute densité.
-        // On réessaie la même page en 1x, sans changer le zoom CSS.
-        if (dpr > 1 && wrapper.isConnected) {
-          try {
-            const fallbackCanvas = document.createElement('canvas');
-            fallbackCanvas.setAttribute('aria-label','Page '+n+' sur '+PDF_EN_COURS.numPages);
-            fallbackCanvas.width = Math.max(1, Math.ceil(viewport.width));
-            fallbackCanvas.height = Math.max(1, Math.ceil(viewport.height));
-            fallbackCanvas.style.cssText = 'display:block;width:'+viewport.width+'px;height:'+viewport.height+'px;max-width:none;margin-left:auto;margin-right:auto';
-            canvas.replaceWith(fallbackCanvas);
-            const fallbackCtx = fallbackCanvas.getContext('2d', {alpha:false});
-            if (!fallbackCtx) throw new Error('Contexte 2D indisponible après réduction du canevas.');
-            await page.render({canvasContext:fallbackCtx, viewport}).promise;
-            console.warn('[Lecteur PDF] rendu de secours 1x utilisé pour la page', n, message);
-          } catch (fallbackError) {
-            const detail = String(fallbackError?.message || fallbackError || 'erreur inconnue');
-            throw new Error('Rendu page '+n+' impossible (haute densité : '+message+' ; secours 1x : '+detail+')');
-          }
-        } else {
-          throw new Error('Rendu page '+n+' impossible : '+message);
-        }
+        etat('page_render_erreur', 'name='+String(error?.name)+' message='+String(error?.message||error));
+        throw new Error('PDF.js page.render() a échoué : '+String(error?.name||'Error')+' — '+String(error?.message||error));
       }
 
-      if (!PDF_EN_COURS || !wrapper.isConnected) return;
+      if (PDF_EN_COURS !== pdfSession || PDF_JETON_OUVERTURE !== jetonSession || !pagesRoot?.contains(wrapper)) {
+        const raison = PDF_EN_COURS !== pdfSession ? 'session PDF remplacée' : PDF_JETON_OUVERTURE !== jetonSession ? 'jeton d’ouverture modifié' : 'conteneur retiré du lecteur';
+        diagLogLecteurPDF('→ Page '+n+' dessinée mais non validée : '+raison+'.');
+        if (force) throw new Error('Page '+n+' dessinée mais non validée : '+raison+'.');
+        return;
+      }
       pdfPagesRendues.add(n);
       wrapper.classList.add('pdf-page-rendered');
-    })().finally(()=>pdfRendusEnCours.delete(n));
+      etat('validée', 'canvas='+cible.width+'x'+cible.height+' connected='+pagesRoot.contains(wrapper));
+    })().finally(()=>{ if (pdfRendusEnCours.get(n) === promesse) pdfRendusEnCours.delete(n); });
 
     pdfRendusEnCours.set(n,promesse);
     return promesse;
@@ -1337,10 +1380,12 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // est encore en file d'attente. Dans ce cas PDF_EN_COURS devient null et
       // l'ancien code provoquait : "Cannot read properties of null (reading 'numPages')".
       const totalPagesObservees = PDF_EN_COURS ? Number(PDF_EN_COURS.numPages) || 0 : 0;
+      const jetonObserve = PDF_JETON_OUVERTURE;
+      const racineObservee = document.getElementById('pdfViewerPages');
       pdfRenduObserver=new IntersectionObserver(entries=>{
-        if (!PDF_EN_COURS || PDF_EN_COURS.numPages !== totalPagesObservees) return;
-        entries.filter(e=>e.isIntersecting).forEach(e=>{
-          if (!PDF_EN_COURS) return;
+        if (!PDF_EN_COURS || PDF_JETON_OUVERTURE !== jetonObserve || document.getElementById('pdfViewerPages') !== racineObservee || PDF_EN_COURS.numPages !== totalPagesObservees) return;
+        entries.filter(e=>e.isIntersecting && racineObservee.contains(e.target)).forEach(e=>{
+          if (!PDF_EN_COURS || PDF_JETON_OUVERTURE !== jetonObserve) return;
           const n=Number(e.target.dataset.page)||1;
           rendreUnePagePDF(n);
           // Prépare aussi les pages voisines pour que le défilement reste fluide.
@@ -1365,8 +1410,8 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
     if (!zone || !pages) return;
     try {
       if(pdfRenduObserver) pdfRenduObserver.disconnect();
-      pdfPagesRendues = new Set();
-      pdfRendusEnCours = new Map();
+      pdfPagesRendues.clear();
+      pdfRendusEnCours.clear();
       pages.innerHTML = '';
       pages.style.transform = '';
       pages.style.transformOrigin = '';
@@ -1430,7 +1475,13 @@ async function telechargerDocumentAvecProgression(doc, mode=null, rangeStart=nul
       // passage ne doit jamais masquer le chargement du nouveau PDF ni marquer
       // son propre document comme prêt.
       if (jetonOuverture !== PDF_JETON_OUVERTURE || PDF_EN_COURS !== pdfSession) return;
-      if (!pdfPagesRendues.has(1)) throw new Error('La première page n’a pas été rendue.');
+      const premierePageWrapper = document.querySelector('#pdfViewerPages .pdf-reader-page[data-page="1"]');
+      // Lecteur PDF+ remplace rendreUnePagePDF() par son propre moteur et marque
+      // directement le wrapper .pdf-page-rendered. Il ne partage pas le Set privé.
+      // Accepter cette validation évite un faux échec à la deuxième ouverture.
+      if (!pdfPagesRendues.has(1) && !premierePageWrapper?.classList.contains('pdf-page-rendered')) {
+        throw new Error('La première page n’a pas été rendue (ni le moteur standard ni PDF+ ne l’ont validée).');
+      }
       const overlayTransition=document.getElementById('pdfViewerOverlay');
       if(overlayTransition?.classList.contains('pdf-switch-transition-pending')){
         overlayTransition.classList.remove('pdf-switch-transition-pending');

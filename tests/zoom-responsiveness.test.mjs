@@ -19,5 +19,5 @@ test('la sauvegarde du zoom ne bloque pas la réaction immédiate des boutons', 
 });
 
 test('la page charge la version optimisée du contrôle de zoom', () => {
-  assert.match(html, /aurore-zoom-control\.js\?v=20261229-zoom-compositor-v2/);
+  assert.match(html, /aurore-zoom-control\.js\?v=20261229-zoom-compositor-v3/);
 });
