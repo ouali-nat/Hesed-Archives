@@ -82,8 +82,6 @@
     if(appleStatus) appleStatus.setAttribute('content',modeAffiche==='light'?'default':'black');
     const metaScheme=document.querySelector('meta[name="color-scheme"]');
     if(metaScheme) metaScheme.setAttribute('content',scheme);
-    const appleStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-    if(appleStatus) appleStatus.setAttribute('content',choix==='blanc-pur'?'default':'black');
   }
 
   // ---- Panneau glissant "Couleur du site", ancré près du sélecteur de thème ----
