@@ -1105,7 +1105,7 @@
           const known = (Array.isArray(MATIERES) ? MATIERES : []).find(item =>
             String(item?.nom || '').trim().toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr')
           );
-          const mono = String(known?.mono || nom.split(/\\s+/).map(part => part[0] || '').join('').slice(0, 3).toUpperCase());
+          const mono = String(known?.mono || nom.split(/\s+/).map(part => part[0] || '').join('').slice(0, 3).toUpperCase());
           return { ...(known || {}), nom, mono };
         }).filter(item => item.nom);
       } catch (error) {
