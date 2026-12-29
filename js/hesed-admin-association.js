@@ -19,10 +19,46 @@
     if (typeof headersAdmin !== 'function') throw new Error('Session Hesed indisponible.');
     return { ...headersAdmin(), ...extra };
   }
-  function assertReady() {
+  async function assertReady() {
     if (typeof SUPABASE_URL === 'undefined' || !SUPABASE_URL || typeof R2_WORKER_URL === 'undefined' || !R2_WORKER_URL) throw new Error('La configuration du dépôt Hesed n’est pas disponible.');
-    if (!session || !session.access_token || !session.id || !['admin','administrateur'].includes(String(session.role).toLowerCase())) throw new Error('Connecte-toi avec un compte administrateur Hesed Archives.');
+    if (!session || !session.access_token || !session.id) throw new Error('La session Hesed n’est pas encore prête. Actualise la page après la connexion.');
     if (typeof creerUploadR2AvecProgress !== 'function') throw new Error('Le moteur de transfert R2 Hesed est indisponible.');
+
+    // Ne pas se fier au rôle conservé dans localStorage : il peut être ancien
+    // ou absent si la lecture du profil a dépassé le délai d'attente à la connexion.
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    let response;
+    try {
+      response = await fetch(
+        SUPABASE_URL + '/rest/v1/Profils?select=id,role,banni&id=eq.' + encodeURIComponent(session.id) + '&limit=1',
+        { headers:adminHeaders(), cache:'no-store', signal:controller.signal }
+      );
+    } catch (error) {
+      if (error?.name === 'AbortError') throw new Error('La vérification de ton rôle administrateur prend trop de temps. Vérifie la connexion puis réessaie.');
+      throw new Error('Impossible de vérifier ton rôle administrateur auprès de Hesed.');
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (!response.ok) {
+      const detail = (await response.text().catch(() => '')).slice(0, 140);
+      throw new Error('La vérification du profil administrateur a échoué (HTTP ' + response.status + '). ' + detail);
+    }
+    const profiles = await response.json().catch(() => []);
+    const profile = Array.isArray(profiles) ? profiles[0] : null;
+    if (!profile) throw new Error('Le profil Hesed associé à cette session est introuvable. Déconnecte-toi puis reconnecte-toi.');
+
+    const role = String(profile.role || '').trim().toLowerCase();
+    if (profile.banni === true) throw new Error('Ce compte est suspendu et ne peut pas accéder à l’association documentaire.');
+    if (!['admin','administrateur'].includes(role)) {
+      throw new Error('Le profil connecté ne possède pas le rôle administrateur complet requis pour traiter les documents.');
+    }
+
+    // Synchroniser la session locale avec le rôle réellement lu dans Supabase.
+    session.role = role;
+    session.banni = false;
+    try { localStorage.setItem('lsnb_session', JSON.stringify(session)); } catch (_) {}
   }
   function statusMarkup(status) {
     const tone = status === 'failed' ? 'error' : status === 'reviewing' ? 'working' : 'waiting';
@@ -59,7 +95,7 @@
     const button = $('associationRefresh');
     if (button) button.disabled = true;
     try {
-      assertReady();
+      await assertReady();
       const url = SUPABASE_URL + '/rest/v1/hesed_association_queue?select=id,filename,file_size,status,last_error,created_at,published_document_id&order=created_at.asc&limit=200';
       const response = await fetch(url, { headers:adminHeaders(), cache:'no-store' });
       const raw = await response.text();
@@ -111,7 +147,7 @@
     const files = Array.from(input?.files || []);
     if (!files.length || state.uploading) return;
     try {
-      assertReady();
+      await assertReady();
       state.uploading = true;
       if (button) button.disabled = true;
       let success = 0;
@@ -179,7 +215,17 @@
       const button = $('associationUploadButton');
       if (button) button.textContent = $('associationFilesInput').files.length ? 'Déposer ' + $('associationFilesInput').files.length + ' fichier(s)' : 'Déposer les fichiers';
     });
-    refresh();
+
+    // Le script d'association est chargé en différé. À DOMContentLoaded,
+    // la restauration OAuth peut encore être en cours : attendre le signal
+    // officiel d'authentification avant la première lecture du réservoir.
+    if (window.__hesedAuthReady === true) {
+      refresh();
+    } else {
+      const list = $('associationQueueList');
+      if (list) list.innerHTML = '<div class="hesed-association-empty">Vérification de la session Hesed…</div>';
+      window.addEventListener('aurore:auth-ready', refresh, { once:true });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once:true });
   else bind();
