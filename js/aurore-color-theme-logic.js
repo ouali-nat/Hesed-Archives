@@ -31,10 +31,34 @@
     if(bouton) bouton.setAttribute('aria-expanded','false');
   }
 
+  function themeActuel(){
+    const root=document.documentElement;
+    return root.getAttribute('data-theme') || (root.classList.contains('dark')?'dark':'light');
+  }
+  function couleurCompatible(choix,theme){
+    if(choix==='noir-pur') return theme==='dark';
+    if(choix==='blanc-pur') return theme==='light';
+    return true;
+  }
+  function synchroniserCompatibiliteNeutres(){
+    const theme=themeActuel();
+    document.querySelectorAll('[data-color-choice="noir-pur"],[data-color-choice="blanc-pur"]').forEach(btn=>{
+      const compatible=couleurCompatible(btn.dataset.colorChoice,theme);
+      btn.disabled=!compatible;
+      btn.setAttribute('aria-disabled',compatible?'false':'true');
+      btn.setAttribute('title',btn.dataset.colorChoice==='noir-pur'
+        ? (compatible?'Noir — thème sombre uniquement':'Disponible avec le thème sombre')
+        : (compatible?'Blanc — thème clair uniquement':'Disponible avec le thème clair'));
+    });
+  }
   function appliquerCouleurSite(choix){
     if(RETIREES[choix]) choix=RETIREES[choix];
     if(!VALID_COLOR_THEMES.includes(choix)) choix='violet';
     const root=document.documentElement;
+    if(!couleurCompatible(choix,themeActuel())){
+      synchroniserCompatibiliteNeutres();
+      return;
+    }
     // Panneau fermé d'abord, puis transitions coupées le temps du changement :
     // sinon des centaines d'éléments animent fond/ombre/clip-path en même temps
     // et l'application de la couleur paraît lente.
@@ -48,6 +72,7 @@
     document.querySelectorAll('.profile-theme-option, .theme-color-swatch').forEach(btn=>{
       btn.setAttribute('aria-pressed',btn.dataset.colorChoice===choix?'true':'false');
     });
+    synchroniserCompatibiliteNeutres();
     const label=document.getElementById('profileThemeCurrent');
     if(label) label.textContent=NOMS[choix]||'Violet';
     const flyoutLabel=document.getElementById('colorThemeFlyoutCurrent');
@@ -219,6 +244,7 @@
       }
       .theme-color-swatch:hover{transform:translateY(-2px) scale(1.04)!important;border-color:rgba(255,255,255,.78)!important;box-shadow:0 6px 13px rgba(0,0,0,.24),inset 0 0 0 1px rgba(255,255,255,.16)!important;}
       .theme-color-swatch:focus-visible{outline:2px solid var(--theme-primary,#8B5CF6)!important;outline-offset:3px!important;}
+      .theme-color-swatch:disabled{opacity:.28!important;filter:grayscale(1)!important;cursor:not-allowed!important;transform:none!important;box-shadow:0 0 0 1px rgba(130,130,130,.35)!important;}
       .theme-color-swatch[aria-pressed="true"]{border-color:#fff!important;box-shadow:0 0 0 2px var(--theme-primary,#8B5CF6),0 5px 13px rgba(0,0,0,.24)!important;}
       .theme-color-swatch[aria-pressed="true"]::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.72rem;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.5);}
       @media(max-width:430px){
@@ -248,12 +274,12 @@
     // tandis que les accents sont volontairement contrastés pour préserver la lecture.
     css+='html[data-color-theme="noir-pur"]{--theme-primary:#B99AEF;--theme-secondary:#D9C8FF;--theme-strong:#A985E8;}\n';
     css+='html[data-color-theme="blanc-pur"],html[data-color-theme="gris-pur"]{--theme-primary:#5B21B6;--theme-secondary:#7C3AED;--theme-strong:#4C1D95;}\n';
-    css+='html[data-color-theme="noir-pur"][data-theme="dark"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\n';
-    css+='html[data-color-theme="blanc-pur"][data-theme="dark"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\n';
-    css+='html[data-color-theme="gris-pur"][data-theme="dark"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\n';
-    css+='html[data-color-theme="noir-pur"][data-theme="light"]{--fond:#000;--papier:#080808;--encre:#FFF;--gris:#C7C7C7;--bordure:#303030;}\n';
-    css+='html[data-color-theme="blanc-pur"][data-theme="light"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#4A4A4A;--bordure:#D8D8D8;}\n';
-    css+='html[data-color-theme="gris-pur"][data-theme="light"]{--fond:#E5E5E5;--papier:#F5F5F5;--encre:#111;--gris:#444;--bordure:#BDBDBD;}\n';
+    // Noir est réservé au thème sombre ; Blanc au thème clair.
+    // Gris reste disponible partout avec des surfaces adaptées au mode actif.
+    css+='html[data-color-theme="noir-pur"][data-theme="dark"]{--fond:#000;--papier:#090909;--encre:#FFF;--gris:#D0D0D0;--bordure:#383838;--theme-primary:#C4A7FF;--theme-secondary:#E0D2FF;--theme-strong:#A985E8;}\\n';
+    css+='html[data-color-theme="blanc-pur"][data-theme="light"]{--fond:#FFF;--papier:#FFF;--encre:#111;--gris:#555;--bordure:#D8D8D8;--theme-primary:#5B21B6;--theme-secondary:#7C3AED;--theme-strong:#4C1D95;}\\n';
+    css+='html[data-color-theme="gris-pur"][data-theme="dark"]{--fond:#242424;--papier:#303030;--encre:#FFF;--gris:#D0D0D0;--bordure:#505050;--theme-primary:#C4C4C4;--theme-secondary:#E5E5E5;--theme-strong:#A8A8A8;}\\n';
+    css+='html[data-color-theme="gris-pur"][data-theme="light"]{--fond:#E7E7E7;--papier:#F7F7F7;--encre:#171717;--gris:#505050;--bordure:#C8C8C8;--theme-primary:#555;--theme-secondary:#777;--theme-strong:#3F3F3F;}\\n';
 
     // 2) Palettes mixtes restantes : pastille à UNE couleur (la dominante réellement appliquée).
     //    L'anneau gris garde visibles les teintes très sombres ou très claires.
@@ -299,6 +325,9 @@
     const boutons=document.querySelectorAll('.profile-theme-option, .theme-color-swatch');
     boutons.forEach(btn=>btn.addEventListener('click',()=>appliquerCouleurSite(btn.dataset.colorChoice)));
     initFlyoutCouleur();
+    synchroniserCompatibiliteNeutres();
+    const themeObserver=new MutationObserver(synchroniserCompatibiliteNeutres);
+    themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
     // Depuis la page Profil, un raccourci fait remonter la page et ouvre
     // directement le panneau glissant du sélecteur de couleurs.
     document.getElementById('profileOuvrirCouleurs')?.addEventListener('click',()=>{
