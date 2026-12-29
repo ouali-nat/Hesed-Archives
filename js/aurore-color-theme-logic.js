@@ -326,7 +326,11 @@
     boutons.forEach(btn=>btn.addEventListener('click',()=>appliquerCouleurSite(btn.dataset.colorChoice)));
     initFlyoutCouleur();
     synchroniserCompatibiliteNeutres();
-    const themeObserver=new MutationObserver(synchroniserCompatibiliteNeutres);
+    const themeObserver=new MutationObserver(()=>{
+      const active=document.documentElement.getAttribute('data-color-theme')||'violet';
+      if(!couleurCompatible(active,themeActuel())) appliquerCouleurSite('violet');
+      else synchroniserCompatibiliteNeutres();
+    });
     themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
     // Depuis la page Profil, un raccourci fait remonter la page et ouvre
     // directement le panneau glissant du sélecteur de couleurs.
