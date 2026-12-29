@@ -536,6 +536,41 @@
       html[data-color-theme="blanc-pur"] .user-chip :is(span,button){color:#222222!important;-webkit-text-fill-color:#222222!important;}
       html[data-color-theme="noir-pur"] .user-chip :is(span,button){color:#EEEEEE!important;-webkit-text-fill-color:#EEEEEE!important;}
 
+
+      /* En-tête et pied de page : aucune teinte mauve résiduelle dans les thèmes neutres. */
+      html[data-color-theme="blanc-pur"] body>header{
+        background:#FFFFFF!important;background-image:none!important;color:#171717!important;border-color:#E0E0E0!important;
+      }
+      html[data-color-theme="blanc-pur"] body>header :is(.site-name,.site-tag,.user-chip,.user-chip-info,.user-chip-logout){
+        color:#222222!important;-webkit-text-fill-color:#222222!important;
+      }
+      html[data-color-theme="noir-pur"] body>header{
+        background:#080808!important;background-image:none!important;color:#F5F5F5!important;border-color:#303030!important;
+      }
+      html[data-color-theme="noir-pur"] body>header :is(.site-name,.site-tag,.user-chip,.user-chip-info,.user-chip-logout){
+        color:#EEEEEE!important;-webkit-text-fill-color:#EEEEEE!important;
+      }
+      html[data-color-theme="blanc-pur"] footer{
+        background:#FFFFFF!important;background-image:none!important;color:#444444!important;border-top:1px solid #DEDEDE!important;
+      }
+      html[data-color-theme="blanc-pur"] footer :is(p,span,small,a,strong){color:#444444!important;-webkit-text-fill-color:#444444!important;}
+      html[data-color-theme="noir-pur"] footer{
+        background:#101010!important;background-image:none!important;color:#D8D8D8!important;border-top:1px solid #333333!important;
+      }
+      html[data-color-theme="noir-pur"] footer :is(p,span,small,a,strong){color:#D8D8D8!important;-webkit-text-fill-color:#D8D8D8!important;}
+
+      /* Le contenu de la publicité garde le contraste même si l'image est claire. */
+      html[data-color-theme="blanc-pur"] .ad-slot-card .ad-content :is(.ad-title,.ad-description),
+      html[data-color-theme="blanc-pur"] .ad-slot-card .ad-slot-user-actions{color:#202020!important;}
+      html[data-color-theme="noir-pur"] .ad-slot-card .ad-content :is(.ad-title,.ad-description),
+      html[data-color-theme="noir-pur"] .ad-slot-card .ad-slot-user-actions{color:#EEEEEE!important;}
+      html[data-color-theme="blanc-pur"] .ad-slot-card .ad-slot-user-actions .ad-action-interested{
+        background:#171717!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+      }
+      html[data-color-theme="noir-pur"] .ad-slot-card .ad-slot-user-actions .ad-action-interested{
+        background:#F2F2F2!important;color:#111111!important;-webkit-text-fill-color:#111111!important;
+      }
+
       /* Mobile : hero plus court, sans grand volume vide sous la recherche. */
       @media(max-width:760px){
         html[data-color-theme="blanc-pur"] #screen-home .hero.aurore-hero-morph,
