@@ -121,6 +121,51 @@
       #hesedCloudBillingCard .hc-modal-footer{display:flex;justify-content:flex-end;margin-top:13px}
       #hesedCloudBillingCard .hc-modal-footer .hc-button{min-width:104px;min-height:41px}
       @media(max-width:520px){#hesedCloudBillingCard .hc-dialog{width:calc(100vw - 24px);max-height:86dvh;border-radius:24px}#hesedCloudBillingCard .hc-modal-hero{padding:18px 18px 17px}#hesedCloudBillingCard .hc-modal-content{padding:15px 16px 17px}#hesedCloudBillingCard .hc-modal-benefits{gap:7px}}
+
+      /* Contraste déterministe des boutons et de la fenêtre Hesed Cloud.
+         Les règles sont scoped à la carte pour battre les styles internes du composant. */
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-dialog,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-modal-hero,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-modal-content,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-payment-card,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-support-card,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-modal-benefit{
+        background:#000!important;background-image:none!important;color:#fff!important;border-color:#444!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-dialog,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-modal-hero,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-modal-content,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-payment-card,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-support-card,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-modal-benefit{
+        background:#fff!important;background-image:none!important;color:#111!important;border-color:#ccc!important;
+      }
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-payment-cta:disabled{
+        background:#242424!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#666!important;opacity:1!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-payment-cta:disabled{
+        background:#e8e8e8!important;color:#333!important;-webkit-text-fill-color:#333!important;border-color:#bbb!important;opacity:1!important;
+      }
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-order-button,
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard .hc-button.primary{
+        background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-order-button,
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard .hc-button.primary{
+        background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+      }
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard :is(.hc-dialog h3,.hc-dialog p,.hc-dialog span,.hc-dialog strong,.hc-dialog small,.hc-dialog label){
+        color:#fff!important;-webkit-text-fill-color:#fff!important;
+      }
+      html[data-color-theme="noir-pur"] #hesedCloudBillingCard :is(.hc-dialog .hc-modal-lead,.hc-dialog .hc-modal-detail,.hc-dialog .hc-payment-card p,.hc-dialog .hc-payment-foot,.hc-dialog .hc-support-card p){
+        color:#c8c8c8!important;-webkit-text-fill-color:#c8c8c8!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard :is(.hc-dialog h3,.hc-dialog p,.hc-dialog span,.hc-dialog strong,.hc-dialog small,.hc-dialog label){
+        color:#111!important;-webkit-text-fill-color:#111!important;
+      }
+      html[data-color-theme="blanc-pur"] #hesedCloudBillingCard :is(.hc-dialog .hc-modal-lead,.hc-dialog .hc-modal-detail,.hc-dialog .hc-payment-card p,.hc-dialog .hc-payment-foot,.hc-dialog .hc-support-card p){
+        color:#555!important;-webkit-text-fill-color:#555!important;
+      }
       @media(prefers-reduced-motion:reduce){#hesedCloudBillingCard .hc-dialog[open]{animation:none}}
       @media(max-width:520px){#hesedCloudBillingCard .hc-shop-group-title{align-items:flex-start;flex-direction:column;gap:3px}#hesedCloudBillingCard .hc-shop-group-title small{text-align:left}}
 
