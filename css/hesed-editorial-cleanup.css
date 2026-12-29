@@ -1,0 +1,282 @@
+/* Hesed — harmonisation éditoriale transversale.
+   Direction : interface lisible, typographie cohérente, surfaces moins empilées.
+   Les halos lumineux et les filtres de flou existants sont volontairement préservés. */
+
+:root{
+  --hesed-ui-font:"Plus Jakarta Sans","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+}
+html,body,button,input,select,textarea{
+  font-family:var(--hesed-ui-font)!important;
+}
+h1,h2,h3,h4,h5,h6,
+.section-title,.site-name,.site-tag,
+.home-five-level strong,.home-secondary-heading strong,
+.admin-category-title,.personal-folders-title{
+  font-family:var(--hesed-ui-font)!important;
+  font-style:normal!important;
+  letter-spacing:-.02em;
+}
+
+/* Les petits libellés restent utiles, mais cessent de prendre la forme de
+   surtitres publicitaires en capitales très espacées. */
+:is(.eyebrow,.kicker,[class$="-kicker"],.section-kicker,.profile-form-kicker,
+.profile-theme-kicker,.personal-folders-kicker,.activity-kicker,.pf-heading>span,
+.admin-overview-kicker,.home-door-kicker,.home-video-heading .eyebrow){
+  text-transform:none!important;
+  letter-spacing:.025em!important;
+  font-size:.72rem!important;
+  font-weight:650!important;
+}
+
+/* Une géométrie uniforme pour les accès du catalogue et les fiches.
+   On conserve les images, couleurs d'accent et halos de fond déjà en place. */
+:is(.home-five-level,.home-secondary-choice,.level-card,.sublevel-card,.cat-card,
+.matiere-card,.doc-row,.recents-card,.presentation-item,.home-promise,
+.home-recents-cta,.personal-folder,.personal-folders,.profile-card,
+.profile-meta-item,.personal-panel,.activity-content,.service-client-card){
+  border-radius:16px!important;
+  corner-shape:round!important;
+}
+
+/* Les éléments d'interface utilisent une seule bordure périphérique.
+   Les bordures gauche seules ne servent pas de décoration. */
+.cf-route-note{
+  border:1px solid color-mix(in srgb,currentColor 20%,var(--bordure,#DDE1E6))!important;
+  border-left-width:1px!important;
+}
+
+/* Les badges de contexte deviennent des étiquettes compactes.
+   Les vrais statuts de publication et de validation restent distincts. */
+:is(.count-badge,.tab-count,.role-badge,.home-door-kicker,.home-door-badge,
+.profile-launcher-badge,.personal-folder-limit,.activity-panel-title>strong,
+.activity-subtitle>span,.admin-pending-v2-status,.admin-pending-v2-theme){
+  border-radius:8px!important;
+  letter-spacing:0!important;
+}
+
+/* Les onglets ne passent plus à la ligne sur petits écrans :
+   ils restent sur une seule rangée, défilable horizontalement. */
+html body #screen-profil #personalSpace .activity-stats{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:5px!important;
+  scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch;
+}
+html body #screen-profil #personalSpace .activity-stats::-webkit-scrollbar{display:none!important}
+html body #screen-profil #personalSpace .activity-stat{
+  flex:1 0 18%!important;
+  min-width:82px!important;
+  min-height:60px!important;
+  padding:9px 7px!important;
+  border-radius:11px!important;
+}
+html body #screen-profil #personalSpace .activity-stat small{
+  font-size:.68rem!important;
+  line-height:1.25!important;
+  white-space:normal!important;
+}
+
+/* Une seule surface pour l'onglet sélectionné : le conteneur intermédiaire
+   n'ajoute plus une seconde carte autour des documents. */
+html body #screen-profil #personalSpace .activity-content{
+  min-width:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body #screen-profil #personalSpace .personal-panel{
+  min-width:0!important;
+  padding:15px!important;
+  border:1px solid var(--pf-line,var(--bordure))!important;
+  border-radius:16px!important;
+  background:var(--pf-card,var(--papier))!important;
+  box-shadow:none!important;
+}
+html body #screen-profil #personalSpace .activity-panel-title{
+  margin-bottom:12px!important;
+}
+html body #screen-profil #personalSpace .personal-folders{
+  box-shadow:none!important;
+  border-radius:16px!important;
+}
+
+/* Le statut reste écrit ("Actif") : le point vert décoratif redondant disparaît. */
+html body #screen-profil .profile-meta-item.pf-status .value::before{
+  content:none!important;
+  display:none!important;
+}
+
+/* Les numéros de séquence décoratifs ne sont plus affichés dans le formulaire.
+   Les titres des sections restent intacts. */
+html body #screen-profil .profile-form-section-head>span{
+  display:none!important;
+}
+
+/* Retrait des flèches purement décoratives ; les commandes de navigation
+   et les boutons d'action avec gestionnaire restent visibles. */
+.livres-banner .go-arrow,
+#homeRecentsCta .home-recents-arrow,
+.hesed-profile-colors-chevron{
+  display:none!important;
+}
+
+/* Les entrées apparaissent sans animation de révélation au défilement.
+   Les animations utiles aux chargements et aux retours d'action ne sont pas touchées. */
+.hesed-reveal-enter,.reveal-on-scroll,.scroll-reveal,[data-scroll-reveal]{
+  animation:none!important;
+  opacity:1!important;
+  transform:none!important;
+  filter:none!important;
+}
+
+/* Les images et surfaces de rendu restent lissées, pas pixelisées. */
+img,canvas,svg{
+  image-rendering:auto;
+}
+
+/* Profil : descriptions concrètes plutôt que micro-copy générique. */
+#screen-profil #personalSpace .activity-hero p{
+  max-width:58ch;
+  line-height:1.55!important;
+}
+
+/* Catalogue : cartes plus sobres, titres toujours lisibles et sans rognage.
+   Les couvertures gardent leur ratio et leur recadrage propres. */
+#screen-level .sublevel-card,
+#screen-level .cat-card,
+#screen-matieres .matiere-card,
+#screen-livres .matiere-card,
+#screen-docs .doc-row,
+#screen-recents .doc-row{
+  min-width:0!important;
+}
+#screen-docs .doc-row .titre,
+#screen-recents .doc-row .titre,
+#personalSpace .personal-doc-title,
+#personalSpace .personal-book-title{
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  text-overflow:clip!important;
+}
+
+/* Respecter les réglages d'accessibilité sans ajouter d'effets de mouvement. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;}
+}
+
+/* Marques de service sobres, à la place des étincelles décoratives. */
+.aurore-ia-header-btn .hesed-ai-mark{
+  display:grid!important;
+  place-items:center!important;
+  width:26px!important;height:26px!important;
+  border-radius:8px!important;
+  background:color-mix(in srgb,var(--theme-primary,#6D28D9) 16%,transparent)!important;
+  color:var(--theme-primary,#6D28D9)!important;
+  font:800 .78rem/1 var(--hesed-ui-font)!important;
+}
+.admin-category-icon{
+  font-family:var(--hesed-ui-font)!important;
+  font-size:.72rem!important;
+  font-weight:750!important;
+  letter-spacing:-.02em!important;
+}
+.cf-studio-status i{display:none!important}
+
+
+/* Navigation pédagogique et catalogue : grilles régulières, sans rangées
+   qui débordent ni cartes comprimées sur les petits écrans. */
+:is(#screen-level,#screen-serie,#screen-matieres,#screen-livres,#screen-recents,
+#screen-docs,#screen-contests,#screen-contest,#screen-contest-resources){
+  width:min(100% - 32px,1120px)!important;
+  max-width:1120px!important;
+  margin-inline:auto!important;
+}
+:is(#screen-level,#screen-matieres,#screen-livres,#screen-contests,#screen-contest) .section-title,
+#screen-docs>.section-title,#screen-recents>.section-title{
+  margin-bottom:16px!important;
+  line-height:1.22!important;
+}
+#screen-home .home-five-levels,
+#screen-home .home-secondary-grid,
+#screen-home .home-promise-grid,
+#screen-level .sublevel-grid,
+#screen-level .cat-grid,
+#screen-matieres .matiere-grid,
+#screen-livres .matiere-grid,
+#screen-contests .sublevel-grid,
+#screen-contest .cat-grid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;
+  gap:14px!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#screen-home .home-five-levels>.home-five-level,
+#screen-home .home-secondary-grid>.home-secondary-choice,
+#screen-home .home-promise-grid>*,
+#screen-level .sublevel-grid>*,
+#screen-level .cat-grid>*,
+#screen-matieres .matiere-grid>*,
+#screen-livres .matiere-grid>*,
+#screen-contests .sublevel-grid>*,
+#screen-contest .cat-grid>*{
+  min-width:0!important;
+  max-width:100%!important;
+}
+#screen-home .home-hierarchy-note,
+#screen-level .hierarchy-note,
+#screen-contests .home-hierarchy-note,
+#screen-contest .home-hierarchy-note{
+  max-width:68ch!important;
+  margin:0 0 16px!important;
+  line-height:1.55!important;
+}
+#screen-docs .doc-toolbar,#screen-recents .site-data-toolbar{
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:9px!important;
+}
+#screen-docs .site-search-control,#screen-recents .site-search-control{
+  flex:1 1 220px!important;
+  min-width:0!important;
+}
+#screen-docs .doc-toolbar select,#screen-recents .site-data-toolbar select{
+  max-width:100%!important;
+  min-width:130px!important;
+}
+#screen-docs .site-pagination,#screen-recents .site-pagination{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  gap:7px!important;
+  margin:18px auto!important;
+}
+@media(max-width:520px){
+  :is(#screen-level,#screen-serie,#screen-matieres,#screen-livres,#screen-recents,
+  #screen-docs,#screen-contests,#screen-contest,#screen-contest-resources){
+    width:min(100% - 24px,1120px)!important;
+  }
+  #screen-home .home-five-levels,
+  #screen-home .home-secondary-grid,
+  #screen-home .home-promise-grid,
+  #screen-level .sublevel-grid,
+  #screen-level .cat-grid,
+  #screen-matieres .matiere-grid,
+  #screen-livres .matiere-grid,
+  #screen-contests .sublevel-grid,
+  #screen-contest .cat-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+  }
+}

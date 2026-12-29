@@ -692,6 +692,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="css/hesed-reader-enhancements.css?v=20261222-reader-ux-v2">
 <link rel="stylesheet" href="./css/hesed-editorial-polish.css?v=20261224-editorial-neutral1">
 <link rel="stylesheet" href="./css/hesed-ad-image-rebuild.css?v=20261226-ad-natural-ratio-v1">
+<link rel="stylesheet" href="./css/hesed-editorial-cleanup.css?v=20261229-sitewide-editorial-v1">
 </head>
 <body class="site-locked">
 <!-- ===== PORTAIL D'ACCÈS ===== -->
@@ -839,7 +840,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="search-box" id="searchIconHost">
 <input id="headerSearchInput" placeholder="Rechercher une matière, un niveau…" type="text"/>
 </div>
-<button aria-label="Ouvrir Hesed" class="aurore-ia-header-btn" id="auroreIAHeaderBtn" title="Hesed" type="button"><span aria-hidden="true">✦</span><span>Hesed</span></button>
+<button aria-label="Ouvrir Hesed" class="aurore-ia-header-btn" id="auroreIAHeaderBtn" title="Hesed" type="button"><span aria-hidden="true" class="hesed-ai-mark">H</span><span>Hesed</span></button>
 <div aria-label="Choix du thème" class="theme-switch" id="themeSwitch" role="group">
 <button aria-pressed="false" class="theme-switch-btn" data-theme-choice="sombre" title="Thème sombre" type="button"><span class="theme-icon-host" data-icon="moon"></span></button>
 <button aria-pressed="false" class="theme-switch-btn" data-theme-choice="clair" title="Thème clair" type="button"><span class="theme-icon-host" data-icon="sun"></span></button>
@@ -983,7 +984,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <section aria-label="Concours et préparations" class="home-contests-section" id="homeContestsSection">
 <h2 class="section-title">Concours et préparations</h2>
 <p class="home-hierarchy-note">Choisissez une grande catégorie pour explorer les ressources de préparation.</p>
-<div aria-label="Six catégories de concours" class="home-five-levels" id="homeContestCards"></div>
+<div aria-label="Catégories de concours" class="home-five-levels" id="homeContestCards"></div>
 </section>
 <div class="ad-slot ad-slot-alt" id="ad-home-2"></div>
 <!-- ===== ACCÈS À L’ESPACE PERSONNEL — FIN DE L’ACCUEIL ===== -->
@@ -1383,13 +1384,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="admin-category-desc">Tester séparément source, LaTeX, MathJax et PDF</span>
 </button>
 <button class="admin-tab admin-category-card" data-accent="violet" data-tab="content-factory" role="tab" type="button">
-<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8L4 8.8h6.1z"></path><path d="M19 3v3"></path><path d="M20.5 4.5h-3"></path></svg></span>
+<span aria-hidden="true" class="admin-category-icon">CF</span>
 <span class="admin-category-title">Content Factory</span>
 <span class="admin-category-desc">Documents générés par Hesed</span>
 <span class="tab-count" id="tabCountContentFactory">0</span>
 </button>
 <button class="admin-tab admin-category-card" data-accent="violet" data-tab="edition-assistee" role="tab" type="button">
-<span aria-hidden="true" class="admin-category-icon">✦</span>
+<span aria-hidden="true" class="admin-category-icon">EA</span>
 <span class="admin-category-title">Édition assistée</span>
 <span class="admin-category-desc">Construire un cours par blocs</span>
 </button>
@@ -1412,7 +1413,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="tab-count" id="tabCountStructures">0</span>
 </button>
 <button class="admin-tab admin-category-card" data-accent="violet" data-tab="aurora-request" role="tab" type="button">
-<span aria-hidden="true" class="admin-category-icon">✦</span>
+<span aria-hidden="true" class="admin-category-icon">IA</span>
 <span class="admin-category-title">Espace éditorial ChatGPT</span>
 <span class="admin-category-desc">Créer, organiser et valider les demandes</span>
 <span class="tab-count" id="tabCountAuroraRequest">0</span>
@@ -2073,7 +2074,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="activity-hero-copy">
 <span class="activity-kicker">Espace personnel</span>
 <h3>Mon activité <span id="personalWelcomeName">vous</span></h3>
-<p>Retrouvez vos dépôts, vos livres, vos favoris et vos téléchargements dans un espace simple et rapide.</p>
+<p>Consultez et organisez vos dépôts, vos livres, vos favoris et vos téléchargements depuis un seul espace.</p>
 </div>
 <button aria-label="Actualiser" class="activity-refresh" id="personalRefresh" type="button"><span>Actualiser</span></button>
 </div>
@@ -5627,7 +5628,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="aurore-ia-welcome">
 <div aria-hidden="true" class="aurore-ia-welcome-orbit"><div class="aurore-ia-welcome-mark">A</div></div>
 <p class="aurore-ia-kicker">Hesed</p>
-<h1>Le savoir, <span>simplement.</span></h1>
+<h1>Apprendre, comprendre et <span>progresser.</span></h1>
 </div>
 </div>
 <div class="aurore-ia-composer-zone">
