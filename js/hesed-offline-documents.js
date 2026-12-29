@@ -41,7 +41,7 @@ async function save(doc,btn){
  }catch(e){buttonState(btn,'ready');progress('',0,0,'error',e.message||'La sauvegarde a échoué.');setTimeout(()=>{if(active===url){progress('',0,0,'hide');active=null;}},5000);throw e;}
 }
 async function localUrl(url){url=new URL(String(url||''),location.href).href;if(urls.has(url))return urls.get(url);var c=await caches.open(CACHE),r=await c.match(url);if(!r)return null;var u=URL.createObjectURL(await r.blob());urls.set(url,u);return u;}
-async function openDoc(doc){var u=await localUrl(urlOf(doc));if(!u)throw Error('Copie locale introuvable.');if(typeof window.ouvrirLecteurPDF!=='function')throw Error('Lecteur PDF indisponible.');window.ouvrirLecteurPDF(Object.assign({},doc,{Fichier_url:u,_hesedOriginalFichierUrl:urlOf(doc)}));}
+async function openDoc(doc){var original=doc&&doc._hesedOriginalFichierUrl||urlOf(doc),u=await localUrl(original);if(!u)throw Error('Copie locale introuvable.');if(typeof window.ouvrirLecteurPDF!=='function')throw Error('Lecteur PDF indisponible.');window.ouvrirLecteurPDF(Object.assign({},doc,{Fichier_url:u,_hesedOriginalFichierUrl:original,_hesedOffline:true}));}
 async function remove(url){url=new URL(String(url||''),location.href).href;var c=await caches.open(CACHE);await c.delete(url);await tx('readwrite',s=>s.delete(url));if(urls.has(url)){URL.revokeObjectURL(urls.get(url));urls.delete(url);}}
 async function refresh(options){options=options||{};
  var list=document.getElementById('hesedOfflineList'),count=document.getElementById('hesedOfflineCount'),pc=document.getElementById('hesedOfflineCountPanel'),total=document.getElementById('hesedOfflineSize');if(!list)return;
@@ -49,22 +49,41 @@ async function refresh(options){options=options||{};
  try{
   var docs=await all(),cache=await caches.open(CACHE),valid=[];
   for(var i=0;i<docs.length;i++){if(await cache.match(docs[i].url))valid.push(docs[i]);else await tx('readwrite',s=>s.delete(docs[i].url));}
-  if(count)count.textContent=valid.length;if(pc)pc.textContent=valid.length;if(total)total.textContent=size(valid.reduce((n,d)=>n+(Number(d.size)||0),0));list.innerHTML='';
+  if(count)count.textContent=valid.length;if(pc)pc.textContent=valid.length;if(total)total.textContent=size(valid.reduce((n,d)=>n+(Number(d.size)||0),0));list.replaceChildren();
   if(!valid.length)list.innerHTML='<div class="personal-empty">Aucun document sauvegardé. Ouvrez le menu d’un PDF et choisissez « Sauvegarder hors ligne » pour le retrouver ici.</div>';
   else for(var j=0;j<valid.length;j++){
-   var m=valid[j],blobUrl=await localUrl(m.url),doc=Object.assign({},m.document||{},{id:m.id,Titre:m.title,Auteur:m.author,'Catégorie':m.category,Fichier_url:m.url,_hesedOffline:true}),card;
-   if(window.auroreCreerCarteDocumentBibliotheque&&blobUrl)card=window.auroreCreerCarteDocumentBibliotheque(doc,{context:'Disponible hors ligne',offlineBlobUrl:blobUrl,offlineSizeLabel:size(m.size)});
-   else{card=document.createElement('article');card.className='doc-row';card.textContent=m.title;}
-   card.classList.add('hesed-offline-document');card.querySelector('[data-save-offline]')?.remove();
-   var menu=card.querySelector('.doc-actions');if(menu){var b=document.createElement('button');b.type='button';b.className='dl hesed-offline-remove';b.dataset.removeOffline='1';b.setAttribute('role','menuitem');b.innerHTML='<span class="share-icon">×</span><span>Retirer des documents hors ligne</span>';menu.appendChild(b);}
+   var m=valid[j],blobUrl=await localUrl(m.url);
+   if(!blobUrl)continue;
+   var doc=Object.assign({},m.document||{},{id:m.id,Titre:m.title,Auteur:m.author,'Catégorie':m.category,Fichier_url:blobUrl,_hesedOriginalFichierUrl:m.url,_hesedOffline:true}),card;
+   if(window.auroreCreerCarteDocumentBibliotheque){
+    try{card=window.auroreCreerCarteDocumentBibliotheque(doc,{context:'Disponible hors ligne',offlineBlobUrl:blobUrl,offlineSizeLabel:size(m.size)});}catch(err){console.warn('[Hesed hors ligne] carte standard indisponible:',err);}
+   }
+   if(!card){
+    card=document.createElement('article');card.className='doc-row hesed-offline-document hesed-offline-fallback';
+    var info=document.createElement('div');info.className='hesed-offline-info';
+    var title=document.createElement('strong');title.className='hesed-offline-title';title.textContent=m.title||'Document sans titre';
+    var meta=document.createElement('span');meta.className='hesed-offline-meta';meta.textContent=[m.author,m.category,size(m.size)].filter(Boolean).join(' · ')||size(m.size);
+    var actions=document.createElement('div');actions.className='hesed-offline-actions';
+    var open=document.createElement('button');open.type='button';open.className='hesed-offline-open';open.dataset.openOffline='1';open.textContent='Ouvrir';
+    var removeBtn=document.createElement('button');removeBtn.type='button';removeBtn.className='hesed-offline-remove';removeBtn.dataset.removeOffline='1';removeBtn.textContent='Retirer';
+    info.append(title,meta);actions.append(open,removeBtn);card.append(info,actions);
+   }else{
+    card.classList.add('hesed-offline-document');
+    card.querySelector('[data-save-offline]')?.remove();
+    var menu=card.querySelector('.doc-actions');
+    if(menu){var b=document.createElement('button');b.type='button';b.className='dl hesed-offline-remove';b.dataset.removeOffline='1';b.setAttribute('role','menuitem');b.innerHTML='<span class="share-icon">×</span><span>Retirer des documents hors ligne</span>';menu.appendChild(b);}
+   }
+   card.classList.add('hesed-offline-document');
+   card._auroreDocument=doc;card.__auroreDocumentCouverture=doc;
    list.appendChild(card);
   }
+  if(!list.children.length)list.innerHTML='<div class="personal-empty">Les fichiers enregistrés sont présents, mais leur copie locale est inaccessible. Réessayez de les ouvrir ou de les enregistrer.</div>';
   if(lid)window.HesedLoading.finish(list,lid,{immediate:true});
  }catch(e){if(lid)window.HesedLoading.fail(list,lid,{title:'Documents hors ligne indisponibles',message:'Impossible de lire le stockage local. Réessayez.',retry:refresh});else if(!options.preserveView)list.innerHTML='<div class="personal-empty">Le stockage hors ligne est momentanément indisponible. Réessayez après avoir actualisé l’application.</div>';console.warn('[Hesed hors ligne]',e);if(options.preserveView)throw e;}
 }
 async function isSaved(url){try{var c=await caches.open(CACHE);return !!(await c.match(new URL(String(url||''),location.href).href));}catch(e){return false;}}
 document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-save-offline]');if(!b)return;e.preventDefault();e.stopPropagation();var row=b.closest('.doc-row,.aurore-personal-document-row'),doc=row&&(row._auroreDocument||row.__auroreDocumentCouverture);if(!doc){toast('Impossible d’identifier ce document.');return;}try{await save(doc,b);toast('Document disponible hors ligne sur cet appareil.');refresh();}catch(err){buttonState(b,'ready');toast(err.message||'La sauvegarde a échoué.');}},true);
-document.addEventListener('click',async function(e){var b=e.target.closest&&e.target.closest('[data-remove-offline]');if(!b)return;e.preventDefault();e.stopPropagation();b.disabled=true;var row=b.closest('.doc-row'),doc=row&&row._auroreDocument;try{await remove(doc&&doc.Fichier_url);await refresh();toast('Copie locale supprimée.');}catch(err){b.disabled=false;toast(err.message||'La suppression a échoué.');}},true);
+document.addEventListener('click',async function(e){var open=e.target.closest&&e.target.closest('[data-open-offline]');if(open){e.preventDefault();e.stopPropagation();var card=open.closest('.doc-row'),doc=card&&card._auroreDocument;open.disabled=true;try{await openDoc(doc);}catch(err){toast(err.message||'Impossible d’ouvrir ce document hors ligne.');}finally{open.disabled=false;}return;}var b=e.target.closest&&e.target.closest('[data-remove-offline]');if(!b)return;e.preventDefault();e.stopPropagation();b.disabled=true;var row=b.closest('.doc-row'),doc=row&&row._auroreDocument;try{await remove(doc&&doc._hesedOriginalFichierUrl||doc&&doc.Fichier_url);await refresh();toast('Copie locale supprimée.');}catch(err){b.disabled=false;toast(err.message||'La suppression a échoué.');}},true);
 window.HesedOffline={save:save,remove:remove,list:all,isSaved:isSaved,refresh:refresh,formatSize:size,open:openDoc,getLocalUrl:localUrl};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-personal-tab="offline"]'))refresh();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh);else refresh();
