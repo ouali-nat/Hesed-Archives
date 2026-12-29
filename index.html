@@ -364,15 +364,13 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 
       // Synchroniser dès le premier rendu la barre système Android/Chrome
       // avec le fond réel, sans attendre l'initialisation des scripts différés.
-      var couleurBarre = couleurChoisie === 'blanc-pur' ? '#FFFFFF'
-        : couleurChoisie === 'noir-pur' ? '#000000' : '#090812';
+      var couleurBarre = affiche === 'clair' ? '#FFFFFF' : '#000000';
       var metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', couleurBarre);
       var metaScheme = document.querySelector('meta[name="color-scheme"]');
       if (metaScheme) metaScheme.setAttribute('content',
-        couleurChoisie === 'blanc-pur' ? 'light' : couleurChoisie === 'noir-pur' ? 'dark' : 'light dark');
-      root.style.colorScheme = couleurChoisie === 'blanc-pur' ? 'light'
-        : couleurChoisie === 'noir-pur' ? 'dark' : 'light dark';
+        affiche === 'clair' ? 'light' : 'dark');
+      root.style.colorScheme = affiche === 'clair' ? 'light' : 'dark';
     } catch (e) {}
   })();
 
