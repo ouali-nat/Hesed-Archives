@@ -8,7 +8,28 @@ const css = await readFile(new URL('../css/hesed-library-cards.css', import.meta
 const migration = await readFile(new URL('../supabase/migrations/20261229165834_hesed_library_cards.sql', import.meta.url), 'utf8');
 const gifMigration = await readFile(new URL('../supabase/migrations/20261229173500_hesed_library_cards_gif_support.sql', import.meta.url), 'utf8');
 
-test('la page Bibliothèque contient les deux onglets et leurs panneaux accessibles', () => {
+test('les espaces Bibliothèque et Cartes sont directement intégrés à la page d’accueil', () => {
+  const home = html.indexOf('id="screen-home"');
+  const experience = html.indexOf('id="hesedLibraryExperience"');
+  const legacyScreen = html.indexOf('id="screen-livres"');
+  assert.ok(home >= 0 && experience > home && legacyScreen > experience);
+  assert.equal((html.match(/id="hesedLibraryExperience"/g) || []).length, 1);
+  assert.match(html, /class="hesed-home-library"/);
+  assert.match(html, /id="genreGrid"/);
+  assert.match(html, /id="hesedCardsCarousel"/);
+});
+
+test('les liens de partage /s/ chargent les ressources du site depuis la racine', () => {
+  assert.match(html, /<base href="\/">/);
+  const sharedUrl = new URL('/s/35a0e1cd4031ccb09540', 'https://hesed-archives.vercel.app');
+  const documentBase = new URL('/', sharedUrl);
+  assert.equal(new URL('css/aurora-base.css', documentBase).pathname, '/css/aurora-base.css');
+  assert.equal(new URL('js/aurore-section-sharing-runtime.js', documentBase).pathname, '/js/aurore-section-sharing-runtime.js');
+  assert.equal(new URL('api/supabase-config.js', documentBase).pathname, '/api/supabase-config.js');
+  assert.match(html, /aurore-section-sharing-runtime\.js\?v=20261229-shared-route-root-assets-v1/);
+});
+
+test('les deux espaces gardent leurs onglets et panneaux accessibles', () => {
   assert.match(html, /data-hesed-library-tab="library"[^>]*role="tab"/);
   assert.match(html, /data-hesed-library-tab="cards"[^>]*role="tab"/);
   assert.match(html, /data-hesed-library-page="library"/);
@@ -20,16 +41,25 @@ test('la page Bibliothèque contient les deux onglets et leurs panneaux accessib
 
 test('la galerie masonry affiche les images en continu et conserve le téléchargement individuel', () => {
   assert.match(script, /pointerup/);
-  assert.match(script, /start\.screen === 'screen-home'/);
-  assert.match(script, /typeof allerLivres === 'function'/);
+  assert.match(script, /activeScreen\?\.id !== 'screen-home'/);
+  assert.match(script, /current === 'library' && dx < 0/);
+  assert.match(script, /current === 'cards' && dx > 0/);
+  assert.match(script, /les rayons sont déjà présents sur l’accueil/);
+  assert.match(script, /void allerLivres\(\)/);
   assert.match(script, /hesed:library-inner-page/);
   assert.match(script, /hesed-cards-masonry/);
-  assert.match(script, /cards\.forEach/);
+  assert.match(script, /groupCardSlides/);
+  assert.match(script, /collections\.forEach/);
+  assert.match(script, /collection\.slides/);
+  assert.match(script, /async function showSlide/);
+  assert.match(script, /showSlide\(activeSlide \+ \(dx < 0 \? 1 : -1\)\)/);
+  assert.match(script, /hesed-card-carousel-dots/);
+  assert.match(script, /created_at/);
   assert.match(script, /is-image-unavailable/);
   assert.match(script, /Image indisponible/);
   assert.doesNotMatch(script, /CARDS_PER_PAGE|setPage|hesedCardsPrevious|hesedCardsNext/);
   assert.doesNotMatch(html, /hesed-cards-navigation|hesedCardsPrevious|hesedCardsNext|hesedCardsDots/);
-  assert.match(script, /Options de '\s*\+ \(card\.title/);
+  assert.match(script, /Options de '\s*\+ \(collection\.title/);
   assert.match(script, /Télécharger/);
   assert.match(script, /URL\.createObjectURL\(blob\)/);
 });
@@ -67,6 +97,9 @@ test('le design conserve les visuels entiers et propose une navigation tactile',
   assert.match(css, /height:auto!important/);
   assert.match(css, /aspect-ratio:auto!important/);
   assert.match(css, /hesed-card-image-fallback/);
+  assert.match(css, /hesed-card-carousel-stage/);
+  assert.match(css, /hesed-card-carousel-dots/);
+  assert.match(css, /touch-action:pan-y pinch-zoom/);
   assert.match(css, /object-fit:contain/);
   assert.match(css, /hesedCardDownloadSpin/);
   assert.match(css, /html\[data-theme=\"dark\"\]/);

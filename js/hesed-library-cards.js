@@ -49,13 +49,40 @@
     if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' Ko';
     return (n / 1024 / 1024).toFixed(1) + ' Mo';
   }
+  function groupCardSlides(rows) {
+    const groups = new Map();
+    (Array.isArray(rows) ? rows : []).forEach(slide => {
+      const createdAt = String(slide.created_at || '').trim();
+      const titleMatch = String(slide.title || '').match(/\s+\((\d+)\/(\d+)\)$/);
+      const baseTitle = titleMatch ? String(slide.title).slice(0, titleMatch.index).trim() : String(slide.title || '').trim();
+      // Une sélection multiple est enregistrée avec le même created_at pour
+      // toutes ses diapositives. L'ancien suffixe (1/n) reste reconnu en secours.
+      const key = createdAt
+        ? 'batch:' + createdAt
+        : titleMatch
+          ? 'legacy:' + baseTitle + '|' + titleMatch[2] + '|' + String(slide.description || '')
+          : 'solo:' + String(slide.id || Math.random());
+      if (!groups.has(key)) groups.set(key, { id: key, slides: [], created_at: createdAt });
+      groups.get(key).slides.push(slide);
+    });
+    return Array.from(groups.values()).map(group => {
+      group.slides.sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+      const first = group.slides[0] || {};
+      const suffix = String(first.title || '').match(/\s+\((\d+)\/(\d+)\)$/);
+      group.title = suffix ? String(first.title).slice(0, suffix.index).trim() : String(first.title || '').trim();
+      group.description = String(first.description || '').trim();
+      return group;
+    });
+  }
+
   function renderCarousel() {
     const host = $('hesedCardsCarousel');
     const counter = $('hesedCardsCounter');
     if (!host) return;
     host.replaceChildren();
-    if (counter) counter.textContent = cards.length ? `${cards.length} image${cards.length > 1 ? 's' : ''}` : '';
-    if (!cards.length) {
+    const collections = groupCardSlides(cards);
+    if (counter) counter.textContent = collections.length ? `${collections.length} carte${collections.length > 1 ? 's' : ''}` : '';
+    if (!collections.length) {
       const empty = document.createElement('div');
       empty.className = 'hesed-cards-empty';
       empty.innerHTML = '<span class="hesed-cards-empty-icon" aria-hidden="true">▤</span><strong>Aucune carte disponible pour le moment</strong><p>Les nouvelles cartes publiées apparaîtront ici.</p>';
@@ -65,20 +92,68 @@
     const grid = document.createElement('div');
     grid.className = 'hesed-cards-masonry';
     grid.setAttribute('aria-label', 'Galerie des cartes disponibles');
-    cards.forEach((card, absoluteIndex) => {
+    collections.forEach((collection, absoluteIndex) => {
       const article = document.createElement('article');
       article.className = 'hesed-library-card ad-slot-card';
-      article.setAttribute('aria-roledescription', 'image de la galerie');
+      article.setAttribute('aria-roledescription', collection.slides.length > 1 ? 'carrousel d’images' : 'image de la galerie');
       const media = document.createElement('div');
-      media.className = 'hesed-library-card-media ad-media';
+      media.className = 'hesed-library-card-media ad-media hesed-card-carousel-stage';
       const image = document.createElement('img');
       image.className = 'hesed-library-card-cover ad-slot-image';
-      image.src = safeHttpUrl(card.cover_url);
-      image.alt = card.title ? card.title : 'Image de la bibliothèque Hesed';
+      image.alt = collection.title || 'Image de la bibliothèque Hesed';
       image.loading = absoluteIndex < 4 ? 'eager' : 'lazy';
       image.decoding = 'async';
       image.draggable = false;
-      image.addEventListener('error', () => {
+      let activeSlide = 0;
+      let navigationToken = 0;
+      let swipeStart = null;
+      const menuWrap = document.createElement('div');
+      menuWrap.className = 'hesed-library-card-menu-wrap';
+      const menuButton = document.createElement('button');
+      menuButton.type = 'button';
+      menuButton.className = 'hesed-library-card-menu-button';
+      menuButton.setAttribute('aria-label', 'Options de ' + (collection.title || 'cette carte'));
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+      const menu = document.createElement('div');
+      menu.className = 'hesed-library-card-menu';
+      menu.hidden = true;
+      const download = document.createElement('button');
+      download.type = 'button';
+      download.innerHTML = '<span aria-hidden="true">↓</span> Télécharger';
+      download.addEventListener('click', () => {
+        menu.hidden = true;
+        menuButton.setAttribute('aria-expanded', 'false');
+        downloadCard(collection.slides[activeSlide], download);
+      });
+      menu.appendChild(download);
+      menuButton.addEventListener('click', event => {
+        event.stopPropagation();
+        const opening = menu.hidden;
+        document.querySelectorAll('.hesed-library-card-menu').forEach(other => { other.hidden = true; });
+        menu.hidden = !opening;
+        menuButton.setAttribute('aria-expanded', String(opening));
+      });
+      menuWrap.append(menuButton, menu);
+      media.append(image, menuWrap);
+
+      const dots = document.createElement('div');
+      dots.className = 'hesed-card-carousel-dots';
+      dots.setAttribute('role', 'group');
+      dots.setAttribute('aria-label', 'Progression des images');
+      const dotButtons = collection.slides.length > 1 ? collection.slides.map((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = index === 0 ? 'is-active' : '';
+        dot.setAttribute('aria-label', 'Afficher l’image ' + (index + 1) + ' sur ' + collection.slides.length);
+        dot.setAttribute('aria-current', index === 0 ? 'true' : 'false');
+        dot.addEventListener('click', () => void showSlide(index));
+        dots.appendChild(dot);
+        return dot;
+      }) : [];
+      if (!dotButtons.length) dots.hidden = true;
+
+      function showFallback() {
         image.hidden = true;
         media.classList.add('is-image-unavailable');
         let fallback = media.querySelector('.hesed-card-image-fallback');
@@ -89,50 +164,85 @@
           fallback.innerHTML = '<span aria-hidden="true">▧</span><strong>Image indisponible</strong><small>Le fichier source n’a pas pu être chargé.</small>';
           media.appendChild(fallback);
         }
-      }, { once: true });
-      media.appendChild(image);
-
-      const menuWrap = document.createElement('div');
-      menuWrap.className = 'hesed-library-card-menu-wrap';
-      const menuButton = document.createElement('button');
-      menuButton.type = 'button';
-      menuButton.className = 'hesed-library-card-menu-button';
-      menuButton.setAttribute('aria-label', 'Options de ' + (card.title || 'cette image'));
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
-      const menu = document.createElement('div');
-      menu.className = 'hesed-library-card-menu';
-      menu.hidden = true;
-      const download = document.createElement('button');
-      download.type = 'button';
-      download.innerHTML = '<span aria-hidden="true">↓</span> Télécharger';
-      download.addEventListener('click', () => { menu.hidden = true; menuButton.setAttribute('aria-expanded', 'false'); downloadCard(card, download); });
-      menu.appendChild(download);
-      menuButton.addEventListener('click', event => {
-        event.stopPropagation();
-        const opening = menu.hidden;
-        document.querySelectorAll('.hesed-library-card-menu').forEach(other => { other.hidden = true; });
-        menu.hidden = !opening;
-        menuButton.setAttribute('aria-expanded', String(opening));
+      }
+      image.addEventListener('error', showFallback);
+      image.addEventListener('load', () => {
+        image.hidden = false;
+        media.classList.remove('is-image-unavailable');
+        media.querySelector('.hesed-card-image-fallback')?.remove();
       });
-      menuWrap.append(menuButton, menu);
-      media.appendChild(menuWrap);
 
+      async function showSlide(index) {
+        if (collection.slides.length < 2) return;
+        const nextIndex = (index + collection.slides.length) % collection.slides.length;
+        if (nextIndex === activeSlide) return;
+        const token = ++navigationToken;
+        const nextSlide = collection.slides[nextIndex];
+        const nextUrl = safeHttpUrl(nextSlide.cover_url);
+        if (!nextUrl) return;
+        const preload = new Image();
+        preload.decoding = 'async';
+        preload.src = nextUrl;
+        try {
+          if (typeof preload.decode === 'function') await preload.decode();
+          else await new Promise((resolve, reject) => {
+            if (preload.complete && preload.naturalWidth > 0) { resolve(); return; }
+            preload.onload = resolve;
+            preload.onerror = () => reject(new Error('Image indisponible'));
+          });
+        } catch (error) {
+          if (token === navigationToken) console.warn('[Hesed Cartes] diapositive indisponible; image actuelle conservée.', error);
+          return;
+        }
+        if (token !== navigationToken) return;
+        activeSlide = nextIndex;
+        image.src = nextUrl;
+        image.alt = nextSlide.title || collection.title || 'Image de la bibliothèque Hesed';
+        menuButton.setAttribute('aria-label', 'Options de ' + (nextSlide.title || collection.title || 'cette carte'));
+        dotButtons.forEach((dot, dotIndex) => {
+          const active = dotIndex === activeSlide;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-current', String(active));
+        });
+        article.setAttribute('aria-label', (collection.title || 'Carte Hesed') + ' — image ' + (activeSlide + 1) + ' sur ' + collection.slides.length);
+      }
+
+      media.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (event.target.closest('button,a,[data-no-carousel-swipe]')) return;
+        swipeStart = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      }, { passive: true });
+      media.addEventListener('pointerup', event => {
+        if (!swipeStart || swipeStart.id !== event.pointerId) return;
+        const dx = event.clientX - swipeStart.x;
+        const dy = event.clientY - swipeStart.y;
+        swipeStart = null;
+        if (Math.abs(dx) < 38 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+        void showSlide(activeSlide + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+      media.addEventListener('pointercancel', () => { swipeStart = null; }, { passive: true });
+
+      const firstSlide = collection.slides[0];
+      image.src = safeHttpUrl(firstSlide.cover_url);
+      image.alt = firstSlide.title || collection.title || 'Image de la bibliothèque Hesed';
       const body = document.createElement('div');
       body.className = 'hesed-library-card-body ad-content';
-      if (card.title || card.description) {
-        const title = document.createElement('h3');
-        title.className = 'hesed-library-card-title ad-title';
-        title.textContent = card.title || '';
-        if (card.title) body.appendChild(title);
-        if (card.description) {
+      if (collection.title || collection.description) {
+        if (collection.title) {
+          const title = document.createElement('h3');
+          title.className = 'hesed-library-card-title ad-title';
+          title.textContent = collection.title;
+          body.appendChild(title);
+        }
+        if (collection.description) {
           const description = document.createElement('p');
           description.className = 'hesed-library-card-description ad-description';
-          description.textContent = card.description;
+          description.textContent = collection.description;
           body.appendChild(description);
         }
       }
       article.append(media);
+      if (!dots.hidden) article.appendChild(dots);
       if (body.childElementCount) article.appendChild(body);
       grid.appendChild(article);
     });
@@ -143,7 +253,7 @@
     if (loadedPublic && !force) return cards;
     loadingPublic = (async () => {
       try {
-        const response = await fetch(local() ? '/api/library-cards' : apiUrl(TABLE + '?select=id,title,description,cover_url,file_url,file_name,file_type,file_size,sort_order,published_at&status=eq.published&order=sort_order.asc,published_at.desc'), {
+        const response = await fetch(local() ? '/api/library-cards' : apiUrl(TABLE + '?select=id,title,description,cover_url,file_url,file_name,file_type,file_size,sort_order,published_at,created_at&status=eq.published&order=sort_order.asc,published_at.desc'), {
           headers: local() ? {} : { ...apiHeaders(), Accept: 'application/json' }, cache: 'no-store'
         });
         const rows = await parseResponse(response);
@@ -258,10 +368,10 @@
     // Les contrôles et les carrousels publicitaires gardent leurs interactions.
     document.addEventListener('pointerdown', event => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.ad-slot,.ad-slot-card,[data-no-library-swipe]')) return;
+      if (event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.ad-slot,[data-no-library-swipe]')) return;
       const activeScreen = document.querySelector('.screen.active');
-      if (activeScreen?.id !== 'screen-home' && !viewport?.contains(event.target)) return;
-      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, screen: activeScreen?.id || '' };
+      if (activeScreen?.id !== 'screen-home' || !viewport?.contains(event.target)) return;
+      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, screen: activeScreen.id };
     }, { passive: true });
     document.addEventListener('pointerup', event => {
       if (!pointerStart || pointerStart.id !== event.pointerId) return;
@@ -270,12 +380,8 @@
       pointerStart = null;
       if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       const activeScreen = document.querySelector('.screen.active');
-      // Accueil → Bibliothèque au glissement vers la gauche.
-      if (start.screen === 'screen-home' && activeScreen?.id === 'screen-home' && dx < 0) {
-        if (typeof allerLivres === 'function') void allerLivres();
-        return;
-      }
-      if (activeScreen?.id !== 'screen-livres' || !viewport?.contains(event.target)) return;
+      // Le geste horizontal commute les deux espaces directement sur l’accueil.
+      if (activeScreen?.id !== 'screen-home' || !viewport?.contains(event.target)) return;
       const current = $('hesedLibraryExperience')?.dataset.page || 'library';
       if (current === 'library' && dx < 0) switchLibraryPage('cards');
       else if (current === 'cards' && dx > 0) switchLibraryPage('library');
@@ -575,6 +681,11 @@
       document.querySelectorAll('.hesed-library-card-menu-button').forEach(button => button.setAttribute('aria-expanded', 'false'));
     });
     renderCarousel();
+    // À la première ouverture, les rayons sont déjà présents sur l’accueil :
+    // les préparer sans demander un clic supplémentaire sur Bibliothèque.
+    if (document.querySelector('.screen.active')?.id === 'screen-home' && typeof allerLivres === 'function') {
+      void allerLivres();
+    }
     document.querySelector('.admin-tab[data-tab="library-cards"]')?.addEventListener('click', openAdmin);
     window.addEventListener('aurore:user-connected', () => { if ($('adminDetail')?.style.display === 'block' && document.querySelector('.admin-tab[data-tab="library-cards"]')?.classList.contains('active')) openAdmin(); });
   }

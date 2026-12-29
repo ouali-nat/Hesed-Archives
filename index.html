@@ -4,6 +4,7 @@
 <!-- AURORE_DEPLOY_MARKER_20260923_ADMIN_PENDING_V2 -->
 <html lang="fr">
 <head>
+<base href="/">
 <style id="aurore-boot-overlay-critical-css">
 /* La palette de couleurs est strictement à la demande : aucun flash au démarrage. */
 #colorThemeFlyout:not(.open){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
@@ -401,7 +402,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 <link rel="stylesheet" href="./css/hesed-neutral-foundation.css?v=20261224-neutral-readable-v1">
 <link rel="stylesheet" href="./css/aurore-sharing-document.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link href="./css/aurore-publicites.css?v=20261226-rounded-svg-loading-v21" rel="stylesheet" media="print" onload="this.media='all'"/>
-<link href="./css/hesed-library-cards.css?v=20261229-pinterest-masonry-fix-v5" rel="stylesheet"/>
+<link href="./css/hesed-library-cards.css?v=20261229-home-library-cards-v1" rel="stylesheet"/>
 <link rel="stylesheet" href="./css/aurore-personal-library.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 
 
@@ -664,7 +665,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/aurore-personal-actions.css?v=20261102-access-compact1" media="print" onload="this.media='all'">
 <link href="./css/aurora-floating-home.css?aurore_release=20261010-temporary-no-cache1" rel="stylesheet" media="print" onload="this.media='all'"/>
 <link rel="stylesheet" href="./css/aurore-theme-auth-pdf.css?v=20261016-aurore-id-login1&aurore_release=20261016-aurore-id-login1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./css/aurore-pdf-grids.css?v=20260923-unifiedcards2&aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurore-pdf-grids.css?v=20261229-menu-portal-mobile-v2&aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-final-polish.css?aurore_release=20261010-temporary-no-cache1">
 <style id="hesed-hero-and-brand-polish">
 #screen-home .hero{position:relative;padding:46px 34px 34px!important}
@@ -715,6 +716,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-editorial-polish.css?v=20261224-editorial-neutral1">
 <link rel="stylesheet" href="./css/hesed-ad-image-rebuild.css?v=20261226-ad-natural-ratio-v1">
 <link rel="stylesheet" href="./css/hesed-editorial-cleanup.css?v=20261229-sitewide-editorial-v1">
+<link rel="stylesheet" href="./css/hesed-contrast-integrity.css?v=20261229-contrast-audit-v1"/>
 </head>
 <body class="site-locked">
 <!-- ===== PORTAIL D'ACCÈS ===== -->
@@ -951,6 +953,26 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="home-annonce" id="homeAnnonceBlock" style="display:none;">
 <p id="homeAnnonceTexte"></p>
 </div>
+<!-- Bibliothèque et Cartes accessibles dès l’accueil, sans écran intermédiaire. -->
+<div id="hesedLibraryExperience" data-page="library" class="hesed-home-library" aria-label="Bibliothèque et cartes Hesed">
+  <div class="hesed-library-switch" role="tablist" aria-label="Espaces de la bibliothèque">
+    <button type="button" class="is-active" data-hesed-library-tab="library" role="tab" aria-selected="true"><span aria-hidden="true">▤</span> Bibliothèque</button>
+    <button type="button" data-hesed-library-tab="cards" role="tab" aria-selected="false"><span aria-hidden="true">▧</span> Cartes</button>
+  </div>
+  <div class="hesed-library-pages" id="hesedLibraryPages">
+    <section class="hesed-library-page" id="hesedLibraryPage" data-hesed-library-page="library" role="tabpanel" aria-hidden="false">
+      <h2 class="section-title">Bibliothèque</h2>
+      <div class="ad-slot" id="ad-livres-1"></div>
+      <div class="matiere-grid" id="genreGrid"></div>
+      <div class="ad-slot ad-slot-alt" id="ad-livres-2"></div>
+    </section>
+    <section class="hesed-library-page" id="hesedCardsPage" data-hesed-library-page="cards" role="tabpanel" aria-hidden="true" inert>
+      <div class="hesed-cards-heading"><h3>Cartes disponibles</h3><span id="hesedCardsCounter"></span></div>
+      <div class="hesed-cards-carousel" id="hesedCardsCarousel" aria-live="polite"></div>
+      <div class="hesed-cards-notice" id="hesedCardsNotice" hidden role="status"></div>
+    </section>
+  </div>
+</div>
 <section aria-labelledby="hesedHomeOpenedTitle" class="hesed-home-opened" id="hesedHomeOpenedPdfs" hidden>
   <div class="hesed-home-opened-heading">
     <div><span class="hesed-home-opened-kicker">Votre lecture</span><h2 class="section-title" id="hesedHomeOpenedTitle">Reprendre la lecture</h2><p><span class="hesed-home-opened-total">0</span> document(s) consulté(s) récemment.</p></div>
@@ -1021,33 +1043,8 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 </section>
 </section>
-<!-- ===== ESPACE CENTRAL : BIBLIOTHÈQUE ET CARTES ===== -->
-<section class="screen" id="screen-livres">
-<div id="hesedLibraryExperience" data-page="library">
-  <div class="hesed-library-switch" role="tablist" aria-label="Espaces de la bibliothèque">
-    <button type="button" class="is-active" data-hesed-library-tab="library" role="tab" aria-selected="true">
-      <span aria-hidden="true">▤</span> Bibliothèque
-    </button>
-    <button type="button" data-hesed-library-tab="cards" role="tab" aria-selected="false">
-      <span aria-hidden="true">▧</span> Cartes
-    </button>
-  </div>
-  <div class="hesed-library-pages" id="hesedLibraryPages">
-    <section class="hesed-library-page" id="hesedLibraryPage" data-hesed-library-page="library" role="tabpanel" aria-hidden="false">
-      <h2 class="section-title">Bibliothèque</h2>
-      <div class="ad-slot" id="ad-livres-1"></div>
-      <div class="matiere-grid" id="genreGrid"></div>
-      <div class="ad-slot ad-slot-alt" id="ad-livres-2"></div>
-      <button class="back-btn" data-back="home">Retour à l'accueil</button>
-    </section>
-    <section class="hesed-library-page" id="hesedCardsPage" data-hesed-library-page="cards" role="tabpanel" aria-hidden="true" inert>
-      <div class="hesed-cards-heading"><h3>Cartes disponibles</h3><span id="hesedCardsCounter"></span></div>
-      <div class="hesed-cards-carousel" id="hesedCardsCarousel" aria-live="polite"></div>
-      <div class="hesed-cards-notice" id="hesedCardsNotice" hidden role="status"></div>
-    </section>
-  </div>
-</div>
-</section>
+<!-- Écran historique conservé pour les anciens liens ; les espaces Bibliothèque et Cartes vivent désormais sur l’accueil. -->
+<section class="screen" id="screen-livres" hidden aria-hidden="true"></section>
 <!-- ===== NIVEAU (Devoirs / Documents) ===== -->
 <section class="screen" id="screen-level">
 <h2 class="section-title" id="levelTitle"></h2>
@@ -5481,7 +5478,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/hesed-progressive-loading.js?v=20261218-four-second-independent-skeletons"></script>
 <script defer src="js/hesed-site-progressive.js?v=20261219-home-five-second-loading"></script>
 <script defer src="js/hesed-offline-documents.js?v=20261229-offline-reliable-cards-v1"></script>
-<script defer src="js/aurore-documents.js?v=20261229-library-reload-preserve-v1"></script>
+<script defer src="js/aurore-documents.js?v=20261229-home-library-cards-v1"></script>
 <script defer src="js/aurore-travaux.js?v=20261224-travaux-parse-fix1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>
 <script defer src="js/aurore-admin-users.js?v=20261217-structures-permission1"></script>
@@ -5499,7 +5496,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-statusbar-sync-v3"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
 <script defer src="js/hesed-ad-crossfade.js?v=20261229-preload-all-variants-v1"></script>
-<script defer src="js/hesed-library-cards.js?v=20261229-pinterest-masonry-fix-v5"></script>
+<script defer src="js/hesed-library-cards.js?v=20261229-home-library-cards-v1"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>
@@ -5645,7 +5642,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 
 
-<script defer src="js/aurore-section-sharing-runtime.js?v=20261223-section-route-guard-v3"></script>
+<script defer src="js/aurore-section-sharing-runtime.js?v=20261229-shared-route-root-assets-v1"></script>
 <!-- ===== AURORE WIKIPÉDIA — recherche + page encyclopédique dédiée =====
      Module autonome : n'utilise que des fonctions déjà globales (afficherEcran,
      ICONS, echapperHtmlPub, creerSnapshotNavigation, navigationParPopState,

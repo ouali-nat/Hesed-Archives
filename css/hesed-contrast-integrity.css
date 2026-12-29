@@ -1,0 +1,121 @@
+/* Hesed — audit global de contraste.
+   Les textes héritent de la couleur de leur surface. Les panneaux qui restent
+   volontairement sombres conservent une encre claire, même en thème clair. */
+
+/* Surfaces sombres conservées dans les deux thèmes. */
+[data-theme="light"] :is(
+  #screen-aurore-ia,
+  #screen-aurore-ia .aurore-ia-app,
+  #screen-aurore-ia .aurore-ia-topbar,
+  #screen-aurore-ia .aurore-ia-sidebar,
+  #screen-aurore-ia .aurore-ia-chat,
+  #screen-aurore-ia .aurore-ia-conversation,
+  #screen-aurore-ia .aurore-ia-bubble,
+  #screen-aurore-ia .aurore-ia-plus-menu,
+  #screen-aurore-ia .aurore-ia-history-menu-popover,
+  #screen-aurore-ia .aurore-ia-source-card,
+  #screen-aurore-ia .aurore-ia-history-item-menu,
+  .aurore-ia-attachment-viewer-card,
+  .aurore-ia-attachment-card,
+  .aurore-ia-attachment-preview,
+  .aurore-ia-image-editor-panel,
+  .aurore-ia-image-stage,
+  .welcome-modal-card
+){color:#F1F3F4!important;}
+
+[data-theme="light"] :is(
+  #screen-aurore-ia .aurore-ia-brand-copy strong,
+  #screen-aurore-ia .aurore-ia-brand-copy span,
+  #screen-aurore-ia .aurore-ia-status,
+  #screen-aurore-ia .aurore-ia-new,
+  #screen-aurore-ia .aurore-ia-back,
+  #screen-aurore-ia .aurore-ia-sidebar-title,
+  #screen-aurore-ia .aurore-ia-tool,
+  #screen-aurore-ia .aurore-ia-tool strong,
+  #screen-aurore-ia .aurore-ia-tool small,
+  #screen-aurore-ia .aurore-ia-sidebar-note strong,
+  #screen-aurore-ia .aurore-ia-sidebar-note small,
+  #screen-aurore-ia .aurore-ia-welcome h1,
+  #screen-aurore-ia .aurore-ia-welcome-text,
+  #screen-aurore-ia .aurore-ia-suggestions button,
+  #screen-aurore-ia .aurore-ia-suggestions strong,
+  #screen-aurore-ia .aurore-ia-suggestions small,
+  #screen-aurore-ia .aurore-ia-bubble,
+  #screen-aurore-ia .aurore-ia-markdown,
+  #screen-aurore-ia .aurore-ia-markdown h1,
+  #screen-aurore-ia .aurore-ia-markdown h2,
+  #screen-aurore-ia .aurore-ia-markdown h3,
+  #screen-aurore-ia .aurore-ia-markdown strong,
+  #screen-aurore-ia .aurore-ia-markdown pre code,
+  #screen-aurore-ia .aurore-ia-markdown a,
+  #screen-aurore-ia .aurore-ia-source-card,
+  #screen-aurore-ia .aurore-ia-source-card strong,
+  #screen-aurore-ia .aurore-ia-engine-tag,
+  #screen-aurore-ia .aurore-ia-copy-action,
+  .aurore-ia-attachment-viewer-card,
+  .aurore-ia-attachment-viewer-card h1,
+  .aurore-ia-attachment-viewer-card h2,
+  .aurore-ia-attachment-viewer-card p,
+  .aurore-ia-attachment-card,
+  .aurore-ia-attachment-preview,
+  .aurore-ia-image-editor-panel,
+  .aurore-ia-image-editor-panel button
+){color:#E8EAED!important;}
+
+[data-theme="light"] :is(
+  #screen-aurore-ia .aurore-ia-brand-copy span,
+  #screen-aurore-ia .aurore-ia-sidebar-title,
+  #screen-aurore-ia .aurore-ia-tool small,
+  #screen-aurore-ia .aurore-ia-sidebar-note small,
+  #screen-aurore-ia .aurore-ia-welcome-text,
+  #screen-aurore-ia .aurore-ia-suggestions small,
+  #screen-aurore-ia .aurore-ia-source-card,
+  #screen-aurore-ia .aurore-ia-engine-tag
+){color:#B8B8BE!important;}
+
+/* Panneaux de contenu multimédia et de prévisualisation. */
+[data-theme="light"] .aurore-ia-image-editor-panel header,
+[data-theme="light"] .aurore-ia-image-editor-panel footer{background:#202124!important;color:#F1F3F4!important;}
+[data-theme="light"] .aurore-ia-image-editor-panel button,
+[data-theme="light"] .aurore-ia-attachment-remove{background:#303134!important;color:#F1F3F4!important;}
+[data-theme="light"] .aurore-ia-attachment-preview-media{background:#303134!important;}
+[data-theme="light"] .aurore-ia-attachment-edit-image{color:#D3E3FD!important;}
+
+/* Le bandeau publicitaire conserve un overlay sombre sur la photo : texte blanc. */
+[data-theme="light"] .ad-slot-card .ad-slot-body:is(.overlay,.has-overlay),
+[data-theme="light"] .ad-slot-card .ad-slot-title[data-overlay="true"],
+[data-theme="light"] .ad-slot-card .ad-slot-desc[data-overlay="true"]{color:#FFFFFF!important;}
+
+/* Carte vidéo : les textes du titre et de description sont foncés sur son fond clair. */
+[data-theme="light"] .home-video-section,
+[data-theme="light"] .home-video-heading{color:#171717!important;}
+[data-theme="light"] .home-video-heading .section-title{color:#171717!important;}
+[data-theme="light"] .home-video-heading .eyebrow{color:#5B21B6!important;}
+[data-theme="light"] .home-video-desc{color:#525252!important;}
+
+/* Fenêtre de bienvenue : sa surface reste claire en mode clair. */
+[data-theme="light"] .welcome-modal-card{
+  background:linear-gradient(145deg,#FFFFFF,#F7F5FA)!important;
+  color:#171717!important;
+  border-color:#D6D6D6!important;
+}
+[data-theme="light"] .welcome-modal-card :is(h1,h2,h3,strong,b,p,span,small,label){color:#171717!important;}
+[data-theme="light"] .welcome-modal-card .eyebrow{color:#5B21B6!important;}
+
+/* CTA sur fonds violets/verts/rouges : encre blanche avec contraste élevé. */
+[data-theme="light"] :is(.go,.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.access-btn,.form-submit,.admin-btn.valider){color:#FFFFFF!important;}
+[data-theme="light"] :is(.go,.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.access-btn,.form-submit,.admin-btn.valider) :is(span,strong,b,i,svg){color:#FFFFFF!important;}
+
+/* Contrôles désactivés : ne pas garder de texte trop pâle sur une surface claire. */
+[data-theme="light"] :is(button,input,select,textarea):disabled,
+[data-theme="light"] :is(button,input,select,textarea)[aria-disabled="true"]{color:#5B5663!important;opacity:1!important;}
+[data-theme="dark"] :is(button,input,select,textarea):disabled,
+[data-theme="dark"] :is(button,input,select,textarea)[aria-disabled="true"]{color:#BDBDBD!important;opacity:1!important;}
+
+/* Textes secondaires : contraste minimum plus stable dans les panneaux standards. */
+[data-theme="light"] :is(.muted,.subtitle,.description,.meta,.helper-text,.field-help,.form-hint,.empty-state,.empty-message){color:#525252;}
+[data-theme="dark"] :is(.muted,.subtitle,.description,.meta,.helper-text,.field-help,.form-hint,.empty-state,.empty-message){color:#BDBDBD;}
+
+/* Empêche les noms longs, URL et libellés de déborder hors de leurs cartes. */
+:is(.card,.panel,.admin-card,.admin-panel,.profile-card,.doc-row,.matiere-card,.cat-card,.level-card,.ad-slot-card,.access-card,.signup-card,.welcome-modal-card) :is(h1,h2,h3,h4,p,span,strong,label,a,small){min-width:0;overflow-wrap:anywhere;}
+:is(input,textarea,select,button){max-width:100%;}
