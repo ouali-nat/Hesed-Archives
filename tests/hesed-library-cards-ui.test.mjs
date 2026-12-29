@@ -24,7 +24,9 @@ test('le carrousel permet de passer de carte en carte et d’ouvrir les options 
   assert.match(script, /typeof allerLivres === 'function'/);
   assert.match(script, /hesed:library-inner-page/);
   assert.match(script, /stepSlot|setPage/);
-  assert.match(script, /current === 'cards' && event\.target\.closest\('\.hesed-library-card'\)/);
+  assert.match(script, /CARDS_PER_PAGE = 2/);
+  assert.match(script, /hesedCardsCarousel/);
+  assert.match(script, /Math\.ceil\(cards\.length \/ CARDS_PER_PAGE\)/);
   assert.match(script, /Options de téléchargement/);
   assert.match(script, /Télécharger/);
   assert.match(script, /URL\.createObjectURL\(blob\)/);
@@ -58,4 +60,8 @@ test('le design conserve les visuels entiers et propose une navigation tactile',
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /hesed-library-card-menu-button/);
   assert.match(css, /hesed-card-selected-image/);
+  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /object-fit:contain/);
+  assert.match(css, /hesedCardDownloadSpin/);
+  assert.match(css, /html\[data-theme=\"dark\"\]/);
 });
