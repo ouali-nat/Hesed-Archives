@@ -13,6 +13,18 @@ test('le menu latéral présente l’assistant sous le nom IA Hesed', () => {
   assert.match(sidebar, /label:\s*'Hesed flottant'/);
 });
 
+test('le bouton Bibliothèque de l’accueil ouvre un écran dédié, sans intégrer les rayons à l’accueil', () => {
+  assert.match(documents, /document\.getElementById\('btnLivres'\)\.addEventListener\('click', allerLivres\)/);
+  assert.match(documents, /afficherEcran\('screen-livres'\)/);
+  assert.doesNotMatch(documents, /afficherEcran\('screen-home'\);\s*window\.HesedLibraryCards\?\.show\('library'\)/);
+  const homeStart = html.indexOf('id="screen-home"');
+  const libraryStart = html.indexOf('id="screen-livres"');
+  assert.ok(homeStart >= 0 && libraryStart > homeStart);
+  const homeMarkup = html.slice(homeStart, libraryStart);
+  assert.doesNotMatch(homeMarkup, /id="hesedLibraryExperience"|id="genreGrid"|id="hesedCardsCarousel"/);
+  assert.match(html.slice(libraryStart), /id="hesedLibraryExperience"/);
+});
+
 test('la vue bibliothèque mémorise le rayon ou le genre sélectionné dans la session', () => {
   assert.match(documents, /CLE_VUE_BIBLIOTHEQUE_RECHARGEMENT/);
   assert.match(documents, /memoriserVueBibliothequeRechargement\(\{view:'genres'\}\)/);
@@ -31,7 +43,7 @@ test('les vues de documents scolaires et ressources effacent le contexte de genr
 });
 
 test('les scripts modifiés reçoivent une nouvelle version de cache', () => {
-  assert.match(html, /aurore-documents\.js\?v=20261229-home-library-cards-v1/);
+  assert.match(html, /aurore-documents\.js\?v=20261230-library-dedicated-screen-v1/);
   assert.match(html, /aurore-pdf-grids\.css\?v=20261229-menu-portal-mobile-v2/);
   assert.match(html, /aurore-navigation\.js\?v=20261229-library-reload-preserve-v1/);
 });

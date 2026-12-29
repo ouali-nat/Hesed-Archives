@@ -8,15 +8,19 @@ const css = await readFile(new URL('../css/hesed-library-cards.css', import.meta
 const migration = await readFile(new URL('../supabase/migrations/20261229165834_hesed_library_cards.sql', import.meta.url), 'utf8');
 const gifMigration = await readFile(new URL('../supabase/migrations/20261229173500_hesed_library_cards_gif_support.sql', import.meta.url), 'utf8');
 
-test('les espaces Bibliothèque et Cartes sont directement intégrés à la page d’accueil', () => {
-  const home = html.indexOf('id="screen-home"');
+test('l’accueil affiche un seul accès à la bibliothèque et garde ses rayons hors de l’accueil', () => {
+  const homeStart = html.indexOf('id="screen-home"');
+  const libraryStart = html.indexOf('id="screen-livres"');
   const experience = html.indexOf('id="hesedLibraryExperience"');
-  const legacyScreen = html.indexOf('id="screen-livres"');
-  assert.ok(home >= 0 && experience > home && legacyScreen > experience);
+  assert.ok(homeStart >= 0 && libraryStart > homeStart && experience > libraryStart);
+  const homeMarkup = html.slice(homeStart, libraryStart);
+  assert.doesNotMatch(homeMarkup, /hesedLibraryExperience|genreGrid|hesedCardsCarousel/);
+  assert.match(homeMarkup, /id="btnLivres"/);
   assert.equal((html.match(/id="hesedLibraryExperience"/g) || []).length, 1);
-  assert.match(html, /class="hesed-home-library"/);
-  assert.match(html, /id="genreGrid"/);
-  assert.match(html, /id="hesedCardsCarousel"/);
+  assert.match(html.slice(libraryStart), /class="hesed-home-library"/);
+  assert.match(html.slice(libraryStart), /id="genreGrid"/);
+  assert.match(html.slice(libraryStart), /id="hesedCardsCarousel"/);
+  assert.match(html.slice(libraryStart), /data-back="home"/);
 });
 
 test('les liens de partage /s/ chargent les ressources du site depuis la racine', () => {
@@ -41,11 +45,11 @@ test('les deux espaces gardent leurs onglets et panneaux accessibles', () => {
 
 test('la galerie masonry affiche les images en continu et conserve le téléchargement individuel', () => {
   assert.match(script, /pointerup/);
-  assert.match(script, /activeScreen\?\.id !== 'screen-home'/);
+  assert.match(script, /activeScreen\?\.id !== 'screen-livres'/);
   assert.match(script, /current === 'library' && dx < 0/);
   assert.match(script, /current === 'cards' && dx > 0/);
-  assert.match(script, /les rayons sont déjà présents sur l’accueil/);
-  assert.match(script, /void allerLivres\(\)/);
+  assert.match(script, /Les rayons sont chargés uniquement lorsque l’utilisateur ouvre Bibliothèque/);
+  assert.doesNotMatch(script, /void allerLivres\(\)/);
   assert.match(script, /hesed:library-inner-page/);
   assert.match(script, /hesed-cards-masonry/);
   assert.match(script, /groupCardSlides/);
