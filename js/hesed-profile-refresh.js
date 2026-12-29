@@ -1,12 +1,13 @@
 (function(){
 'use strict';
 if(window.__hesedProfileRefreshReady)return;window.__hesedProfileRefreshReady=true;
-var running=new Map();
+var running=new Map();var activityJob=null;
+function refreshActivity(){if(activityJob)return activityJob;activityJob=Promise.resolve().then(function(){return window.hesedRefreshPersonalActivity?.();}).finally(function(){activityJob=null;});return activityJob;}
 var blocks=[
 {id:'cloud',selector:'#hesedCloudBillingCard',label:'Hesed Cloud',run:function(){return window.hesedCloudRefresh?.();}},
 {id:'folders',selector:'#personalFolders',label:'Mes cases',run:function(){return window.chargerCasesPersonnelles?.();}},
 {id:'offline',selector:'#personalPanelOffline',label:'Documents hors ligne',run:function(){return window.HesedOffline?.refresh?.();}},
-{id:'documents',selector:'#personalPanelDocuments',label:'Mes documents',run:function(){return window.hesedRefreshPersonalActivity?.();}},
+{id:'documents',selector:'#personalPanelDocuments',label:'Mes documents',run:refreshActivity},
 {id:'books',selector:'#personalPanelBooks',label:'Mes livres',run:function(){return window.hesedRefreshPersonalActivity?.();}},
 {id:'favorites',selector:'#personalPanelFavorites',label:'Mes favoris',run:function(){return window.hesedRefreshPersonalFavorites?.();}},
 {id:'downloads',selector:'#personalPanelDownloads',label:'Téléchargements',run:function(){return window.synchroniserRessourcesSupabase?.();}},
