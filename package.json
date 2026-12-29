@@ -9,7 +9,7 @@
     "test:hesed-cloud-ui": "node --test tests/hesed-cloud-billing-ui.test.mjs tests/hesed-entitlements-enforcement.test.mjs",
     "test:local-preview": "node --test tests/local-preview-safety.test.mjs",
     "test": "node --test tests/*.test.mjs",
-    "preview:local": "node scripts/local-preview-server.mjs"
+    "preview:local": "python3 scripts/local-preview-server.py"
   },
   "dependencies": {
     "pdf-lib": "1.17.1"
