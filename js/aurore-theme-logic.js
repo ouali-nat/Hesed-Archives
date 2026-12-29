@@ -30,6 +30,8 @@
     const metaScheme = document.querySelector('meta[name="color-scheme"]');
     if (metaScheme) metaScheme.setAttribute('content', modeAffiche);
     root.style.colorScheme = modeAffiche;
+    const appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (appleStatus) appleStatus.setAttribute('content', modeAffiche === 'light' ? 'default' : 'black');
     try { localStorage.setItem(THEME_CLE, choix); } catch (e) {}
 
     document.querySelectorAll('.theme-switch-btn').forEach(btn => {
