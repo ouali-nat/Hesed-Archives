@@ -131,3 +131,16 @@ html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card-description{col
 .hesed-card-image-fallback>span{font-size:1.7rem;opacity:.65}
 .hesed-card-image-fallback strong{font-size:.78rem;color:var(--texte,var(--text-color,CanvasText))}
 .hesed-card-image-fallback small{font-size:.66rem;line-height:1.35}
+
+/* Carrousel intégré à chaque carte de la galerie : glissement horizontal, scroll vertical conservé. */
+.hesed-cards-masonry .hesed-card-carousel-stage{touch-action:pan-y pinch-zoom!important;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.hesed-cards-masonry .hesed-card-carousel-stage:active{cursor:grabbing;}
+.hesed-cards-masonry .hesed-card-carousel-stage .hesed-library-card-cover{pointer-events:none;-webkit-user-drag:none;}
+.hesed-card-carousel-dots{display:flex;align-items:center;justify-content:center;gap:6px;min-height:16px;margin:7px auto 0;padding:0 8px;}
+.hesed-card-carousel-dots[hidden]{display:none!important;}
+.hesed-card-carousel-dots button{display:block!important;flex:0 0 6px;width:6px!important;min-width:6px!important;height:6px!important;min-height:6px!important;padding:0!important;border:0!important;border-radius:999px!important;background:var(--gris,var(--muted,#999))!important;opacity:.38;cursor:pointer;transition:flex-basis .2s ease,width .2s ease,opacity .2s ease,background .2s ease;}
+.hesed-card-carousel-dots button.is-active{flex-basis:17px;width:17px!important;background:var(--theme-primary,#7c3aed)!important;opacity:1;}
+.hesed-card-carousel-dots button:focus-visible{outline:2px solid var(--theme-secondary,#c084fc);outline-offset:3px;}
+html[data-theme="light"] .hesed-card-carousel-dots button:not(.is-active){background:#777!important;}
+html[data-theme="dark"] .hesed-card-carousel-dots button:not(.is-active){background:#c8c2d4!important;}
+@media(prefers-reduced-motion:reduce){.hesed-card-carousel-dots button{transition:none;}}
