@@ -360,17 +360,16 @@
     if (next === 'cards') loadPublicCards();
   }
   function initSwipe() {
-    const home = $('screen-home');
+    const libraryScreen = $('screen-livres');
     const viewport = $('hesedLibraryPages');
-    if (!home && !viewport) return;
-    // Le premier geste commence depuis l'accueil : il ouvre la Bibliothèque.
-    // Une fois dedans, un second geste horizontal révèle l'espace Cartes.
-    // Les contrôles et les carrousels publicitaires gardent leurs interactions.
+    if (!libraryScreen || !viewport) return;
+    // Dans l’écran Bibliothèque, un geste horizontal commute entre rayons et cartes.
+    // Aucun geste de la page d’accueil ne détourne le contenu vers la bibliothèque.
     document.addEventListener('pointerdown', event => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.ad-slot,[data-no-library-swipe]')) return;
       const activeScreen = document.querySelector('.screen.active');
-      if (activeScreen?.id !== 'screen-home' || !viewport?.contains(event.target)) return;
+      if (activeScreen?.id !== 'screen-livres' || !viewport?.contains(event.target)) return;
       pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, screen: activeScreen.id };
     }, { passive: true });
     document.addEventListener('pointerup', event => {
@@ -380,8 +379,8 @@
       pointerStart = null;
       if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       const activeScreen = document.querySelector('.screen.active');
-      // Le geste horizontal commute les deux espaces directement sur l’accueil.
-      if (activeScreen?.id !== 'screen-home' || !viewport?.contains(event.target)) return;
+      // Le geste horizontal commute les deux espaces dans l’écran Bibliothèque.
+      if (activeScreen?.id !== 'screen-livres' || !viewport?.contains(event.target)) return;
       const current = $('hesedLibraryExperience')?.dataset.page || 'library';
       if (current === 'library' && dx < 0) switchLibraryPage('cards');
       else if (current === 'cards' && dx > 0) switchLibraryPage('library');
@@ -681,11 +680,7 @@
       document.querySelectorAll('.hesed-library-card-menu-button').forEach(button => button.setAttribute('aria-expanded', 'false'));
     });
     renderCarousel();
-    // À la première ouverture, les rayons sont déjà présents sur l’accueil :
-    // les préparer sans demander un clic supplémentaire sur Bibliothèque.
-    if (document.querySelector('.screen.active')?.id === 'screen-home' && typeof allerLivres === 'function') {
-      void allerLivres();
-    }
+    // Les rayons sont chargés uniquement lorsque l’utilisateur ouvre Bibliothèque.
     document.querySelector('.admin-tab[data-tab="library-cards"]')?.addEventListener('click', openAdmin);
     window.addEventListener('aurore:user-connected', () => { if ($('adminDetail')?.style.display === 'block' && document.querySelector('.admin-tab[data-tab="library-cards"]')?.classList.contains('active')) openAdmin(); });
   }
