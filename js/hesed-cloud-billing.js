@@ -561,6 +561,7 @@
     }, 30000);
   }
 
+  window.hesedCloudRefresh = function () { return refresh(false); };
   document.addEventListener('DOMContentLoaded', init, { once: true });
   window.addEventListener('focus', () => refresh(false));
   document.addEventListener('visibilitychange', () => {

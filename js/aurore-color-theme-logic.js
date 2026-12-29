@@ -136,6 +136,45 @@
     const style=document.createElement('style');
     style.id='aurore-color-picker-design';
     style.textContent=`
+      /* Carte Couleurs du profil — compacte, sombre et flottante, inspirée de Gemini. */
+      .hesed-profile-colors-card{
+        display:flex!important;flex-direction:column!important;gap:9px!important;
+        width:100%!important;box-sizing:border-box!important;
+        margin:12px 0 16px!important;padding:12px 13px!important;
+        border:1px solid rgba(255,255,255,.10)!important;border-radius:19px!important;
+        background:linear-gradient(145deg,rgba(20,20,24,.97),rgba(8,8,11,.94))!important;
+        color:#f7f7f8!important;
+        box-shadow:0 8px 24px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.045)!important;
+      }
+      .hesed-profile-colors-main{
+        display:flex!important;align-items:center!important;justify-content:space-between!important;
+        gap:12px!important;min-width:0!important;
+      }
+      .hesed-profile-colors-heading{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+      .hesed-profile-colors-heading .profile-theme-kicker{
+        margin:0!important;color:rgba(255,255,255,.56)!important;
+        font-size:10px!important;font-weight:600!important;letter-spacing:.025em!important;
+      }
+      .hesed-profile-colors-heading strong{
+        color:#fff!important;font-size:16px!important;font-weight:650!important;line-height:1.2!important;
+      }
+      .hesed-profile-colors-card .profile-theme-current{
+        flex:0 0 auto!important;padding:5px 9px!important;border-radius:999px!important;
+        border:1px solid rgba(255,255,255,.13)!important;
+        background:rgba(255,255,255,.075)!important;color:#f5f5f5!important;
+        font-size:11px!important;font-weight:600!important;
+      }
+      .hesed-profile-colors-action{
+        appearance:none!important;display:flex!important;align-items:center!important;gap:10px!important;
+        width:100%!important;min-height:39px!important;padding:8px 10px!important;
+        border:1px solid rgba(255,255,255,.09)!important;border-radius:12px!important;
+        background:rgba(255,255,255,.065)!important;color:#f7f7f8!important;
+        font:500 13px/1.2 system-ui,-apple-system,sans-serif!important;text-align:left!important;
+        cursor:pointer!important;box-shadow:none!important;
+      }
+      .hesed-profile-colors-action:active{background:rgba(255,255,255,.12)!important}
+      .hesed-profile-colors-icon{font-size:17px!important;color:#d7c5ff!important;line-height:1!important}
+      .hesed-profile-colors-chevron{margin-left:auto!important;color:rgba(255,255,255,.58)!important;font-size:22px!important;line-height:14px!important}
       .color-theme-flyout{
         min-width:248px!important;
         padding:12px!important;

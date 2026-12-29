@@ -196,11 +196,14 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
       return;
     }
     actualiserAffichageChargement('Actualisation…');
-    // Le Service Worker applique réseau-d’abord puis reprend la copie locale si nécessaire.
-    window.setTimeout(function(){window.location.reload();},240);
+    // Sur Mon profil, actualiser chaque bloc séparément sans recharger la page.
+    var profilActif=document.getElementById('screen-profil')?.classList.contains('active');
+    if(profilActif){window.dispatchEvent(new CustomEvent('hesed:profile-refresh',{detail:{source:'pull-to-refresh'}}));}
+    else{window.setTimeout(function(){window.location.reload();},240);}
   }
   document.addEventListener('touchend',terminerPull,{passive:true,capture:true});
   document.addEventListener('touchcancel',function(){if(!pullRefreshing)reinitialiserProgressionPull();},{passive:true,capture:true});
+  window.addEventListener('hesed:profile-refresh-complete',function(){window.setTimeout(reinitialiserProgressionPull,280);});
   window.addEventListener('load',function(){checkReady();},{once:true});
 
   window.addEventListener('pagehide',function(){
@@ -1982,18 +1985,19 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="role-badge" id="profilRoleBadge"></span>
 </div>
 </div>
-<div aria-label="Choisir la couleur du site" class="profile-theme-card profile-theme-card-compact">
-<div class="profile-theme-head">
-<div>
+<div aria-label="Couleurs" class="profile-theme-card profile-theme-card-compact hesed-profile-colors-card">
+<div class="hesed-profile-colors-main">
+<div class="hesed-profile-colors-heading">
 <span class="profile-theme-kicker">Personnalisation</span>
-<strong>Couleur du site</strong>
-<small>Le sélecteur de couleurs se trouve désormais en haut, à côté du choix du thème clair/sombre.</small>
+<strong>Couleurs</strong>
 </div>
 <span class="profile-theme-current" id="profileThemeCurrent">Violet</span>
 </div>
-<div class="profile-theme-compact-actions">
-<button class="admin-btn ghost" id="profileOuvrirCouleurs" type="button">🎨 Changer la couleur du site</button>
-</div>
+<button class="hesed-profile-colors-action" id="profileOuvrirCouleurs" type="button">
+<span class="hesed-profile-colors-icon" aria-hidden="true">◉</span>
+<span>Changer</span>
+<span class="hesed-profile-colors-chevron" aria-hidden="true">›</span>
+</button>
 </div>
 <div class="profile-meta">
 <div class="profile-meta-item">
@@ -5485,6 +5489,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-personal-folders.js?v=20261113-storage-quota-works1"></script>
 <script defer src="js/hesed-cloud-billing.js?v=20261227-profile-shop1"></script>
 <script defer src="js/hesed-paid-ad-campaigns.js?v=20261227-paid-ad-entitlements1"></script>
+<script defer src="js/hesed-profile-refresh.js?v=20261229-independent-blocks-v1"></script>
 <!-- Menu principal style ChatGPT : accès rapide à l'historique Hesed et à sa réduction. -->
 <button aria-expanded="false" aria-haspopup="menu" aria-label="Ouvrir le menu Hesed" class="aurore-home-menu-btn" id="auroreHomeMenuBtn" title="Menu Hesed" type="button">
   <span aria-hidden="true"><i></i><i></i><i></i></span>
@@ -5528,7 +5533,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <script defer src="js/aurore-floating-home.js?v=20261224-zoom-aware-drag1"></script>
 <script defer src="js/aurore-floating-ai.js?v=20261205-hesed-ai-label1"></script>
-<script defer src="./js/aurore-color-theme-logic.js?v=20261224-neutral-surfaces-v2"></script>
+<script defer src="./js/aurore-color-theme-logic.js?v=20261229-gemini-compact-colors-v1"></script>
 
 <script defer src="./js/aurore-system-ui.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
