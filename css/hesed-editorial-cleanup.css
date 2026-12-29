@@ -191,3 +191,92 @@ img,canvas,svg{
   letter-spacing:-.02em!important;
 }
 .cf-studio-status i{display:none!important}
+
+
+/* Navigation pédagogique et catalogue : grilles régulières, sans rangées
+   qui débordent ni cartes comprimées sur les petits écrans. */
+:is(#screen-level,#screen-serie,#screen-matieres,#screen-livres,#screen-recents,
+#screen-docs,#screen-contests,#screen-contest,#screen-contest-resources){
+  width:min(100% - 32px,1120px)!important;
+  max-width:1120px!important;
+  margin-inline:auto!important;
+}
+:is(#screen-level,#screen-matieres,#screen-livres,#screen-contests,#screen-contest) .section-title,
+#screen-docs>.section-title,#screen-recents>.section-title{
+  margin-bottom:16px!important;
+  line-height:1.22!important;
+}
+#screen-home .home-five-levels,
+#screen-home .home-secondary-grid,
+#screen-home .home-promise-grid,
+#screen-level .sublevel-grid,
+#screen-level .cat-grid,
+#screen-matieres .matiere-grid,
+#screen-livres .matiere-grid,
+#screen-contests .sublevel-grid,
+#screen-contest .cat-grid{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;
+  gap:14px!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#screen-home .home-five-levels>.home-five-level,
+#screen-home .home-secondary-grid>.home-secondary-choice,
+#screen-home .home-promise-grid>*,
+#screen-level .sublevel-grid>*,
+#screen-level .cat-grid>*,
+#screen-matieres .matiere-grid>*,
+#screen-livres .matiere-grid>*,
+#screen-contests .sublevel-grid>*,
+#screen-contest .cat-grid>*{
+  min-width:0!important;
+  max-width:100%!important;
+}
+#screen-home .home-hierarchy-note,
+#screen-level .hierarchy-note,
+#screen-contests .home-hierarchy-note,
+#screen-contest .home-hierarchy-note{
+  max-width:68ch!important;
+  margin:0 0 16px!important;
+  line-height:1.55!important;
+}
+#screen-docs .doc-toolbar,#screen-recents .site-data-toolbar{
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:9px!important;
+}
+#screen-docs .site-search-control,#screen-recents .site-search-control{
+  flex:1 1 220px!important;
+  min-width:0!important;
+}
+#screen-docs .doc-toolbar select,#screen-recents .site-data-toolbar select{
+  max-width:100%!important;
+  min-width:130px!important;
+}
+#screen-docs .site-pagination,#screen-recents .site-pagination{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  gap:7px!important;
+  margin:18px auto!important;
+}
+@media(max-width:520px){
+  :is(#screen-level,#screen-serie,#screen-matieres,#screen-livres,#screen-recents,
+  #screen-docs,#screen-contests,#screen-contest,#screen-contest-resources){
+    width:min(100% - 24px,1120px)!important;
+  }
+  #screen-home .home-five-levels,
+  #screen-home .home-secondary-grid,
+  #screen-home .home-promise-grid,
+  #screen-level .sublevel-grid,
+  #screen-level .cat-grid,
+  #screen-matieres .matiere-grid,
+  #screen-livres .matiere-grid,
+  #screen-contests .sublevel-grid,
+  #screen-contest .cat-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+  }
+}
