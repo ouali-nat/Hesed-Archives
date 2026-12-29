@@ -56,18 +56,18 @@ test('le serveur HTTPS local gère les cartes, les publications et les télécha
   const adminHeaders = { Origin: origin, 'X-Hesed-Local-Admin': 'true' };
   try {
     await waitReady(port, child);
-    const coverBytes = Buffer.from('RIFFdemoWEBP');
-    const fileBytes = Buffer.from('%PDF-1.7\nHesed HTTPS card');
-    const cover = await request(port, '/api/local-library-card-files/cover.webp?kind=cover', {
-      method: 'PUT', headers: { ...adminHeaders, 'Content-Type': 'image/webp', 'Content-Length': coverBytes.length }, body: coverBytes
+    const imageBytesA = Buffer.from('GIF89aHesed-slide-one');
+    const imageBytesB = Buffer.from('GIF89aHesed-slide-two');
+    const uploadA = await request(port, '/api/local-library-card-files/slide-one.gif?kind=cover', {
+      method: 'PUT', headers: { ...adminHeaders, 'Content-Type': 'image/gif', 'Content-Length': imageBytesA.length }, body: imageBytesA
     });
-    assert.equal(cover.status, 201);
-    const coverAsset = JSON.parse(cover.body.toString());
-    const file = await request(port, '/api/local-library-card-files/guide.pdf?kind=file', {
-      method: 'PUT', headers: { ...adminHeaders, 'Content-Type': 'application/pdf', 'Content-Length': fileBytes.length }, body: fileBytes
+    assert.equal(uploadA.status, 201);
+    const assetA = JSON.parse(uploadA.body.toString());
+    const uploadB = await request(port, '/api/local-library-card-files/slide-two.gif?kind=cover', {
+      method: 'PUT', headers: { ...adminHeaders, 'Content-Type': 'image/gif', 'Content-Length': imageBytesB.length }, body: imageBytesB
     });
-    assert.equal(file.status, 201);
-    const fileAsset = JSON.parse(file.body.toString());
+    assert.equal(uploadB.status, 201);
+    const assetB = JSON.parse(uploadB.body.toString());
 
     const denied = await request(port, '/api/admin/library-cards');
     assert.equal(denied.status, 403);
@@ -77,40 +77,48 @@ test('le serveur HTTPS local gère les cartes, les publications et les télécha
     assert.equal(authorizedList.status, 200);
     assert.deepEqual(JSON.parse(authorizedList.body.toString()), []);
 
+    const now = new Date().toISOString();
+    const batch = [
+      { title: 'Diapositive 1', description: 'Carrousel de test.', cover_url: assetA.url, cover_key: assetA.key, file_url: assetA.url, file_key: assetA.key, file_name: 'slide-one.gif', file_type: 'image/gif', file_size: assetA.size, sort_order: 1, status: 'draft', published_at: null, created_at: now, updated_at: now },
+      { title: 'Diapositive 2', description: 'Carrousel de test.', cover_url: assetB.url, cover_key: assetB.key, file_url: assetB.url, file_key: assetB.key, file_name: 'slide-two.gif', file_type: 'image/gif', file_size: assetB.size, sort_order: 2, status: 'draft', published_at: null, created_at: now, updated_at: now }
+    ];
     const created = await request(port, '/api/admin/library-cards', {
       method: 'POST',
       headers: { ...adminHeaders, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: 'Fiche de révision L1', description: 'Une fiche de démonstration.',
-        cover_url: coverAsset.url, file_url: fileAsset.url, file_name: 'Fiche L1.pdf',
-        file_type: 'application/pdf', file_size: fileAsset.size, sort_order: 1, status: 'draft'
-      })
+      body: JSON.stringify(batch)
     });
     assert.equal(created.status, 201, created.body.toString());
-    const card = JSON.parse(created.body.toString());
-    assert.equal(card.status, 'draft');
+    const cards = JSON.parse(created.body.toString());
+    assert.equal(cards.length, 2);
+    assert.equal(cards[0].cover_url, cards[0].file_url);
+    assert.equal(cards[1].cover_url, cards[1].file_url);
+    assert.equal(cards[0].status, 'draft');
+    assert.equal(cards[1].sort_order, 2);
 
     const hidden = await request(port, '/api/library-cards');
     assert.deepEqual(JSON.parse(hidden.body.toString()), []);
 
-    const published = await request(port, '/api/admin/library-cards/' + card.id, {
-      method: 'PATCH', headers: { ...adminHeaders, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'published' })
-    });
-    assert.equal(published.status, 200);
-    assert.ok(JSON.parse(published.body.toString()).published_at);
+    for (const card of cards) {
+      const published = await request(port, '/api/admin/library-cards/' + card.id, {
+        method: 'PATCH', headers: { ...adminHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'published' })
+      });
+      assert.equal(published.status, 200);
+      assert.ok(JSON.parse(published.body.toString()).published_at);
+    }
 
     const visible = await request(port, '/api/library-cards');
-    assert.equal(JSON.parse(visible.body.toString()).length, 1);
+    assert.equal(JSON.parse(visible.body.toString()).length, 2);
 
-    const downloaded = await request(port, '/__local_library_cards/guide.pdf?download=1&filename=Fiche%20L1%20final.pdf');
+    const downloaded = await request(port, '/__local_library_cards/slide-one.gif?download=1&filename=slide-one.gif');
     assert.equal(downloaded.status, 200);
     assert.match(downloaded.headers['content-disposition'], /attachment/);
-    assert.match(downloaded.headers['content-disposition'], /Fiche%20L1%20final\.pdf/);
-    assert.equal(downloaded.body.toString(), fileBytes.toString());
+    assert.equal(downloaded.body.toString(), imageBytesA.toString());
 
-    const deleted = await request(port, '/api/admin/library-cards/' + card.id, { method: 'DELETE', headers: adminHeaders });
-    assert.equal(deleted.status, 200);
+    for (const card of cards) {
+      const deleted = await request(port, '/api/admin/library-cards/' + card.id, { method: 'DELETE', headers: adminHeaders });
+      assert.equal(deleted.status, 200);
+    }
     assert.deepEqual(JSON.parse((await request(port, '/api/library-cards')).body.toString()), []);
   } finally {
     child.kill('SIGTERM');

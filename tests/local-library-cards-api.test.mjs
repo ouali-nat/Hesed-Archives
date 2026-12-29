@@ -33,7 +33,7 @@ test('local library cards API keeps published content, admin mutations and downl
   const dataDir = await mkdtemp(path.join(tmpdir(), 'hesed-library-cards-'));
   const port = await freePort();
   const origin = 'http://127.0.0.1:' + port;
-  const server = spawn('python3', ['.local-preview/local-preview-server.py'], {
+  const server = spawn('python3', ['scripts/local-preview-server.py'], {
     cwd: process.cwd(),
     env: { ...process.env, PORT: String(port), HESED_LOCAL_PREVIEW_DATA_DIR: dataDir },
     stdio: ['ignore', 'ignore', 'pipe']
@@ -57,35 +57,29 @@ test('local library cards API keeps published content, admin mutations and downl
     });
 
     await t.test('admin endpoint creates and updates a draft, then publishes it', async () => {
-      const cover = await request('/api/local-library-card-files/cover-one.webp?kind=cover', {
+      const imageBytes = Buffer.from('RIFFdemoWEBP-image-slide');
+      const image = await request('/api/local-library-card-files/slide-one.webp?kind=cover', {
         method: 'PUT',
         headers: { 'Content-Type': 'image/webp' },
-        body: Buffer.from('RIFFdemoWEBP')
+        body: imageBytes
       });
-      assert.equal(cover.status, 201);
-      const coverAsset = await cover.json();
-      assert.equal(coverAsset.url, '/__local_library_cards/cover-one.webp');
-
-      const file = await request('/api/local-library-card-files/guide-l1.pdf?kind=file', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/pdf' },
-        body: Buffer.from('%PDF-1.7\nHesed local card test')
-      });
-      assert.equal(file.status, 201);
-      const fileAsset = await file.json();
-      assert.equal(fileAsset.url, '/__local_library_cards/guide-l1.pdf');
+      assert.equal(image.status, 201);
+      const imageAsset = await image.json();
+      assert.equal(imageAsset.url, '/__local_library_cards/slide-one.webp');
 
       const created = await request('/api/admin/library-cards', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: 'Guide de mathématiques L1',
-          description: 'Une ressource de démonstration.',
-          cover_url: coverAsset.url,
-          file_url: fileAsset.url,
-          file_name: 'Guide de mathématiques L1.pdf',
-          file_type: 'application/pdf',
-          file_size: fileAsset.size,
+          title: 'Diapositive mathématiques L1',
+          description: 'Une image du carrousel.',
+          cover_url: imageAsset.url,
+          cover_key: imageAsset.key,
+          file_url: imageAsset.url,
+          file_key: imageAsset.key,
+          file_name: 'slide-one.webp',
+          file_type: 'image/webp',
+          file_size: imageAsset.size,
           status: 'draft',
           sort_order: 10
         })
@@ -95,10 +89,11 @@ test('local library cards API keeps published content, admin mutations and downl
       const card = createdBody;
       assert.match(card.id, /^[0-9a-f-]{36}$/i);
       assert.equal(card.status, 'draft');
+      assert.equal(card.cover_url, card.file_url);
 
       const wrongSize = await request('/api/admin/library-cards', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: 'Fichier de taille fausse', cover_url: coverAsset.url, file_url: fileAsset.url, file_name: 'Guide.pdf', file_type: 'application/pdf', file_size: fileAsset.size + 1, status: 'draft' })
+        body: JSON.stringify({ title: 'Image de taille fausse', cover_url: imageAsset.url, cover_key: imageAsset.key, file_url: imageAsset.url, file_key: imageAsset.key, file_name: 'wrong.webp', file_type: 'image/webp', file_size: imageAsset.size + 1, status: 'draft' })
       });
       assert.equal(wrongSize.status, 400);
 
@@ -119,16 +114,48 @@ test('local library cards API keeps published content, admin mutations and downl
       assert.equal(visible.status, 200);
       const publicCards = await visible.json();
       assert.equal(publicCards.length, 1);
-      assert.equal(publicCards[0].title, 'Guide de mathématiques L1');
+      assert.equal(publicCards[0].title, 'Diapositive mathématiques L1');
     });
 
-    await t.test('download endpoint forces attachment and keeps the original filename', async () => {
-      const downloaded = await request('/__local_library_cards/guide-l1.pdf?download=1&filename=Guide%20L1%20final.pdf');
+    await t.test('a multi-image selection creates several slides in one carousel batch', async () => {
+      const secondBytes = Buffer.from('RIFFdemoWEBP-second-slide');
+      const thirdBytes = Buffer.from('RIFFdemoWEBP-third-slide');
+      const uploaded = [];
+      for (const [name, bytes] of [['slide-two.webp', secondBytes], ['slide-three.webp', thirdBytes]]) {
+        const response = await request('/api/local-library-card-files/' + name + '?kind=cover', {
+          method: 'PUT', headers: { 'Content-Type': 'image/webp' }, body: bytes
+        });
+        assert.equal(response.status, 201);
+        uploaded.push(await response.json());
+      }
+      const rows = uploaded.map((asset, index) => ({
+        title: 'Diapositive ' + (index + 2),
+        description: 'Sélection multiple.',
+        cover_url: asset.url, cover_key: asset.key,
+        file_url: asset.url, file_key: asset.key,
+        file_name: index === 0 ? 'slide-two.webp' : 'slide-three.webp',
+        file_type: 'image/webp', file_size: asset.size,
+        status: 'published', sort_order: 11 + index
+      }));
+      const response = await request('/api/admin/library-cards', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(rows)
+      });
+      const createdRows = await response.json();
+      assert.equal(response.status, 201, JSON.stringify(createdRows));
+      assert.equal(createdRows.length, 2);
+      assert.equal(createdRows[0].cover_url, createdRows[0].file_url);
+      const visible = await request('/api/library-cards');
+      assert.equal((await visible.json()).length, 3);
+    });
+
+    await t.test('download endpoint forces attachment and keeps the original image filename', async () => {
+      const downloaded = await request('/__local_library_cards/slide-one.webp?download=1&filename=Slide%20one.webp');
       assert.equal(downloaded.status, 200);
-      assert.match(downloaded.headers.get('content-type'), /application\/pdf/);
+      assert.match(downloaded.headers.get('content-type'), /image\/webp/);
       assert.match(downloaded.headers.get('content-disposition'), /attachment/);
-      assert.match(downloaded.headers.get('content-disposition'), /filename\*=UTF-8''Guide%20L1%20final\.pdf/);
-      assert.match(await downloaded.text(), /Hesed local card test/);
+      assert.match(downloaded.headers.get('content-disposition'), /filename\*=UTF-8''Slide%20one\.webp/);
+      assert.match(await downloaded.text(), /RIFFdemoWEBP-image-slide/);
     });
 
     await t.test('upload rejects an image declared with an unsupported MIME type', async () => {

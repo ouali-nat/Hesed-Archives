@@ -401,7 +401,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 <link rel="stylesheet" href="./css/hesed-neutral-foundation.css?v=20261224-neutral-readable-v1">
 <link rel="stylesheet" href="./css/aurore-sharing-document.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link href="./css/aurore-publicites.css?v=20261226-rounded-svg-loading-v21" rel="stylesheet" media="print" onload="this.media='all'"/>
-<link href="./css/hesed-library-cards.css?v=20261229-library-cards-v1" rel="stylesheet"/>
+<link href="./css/hesed-library-cards.css?v=20261229-multi-image-ads-v2" rel="stylesheet"/>
 <link rel="stylesheet" href="./css/aurore-personal-library.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 
 
@@ -1588,14 +1588,16 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <div class="admin-tab-panel" data-panel="library-cards">
   <div class="admin-modern-section-head">
-    <div><h3>Cartes de bibliothèque</h3><p>Publiez une image de présentation accompagnée d’un fichier téléchargeable. Les cartes publiées deviennent visibles dans l’onglet Cartes.</p></div>
+    <div><h3>Cartes de bibliothèque</h3><p>Sélectionnez plusieurs images en une fois : chacune devient une diapositive du carrousel avec son propre téléchargement. Même fonctionnement que les publicités.</p></div>
   </div>
   <div class="hesed-card-admin-editor">
-    <div class="form-row"><label for="hesedCardTitleInput">Titre de la carte</label><input id="hesedCardTitleInput" type="text" maxlength="140" placeholder="Ex. Fiches de révision — Mathématiques"></div>
-    <div class="form-row"><label for="hesedCardDescriptionInput">Description</label><textarea id="hesedCardDescriptionInput" maxlength="1200" rows="3" placeholder="Présentez brièvement le contenu de cette carte."></textarea></div>
-    <div class="hesed-card-upload-grid">
-      <div class="form-row"><label for="hesedCardCoverInput">Image de présentation (JPG, PNG, WEBP · 8 Mo max.)</label><input id="hesedCardCoverInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="hesed-card-cover-preview" id="hesedCardCoverPreview">Aperçu de la couverture</div></div>
-      <div class="form-row"><label for="hesedCardFileInput">Fichier à télécharger (PDF, Office, ZIP ou image · 60 Mo max.)</label><input id="hesedCardFileInput" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png,.webp"><small id="hesedCardFileLabel">Aucun fichier sélectionné</small></div>
+    <div class="form-row"><label for="hesedCardTitleInput">Titre (facultatif)</label><input id="hesedCardTitleInput" type="text" maxlength="140" placeholder="Laisser vide pour reprendre le nom de chaque image"></div>
+    <div class="form-row"><label for="hesedCardDescriptionInput">Description (facultatif)</label><textarea id="hesedCardDescriptionInput" maxlength="1200" rows="3" placeholder="Description commune aux images de cette sélection."></textarea></div>
+    <div class="form-row">
+      <label for="hesedCardImagesInput">Images du carrousel</label>
+      <input id="hesedCardImagesInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+      <small id="hesedCardImagesLabel">Sélectionnez jusqu’à 10 images (JPG, PNG, WEBP ou GIF · 8 Mo maximum par image). Chaque image devient une diapositive téléchargeable.</small>
+      <div class="hesed-card-selected-images" id="hesedCardImagesPreview" aria-live="polite"></div>
     </div>
     <div class="form-row"><label for="hesedCardSortInput">Ordre de présentation</label><input id="hesedCardSortInput" type="number" min="0" max="1000000" step="1" value="0"></div>
     <label style="display:flex;align-items:center;gap:9px"><input id="hesedCardPublishedInput" type="checkbox"> Publier immédiatement après l’enregistrement</label>
@@ -5502,7 +5504,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-statusbar-sync-v3"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
 <script defer src="js/hesed-ad-crossfade.js?v=20261229-preload-all-variants-v1"></script>
-<script defer src="js/hesed-library-cards.js?v=20261229-library-cards-v1"></script>
+<script defer src="js/hesed-library-cards.js?v=20261229-multi-image-ads-v2"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>

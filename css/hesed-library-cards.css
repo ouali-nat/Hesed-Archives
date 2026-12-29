@@ -61,3 +61,10 @@
 .hesed-card-admin-actions .admin-btn{min-height:34px;padding:7px 10px;font-size:.7rem}
 @media(max-width:560px){.hesed-library-card-media.ad-media{min-height:150px}.hesed-library-card-cover{max-height:430px}.hesed-card-upload-grid{grid-template-columns:1fr}.hesed-card-admin-item{grid-template-columns:62px minmax(0,1fr)}.hesed-card-admin-item>img{width:62px;height:62px}}
 @media(prefers-reduced-motion:reduce){.hesed-library-page,.hesed-library-card.ad-slot-card{animation:none}.hesed-library-switch button{transition:none}}
+
+/* Sélection multiple de diapositives : même logique visuelle que le gestionnaire publicitaire. */
+.hesed-card-selected-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px;margin-top:10px}
+.hesed-card-selected-image{display:grid;gap:5px;min-width:0;padding:6px;border:1px solid var(--hesed-cards-border);border-radius:11px;background:var(--surface,var(--papier,Canvas))}
+.hesed-card-selected-image img{display:block;width:100%;height:96px;object-fit:contain;border-radius:7px;background:var(--surface-2,rgba(127,127,127,.08))}
+.hesed-card-selected-image span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.64rem;color:var(--gris,#777)}
+.hesed-card-admin-editor #hesedCardImagesInput{padding:12px;border:1px dashed var(--hesed-cards-border);border-radius:12px;background:var(--surface-2,rgba(127,127,127,.06))}

@@ -3,20 +3,9 @@
   'use strict';
 
   const TABLE = 'hesed_library_cards';
-  const MAX_COVER = 8 * 1024 * 1024;
-  const MAX_FILE = 60 * 1024 * 1024;
-  const COVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-  const FILE_TYPES = new Set([
-    'application/pdf',
-    'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.ms-powerpoint',
-    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-    'application/vnd.ms-excel',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/zip',
-    'image/jpeg', 'image/png', 'image/webp'
-  ]);
+  const MAX_IMAGE = 8 * 1024 * 1024;
+  const MAX_IMAGES_PER_BATCH = 10;
+  const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
   const $ = id => document.getElementById(id);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const local = () => window.HES_LOCAL_PREVIEW === true;
@@ -326,14 +315,20 @@
     node.textContent = message || '';
     node.className = 'form-msg' + (kind ? ' ' + kind : '');
   }
+  function clearImagePreview() {
+    const host = $('hesedCardImagesPreview');
+    if (!host) return;
+    host.querySelectorAll('img[data-object-url]').forEach(image => URL.revokeObjectURL(image.dataset.objectUrl));
+    host.replaceChildren();
+  }
   function resetForm() {
     editingId = '';
     ['hesedCardTitleInput','hesedCardDescriptionInput','hesedCardSortInput'].forEach(id => { const node = $(id); if (node) node.value = id.endsWith('SortInput') ? '0' : ''; });
-    ['hesedCardCoverInput','hesedCardFileInput'].forEach(id => { const node = $(id); if (node) node.value = ''; });
+    const images = $('hesedCardImagesInput'); if (images) images.value = '';
+    const label = $('hesedCardImagesLabel'); if (label) label.textContent = 'Sélectionnez jusqu’à 10 images (JPG, PNG, WEBP ou GIF · 8 Mo maximum par image). Chaque image devient une diapositive téléchargeable.';
+    clearImagePreview();
     const active = $('hesedCardPublishedInput'); if (active) active.checked = false;
-    const preview = $('hesedCardCoverPreview'); if (preview) preview.innerHTML = '<span>Aperçu de la couverture</span>';
-    const fileLabel = $('hesedCardFileLabel'); if (fileLabel) fileLabel.textContent = 'Aucun fichier sélectionné';
-    const save = $('hesedCardSave'); if (save) save.textContent = 'Enregistrer la carte';
+    const save = $('hesedCardSave'); if (save) save.textContent = 'Publier les images';
     const cancel = $('hesedCardCancel'); if (cancel) cancel.hidden = true;
     adminMessage('', '');
   }
@@ -343,12 +338,19 @@
     $('hesedCardDescriptionInput').value = card.description || '';
     $('hesedCardSortInput').value = String(card.sort_order || 0);
     $('hesedCardPublishedInput').checked = card.status === 'published';
-    const preview = $('hesedCardCoverPreview');
-    preview.innerHTML = card.cover_url ? '<img src="' + esc(card.cover_url) + '" alt="Couverture actuelle">' : '<span>Aperçu de la couverture</span>';
-    $('hesedCardFileLabel').textContent = card.file_name || 'Aucun fichier associé';
+    const label = $('hesedCardImagesLabel');
+    if (label) label.textContent = 'Image actuelle conservée. Sélectionnez une seule image si vous souhaitez la remplacer.';
+    const preview = $('hesedCardImagesPreview');
+    if (preview) {
+      clearImagePreview();
+      const image = document.createElement('img');
+      image.src = safeHttpUrl(card.cover_url);
+      image.alt = 'Image actuelle';
+      preview.appendChild(image);
+    }
     $('hesedCardSave').textContent = 'Enregistrer les modifications';
     $('hesedCardCancel').hidden = false;
-    adminMessage('Modification de « ' + card.title + ' ». Les fichiers actuels sont conservés si aucun nouveau fichier n’est choisi.', '');
+    adminMessage('Modification de « ' + card.title + ' ». L’image actuelle est conservée si vous ne choisissez pas de remplacement.', '');
     $('hesedCardTitleInput').focus();
   }
   async function fetchAdminCards() {
@@ -411,7 +413,7 @@
       await parseResponse(response);
       let storageWarning = '';
       if (!local()) {
-        const cleanup = await Promise.allSettled([deleteR2Asset(card.cover_url), deleteR2Asset(card.file_url)]);
+        const cleanup = await Promise.allSettled([...new Set([card.cover_url, card.file_url])].map(deleteR2Asset));
         if (cleanup.some(result => result.status === 'rejected')) storageWarning = ' Les fichiers de stockage seront à nettoyer séparément.';
       }
       await fetchAdminCards();
@@ -420,80 +422,124 @@
       if (editingId === String(card.id)) resetForm();
     } catch (error) { adminMessage('Suppression impossible : ' + error.message, 'err'); }
   }
+  function titleFromImage(file, sharedTitle, index, total) {
+    const stem = String(file.name || 'Image').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+    const base = sharedTitle || stem || ('Carte ' + (index + 1));
+    const title = total > 1 && sharedTitle ? base + ' (' + (index + 1) + '/' + total + ')' : base;
+    return title.slice(0, 140).length >= 3 ? title.slice(0, 140) : ('Carte ' + title).slice(0, 140);
+  }
   async function saveCard() {
-    const title = $('hesedCardTitleInput')?.value.trim() || '';
+    const sharedTitle = $('hesedCardTitleInput')?.value.trim() || '';
     const description = $('hesedCardDescriptionInput')?.value.trim() || '';
     const sortOrder = Number($('hesedCardSortInput')?.value || 0);
-    const coverFile = $('hesedCardCoverInput')?.files?.[0] || null;
-    const file = $('hesedCardFileInput')?.files?.[0] || null;
+    const files = Array.from($('hesedCardImagesInput')?.files || []);
     const publish = !!$('hesedCardPublishedInput')?.checked;
-    if (title.length < 3 || title.length > 140) { adminMessage('Le titre doit contenir entre 3 et 140 caractères.', 'err'); return; }
+    const wasEditing = !!editingId;
+    if (sharedTitle.length > 140) { adminMessage('Le titre ne peut pas dépasser 140 caractères.', 'err'); return; }
     if (description.length > 1200) { adminMessage('La description ne peut pas dépasser 1 200 caractères.', 'err'); return; }
     if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 1000000) { adminMessage('L’ordre doit être un entier positif.', 'err'); return; }
-    if (!editingId && (!coverFile || !file)) { adminMessage('Ajoutez une couverture et le fichier à télécharger.', 'err'); return; }
-    if (coverFile && (!COVER_TYPES.has(coverFile.type) || coverFile.size > MAX_COVER)) { adminMessage('Couverture invalide : JPG, PNG ou WEBP, 8 Mo maximum.', 'err'); return; }
-    if (file && (!FILE_TYPES.has(file.type) || file.size > MAX_FILE)) { adminMessage('Fichier invalide : PDF, Office, ZIP ou image, 60 Mo maximum.', 'err'); return; }
-    const save = $('hesedCardSave'); if (save) { save.disabled = true; save.textContent = 'Enregistrement…'; }
+    if (!wasEditing && !files.length) { adminMessage('Sélectionnez au moins une image pour créer le carrousel.', 'err'); return; }
+    if (files.length > MAX_IMAGES_PER_BATCH) { adminMessage('Vous pouvez sélectionner 10 images maximum par envoi, comme pour les publicités.', 'err'); return; }
+    if (wasEditing && files.length > 1) { adminMessage('Pour modifier une diapositive existante, choisissez une seule image. Pour ajouter plusieurs diapositives, créez un nouvel envoi.', 'err'); return; }
+    for (const file of files) {
+      if (!IMAGE_TYPES.has(file.type) || file.size < 1 || file.size > MAX_IMAGE) {
+        adminMessage('Format invalide pour « ' + file.name + ' ». Utilisez JPG, PNG, WEBP ou GIF, 8 Mo maximum par image.', 'err');
+        return;
+      }
+    }
+    if (files.length && sortOrder + files.length - 1 > 1000000) { adminMessage('La sélection dépasse la limite de l’ordre de présentation.', 'err'); return; }
+
+    const save = $('hesedCardSave');
+    if (save) { save.disabled = true; save.textContent = files.length > 1 ? 'Envoi des ' + files.length + ' images…' : 'Enregistrement…'; }
     try {
       const current = adminCards.find(card => String(card.id) === editingId);
-      let cover = current ? { url: current.cover_url, key: current.cover_key } : null;
-      let asset = current ? { url: current.file_url, key: current.file_key, size: current.file_size } : null;
-      if (coverFile) cover = await uploadAsset(coverFile, 'cover');
-      if (file) asset = await uploadAsset(file, 'file');
-      if (!cover || !asset) throw new Error('La couverture et le fichier sont obligatoires.');
-      const payload = {
-        title, description: description || null,
-        cover_url: cover.url, cover_key: cover.key || '',
-        file_url: asset.url, file_key: asset.key || '',
-        file_name: file ? file.name : current.file_name,
-        file_type: file ? file.type : current.file_type,
-        file_size: file ? asset.size : current.file_size,
-        sort_order: sortOrder, status: publish ? 'published' : 'draft',
-        published_at: publish ? (current?.published_at || new Date().toISOString()) : null,
-        updated_at: new Date().toISOString()
-      };
-      let response;
-      if (local()) {
-        response = await fetch(editingId ? '/api/admin/library-cards/' + encodeURIComponent(editingId) : '/api/admin/library-cards', {
-          method: editingId ? 'PATCH' : 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Hesed-Local-Admin': 'true' },
-          body: JSON.stringify(payload), cache: 'no-store'
-        });
+      let payloads = [];
+      if (wasEditing) {
+        let asset = current ? { url: current.file_url, key: current.file_key, size: current.file_size } : null;
+        if (files[0]) asset = await uploadAsset(files[0], 'cover');
+        if (!asset) throw new Error('Image actuelle introuvable. Sélectionnez une image de remplacement.');
+        const file = files[0];
+        const imageTitle = file ? titleFromImage(file, sharedTitle, 0, 1) : (sharedTitle || current.title);
+        payloads = [{
+          title: imageTitle, description: description || null,
+          cover_url: asset.url, cover_key: asset.key || '',
+          file_url: asset.url, file_key: asset.key || '',
+          file_name: file ? file.name : current.file_name,
+          file_type: file ? file.type : current.file_type,
+          file_size: file ? asset.size : current.file_size,
+          sort_order: sortOrder, status: publish ? 'published' : 'draft',
+          published_at: publish ? (current?.published_at || new Date().toISOString()) : null,
+          updated_at: new Date().toISOString()
+        }];
       } else {
-        if (!session?.id || session.role !== 'admin') throw new Error('Cette action est réservée aux administrateurs.');
-        const endpoint = apiUrl(TABLE + (editingId ? '?id=eq.' + encodeURIComponent(editingId) : ''));
-        response = await fetch(endpoint, {
-          method: editingId ? 'PATCH' : 'POST',
-          headers: apiHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
-          body: JSON.stringify(editingId ? payload : { ...payload, created_by: session.id, published_at: publish ? new Date().toISOString() : null }),
-          cache: 'no-store'
+        // Chaque image sélectionnée est une diapositive ET le fichier téléchargé.
+        // La même ressource alimente l’image du carrousel et son action Télécharger.
+        const assets = await Promise.all(files.map(file => uploadAsset(file, 'cover')));
+        const now = new Date().toISOString();
+        payloads = files.map((file, index) => {
+          const asset = assets[index];
+          const title = titleFromImage(file, sharedTitle, index, files.length);
+          return {
+            title, description: description || null,
+            cover_url: asset.url, cover_key: asset.key || '',
+            file_url: asset.url, file_key: asset.key || '',
+            file_name: file.name, file_type: file.type, file_size: asset.size,
+            sort_order: sortOrder + index,
+            status: publish ? 'published' : 'draft',
+            published_at: publish ? now : null,
+            created_by: session?.id,
+            created_at: now, updated_at: now
+          };
         });
       }
+
+      const response = await fetch(local()
+        ? (wasEditing ? '/api/admin/library-cards/' + encodeURIComponent(editingId) : '/api/admin/library-cards')
+        : apiUrl(TABLE + (wasEditing ? '?id=eq.' + encodeURIComponent(editingId) : '')), {
+        method: wasEditing ? 'PATCH' : 'POST',
+        headers: local()
+          ? { 'Content-Type': 'application/json', 'X-Hesed-Local-Admin': 'true' }
+          : apiHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify(wasEditing ? payloads[0] : payloads),
+        cache: 'no-store'
+      });
       await parseResponse(response);
+      const savedCount = wasEditing ? 1 : payloads.length;
       resetForm();
       await fetchAdminCards();
       await loadPublicCards(true);
-      adminMessage(publish ? 'Carte enregistrée et publiée.' : 'Carte enregistrée en brouillon.', 'ok');
+      adminMessage(savedCount + ' image' + (savedCount > 1 ? 's' : '') + ' enregistrée' + (savedCount > 1 ? 's' : '') + (publish ? ' et publiée' + (savedCount > 1 ? 's' : '') + ' dans le carrousel.' : ' en brouillon.'), 'ok');
     } catch (error) {
       adminMessage('Enregistrement impossible : ' + error.message, 'err');
     } finally {
-      if (save) { save.disabled = false; save.textContent = editingId ? 'Enregistrer les modifications' : 'Enregistrer la carte'; }
+      if (save) { save.disabled = false; save.textContent = editingId ? 'Enregistrer les modifications' : 'Publier les images'; }
     }
   }
   function initializeAdmin() {
     if ($('hesedCardSave')?.dataset.bound) return;
     $('hesedCardSave')?.addEventListener('click', saveCard);
     $('hesedCardCancel')?.addEventListener('click', resetForm);
-    $('hesedCardCoverInput')?.addEventListener('change', event => {
-      const file = event.target.files?.[0]; const preview = $('hesedCardCoverPreview');
+    $('hesedCardImagesInput')?.addEventListener('change', event => {
+      const files = Array.from(event.target.files || []);
+      const label = $('hesedCardImagesLabel');
+      clearImagePreview();
+      if (label) label.textContent = files.length
+        ? files.length + ' image' + (files.length > 1 ? 's' : '') + ' sélectionnée' + (files.length > 1 ? 's' : '') + ' · ' + formatSize(files.reduce((sum, file) => sum + file.size, 0))
+        : 'Sélectionnez jusqu’à 10 images (JPG, PNG, WEBP ou GIF · 8 Mo maximum par image). Chaque image devient une diapositive téléchargeable.';
+      const preview = $('hesedCardImagesPreview');
       if (!preview) return;
-      if (!file) { preview.innerHTML = '<span>Aperçu de la couverture</span>'; return; }
-      const url = URL.createObjectURL(file);
-      preview.innerHTML = '<img src="' + url + '" alt="Aperçu de la couverture">';
-    });
-    $('hesedCardFileInput')?.addEventListener('change', event => {
-      const file = event.target.files?.[0];
-      if ($('hesedCardFileLabel')) $('hesedCardFileLabel').textContent = file ? file.name + ' · ' + formatSize(file.size) : 'Aucun fichier sélectionné';
+      files.slice(0, MAX_IMAGES_PER_BATCH).forEach(file => {
+        const item = document.createElement('div');
+        item.className = 'hesed-card-selected-image';
+        const image = document.createElement('img');
+        const url = URL.createObjectURL(file);
+        image.src = url; image.alt = file.name; image.dataset.objectUrl = url;
+        const name = document.createElement('span'); name.textContent = file.name;
+        item.append(image, name); preview.appendChild(item);
+      });
+      if (files.length > MAX_IMAGES_PER_BATCH) adminMessage('10 images maximum par envoi.', 'err');
+      else if (files.some(file => !IMAGE_TYPES.has(file.type) || file.size > MAX_IMAGE)) adminMessage('Une image ne respecte pas les formats ou la limite de 8 Mo.', 'err');
+      else adminMessage('', '');
     });
     if ($('hesedCardSave')) $('hesedCardSave').dataset.bound = '1';
   }

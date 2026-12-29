@@ -28,7 +28,7 @@ const assetRoot = path.join(dataRoot, 'assets');
 const dataFile = path.join(dataRoot, 'cards.json');
 const MAX_COVER = 8 * 1024 * 1024;
 const MAX_FILE = 60 * 1024 * 1024;
-const coverTypes = { 'image/jpeg':['.jpg','.jpeg'], 'image/png':['.png'], 'image/webp':['.webp'] };
+const coverTypes = { 'image/jpeg':['.jpg','.jpeg'], 'image/png':['.png'], 'image/webp':['.webp'], 'image/gif':['.gif'] };
 const fileTypes = {
   ...coverTypes,
   'application/pdf':['.pdf'],
@@ -40,7 +40,7 @@ const fileTypes = {
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],
   'application/zip':['.zip']
 };
-const mimeTypes = { '.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.pdf':'application/pdf','.doc':'application/msword','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.ppt':'application/vnd.ms-powerpoint','.pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','.xls':'application/vnd.ms-excel','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.zip':'application/zip' };
+const mimeTypes = { '.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.webp':'image/webp','.gif':'image/gif','.pdf':'application/pdf','.doc':'application/msword','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.ppt':'application/vnd.ms-powerpoint','.pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation','.xls':'application/vnd.ms-excel','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.zip':'application/zip' };
 
 function json(res, status, value) {
   const body = Buffer.from(JSON.stringify(value));
@@ -62,7 +62,7 @@ function sameOriginAdmin(req) {
     return origin.protocol === 'https:' && origin.host.toLowerCase() === host;
   } catch { return false; }
 }
-async function readJson(req, max = 1024 * 1024) {
+async function readJson(req, max = 4 * 1024 * 1024, allowArray = false) {
   const chunks = []; let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
@@ -71,7 +71,7 @@ async function readJson(req, max = 1024 * 1024) {
   }
   if (!size) throw new Error('Corps JSON vide.');
   const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Objet JSON attendu.');
+  if (!value || typeof value !== 'object' || (!allowArray && Array.isArray(value))) throw new Error('Objet JSON attendu.');
   return value;
 }
 async function readCards() {
@@ -105,9 +105,9 @@ function validateCard(payload, existing, requireAssets = true) {
   const status = String(value.status || 'draft');
   if (title.length < 3 || title.length > 140) throw new Error('Le titre doit contenir entre 3 et 140 caractères.');
   if (description.length > 1200) throw new Error('La description dépasse 1 200 caractères.');
-  if (!coverKey || !fileKey || !fileName || fileName.length > 180 || /[\r\n]/.test(fileName)) throw new Error('La couverture et le fichier téléchargeable sont obligatoires.');
-  if (!fileTypes[fileType] || !fileTypes[fileType].includes(path.extname(fileName).toLowerCase())) throw new Error('Format de fichier non autorisé.');
-  if (!Number.isSafeInteger(size) || size < 1 || size > MAX_FILE) throw new Error('La taille du fichier doit être comprise entre 1 octet et 60 Mo.');
+  if (!coverKey || !fileKey || coverKey !== fileKey || !fileName || fileName.length > 180 || /[\r\n]/.test(fileName)) throw new Error('Chaque diapositive doit référencer une seule image à afficher et à télécharger.');
+  if (!coverTypes[fileType] || !coverTypes[fileType].includes(path.extname(fileName).toLowerCase())) throw new Error('Format non autorisé : les cartes acceptent uniquement JPG, PNG, WEBP ou GIF.');
+  if (!Number.isSafeInteger(size) || size < 1 || size > MAX_COVER) throw new Error('Chaque image doit peser au maximum 8 Mo.');
   if (!Number.isInteger(order) || order < 0 || order > 1000000) throw new Error('Ordre d’affichage invalide.');
   if (!['draft','published','archived'].includes(status)) throw new Error('Statut invalide.');
   if (requireAssets) {
@@ -157,8 +157,16 @@ async function handleApi(req,res,url) {
       json(res,200,rows); return true;
     }
     if (url.pathname === '/api/admin/library-cards' && req.method === 'POST') {
-      try { const card = validateCard(await readJson(req)); rows.push(card); await writeCards(rows); json(res,201,card); }
-      catch(error) { json(res,400,{error:error.message}); } return true;
+      try {
+        const input = await readJson(req, 4 * 1024 * 1024, true);
+        const batch = Array.isArray(input) ? input : [input];
+        if (!batch.length || batch.length > 10) throw new Error('Sélectionnez entre 1 et 10 images.');
+        const created = batch.map(item => validateCard(item));
+        rows.push(...created);
+        await writeCards(rows);
+        json(res,201,Array.isArray(input) ? created : created[0]);
+      } catch(error) { json(res,400,{error:error.message}); }
+      return true;
     }
     const match = url.pathname.match(/^\/api\/admin\/library-cards\/([0-9a-f-]{36})$/i);
     if (match && req.method === 'PATCH') {
