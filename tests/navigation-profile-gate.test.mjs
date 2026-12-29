@@ -32,5 +32,5 @@ test('l’enrôlement différé reste lié à la session ayant validé le code',
 });
 
 test('le script de navigation utilise la version de cache du correctif', () => {
-  assert.match(html, /js\/aurore-navigation\.js\?v=20261229-library-reload-preserve-v1/);
+  assert.match(html, /js\/aurore-navigation\.js\?v=20261229-dynamic-subject-catalog-v1/);
 });

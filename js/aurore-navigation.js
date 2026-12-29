@@ -1082,7 +1082,41 @@
 
   async function allerMatieres() {
     const niveauLabel = (etat.classe?.dbNiveaux?.[0]) || (etat.feuilleArbre?.dbNiveaux?.[0]) || (etat.sousNiveau?.dbNiveaux?.[0]) || '';
-    const matieresListe = matieresAvecAutres(etat.classe?.matieres || etat.feuilleArbre?.matieres || etat.sousNiveau?.matieres || MATIERES);
+    // Pour les parcours reliés au catalogue multi-emplacements, la liste des
+    // matières doit venir du nœud actif en base — jamais du MATIERES générique.
+    const placementContext = window.HesedGetCurrentSubjectContext?.();
+    let catalogueSubjects = null;
+    let catalogueLoadError = false;
+    if (placementContext?.nodeKey) {
+      try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_list_pedagogical_subjects`, {
+          method: 'POST',
+          headers: { ...HEADERS, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_node_key: placementContext.nodeKey }),
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error('Réponse du catalogue invalide.');
+        // Évite qu'une réponse réseau tardive remplace les matières d'un autre parcours.
+        if (window.HesedGetCurrentSubjectContext?.()?.nodeKey !== placementContext.nodeKey) return;
+        catalogueSubjects = rows.map(row => {
+          const nom = String(row.subject_name || '').trim();
+          const known = (Array.isArray(MATIERES) ? MATIERES : []).find(item =>
+            String(item?.nom || '').trim().toLocaleLowerCase('fr') === nom.toLocaleLowerCase('fr')
+          );
+          const mono = String(known?.mono || nom.split(/\s+/).map(part => part[0] || '').join('').slice(0, 3).toUpperCase());
+          return { ...(known || {}), nom, mono };
+        }).filter(item => item.nom);
+      } catch (error) {
+        catalogueLoadError = true;
+        catalogueSubjects = [];
+        console.warn('[Hesed] Catalogue des matières indisponible:', error);
+      }
+    }
+    const matieresListe = catalogueSubjects !== null
+      ? catalogueSubjects
+      : matieresAvecAutres(etat.classe?.matieres || etat.feuilleArbre?.matieres || etat.sousNiveau?.matieres || MATIERES);
     const serieLabel = etat.filiere ? ' — Série ' + etat.filiere : '';
     document.getElementById('matieresTitle').textContent =
       `${etat.categorie.nom} — ${etat.serieChoisie?.nom || etat.feuilleArbre?.nom || etat.sousNiveau?.nom || niveauLabel}${serieLabel}`;
@@ -1091,7 +1125,10 @@
     grid.innerHTML = '';
 
     if (matieresListe.length === 0) {
-      grid.innerHTML = '<div class="doc-empty friendly-empty" style="grid-column:1/-1;"><div class="icon-wrap">'+ICONS.folder+'</div><h3>Aucun document disponible pour le moment.</h3><p>Cette rubrique sera enrichie progressivement.</p></div>';
+      grid.innerHTML = catalogueLoadError
+        ? '<div class="doc-empty friendly-empty" style="grid-column:1/-1;"><div class="icon-wrap">'+ICONS.warning+'</div><h3>Impossible de charger les matières.</h3><p>Vérifiez votre connexion puis réessayez.</p><button type="button" class="btn-secondary" id="retryPedagogicalSubjects">Réessayer</button></div>'
+        : '<div class="doc-empty friendly-empty" style="grid-column:1/-1;"><div class="icon-wrap">'+ICONS.folder+'</div><h3>Aucune matière renseignée pour ce parcours.</h3><p>Cette rubrique sera enrichie progressivement.</p></div>';
+      grid.querySelector('#retryPedagogicalSubjects')?.addEventListener('click', () => allerMatieres());
       document.getElementById('matieresBack').onclick = () => afficherEcran('screen-level');
       majFilAriane();
       afficherEcran('screen-matieres');
@@ -1119,7 +1156,6 @@
 
     // Les compteurs utilisent d'abord le référentiel multi-emplacements partagé.
     // Le repli historique n'est utilisé que pour les parcours sans node_key.
-    const placementContext = window.HesedGetCurrentSubjectContext?.();
     if (placementContext?.nodeKey) {
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_count_published_documents_by_subject`, {
