@@ -78,6 +78,8 @@
     if(meta) meta.setAttribute('content',modeAffiche==='light'?'#FFFFFF':'#000000');
     const scheme=modeAffiche;
     root.style.colorScheme=scheme;
+    const appleStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if(appleStatus) appleStatus.setAttribute('content',modeAffiche==='light'?'default':'black');
     const metaScheme=document.querySelector('meta[name="color-scheme"]');
     if(metaScheme) metaScheme.setAttribute('content',scheme);
     const appleStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
