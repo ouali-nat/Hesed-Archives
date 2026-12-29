@@ -40,8 +40,10 @@
       el.querySelector('[data-activity-retry]')?.addEventListener('click',()=>chargerDonneesEspacePersonnel());
     };
 
-    ['personalDocumentsList','personalBooksList','personalFavoritesList','personalLaterList','personalDownloadsHistory']
-      .forEach(id=>loading(id,'Chargement…'));
+    if(!options.preserveView){
+      ['personalDocumentsList','personalBooksList','personalFavoritesList','personalLaterList','personalDownloadsHistory']
+        .forEach(id=>loading(id,'Chargement…'));
+    }
 
     let docs=[];
     let rpcError=null;
@@ -316,14 +318,14 @@
     [['personalDocsCount',docsCount],['personalDocsBadge',docsCount],['personalBooksCount',booksCount],['personalBooksBadge',booksCount],['personalFavoritesCount',favCount],['personalFavoritesBadge',favCount],['personalDownloadsCount',laterCount],['personalDownloadsBadge',laterCount],['personalLaterCount',laterCount],['personalDownloadsHistoryCount',downCount]].forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=String(value);});
   }
 
-  async function rendreFavorisPersonnels(){
+  async function rendreFavorisPersonnels(options={}){
     const list=document.getElementById('personalFavoritesList');
     if(!list||!session)return;
     const ids=[...new Set(favoris().map(v=>String(v).trim()).filter(Boolean))];
     actualiserCompteursPersonnels();
     if(!ids.length){list.innerHTML='<div class="personal-empty">Aucun favori pour le moment. Utilisez « Favori » sur un document du site.</div>';return;}
-    const loadingId=window.HesedLoading?.show(list,{variant:'rows',count:3,label:'Chargement de vos favoris'});
-    if(!loadingId)list.innerHTML='<div class="personal-empty">Chargement de vos favoris…</div>';
+    const loadingId=options.preserveView?null:window.HesedLoading?.show(list,{variant:'rows',count:3,label:'Chargement de vos favoris'});
+    if(!loadingId&&!options.preserveView)list.innerHTML='<div class="personal-empty">Chargement de vos favoris…</div>';
     try{
       const cacheKey=ids.join(',');
       const cached=favorisDocumentsCache.get(userKey());
@@ -376,6 +378,7 @@
       if(loadingId)window.HesedLoading?.finish(list,loadingId);
     }catch(e){
       console.error('[Favoris] chargement impossible',e);
+      if(options.preserveView){throw e;}
       if(loadingId)window.HesedLoading?.fail(list,loadingId,{title:'Favoris indisponibles',message:'Impossible de récupérer vos favoris pour le moment.',retry:()=>rendreFavorisPersonnels()});
       else{
         list.innerHTML=`<div class="personal-empty activity-error"><strong>Impossible de charger vos favoris pour le moment.</strong><br><span style="font-size:.72rem;opacity:.75">${escapeTextePersonnel(e?.message||'Erreur inconnue')}</span><br><button type="button" class="personal-action" data-favoris-retry>Réessayer</button></div>`;
@@ -406,8 +409,8 @@
     document.getElementById('personalRefresh')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('hesed:profile-refresh')));
   }
 
-  window.hesedRefreshPersonalActivity=function(){return chargerDonneesEspacePersonnel({skipActions:true});};
-  window.hesedRefreshPersonalFavorites=rendreFavorisPersonnels;
+  window.hesedRefreshPersonalActivity=function(options={}){return chargerDonneesEspacePersonnel({skipActions:true,preserveView:true,...options});};
+  window.hesedRefreshPersonalFavorites=function(){return rendreFavorisPersonnels({preserveView:true});};
   initialiserEspacePersonnel();
   const _ouvrirProfilOriginal=window.ouvrirEspacePersonnelObligatoire;
   document.getElementById('btnOuvrirProfil')?.addEventListener('click',()=>{ if(document.getElementById('screen-profil')?.classList.contains('active')) return; chargerDonneesEspacePersonnel(); });
