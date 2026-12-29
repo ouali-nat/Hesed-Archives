@@ -68,3 +68,32 @@
 .hesed-card-selected-image img{display:block;width:100%;height:96px;object-fit:contain;border-radius:7px;background:var(--surface-2,rgba(127,127,127,.08))}
 .hesed-card-selected-image span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.64rem;color:var(--gris,#777)}
 .hesed-card-admin-editor #hesedCardImagesInput{padding:12px;border:1px dashed var(--hesed-cards-border);border-radius:12px;background:var(--surface-2,rgba(127,127,127,.06))}
+
+/* Grille de cartes : deux éléments visibles par page, sans recadrage des visuels. */
+.hesed-cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;min-width:0;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.hesed-cards-grid .hesed-library-card.ad-slot-card{min-width:0;overflow:hidden!important;border-radius:16px}
+.hesed-cards-grid .hesed-library-card-media.ad-media{width:100%;height:auto;min-height:0;max-height:none;aspect-ratio:4/3;overflow:hidden;border-radius:15px 15px 0 0}
+.hesed-cards-grid .hesed-library-card-cover{width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;background:transparent}
+.hesed-cards-grid .hesed-library-card-body.ad-content{min-width:0;padding:10px 11px 12px}
+.hesed-cards-grid .hesed-library-card-title{font-size:clamp(.76rem,2.6vw,.92rem);line-height:1.32;overflow-wrap:anywhere}
+.hesed-cards-grid .hesed-library-card-description{font-size:clamp(.68rem,2.25vw,.78rem);line-height:1.42;overflow-wrap:anywhere}
+.hesed-cards-grid .hesed-library-card-meta{font-size:.62rem;line-height:1.35;overflow-wrap:anywhere}
+.hesed-cards-grid .hesed-library-card-menu-wrap{top:7px;right:7px}
+.hesed-cards-grid .hesed-library-card-menu-button{width:34px;height:34px}
+.hesed-cards-grid .hesed-library-card-menu{min-width:145px}
+html[data-theme="light"] .hesed-library-card.ad-slot-card{background:#fff;border-color:#dedbe5;color:#17151d}
+html[data-theme="light"] .hesed-library-card-title,html[data-theme="light"] .hesed-library-card-menu button{color:#17151d}
+html[data-theme="light"] .hesed-library-card-description,html[data-theme="light"] .hesed-library-card-meta{color:#55515f}
+html[data-theme="dark"] .hesed-library-card.ad-slot-card{background:#171522;border-color:#393447;color:#f7f5ff}
+html[data-theme="dark"] .hesed-library-card-title,html[data-theme="dark"] .hesed-library-card-menu button{color:#f7f5ff}
+html[data-theme="dark"] .hesed-library-card-description,html[data-theme="dark"] .hesed-library-card-meta{color:#c4bfd0}
+.hesed-card-download-spinner{display:inline-block;width:13px;height:13px;vertical-align:-2px;margin-right:5px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:hesedCardDownloadSpin .7s linear infinite}
+@keyframes hesedCardDownloadSpin{to{transform:rotate(360deg)}}
+#downloadProgressToast.is-indeterminate .download-progress-bar{background:linear-gradient(90deg,var(--theme-primary,#7c3aed),var(--theme-secondary,#c084fc),var(--theme-primary,#7c3aed))}
+@media(max-width:360px){.hesed-cards-grid{gap:8px}.hesed-cards-grid .hesed-library-card-body.ad-content{padding:9px}.hesed-cards-grid .hesed-library-card-title{font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){.hesed-card-download-spinner{animation:none}}
+#downloadProgressToast{border-color:color-mix(in srgb,var(--theme-primary,#7c3aed) 26%,transparent)}
+#downloadProgressToast .download-progress-icon{color:var(--theme-primary,#7c3aed);background:color-mix(in srgb,var(--theme-primary,#7c3aed) 12%,transparent)}
+#downloadProgressToast .download-progress-percent{color:var(--theme-primary,#7c3aed)}
+#downloadProgressToast .download-progress-track{background:color-mix(in srgb,var(--theme-primary,#7c3aed) 12%,transparent)}
+#downloadProgressToast .download-progress-bar{background:linear-gradient(90deg,var(--theme-primary,#7c3aed),var(--theme-secondary,#c084fc))}
