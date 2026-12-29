@@ -105,6 +105,21 @@
       b.setAttribute('title',NOMS[k]);
       zone.insertBefore(b,avant||null);
     });
+    // Les trois neutres sont des choix de thème à part entière.
+    // Ils doivent être créés ici aussi : le HTML historique ne les contient pas
+    // toujours, ce qui les faisait disparaître malgré leur présence dans VALID_COLOR_THEMES.
+    ['noir-pur','blanc-pur','gris-pur'].forEach(k=>{
+      if(zone.querySelector('[data-color-choice="'+k+'"]')) return;
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='theme-color-swatch';
+      b.setAttribute('aria-pressed','false');
+      b.setAttribute('data-color-choice',k);
+      b.setAttribute('title',NOMS[k]);
+      b.setAttribute('aria-label','Couleur du site : '+NOMS[k]);
+      zone.insertBefore(b,avant||null);
+    });
+
     // Nettoyage des cases orphelines ou sans couleur : une pastille vide
     // ne doit jamais apparaître dans la palette.
     zone.querySelectorAll('.theme-color-swatch').forEach(btn=>{
