@@ -120,3 +120,14 @@ html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card-description{col
 @media(max-width:350px){.hesed-cards-masonry{column-gap:8px}.hesed-cards-masonry>.hesed-library-card.ad-slot-card{margin-bottom:8px}.hesed-cards-masonry .hesed-library-card-body.ad-content{padding:7px 8px 9px}}
 @media(min-width:760px){.hesed-cards-masonry{column-gap:16px}.hesed-cards-masonry>.hesed-library-card.ad-slot-card{margin-bottom:16px}}
 @media(prefers-reduced-motion:reduce){.hesed-cards-masonry>.hesed-library-card.ad-slot-card{animation:none}}
+
+
+/* Masonry safety reset: never inherit fixed media ratios/heights from the former carousel. */
+.hesed-cards-masonry>.hesed-library-card.ad-slot-card{display:inline-block!important;box-sizing:border-box;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;vertical-align:top;}
+.hesed-cards-masonry .hesed-library-card-media.ad-media{display:block!important;box-sizing:border-box;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;overflow:hidden!important;}
+.hesed-cards-masonry .hesed-library-card-cover{display:block!important;box-sizing:border-box;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain!important;}
+.hesed-cards-masonry .hesed-library-card-body.ad-content{display:block;box-sizing:border-box;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;}
+.hesed-card-image-fallback{display:grid;place-items:center;gap:7px;min-height:130px;padding:18px 10px;text-align:center;color:var(--gris,var(--muted,#777));background:var(--surface-2,rgba(127,127,127,.08));}
+.hesed-card-image-fallback>span{font-size:1.7rem;opacity:.65}
+.hesed-card-image-fallback strong{font-size:.78rem;color:var(--texte,var(--text-color,CanvasText))}
+.hesed-card-image-fallback small{font-size:.66rem;line-height:1.35}

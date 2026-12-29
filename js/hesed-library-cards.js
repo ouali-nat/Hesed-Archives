@@ -78,6 +78,18 @@
       image.loading = absoluteIndex < 4 ? 'eager' : 'lazy';
       image.decoding = 'async';
       image.draggable = false;
+      image.addEventListener('error', () => {
+        image.hidden = true;
+        media.classList.add('is-image-unavailable');
+        let fallback = media.querySelector('.hesed-card-image-fallback');
+        if (!fallback) {
+          fallback = document.createElement('div');
+          fallback.className = 'hesed-card-image-fallback';
+          fallback.setAttribute('role', 'status');
+          fallback.innerHTML = '<span aria-hidden="true">▧</span><strong>Image indisponible</strong><small>Le fichier source n’a pas pu être chargé.</small>';
+          media.appendChild(fallback);
+        }
+      }, { once: true });
       media.appendChild(image);
 
       const menuWrap = document.createElement('div');
