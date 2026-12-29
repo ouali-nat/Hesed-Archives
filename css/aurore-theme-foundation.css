@@ -18,7 +18,8 @@
 [data-theme="light"] .books-banner{background:linear-gradient(135deg,#6D28D9,#7C3AED)!important}
 [data-theme="light"] :is(.sublevel-card,.structure-pill,.home-choice,.shortcut-btn){background:#E7D9FA!important;border:2px solid #6D28D9!important}
 [data-theme="light"] :is(.breadcrumb-btn,.admin-tab.active){background:#E7D9FA!important;border-color:#6D28D9!important}
-[data-theme="light"] :is(.niveau-badge,.category-badge,.presentation-icon-wrap,.home-promise-icon,.books-banner,.sublevel-card,.structure-pill,.home-choice,.shortcut-btn,.breadcrumb-btn,.admin-tab.active,.count-badge,.badge-violet,.violet-card,.violet-box) :is(span,p,strong,b,i,svg){color:#0F1115!important;fill:#0F1115}
+[data-theme="light"] :is(.niveau-badge,.category-badge,.presentation-icon-wrap,.home-promise-icon,.books-banner,.violet-card,.violet-box) :is(span,p,strong,b,i,svg){color:#FFFFFF!important;fill:#FFFFFF}
+[data-theme="light"] :is(.sublevel-card,.structure-pill,.home-choice,.shortcut-btn,.breadcrumb-btn,.admin-tab.active,.count-badge,.badge-violet) :is(span,p,strong,b,i,svg){color:#0F1115!important;fill:#0F1115}
 [data-theme="light"] :is(.go,.btn-primary,.btn-deposer,.admin-btn.primary,.access-btn){background:#6D28D9!important;color:#0F1115!important;border:2px solid #4C1D95!important}
 [data-theme="light"] :is(.go,.btn-primary,.btn-deposer,.admin-btn.primary,.access-btn) *{color:#0F1115!important}
 [data-theme="light"] :is(.form-submit,.admin-btn.valider){background:#15803D!important;color:#0F1115!important;border:2px solid #166534!important}
@@ -29,8 +30,8 @@
 [data-theme="light"] :is(.error,.message-error){background:#FEE2E2!important;color:#7F1D1D!important;border-color:#B42318!important}
 [data-theme="light"] :is(.info,.announcement,.home-annonce){border-color:#C9BEDB!important}
 [data-theme="light"] footer{background:#E9E4F0!important;color:#0F1115!important;border-color:#C9BEDB!important}
-/* Any legacy white text should become dark in light mode, except the PDF reader overlay which stays dark. */
-[data-theme="light"] :not(.pdf-reader-overlay):not(.pdf-viewer):not(.pdf-modal) :is(.text-white,.white-text,.light-text,.text-light){color:#0F1115!important}
+/* Les classes utilitaires de texte clair restent attachées à leur surface.
+   Les recolorer globalement en noir cassait les badges et panneaux sombres. */
 [data-theme="light"] :not(.pdf-reader-overlay):not(.pdf-viewer):not(.pdf-modal) :is(.btn,.button,.badge,.tag,.chip){text-shadow:none}
 [data-theme="light"] .upload-progress{background:#E7D9FA!important;border:1px solid #6D28D9!important;color:#0F1115!important}
 [data-theme="light"] .upload-progress *{color:#0F1115!important}
@@ -190,18 +191,9 @@
 }
 
 
-/* Passage intégral du mode clair : aucune encre blanche, gris clair ou pastel.
-   Le lecteur PDF reste volontairement hors de cette règle. */
-[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *){
-  color:#111318 !important;
-}
-
-/* Les SVG suivent aussi l'encre sombre en mode clair. */
-[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) svg{
-  color:#111318 !important;
-  fill:currentColor;
-  stroke:currentColor;
-}
+/* Les couleurs de texte sont pilotées par chaque composant et sa surface.
+   Ne jamais imposer une encre globale : cela rendait invisibles les textes
+   des panneaux volontairement sombres et recolorait les SVG de marque. */
 
 /* Couleurs fonctionnelles conservées : elles ne sont ni blanches ni grises. */
 [data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) a,
@@ -228,12 +220,11 @@
 [data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) .form-submit{
   color:#07130B !important;
 }
-[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) .go,
-[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) .btn-primary,
-[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) .btn-deposer,
-[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) .admin-btn.primary,
-[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) .access-btn{
-  color:#111318 !important;
+[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) :is(.go,.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.access-btn,.form-submit,.admin-btn.valider){
+  color:#FFFFFF !important;
+}
+[data-theme="light"] :not(#pdfViewerOverlay):not(#pdfViewerOverlay *) :is(.go,.btn-primary,.btn-deposer,.deposer-btn,.admin-btn.primary,.access-btn,.form-submit,.admin-btn.valider) *{
+  color:#FFFFFF !important;
 }
 
 /* Les surfaces qui étaient sombres avec du texte clair deviennent claires en mode clair. */
@@ -278,15 +269,8 @@
   color:#111318 !important;
 }
 
-/* Même règle pour les styles inline contenant du blanc, y compris #fff/#FFF/#ffffff. */
-[data-theme="light"] [style*="#fff"],
-[data-theme="light"] [style*="#FFF"],
-[data-theme="light"] [style*="#ffffff"],
-[data-theme="light"] [style*="#FFFFFF"],
-[data-theme="light"] [style*="rgb(255"],
-[data-theme="light"] [style*="rgba(255"]{
-  color:#111318 !important;
-}
+/* Les styles inline sont laissés à leur composant : certains badges, boutons
+   et états de progression utilisent un fond sombre avec une encre blanche. */
 
 /* Le mode clair ne doit pas conserver les gris pâles comme couleur de texte. */
 [data-theme="light"] :is(.muted,.subtitle,.description,.meta,.helper-text,.pub-admin-item-desc,

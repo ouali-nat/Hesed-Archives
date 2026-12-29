@@ -1652,7 +1652,8 @@
     if (!loadingId) grid.innerHTML = '<p style="color:var(--gris);">Chargement de la bibliothèque…</p>';
     etat = { niveau:null, sousNiveau:null, serieChoisie:null, classe:null, categorie:null, filiere:null, division:null, matiere:null, cheminArbre:[], feuilleArbre:null };
     document.getElementById('breadcrumb').innerHTML = '';
-    afficherEcran('screen-livres');
+    afficherEcran('screen-home');
+    window.HesedLibraryCards?.show('library');
     try{
       const genresEnCache=JSON.parse(localStorage.getItem('hesed_library_genres_offline_v1')||'null');
       if(Array.isArray(genresEnCache)&&genresEnCache.length)GENRES.splice(0,GENRES.length,...genresEnCache);
@@ -1775,7 +1776,7 @@
         return;
       }
       if(cible==='level') afficherEcran('screen-level');
-      else if(cible==='livres') afficherEcran('screen-livres');
+      else if(cible==='livres') allerLivres();
       else if(cible==='matieres') afficherEcran('screen-matieres');
     });
   });

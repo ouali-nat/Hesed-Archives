@@ -368,10 +368,10 @@
     // Les contrôles et les carrousels publicitaires gardent leurs interactions.
     document.addEventListener('pointerdown', event => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.ad-slot,.ad-slot-card,[data-no-library-swipe]')) return;
+      if (event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.ad-slot,[data-no-library-swipe]')) return;
       const activeScreen = document.querySelector('.screen.active');
-      if (activeScreen?.id !== 'screen-home' && !viewport?.contains(event.target)) return;
-      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, screen: activeScreen?.id || '' };
+      if (activeScreen?.id !== 'screen-home' || !viewport?.contains(event.target)) return;
+      pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, screen: activeScreen.id };
     }, { passive: true });
     document.addEventListener('pointerup', event => {
       if (!pointerStart || pointerStart.id !== event.pointerId) return;
@@ -380,12 +380,8 @@
       pointerStart = null;
       if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       const activeScreen = document.querySelector('.screen.active');
-      // Accueil → Bibliothèque au glissement vers la gauche.
-      if (start.screen === 'screen-home' && activeScreen?.id === 'screen-home' && dx < 0) {
-        if (typeof allerLivres === 'function') void allerLivres();
-        return;
-      }
-      if (activeScreen?.id !== 'screen-livres' || !viewport?.contains(event.target)) return;
+      // Le geste horizontal commute les deux espaces directement sur l’accueil.
+      if (activeScreen?.id !== 'screen-home' || !viewport?.contains(event.target)) return;
       const current = $('hesedLibraryExperience')?.dataset.page || 'library';
       if (current === 'library' && dx < 0) switchLibraryPage('cards');
       else if (current === 'cards' && dx > 0) switchLibraryPage('library');
@@ -685,6 +681,11 @@
       document.querySelectorAll('.hesed-library-card-menu-button').forEach(button => button.setAttribute('aria-expanded', 'false'));
     });
     renderCarousel();
+    // À la première ouverture, les rayons sont déjà présents sur l’accueil :
+    // les préparer sans demander un clic supplémentaire sur Bibliothèque.
+    if (document.querySelector('.screen.active')?.id === 'screen-home' && typeof allerLivres === 'function') {
+      void allerLivres();
+    }
     document.querySelector('.admin-tab[data-tab="library-cards"]')?.addEventListener('click', openAdmin);
     window.addEventListener('aurore:user-connected', () => { if ($('adminDetail')?.style.display === 'block' && document.querySelector('.admin-tab[data-tab="library-cards"]')?.classList.contains('active')) openAdmin(); });
   }
