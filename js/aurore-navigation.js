@@ -1086,6 +1086,7 @@
     // matières doit venir du nœud actif en base — jamais du MATIERES générique.
     const placementContext = window.HesedGetCurrentSubjectContext?.();
     let catalogueSubjects = null;
+    let catalogueLoadError = false;
     if (placementContext?.nodeKey) {
       try {
         const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/aurora_list_pedagogical_subjects`, {
@@ -1108,7 +1109,9 @@
           return { ...(known || {}), nom, mono };
         }).filter(item => item.nom);
       } catch (error) {
-        console.warn('[Hesed] Catalogue des matières indisponible, repli historique:', error);
+        catalogueLoadError = true;
+        catalogueSubjects = [];
+        console.warn('[Hesed] Catalogue des matières indisponible:', error);
       }
     }
     const matieresListe = catalogueSubjects !== null
@@ -1122,7 +1125,10 @@
     grid.innerHTML = '';
 
     if (matieresListe.length === 0) {
-      grid.innerHTML = '<div class="doc-empty friendly-empty" style="grid-column:1/-1;"><div class="icon-wrap">'+ICONS.folder+'</div><h3>Aucun document disponible pour le moment.</h3><p>Cette rubrique sera enrichie progressivement.</p></div>';
+      grid.innerHTML = catalogueLoadError
+        ? '<div class="doc-empty friendly-empty" style="grid-column:1/-1;"><div class="icon-wrap">'+ICONS.warning+'</div><h3>Impossible de charger les matières.</h3><p>Vérifiez votre connexion puis réessayez.</p><button type="button" class="btn-secondary" id="retryPedagogicalSubjects">Réessayer</button></div>'
+        : '<div class="doc-empty friendly-empty" style="grid-column:1/-1;"><div class="icon-wrap">'+ICONS.folder+'</div><h3>Aucune matière renseignée pour ce parcours.</h3><p>Cette rubrique sera enrichie progressivement.</p></div>';
+      grid.querySelector('#retryPedagogicalSubjects')?.addEventListener('click', () => allerMatieres());
       document.getElementById('matieresBack').onclick = () => afficherEcran('screen-level');
       majFilAriane();
       afficherEcran('screen-matieres');
