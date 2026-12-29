@@ -7,7 +7,7 @@
 
   let _chargementPersonnelSeq = 0;
 
-  async function chargerDonneesEspacePersonnel(){
+  async function chargerDonneesEspacePersonnel(options={}){
     const seq=++_chargementPersonnelSeq;
     if(!session?.id||!session?.access_token) return;
 
@@ -120,7 +120,7 @@
 
     // 5. Le reste ne bloque absolument plus les dépôts.
     Promise.allSettled([
-      synchroniserRessourcesSupabase(),
+      options.skipActions ? Promise.resolve() : synchroniserRessourcesSupabase(),
       (async()=>{
         try{
           const nr=await fetch(`${SUPABASE_URL}/rest/v1/Notifications?select=id,titre_document,statut,message,created_at&user_id=eq.${encodeURIComponent(session.id)}&order=created_at.desc&limit=100`,{
@@ -135,7 +135,7 @@
       rendreDocumentsPersonnels();
       rendreDocumentsPlusTard();
       rendreDocumentsTelecharges();
-      try{await synchroniserRessourcesSupabase();}catch(e){}
+      if(!options.skipActions){try{await synchroniserRessourcesSupabase();}catch(e){}}
       try{await rendreFavorisPersonnels();}catch(e){console.warn('[Espace personnel] favoris:',e);}
     });
 
@@ -406,7 +406,7 @@
     document.getElementById('personalRefresh')?.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('hesed:profile-refresh')));
   }
 
-  window.hesedRefreshPersonalActivity=chargerDonneesEspacePersonnel;
+  window.hesedRefreshPersonalActivity=function(){return chargerDonneesEspacePersonnel({skipActions:true});};
   window.hesedRefreshPersonalFavorites=rendreFavorisPersonnels;
   initialiserEspacePersonnel();
   const _ouvrirProfilOriginal=window.ouvrirEspacePersonnelObligatoire;
