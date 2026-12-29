@@ -306,10 +306,6 @@ html[data-color-theme="blanc-pur"] body{
   background-color:var(--fond)!important;
   color:var(--encre)!important;
 }
-html[data-color-theme="noir-pur"] body *,
-html[data-color-theme="blanc-pur"] body *{
-  --theme-primary:var(--theme-primary);
-}
 html[data-color-theme="noir-pur"] header,
 html[data-color-theme="noir-pur"] .site-header,
 html[data-color-theme="noir-pur"] .topbar,
@@ -406,7 +402,5 @@ html[data-color-theme="noir-pur"] .hesed-profile-colors-card *,
 html[data-color-theme="blanc-pur"] .color-theme-flyout-head strong,
 html[data-color-theme="blanc-pur"] .color-theme-flyout-head span,
 html[data-color-theme="blanc-pur"] .hesed-profile-colors-card *{color:inherit!important;}
-html[data-color-theme="noir-pur"] .theme-switch-btn[aria-pressed="true"],
-html[data-color-theme="noir-pur"] .theme-color-swatch[aria-pressed="true"]{background:#fff!important;color:#000!important;border-color:#fff!important;}
-html[data-color-theme="blanc-pur"] .theme-switch-btn[aria-pressed="true"],
-html[data-color-theme="blanc-pur"] .theme-color-swatch[aria-pressed="true"]{background:#000!important;color:#fff!important;border-color:#000!important;}
+html[data-color-theme="noir-pur"] .theme-switch-btn[aria-pressed="true"]{background:#fff!important;color:#000!important;border-color:#fff!important;}
+html[data-color-theme="blanc-pur"] .theme-switch-btn[aria-pressed="true"]{background:#000!important;color:#fff!important;border-color:#000!important;}
