@@ -41,18 +41,26 @@
     fermerFlyoutCouleur();
     root.classList.add('color-switching');
     root.setAttribute('data-color-theme',choix);
-    // Les thèmes Noir et Blanc imposent leur mode de luminosité correspondant.
-    // Le mode et la couleur restent synchronisés après rechargement.
-    if(choix==='blanc-pur'){
-      root.setAttribute('data-theme','light');
-      root.setAttribute('data-theme-choix','clair');
-      try{localStorage.setItem('auraster-theme','clair');}catch(e){}
-      document.querySelectorAll('.theme-switch-btn').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.themeChoice==='clair'?'true':'false'));
-    }else if(choix==='noir-pur'){
-      root.setAttribute('data-theme','dark');
-      root.setAttribute('data-theme-choix','sombre');
-      try{localStorage.setItem('auraster-theme','sombre');}catch(e){}
-      document.querySelectorAll('.theme-switch-btn').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.themeChoice==='sombre'?'true':'false'));
+
+    // Synchronisation unique couleur/mode : Noir force sombre, Blanc force clair.
+    // Les autres couleurs libèrent les trois commandes (clair, sombre, système).
+    const modeDemande = choix === 'blanc-pur' ? 'clair'
+      : choix === 'noir-pur' ? 'sombre'
+      : (root.getAttribute('data-theme-choix') || (localStorage.getItem('auraster-theme') || 'systeme'));
+    if (typeof window.__hesedApplyThemeChoice === 'function') {
+      window.__hesedApplyThemeChoice(modeDemande);
+    } else {
+      const modeVerrouille = choix === 'blanc-pur' ? 'clair' : choix === 'noir-pur' ? 'sombre' : null;
+      const mode = modeVerrouille || modeDemande;
+      root.setAttribute('data-theme',mode === 'clair' ? 'light' : 'dark');
+      root.setAttribute('data-theme-choix',mode);
+      try{localStorage.setItem('auraster-theme',mode);}catch(e){}
+      document.querySelectorAll('.theme-switch-btn').forEach(btn=>{
+        const bloque=!!modeVerrouille && btn.dataset.themeChoice!==modeVerrouille;
+        btn.disabled=bloque;
+        btn.setAttribute('aria-disabled',bloque?'true':'false');
+        btn.setAttribute('aria-pressed',btn.dataset.themeChoice===mode?'true':'false');
+      });
     }
     const fin=()=>root.classList.remove('color-switching');
     requestAnimationFrame(()=>requestAnimationFrame(fin));
