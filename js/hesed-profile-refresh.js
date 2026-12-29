@@ -7,7 +7,7 @@ function refreshActions(){if(actionsJob)return actionsJob;actionsJob=Promise.res
 var blocks=[
 {id:'cloud',selector:'#hesedCloudBillingCard',label:'Hesed Cloud',run:function(){return window.hesedCloudRefresh?.();}},
 {id:'folders',selector:'#personalFolders',label:'Mes cases',run:function(){return window.chargerCasesPersonnelles?.();}},
-{id:'offline',selector:'#personalPanelOffline',label:'Documents hors ligne',run:function(){return window.HesedOffline?.refresh?.();}},
+{id:'offline',selector:'#personalPanelOffline',label:'Documents hors ligne',run:function(){return window.HesedOffline?.refresh?.({preserveView:true});}},
 {id:'documents',selector:'#personalPanelDocuments',label:'Mes documents',run:refreshActivity},
 {id:'books',selector:'#personalPanelBooks',label:'Mes livres',run:refreshActivity},
 {id:'favorites',selector:'#personalPanelFavorites',label:'Mes favoris',run:refreshActions},
