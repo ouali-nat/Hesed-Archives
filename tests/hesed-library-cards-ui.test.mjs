@@ -45,11 +45,11 @@ test('les deux espaces gardent leurs onglets et panneaux accessibles', () => {
 
 test('la galerie masonry affiche les images en continu et conserve le téléchargement individuel', () => {
   assert.match(script, /pointerup/);
-  assert.match(script, /activeScreen\?\.id !== 'screen-home'/);
+  assert.match(script, /activeScreen\?\.id !== 'screen-livres'/);
   assert.match(script, /current === 'library' && dx < 0/);
   assert.match(script, /current === 'cards' && dx > 0/);
   assert.match(script, /Les rayons sont chargés uniquement lorsque l’utilisateur ouvre Bibliothèque/);
-  assert.match(script, /void allerLivres\(\)/);
+  assert.doesNotMatch(script, /void allerLivres\(\)/);
   assert.match(script, /hesed:library-inner-page/);
   assert.match(script, /hesed-cards-masonry/);
   assert.match(script, /groupCardSlides/);
