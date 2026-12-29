@@ -371,6 +371,8 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
       if (metaScheme) metaScheme.setAttribute('content',
         affiche === 'clair' ? 'light' : 'dark');
       root.style.colorScheme = affiche === 'clair' ? 'light' : 'dark';
+      var appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (appleStatus) appleStatus.setAttribute('content', affiche === 'clair' ? 'default' : 'black');
     } catch (e) {}
   })();
 
@@ -5424,7 +5426,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-navigation.js?v=20261226-profile-gate-fix1"></script>
 <script defer src="js/hesed-contests-community.js?v=20261222-contest-card-unified-v1"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
-<script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-neutral-mode-lock-v2"></script>
+<script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-statusbar-sync-v3"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
 <script defer src="js/hesed-ad-crossfade.js?v=20261226-rounded-svg-loading-v3"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
@@ -5506,7 +5508,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="./js/aurore-download-navigation-guard.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="./js/aurore-pdf-navigation-guard.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-personal-folders.js?v=20261113-storage-quota-works1"></script>
-<script defer src="js/hesed-cloud-billing.js?v=20261227-profile-shop1"></script>
+<script defer src="js/hesed-cloud-billing.js?v=20261229-neutral-contrast-v2"></script>
 <script defer src="js/hesed-paid-ad-campaigns.js?v=20261227-paid-ad-entitlements1"></script>
 <script defer src="js/hesed-profile-refresh.js?v=20261229-independent-blocks-v1"></script>
 <!-- Menu principal style ChatGPT : accès rapide à l'historique Hesed et à sa réduction. -->
@@ -5552,7 +5554,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <script defer src="js/aurore-floating-home.js?v=20261224-zoom-aware-drag1"></script>
 <script defer src="js/aurore-floating-ai.js?v=20261205-hesed-ai-label1"></script>
-<script defer src="./js/aurore-color-theme-logic.js?v=20261229-neutral-contrast-statusbar-v5"></script>
+<script defer src="./js/aurore-color-theme-logic.js?v=20261229-full-neutral-audit-v6"></script>
 
 <script defer src="./js/aurore-system-ui.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 
