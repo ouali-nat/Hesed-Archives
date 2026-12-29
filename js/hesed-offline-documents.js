@@ -52,7 +52,7 @@ function createOfflineCard(record,blobUrl){
  var title=document.createElement('strong');title.className='hesed-offline-title';title.textContent=doc.Titre;
  var description=document.createElement('span');description.className='hesed-offline-meta';
  description.textContent=[doc.Auteur,doc['Catégorie'],meta.Niveau,meta['Matière'],size(m.size)].filter(Boolean).join(' · ');
- var status=document.createElement('span');status.className='hesed-offline-state';status.textContent=blobUrl?'Disponible sur cet appareil':'Fiche conservée · copie locale à vérifier';
+ var status=document.createElement('span');status.className='hesed-offline-state';status.textContent=blobUrl?'Disponible sur cet appareil':(navigator.onLine?'Copie locale absente · récupération possible en ligne':'Copie locale absente · en attente de connexion');
  info.append(title,description,status);
  var actions=document.createElement('div');actions.className='hesed-offline-actions';
  var open=document.createElement('button');open.type='button';open.className='hesed-offline-open';open.dataset.openOffline='1';open.textContent='Ouvrir';open.disabled=!blobUrl;open.setAttribute('aria-label','Ouvrir '+doc.Titre+' hors ligne');
@@ -120,5 +120,6 @@ document.addEventListener('click',async function(e){
 },true);
 window.HesedOffline={save:save,remove:remove,list:all,isSaved:isSaved,refresh:refresh,formatSize:size,open:openDoc,getLocalUrl:localUrl};
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-personal-tab="offline"]'))refresh();});
+window.addEventListener('online',function(){refresh({preserveView:true});});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh);else refresh();
 })();
