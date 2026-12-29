@@ -271,3 +271,136 @@ html[data-color-theme="gris-pur"] .hero{box-shadow:0 10px 30px rgba(0,0,0,.10)!i
 .hesed-surface-chip-white{background:#fff;}
 .hesed-surface-chip-gray{background:#808080;}
 .hesed-surface-chip-standard{background:linear-gradient(135deg,#090812 50%,#f4f2f8 50%);}
+
+
+/* ==========================================================
+   THEMES MONOCHROMES — noir et blanc stricts
+   Les thèmes neutres remplacent les surfaces et accents colorés ;
+   le mode clair/sombre ne doit pas réintroduire de violet.
+   ========================================================== */
+html[data-color-theme="noir-pur"]{
+  color-scheme:dark;
+  --fond:#000!important;--papier:#000!important;--encre:#fff!important;
+  --gris:#c8c8c8!important;--bordure:#292929!important;
+  --auraster-bg:#000!important;--auraster-panel:#050505!important;
+  --auraster-panel-2:#0b0b0b!important;--auraster-purple:#fff!important;
+  --auraster-mauve:#d9d9d9!important;--auraster-white:#fff!important;
+  --theme-primary:#fff!important;--theme-secondary:#d9d9d9!important;--theme-strong:#fff!important;
+  --theme-soft:rgba(255,255,255,.08)!important;--theme-softer:rgba(255,255,255,.04)!important;
+  --theme-border:#383838!important;--theme-shadow:rgba(255,255,255,.08)!important;
+}
+html[data-color-theme="blanc-pur"]{
+  color-scheme:light;
+  --fond:#fff!important;--papier:#fff!important;--encre:#111!important;
+  --gris:#555!important;--bordure:#dedede!important;
+  --auraster-bg:#fff!important;--auraster-panel:#fff!important;
+  --auraster-panel-2:#f5f5f5!important;--auraster-purple:#111!important;
+  --auraster-mauve:#444!important;--auraster-white:#111!important;
+  --theme-primary:#111!important;--theme-secondary:#444!important;--theme-strong:#000!important;
+  --theme-soft:rgba(0,0,0,.06)!important;--theme-softer:rgba(0,0,0,.035)!important;
+  --theme-border:#d8d8d8!important;--theme-shadow:rgba(0,0,0,.08)!important;
+}
+html[data-color-theme="noir-pur"] body,
+html[data-color-theme="blanc-pur"] body{
+  background:none!important;
+  background-color:var(--fond)!important;
+  color:var(--encre)!important;
+}
+html[data-color-theme="noir-pur"] header,
+html[data-color-theme="noir-pur"] .site-header,
+html[data-color-theme="noir-pur"] .topbar,
+html[data-color-theme="noir-pur"] .header-inner,
+html[data-color-theme="noir-pur"] .hero,
+html[data-color-theme="noir-pur"] .hero.aurore-hero-morph,
+html[data-color-theme="noir-pur"] #screen-home .hero{
+  background:#000!important;background-image:none!important;
+  color:#fff!important;border-color:#292929!important;box-shadow:none!important;
+}
+html[data-color-theme="blanc-pur"] header,
+html[data-color-theme="blanc-pur"] .site-header,
+html[data-color-theme="blanc-pur"] .topbar,
+html[data-color-theme="blanc-pur"] .header-inner,
+html[data-color-theme="blanc-pur"] .hero,
+html[data-color-theme="blanc-pur"] .hero.aurore-hero-morph,
+html[data-color-theme="blanc-pur"] #screen-home .hero{
+  background:#fff!important;background-image:none!important;
+  color:#111!important;border-color:#dedede!important;box-shadow:none!important;
+}
+html[data-color-theme="noir-pur"] .hero-glow,
+html[data-color-theme="blanc-pur"] .hero-glow,
+html[data-color-theme="noir-pur"] .hero-motif,
+html[data-color-theme="blanc-pur"] .hero-motif{display:none!important;}
+html[data-color-theme="noir-pur"] .hero h1,
+html[data-color-theme="noir-pur"] .hero p,
+html[data-color-theme="noir-pur"] .hero .eyebrow,
+html[data-color-theme="noir-pur"] .hero .accentword{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;}
+html[data-color-theme="blanc-pur"] .hero h1,
+html[data-color-theme="blanc-pur"] .hero p,
+html[data-color-theme="blanc-pur"] .hero .eyebrow,
+html[data-color-theme="blanc-pur"] .hero .accentword{color:#111!important;-webkit-text-fill-color:#111!important;background:none!important;}
+html[data-color-theme="noir-pur"] .deposer-btn,
+html[data-color-theme="noir-pur"] .form-submit,
+html[data-color-theme="noir-pur"] .admin-btn.primary,
+html[data-color-theme="noir-pur"] .hero .auraster-home-search button,
+html[data-color-theme="noir-pur"] .auraster-home-search button{
+  background:#fff!important;background-image:none!important;color:#000!important;border:1px solid #fff!important;box-shadow:none!important;
+}
+html[data-color-theme="blanc-pur"] .deposer-btn,
+html[data-color-theme="blanc-pur"] .form-submit,
+html[data-color-theme="blanc-pur"] .admin-btn.primary,
+html[data-color-theme="blanc-pur"] .hero .auraster-home-search button,
+html[data-color-theme="blanc-pur"] .auraster-home-search button{
+  background:#000!important;background-image:none!important;color:#fff!important;border:1px solid #000!important;box-shadow:none!important;
+}
+html[data-color-theme="noir-pur"] .search-box,
+html[data-color-theme="noir-pur"] .auraster-home-search,
+html[data-color-theme="noir-pur"] .user-chip,
+html[data-color-theme="noir-pur"] .theme-switcher,
+html[data-color-theme="noir-pur"] .theme-switch-btn,
+html[data-color-theme="noir-pur"] .site-data-toolbar,
+html[data-color-theme="noir-pur"] .site-search-control,
+html[data-color-theme="noir-pur"] .site-data-toolbar select,
+html[data-color-theme="noir-pur"] .site-pagination button,
+html[data-color-theme="noir-pur"] .doc-card,
+html[data-color-theme="noir-pur"] .level-card,
+html[data-color-theme="noir-pur"] .cat-card,
+html[data-color-theme="noir-pur"] .matiere-card{
+  background:#050505!important;background-image:none!important;color:#fff!important;border-color:#303030!important;box-shadow:none!important;
+}
+html[data-color-theme="blanc-pur"] .search-box,
+html[data-color-theme="blanc-pur"] .auraster-home-search,
+html[data-color-theme="blanc-pur"] .user-chip,
+html[data-color-theme="blanc-pur"] .theme-switcher,
+html[data-color-theme="blanc-pur"] .theme-switch-btn,
+html[data-color-theme="blanc-pur"] .site-data-toolbar,
+html[data-color-theme="blanc-pur"] .site-search-control,
+html[data-color-theme="blanc-pur"] .site-data-toolbar select,
+html[data-color-theme="blanc-pur"] .site-pagination button,
+html[data-color-theme="blanc-pur"] .doc-card,
+html[data-color-theme="blanc-pur"] .level-card,
+html[data-color-theme="blanc-pur"] .cat-card,
+html[data-color-theme="blanc-pur"] .matiere-card{
+  background:#fff!important;background-image:none!important;color:#111!important;border-color:#dedede!important;box-shadow:none!important;
+}
+html[data-color-theme="noir-pur"] input,
+html[data-color-theme="noir-pur"] textarea,
+html[data-color-theme="noir-pur"] select{background:#080808!important;color:#fff!important;border-color:#383838!important;}
+html[data-color-theme="blanc-pur"] input,
+html[data-color-theme="blanc-pur"] textarea,
+html[data-color-theme="blanc-pur"] select{background:#fff!important;color:#111!important;border-color:#d8d8d8!important;}
+html[data-color-theme="noir-pur"] input::placeholder,
+html[data-color-theme="noir-pur"] textarea::placeholder{color:#999!important;}
+html[data-color-theme="blanc-pur"] input::placeholder,
+html[data-color-theme="blanc-pur"] textarea::placeholder{color:#777!important;}
+html[data-color-theme="noir-pur"] .color-theme-flyout,
+html[data-color-theme="noir-pur"] .hesed-profile-colors-card{background:#050505!important;color:#fff!important;border-color:#333!important;box-shadow:0 16px 36px rgba(0,0,0,.4)!important;}
+html[data-color-theme="blanc-pur"] .color-theme-flyout,
+html[data-color-theme="blanc-pur"] .hesed-profile-colors-card{background:#fff!important;color:#111!important;border-color:#ddd!important;box-shadow:0 16px 36px rgba(0,0,0,.12)!important;}
+html[data-color-theme="noir-pur"] .color-theme-flyout-head strong,
+html[data-color-theme="noir-pur"] .color-theme-flyout-head span,
+html[data-color-theme="noir-pur"] .hesed-profile-colors-card *,
+html[data-color-theme="blanc-pur"] .color-theme-flyout-head strong,
+html[data-color-theme="blanc-pur"] .color-theme-flyout-head span,
+html[data-color-theme="blanc-pur"] .hesed-profile-colors-card *{color:inherit!important;}
+html[data-color-theme="noir-pur"] .theme-switch-btn[aria-pressed="true"]{background:#fff!important;color:#000!important;border-color:#fff!important;}
+html[data-color-theme="blanc-pur"] .theme-switch-btn[aria-pressed="true"]{background:#000!important;color:#fff!important;border-color:#000!important;}
