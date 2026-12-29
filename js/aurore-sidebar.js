@@ -46,7 +46,7 @@
     { id: 'recents', label: 'Documents récents', icon: 'recent', target: 'homeRecentsCta' },
     { id: 'livres', label: 'Livres', icon: 'book', target: 'btnLivres' },
     { id: 'personal', label: 'Mon espace', icon: 'folder', target: 'auroraPersonalEndBtn', auth: true },
-    { id: 'aurora', label: 'Aurora', icon: 'spark', target: 'auroreIAHeaderBtn' }
+    { id: 'aurora', label: 'IA Hesed', icon: 'spark', target: 'auroreIAHeaderBtn' }
   ];
   var MORE = [
     { id: 'deposit', label: 'Déposer un document', icon: 'upload', target: 'btnDeposer', auth: true },
@@ -60,7 +60,7 @@
   ];
   var TOGGLES = [
     { k: 'fhome', label: 'Accueil flottant', sub: 'Bouton Accueil déplaçable' },
-    { k: 'fai', label: 'Aurora flottant', sub: 'Bouton Aurora en bas à droite' },
+    { k: 'fai', label: 'Hesed flottant', sub: 'Bouton Hesed en bas à droite' },
     { k: 'zoom', label: 'Zoom de page', sub: 'Bouton de zoom en bas de page' }
   ];
   var THEMES = [

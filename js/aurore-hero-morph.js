@@ -52,7 +52,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 /* --- Chargeur de la barre latérale (CSS + JS) : garantit que le menu et sa poignée existent --- */
 (function(){try{
-  var v='20261110-admin-sidebar-dropdown1';
+  var v='20261229-ia-hesed-label-v1';
   ['css/aurore-sidebar.css','css/aurore-sidebar-extra.css','css/hesed-header-presentation-20261104.css'].forEach(function(h){
     if(document.querySelector('link[href*="'+h+'"]'))return;
     var l=document.createElement('link');l.rel='stylesheet';l.href='./'+h+'?v='+v;document.head.appendChild(l);

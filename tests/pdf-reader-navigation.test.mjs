@@ -6,6 +6,12 @@ const js = await readFile(new URL('../js/hesed-reader-enhancements.js', import.m
 const css = await readFile(new URL('../css/hesed-reader-enhancements.css', import.meta.url), 'utf8');
 const reader = await readFile(new URL('../js/aurore-pdf-reader.js', import.meta.url), 'utf8');
 
+test('l’ancienne navigation séparée est désactivée pour éviter le doublon', () => {
+  assert.match(js, /function nav\(\)\{return;/);
+  assert.match(js, /toneState\(\);\}/);
+  assert.ok(css.includes('#pdfViewerOverlay #hesedPdfNavigation{display:none!important;}'));
+});
+
 test('les miniatures observent leur propre panneau défilant et non la zone PDF', () => {
   assert.match(js, /const scrollRoot=g\.closest\('\.hesed-pdf-nav-panel'\)/);
   assert.match(js, /root:scrollRoot/);

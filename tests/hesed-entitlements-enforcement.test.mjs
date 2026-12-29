@@ -13,6 +13,7 @@ const adCampaignUi = await read('js/hesed-paid-ad-campaigns.js');
 const billing = await read('js/hesed-cloud-billing.js');
 const workerReserve = await read('supabase/functions/hesed-personal-upload-reserve/index.ts');
 const storeCheckout = await read('supabase/functions/hesed-store-checkout/index.ts');
+const storeSoftpay = await read('supabase/functions/hesed-store-softpay/index.ts');
 const storeStatus = await read('supabase/functions/hesed-store-payment-status/index.ts');
 const adSubmit = await read('supabase/functions/hesed-ad-campaign-submit/index.ts');
 const webhook = await read('supabase/functions/hesed-cloud-saspay-webhook/index.ts');
@@ -77,7 +78,8 @@ test('le paiement boutique exige une offre active, un prix exact et une confirma
   assert.match(retry, /ORDER_ALREADY_FULFILLED/);
   assert.match(webhook, /X-Webhook-Signature/);
   assert.match(webhook, /hesed_apply_store_payment/);
-  assert.match(billing, /hesed-store-checkout/);
+  assert.ok(storeSoftpay.includes('/payments/softpay/'));
+  assert.match(billing, /hesed-store-softpay/);
   assert.match(billing, /hesed-store-payment-status/);
 });
 

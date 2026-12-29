@@ -401,6 +401,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 <link rel="stylesheet" href="./css/hesed-neutral-foundation.css?v=20261224-neutral-readable-v1">
 <link rel="stylesheet" href="./css/aurore-sharing-document.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 <link href="./css/aurore-publicites.css?v=20261226-rounded-svg-loading-v21" rel="stylesheet" media="print" onload="this.media='all'"/>
+<link href="./css/hesed-library-cards.css?v=20261229-library-cards-v1" rel="stylesheet"/>
 <link rel="stylesheet" href="./css/aurore-personal-library.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
 
 
@@ -648,7 +649,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 .cf-ai-provider-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.cf-ai-provider{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--bordure,rgba(0,0,0,.1));border-radius:14px;background:var(--fond,#fafafa);cursor:pointer}.cf-ai-provider input{margin-top:3px}.cf-ai-provider strong{display:block;font-size:.78rem}.cf-ai-provider small{display:block;margin-top:3px;font-size:.64rem;line-height:1.4;color:var(--gris,#687080)}@media(max-width:700px){.cf-ai-provider-grid{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="./css/pdf-reader.css?v=20260923-reader3&aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./css/aurore-pdf-reader-refonte.css?aurore_release=20261207-pdf-reader-fixes1" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="./css/aurore-pdf-reader-refonte.css?aurore_release=20261229-header-dock-v2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/hesed-pdf-enhancements.css?v=20261222-bookmarks-compact-recent-hide3">
 <link rel="stylesheet" href="./css/aurore-theme-light.css?aurore_release=20261016-depot-theme2" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="./css/aurore-admin-data-tools.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
@@ -710,7 +711,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-site-progressive.css?v=20261219-home-five-second-loading">
   <link rel="stylesheet" href="./css/hesed-category-cards-responsive.css?v=20261229-contest-catalog-v3">
 <link rel="stylesheet" href="./css/hesed-offline-documents.css?v=20261229-offline-reliable-cards-v1">
-<link rel="stylesheet" href="css/hesed-reader-enhancements.css?v=20261229-reader-theme-v4">
+<link rel="stylesheet" href="css/hesed-reader-enhancements.css?v=20261229-reader-theme-v5">
 <link rel="stylesheet" href="./css/hesed-editorial-polish.css?v=20261224-editorial-neutral1">
 <link rel="stylesheet" href="./css/hesed-ad-image-rebuild.css?v=20261226-ad-natural-ratio-v1">
 <link rel="stylesheet" href="./css/hesed-editorial-cleanup.css?v=20261229-sitewide-editorial-v1">
@@ -1020,14 +1021,37 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 </section>
 </section>
-<!-- ===== LIVRES : choix du genre ===== -->
+<!-- ===== ESPACE CENTRAL : BIBLIOTHÈQUE ET CARTES ===== -->
 <section class="screen" id="screen-livres">
-<h2 class="section-title">Bibliothèque</h2>
-
-<div class="ad-slot" id="ad-livres-1"></div>
-<div class="matiere-grid" id="genreGrid"></div>
-<div class="ad-slot ad-slot-alt" id="ad-livres-2"></div>
-<button class="back-btn" data-back="home">Retour à l'accueil</button>
+<div id="hesedLibraryExperience" data-page="library">
+  <div class="hesed-library-switch" role="tablist" aria-label="Espaces de la bibliothèque">
+    <button type="button" class="is-active" data-hesed-library-tab="library" role="tab" aria-selected="true">
+      <span aria-hidden="true">▤</span> Bibliothèque
+    </button>
+    <button type="button" data-hesed-library-tab="cards" role="tab" aria-selected="false">
+      <span aria-hidden="true">▧</span> Cartes
+    </button>
+  </div>
+  <div class="hesed-library-pages" id="hesedLibraryPages">
+    <section class="hesed-library-page" id="hesedLibraryPage" data-hesed-library-page="library" role="tabpanel" aria-hidden="false">
+      <h2 class="section-title">Bibliothèque</h2>
+      <div class="ad-slot" id="ad-livres-1"></div>
+      <div class="matiere-grid" id="genreGrid"></div>
+      <div class="ad-slot ad-slot-alt" id="ad-livres-2"></div>
+      <button class="back-btn" data-back="home">Retour à l'accueil</button>
+    </section>
+    <section class="hesed-library-page" id="hesedCardsPage" data-hesed-library-page="cards" role="tabpanel" aria-hidden="true" inert>
+      <div class="hesed-cards-heading"><h3>Cartes disponibles</h3><span id="hesedCardsCounter"></span></div>
+      <div class="hesed-cards-carousel" id="hesedCardsCarousel" aria-live="polite"></div>
+      <div class="hesed-cards-navigation">
+        <button type="button" id="hesedCardsPrevious" aria-label="Carte précédente">‹</button>
+        <div class="hesed-cards-dots" id="hesedCardsDots" role="group" aria-label="Choisir une carte"></div>
+        <button type="button" id="hesedCardsNext" aria-label="Carte suivante">›</button>
+      </div>
+      <div class="hesed-cards-notice" id="hesedCardsNotice" hidden role="status"></div>
+    </section>
+  </div>
+</div>
 </section>
 <!-- ===== NIVEAU (Devoirs / Documents) ===== -->
 <section class="screen" id="screen-level">
@@ -1340,6 +1364,12 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span class="admin-category-desc">Signalements reçus</span>
 <span class="tab-count" id="tabCountReclamations">0</span>
 </button>
+<button class="admin-tab admin-category-card" data-accent="bleu" data-tab="library-cards" role="tab" type="button">
+<span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h4"></path></svg></span>
+<span class="admin-category-title">Cartes de bibliothèque</span>
+<span class="admin-category-desc">Créer, publier et gérer les cartes téléchargeables</span>
+<span class="tab-count" id="tabCountLibraryCards">0</span>
+</button>
 <button class="admin-tab admin-category-card" data-accent="violet" data-tab="vitrine" role="tab" type="button">
 <span aria-hidden="true" class="admin-category-icon"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="20"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" x2="15.4" y1="13.5" y2="17.5"></line><line x1="15.4" x2="8.6" y1="6.5" y2="10.5"></line></svg></span>
 <span class="admin-category-title">Publicités</span>
@@ -1555,6 +1585,25 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="admin-tab-panel" data-panel="visiteurs">
 <p class="admin-panel-desc">Visiteurs non connectés ayant tenté de télécharger un document (ils peuvent toujours lire, mais doivent se connecter pour télécharger). Les plus récents en premier.</p>
 <div id="adminListVisiteurs"></div>
+</div>
+<div class="admin-tab-panel" data-panel="library-cards">
+  <div class="admin-modern-section-head">
+    <div><h3>Cartes de bibliothèque</h3><p>Publiez une image de présentation accompagnée d’un fichier téléchargeable. Les cartes publiées deviennent visibles dans l’onglet Cartes.</p></div>
+  </div>
+  <div class="hesed-card-admin-editor">
+    <div class="form-row"><label for="hesedCardTitleInput">Titre de la carte</label><input id="hesedCardTitleInput" type="text" maxlength="140" placeholder="Ex. Fiches de révision — Mathématiques"></div>
+    <div class="form-row"><label for="hesedCardDescriptionInput">Description</label><textarea id="hesedCardDescriptionInput" maxlength="1200" rows="3" placeholder="Présentez brièvement le contenu de cette carte."></textarea></div>
+    <div class="hesed-card-upload-grid">
+      <div class="form-row"><label for="hesedCardCoverInput">Image de présentation (JPG, PNG, WEBP · 8 Mo max.)</label><input id="hesedCardCoverInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="hesed-card-cover-preview" id="hesedCardCoverPreview">Aperçu de la couverture</div></div>
+      <div class="form-row"><label for="hesedCardFileInput">Fichier à télécharger (PDF, Office, ZIP ou image · 60 Mo max.)</label><input id="hesedCardFileInput" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.jpg,.jpeg,.png,.webp"><small id="hesedCardFileLabel">Aucun fichier sélectionné</small></div>
+    </div>
+    <div class="form-row"><label for="hesedCardSortInput">Ordre de présentation</label><input id="hesedCardSortInput" type="number" min="0" max="1000000" step="1" value="0"></div>
+    <label style="display:flex;align-items:center;gap:9px"><input id="hesedCardPublishedInput" type="checkbox"> Publier immédiatement après l’enregistrement</label>
+    <div class="admin-promo-actions"><button type="button" class="admin-btn primary" id="hesedCardSave">Enregistrer la carte</button><button type="button" class="admin-btn ghost" id="hesedCardCancel" hidden>Annuler la modification</button></div>
+    <div class="form-msg" id="hesedCardsAdminMessage" role="status"></div>
+  </div>
+  <h3 style="margin:22px 0 8px">Cartes enregistrées</h3>
+  <div class="hesed-card-admin-list" id="hesedCardsAdminList"><div class="admin-empty">Ouvrez cette rubrique pour charger les cartes.</div></div>
 </div>
 <div class="admin-tab-panel" data-panel="vitrine">
 <p class="admin-panel-desc">Gère les publicités affichées sur le site (deux emplacements par secteur : Accueil, Livres, Niveaux, Séries, Matières, Documents). Les changements ne nécessitent pas de redéploiement.</p>
@@ -5435,7 +5484,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/hesed-progressive-loading.js?v=20261218-four-second-independent-skeletons"></script>
 <script defer src="js/hesed-site-progressive.js?v=20261219-home-five-second-loading"></script>
 <script defer src="js/hesed-offline-documents.js?v=20261229-offline-reliable-cards-v1"></script>
-<script defer src="js/aurore-documents.js?v=20261224-works-badge-direct-v1"></script>
+<script defer src="js/aurore-documents.js?v=20261229-library-reload-preserve-v1"></script>
 <script defer src="js/aurore-travaux.js?v=20261224-travaux-parse-fix1"></script>
 <script defer src="js/aurore-upload-depot.js?v=20261217-contest-context1"></script>
 <script defer src="js/aurore-admin-users.js?v=20261217-structures-permission1"></script>
@@ -5447,12 +5496,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-publicites.js?v=20261213-r2-auth1"></script>
 <script defer src="js/aurore-pdf-reader.js?v=20261229-reader-render-v11"></script>
 <script defer src="js/hesed-pdf-enhancements.js?v=20261222-bookmarks-compact-recent-hide3"></script>
-<script defer src="js/aurore-navigation.js?v=20261226-profile-gate-fix1"></script>
+<script defer src="js/aurore-navigation.js?v=20261229-library-reload-preserve-v1"></script>
 <script defer src="js/hesed-contests-community.js?v=20261229-contest-catalog-v3"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-statusbar-sync-v3"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
 <script defer src="js/hesed-ad-crossfade.js?v=20261226-rounded-svg-loading-v3"></script>
+<script defer src="js/hesed-library-cards.js?v=20261229-library-cards-v1"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>
@@ -5532,7 +5582,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="./js/aurore-download-navigation-guard.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="./js/aurore-pdf-navigation-guard.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-personal-folders.js?v=20261113-storage-quota-works1"></script>
-<script defer src="js/hesed-cloud-billing.js?v=20261229-neutral-contrast-v2"></script>
+<script defer src="js/hesed-cloud-billing.js?v=20261229-softpay-inline-v4"></script>
 <script defer src="js/hesed-paid-ad-campaigns.js?v=20261227-paid-ad-entitlements1"></script>
 <script defer src="js/hesed-profile-refresh.js?v=20261229-independent-blocks-v1"></script>
 <!-- Menu principal style ChatGPT : accès rapide à l'historique Hesed et à sa réduction. -->
@@ -5576,7 +5626,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <span id="auroreFAIResizeLabel">Réduire en fenêtre flottante</span>
 </button>
 </div>
-<script defer src="js/aurore-floating-home.js?v=20261224-zoom-aware-drag1"></script>
+<script defer src="js/aurore-floating-home.js?v=20261229-ia-hesed-label-v1"></script>
 <script defer src="js/aurore-floating-ai.js?v=20261205-hesed-ai-label1"></script>
 <script defer src="./js/aurore-color-theme-logic.js?v=20261229-full-neutral-audit-v6"></script>
 
@@ -5729,7 +5779,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 <script defer src="js/aurore-admin-pending-v2.js?v=20261010-admin-auth-guard2&aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-editorial-task-admin.js?v=20261005-b-selection-cachefix1&aurore_fresh=20261010-temporary-no-cache1"></script>
-<script defer src="js/aurore-hero-morph.js?v=20261110-admin-sidebar-dropdown1"></script>
+<script defer src="js/aurore-hero-morph.js?v=20261229-ia-hesed-label-v1"></script>
 <script defer src="js/hesed-hero-controls.js?v=20261217-visibility-only-v4"></script>
 <script defer src="js/aurore-zoom-control.js?v=20261229-zoom-compositor-v3"></script>
 <script defer src="js/aurore-custom-selects.js?aurore_fresh=20261010-temporary-no-cache1"></script>
@@ -5749,6 +5799,6 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 <script defer src="js/hesed-scroll-lock-guard.js?v=20261218-scroll-lock-guard1"></script>
 <div id="hesedOfflineTransfer" class="hesed-offline-transfer" role="status" aria-live="polite" hidden></div>
-<script src="js/hesed-reader-enhancements.js?v=20261229-reader-theme-v4"></script>
+<script src="js/hesed-reader-enhancements.js?v=20261229-reader-theme-v5"></script>
 </body>
 </html>

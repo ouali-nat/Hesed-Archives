@@ -180,10 +180,23 @@
       if(etat.categorie) await allerMatieres();
       return;
     }
+    if (ecran === 'screen-livres') {
+      // Les rayons de la bibliothèque sont générés dynamiquement depuis le
+      // référentiel distant : les reconstruire après un rechargement complet.
+      if(typeof allerLivres==='function') await allerLivres();
+      return;
+    }
     if (ecran === 'screen-docs') {
       // Même principe pour les documents : attendre la reconstruction complète
       // de la liste évite que le chargement réseau écrase la position restaurée.
-      if(etat.matiere) await allerDocuments(etat.matiere);
+      const vueBibliotheque=window.HesedLireVueBibliothequeRechargement?.();
+      if(vueBibliotheque?.view==='genre'&&String(vueBibliotheque.genre||'').trim()){
+        const genre=(typeof GENRES!=='undefined'?GENRES:[]).find(item=>String(item?.nom||'').trim()===String(vueBibliotheque.genre).trim())
+          ||{nom:String(vueBibliotheque.genre).trim()};
+        if(typeof allerDocumentsLivre==='function') await allerDocumentsLivre(genre);
+      }else if(vueBibliotheque?.view==='genres'){
+        if(typeof allerLivres==='function') await allerLivres();
+      }else if(etat.matiere) await allerDocuments(etat.matiere);
       return;
     }
     const cible=document.getElementById(ecran);

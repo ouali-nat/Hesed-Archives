@@ -109,12 +109,22 @@ test('la première page accepte aussi la validation du moteur PDF+ lors des ouve
 
 test('le panneau des miniatures ne bloque plus les gestes sur la page de lecture', async () => {
   const plus = await readFile(new URL('../js/aurore-pdf-reader-plus.js', import.meta.url), 'utf8');
-  assert.match(plus, /apx-side-back\.open\{display:block;pointer-events:none\}/);
+  assert.match(plus, /apx-side-back\{display:none;pointer-events:none\}/);
   assert.match(plus, /document\.addEventListener\('pointerdown',[\s\S]*if \(panel && !panel\.contains\(event\.target\)\) fermerPanneau\(\)/);
 });
 
 
 test('le chargeur dynamique invalide le cache de Lecteur PDF+ après correction', async () => {
   const zoom = await readFile(new URL('../js/aurore-zoom-control.js', import.meta.url), 'utf8');
-  assert.match(zoom, /aurore-pdf-reader-plus\.js\?v=20261229-readerplus-touch-v2/);
+  assert.match(zoom, /aurore-pdf-reader-plus\.js\?v=20261229-readerplus-dock-v3/);
+});
+
+
+test('le panneau pages/plan est rattaché à la barre de titre et disparaît avec le mode immersif', async () => {
+  const plus = await readFile(new URL('../js/aurore-pdf-reader-plus.js', import.meta.url), 'utf8');
+  assert.match(plus, /var topbar = ov\.querySelector\('\.pdf-reader-topbar'\)/);
+  assert.match(plus, /if \(topbar\) topbar\.appendChild\(sd\)/);
+  assert.match(plus, /apxDockOutline/);
+  assert.match(plus, /pdf-immersive \.apx-side/);
+  assert.match(plus, /var\(--violet\)/);
 });

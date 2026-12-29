@@ -1,0 +1,43 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+const H={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, idempotency-key","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"};
+const reply=(status:number,body:Record<string,unknown>)=>new Response(JSON.stringify(body),{status,headers:H});
+const env=(n:string)=>{const v=Deno.env.get(n);if(!v)throw new Error("CONFIGURATION_MANQUANTE:"+n);return v.replace(/\/+$/,"");};
+const base=(k:string)=>k.startsWith("sk_live_")?"https://api.saspay.me/api/v1":k.startsWith("sk_test_")?"https://sandbox-api.saspay.me/api/v1":(()=>{throw new Error("SASPAY_API_KEY_ENVIRONMENT_INVALID")})();
+async function userFor(r:Request){const a=r.headers.get("Authorization")||"";if(!a.startsWith("Bearer "))return null;const x=await fetch(env("SUPABASE_URL")+"/auth/v1/user",{headers:{apikey:env("SUPABASE_ANON_KEY"),Authorization:a},cache:"no-store"});return x.ok?await x.json():null;}
+async function db(path:string,init:RequestInit={}){const k=env("SUPABASE_SERVICE_ROLE_KEY");const r=await fetch(env("SUPABASE_URL")+"/rest/v1/"+path,{...init,headers:{apikey:k,Authorization:"Bearer "+k,Accept:"application/json",...(init.headers||{})},cache:"no-store"});const t=await r.text();let data:any=null;try{data=t?JSON.parse(t):null;}catch{}return {ok:r.ok,status:r.status,data};}
+Deno.serve(async(r:Request)=>{if(r.method==="OPTIONS")return new Response(null,{status:204,headers:H});if(r.method!=="POST")return reply(405,{error:"METHOD_NOT_ALLOWED"});try{
+const u=await userFor(r);if(!u?.id||!u?.email)return reply(401,{error:"AUTH_REQUIRED"});
+if((Deno.env.get("HESED_STORE_CHECKOUT_ENABLED")||"").toLowerCase()!=="true")return reply(503,{error:"CHECKOUT_DISABLED"});
+const b=await r.json().catch(()=>({})),orderId=String(b.order_id||""),idem=String(r.headers.get("Idempotency-Key")||b.idempotency_key||""),phone=String(b.phone||"").replace(/[\s-]/g,""),network=String(b.network||""),otp=String(b.otp||"").trim();
+if(!/^[0-9a-f-]{36}$/i.test(orderId))return reply(400,{error:"INVALID_ORDER_ID"});
+if(!/^[A-Za-z0-9:_-]{12,128}$/.test(idem))return reply(400,{error:"INVALID_IDEMPOTENCY_KEY"});
+if(!/^\+?226[0-9]{8}$/.test(phone))return reply(400,{error:"INVALID_BURKINA_PHONE"});
+if(!["orange_bf","moov_bf"].includes(network))return reply(400,{error:"INVALID_BURKINA_NETWORK"});
+if(network==="orange_bf"&&!/^\d{4,8}$/.test(otp))return reply(422,{error:"ORANGE_PREPAYMENT_OTP_REQUIRED"});
+if(network==="moov_bf"&&otp)return reply(400,{error:"OTP_NOT_REQUIRED_FOR_MOOV"});
+const key=env("SASPAY_API_KEY"),api=base(key);
+const old=await db("hesed_payment_transactions?select=id,store_order_id,provider_reference,status&user_id=eq."+encodeURIComponent(u.id)+"&idempotency_key=eq."+encodeURIComponent(idem)+"&limit=1");
+if(!old.ok)return reply(502,{error:"PAYMENT_LOOKUP_FAILED"});
+if(Array.isArray(old.data)&&old.data[0]){const p=old.data[0];if(p.store_order_id!==orderId)return reply(409,{error:"IDEMPOTENCY_KEY_ALREADY_USED"});if(p.status==="pending"&&p.provider_reference)return reply(200,{ok:true,payment_id:p.id,checkout_url:"",reused:true});return reply(409,{error:"PAYMENT_ATTEMPT_ALREADY_FINISHED"});}
+const o=await db("hesed_store_orders?select=id,user_id,offer_id,offer_snapshot,amount_minor,currency,status,payment_transaction_id&user_id=eq."+encodeURIComponent(u.id)+"&id=eq."+encodeURIComponent(orderId)+"&limit=1");
+const order=Array.isArray(o.data)?o.data[0]:null;if(!o.ok)return reply(502,{error:"ORDER_LOOKUP_FAILED"});if(!order)return reply(404,{error:"ORDER_NOT_FOUND"});if(!["draft","failed"].includes(order.status)||order.payment_transaction_id)return reply(409,{error:"ORDER_NOT_PAYABLE"});
+const q=await db("hesed_store_offers?select=id,code,name,price_minor,currency,is_active,validation_status,storage_bytes,download_credits,ad_position,entitlements&id=eq."+encodeURIComponent(order.offer_id)+"&limit=1");
+const offer=Array.isArray(q.data)?q.data[0]:null;if(!q.ok)return reply(502,{error:"OFFER_LOOKUP_FAILED"});if(!offer||offer.is_active!==true||offer.validation_status!=="validated")return reply(409,{error:"OFFER_NOT_ACTIVE"});
+const amount=Number(offer.price_minor),benefit=Number(offer.storage_bytes)>0||Number(offer.download_credits)>0||offer.ad_position==="top"||offer.ad_position==="bottom";
+if(!Number.isSafeInteger(amount)||amount<=0||offer.currency!=="XOF"||Number(order.amount_minor)!==amount||order.currency!==offer.currency||order.offer_snapshot?.code!==offer.code||!benefit)return reply(409,{error:"OFFER_PRICE_OR_BENEFIT_INVALID"});
+const pending=await db("hesed_payment_transactions?select=id&user_id=eq."+encodeURIComponent(u.id)+"&store_order_id=eq."+encodeURIComponent(orderId)+"&status=in.(pending,processing)&limit=1");
+if(!pending.ok)return reply(502,{error:"PAYMENT_LOOKUP_FAILED"});if(Array.isArray(pending.data)&&pending.data.length)return reply(409,{error:"PAYMENT_ALREADY_IN_PROGRESS"});
+const pid=crypto.randomUUID(),created=await db("hesed_payment_transactions",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({id:pid,user_id:u.id,subscription_id:null,plan_id:null,store_order_id:orderId,provider:"saspay",amount_minor:amount,currency:offer.currency,status:"pending",idempotency_key:idem})});
+if(!created.ok)return reply(409,{error:"PAYMENT_ALREADY_IN_PROGRESS"});
+const upd=await db("hesed_store_orders?id=eq."+encodeURIComponent(orderId)+"&user_id=eq."+encodeURIComponent(u.id)+"&status=in.(draft,failed)",{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify({status:"pending",payment_transaction_id:pid,updated_at:new Date().toISOString()})});
+if(!upd.ok || !Array.isArray(upd.data) || upd.data.length !== 1){await db("hesed_payment_transactions?id=eq."+pid,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"failed",failed_at:new Date().toISOString()})});return reply(409,{error:"PAYMENT_ALREADY_IN_PROGRESS"});}
+const meta=u.user_metadata||{},nm=String(meta.full_name||meta.name||u.email.split("@")[0]).trim().slice(0,120).split(/\s+/);
+const body:Record<string,unknown>={amount:amount.toFixed(2),currency:offer.currency,country:"BF",network,description:("Hesed "+String(offer.name||offer.code)).slice(0,120),customer:{email:u.email,first_name:nm[0]||"Utilisateur",last_name:nm.slice(1).join(" ")||"Hesed",phone},metadata:{hesed_payment_id:pid,hesed_store_order_id:orderId,hesed_offer_code:offer.code}};
+if(network==="orange_bf")body.otp=otp;
+const pr=await fetch(api+"/payments/softpay/",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json",Accept:"application/json","Idempotency-Key":idem},body:JSON.stringify(body)});
+const raw=await pr.text();let pj:any={};try{pj=raw?JSON.parse(raw):{};}catch{}const d=pj.data||pj,providerId=String(d.id||d.payment_id||""),hosted=String(d.checkout_url||"");
+if(!pr.ok||pj.success===false||!providerId||hosted){const err=hosted?"NETWORK_REQUIRES_HOSTED_CHECKOUT":String(d.code||d.error?.code||"SOFTPAY_CREATE_FAILED");await db("hesed_payment_transactions?id=eq."+pid,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"failed",failed_at:new Date().toISOString(),provider_reference:providerId||null,provider_payload:{mode:"softpay",network,hosted_checkout_not_used:!!hosted,http_status:pr.status,response:pj}})});await db("hesed_store_orders?id=eq."+orderId+"&payment_transaction_id=eq."+pid,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({status:"failed",payment_transaction_id:null,updated_at:new Date().toISOString()})});return reply(hosted?409:502,{error:err});}
+const saved=await db("hesed_payment_transactions?id=eq."+pid,{method:"PATCH",headers:{"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({provider_reference:providerId,provider_payload:{mode:"softpay",network,phone_suffix:phone.slice(-4),response:pj}})});
+if(!saved.ok)return reply(502,{error:"PAYMENT_REFERENCE_SAVE_FAILED"});
+return reply(200,{ok:true,payment_id:pid,provider_payment_id:providerId,status:String(d.status||"PENDING").toLowerCase(),instructions:String(d.instructions||""),checkout_url:"",network});
+}catch(e){const m=String((e as Error)?.message||e);if(m.startsWith("CONFIGURATION_MANQUANTE:"))return reply(503,{error:"SERVER_CONFIGURATION_MISSING"});console.error("[hesed-store-softpay]",m);return reply(500,{error:"STORE_SOFTPAY_FAILED"});}});

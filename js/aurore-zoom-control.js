@@ -258,7 +258,7 @@
     if(document.getElementById('aurore-pdf-plus-js')) return;
     var s=document.createElement('script');
     s.id='aurore-pdf-plus-js';
-    s.src='/js/aurore-pdf-reader-plus.js?v=20261229-readerplus-touch-v2';
+    s.src='/js/aurore-pdf-reader-plus.js?v=20261229-readerplus-dock-v3';
     s.async=true;
     document.head.appendChild(s);
   }

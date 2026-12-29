@@ -63,6 +63,45 @@ Deno.serve(async (request: Request) => {
     if (payment.status === "succeeded") {
       return reply(200, { ok: true, status: "succeeded", already_applied: true, checkout_url: payment.checkout_url });
     }
+    if (payment.provider_reference && !payment.checkout_reference) {
+      const apiKey = env("SASPAY_API_KEY");
+      const direct = await fetch(providerBase(apiKey) + "/payments/" + encodeURIComponent(payment.provider_reference) + "/verify/", {
+        headers: { Authorization: "Bearer " + apiKey, Accept: "application/json" }, cache: "no-store",
+      });
+      const raw = await direct.text();
+      let parsed: any = {};
+      try { parsed = raw ? JSON.parse(raw) : {}; } catch {}
+      const detail = parsed?.data || parsed;
+      if (!direct.ok) return reply(502, { ok: false, status: payment.status, error: "PROVIDER_STATUS_UNAVAILABLE" });
+      const providerStatus = String(detail?.status || "").toUpperCase();
+      if (providerStatus === "SUCCESS") {
+        if (Number(detail?.requested_amount) !== Number(payment.amount_minor)) return reply(409, { ok: false, status: "review_required", error: "PAYMENT_AMOUNT_MISMATCH" });
+        if (String(detail?.currency || "").toUpperCase() !== String(payment.currency).toUpperCase()) return reply(409, { ok: false, status: "review_required", error: "PAYMENT_CURRENCY_MISMATCH" });
+        const reference = String(detail?.reference || detail?.external_reference || payment.provider_reference);
+        await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
+          method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ provider_payload: { mode: "softpay", verified: parsed }, provider_reference: reference }),
+        });
+        const applied = await adminFetch("rpc/hesed_apply_store_payment", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ p_payment_id: paymentId, p_provider_reference: reference, p_paid_at: detail?.updated_at || new Date().toISOString() }),
+        });
+        return reply(200, { ok: true, status: "succeeded", applied });
+      }
+      if (["FAILED", "CANCELLED", "EXPIRED"].includes(providerStatus)) {
+        const finalStatus = providerStatus.toLowerCase();
+        await adminFetch("hesed_payment_transactions?id=eq." + paymentId, {
+          method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ status: finalStatus, failed_at: new Date().toISOString(), provider_payload: { mode: "softpay", verified: parsed } }),
+        });
+        await adminFetch("hesed_store_orders?id=eq." + encodeURIComponent(payment.store_order_id) + "&payment_transaction_id=eq." + encodeURIComponent(paymentId) + "&status=eq.pending", {
+          method: "PATCH", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ status: finalStatus === "cancelled" ? "cancelled" : "failed", payment_transaction_id: null, updated_at: new Date().toISOString() }),
+        });
+        return reply(200, { ok: true, status: finalStatus });
+      }
+      return reply(200, { ok: true, status: "pending", provider_status: providerStatus || "PENDING" });
+    }
     if (!payment.checkout_reference) return reply(409, { ok: false, status: payment.status, error: "CHECKOUT_SESSION_NOT_READY" });
 
     const apiKey = env("SASPAY_API_KEY");
