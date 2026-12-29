@@ -380,3 +380,47 @@ html body #screen-profil .profile-theme-compact-actions .admin-btn{width:100%;ju
   html body #screen-profil #profilRoleDetails{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
   html body #screen-profil #personalSpace .activity-hero{padding:15px!important;}
 }
+
+
+/* Documents hors ligne : cartes toujours visibles, sans hauteur fixe ni contenu tronqué. */
+html body #screen-profil #hesedOfflineList{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+}
+html body #screen-profil #hesedOfflineList > *{min-width:0!important;max-width:100%!important;}
+html body #screen-profil #hesedOfflineList .hesed-offline-fallback{
+  display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+  gap:14px!important;min-height:112px!important;height:auto!important;
+  padding:15px!important;border:1px solid var(--pf-line)!important;border-radius:16px!important;
+  background:var(--pf-soft)!important;color:var(--pf-text)!important;
+  overflow:visible!important;box-shadow:none!important;
+}
+html body #screen-profil #hesedOfflineList .hesed-offline-info{
+  display:flex!important;flex-direction:column!important;gap:7px!important;min-width:0!important;
+}
+html body #screen-profil #hesedOfflineList .hesed-offline-title{
+  display:block!important;color:var(--pf-text)!important;font-size:.88rem!important;
+  line-height:1.4!important;overflow-wrap:anywhere!important;white-space:normal!important;
+}
+html body #screen-profil #hesedOfflineList .hesed-offline-meta{
+  color:var(--pf-muted)!important;font-size:.72rem!important;line-height:1.45!important;
+}
+html body #screen-profil #hesedOfflineList .hesed-offline-actions{
+  display:flex!important;flex-wrap:wrap!important;gap:8px!important;
+}
+html body #screen-profil #hesedOfflineList .hesed-offline-actions button{
+  min-height:36px!important;padding:8px 12px!important;border-radius:10px!important;
+  border:1px solid var(--pf-line)!important;background:var(--pf-card)!important;
+  color:var(--pf-text)!important;font:600 .74rem/1.2 system-ui,sans-serif!important;
+}
+html body #screen-profil #hesedOfflineList .hesed-offline-actions .hesed-offline-open{
+  background:var(--pf-accent)!important;border-color:var(--pf-accent)!important;color:#fff!important;
+}
+html body #screen-profil #hesedOfflineList .personal-empty{grid-column:1/-1!important;}
