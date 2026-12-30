@@ -947,6 +947,11 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </form>
 </div>
 </div>
+<!-- Accès direct aux deux espaces depuis l’accueil. Le contenu reste chargé dans l’écran Bibliothèque. -->
+<div class="hesed-library-switch hesed-home-library-switch" id="hesedHomeLibrarySwitch" role="tablist" aria-label="Choisir un espace Hesed">
+  <button type="button" class="is-active" data-hesed-home-library-tab="library" role="tab" aria-selected="true"><span aria-hidden="true">▤</span> Bibliothèque</button>
+  <button type="button" data-hesed-home-library-tab="cards" role="tab" aria-selected="false"><span aria-hidden="true">▧</span> Cartes</button>
+</div>
 <!-- Bloc d'annonce administrable — masqué par défaut, n'apparaît que si un
          message est actif côté Supabase (voir chargerAnnonceAccueil()). Aucune
          régression si aucun message n'est configuré : reste display:none. -->
@@ -5499,7 +5504,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-statusbar-sync-v3"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
 <script defer src="js/hesed-ad-crossfade.js?v=20261229-preload-all-variants-v1"></script>
-<script defer src="js/hesed-library-cards.js?v=20261230-library-dedicated-screen-v1"></script>
+<script defer src="js/hesed-library-cards.js?v=20261230-home-library-switch-v2"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>
