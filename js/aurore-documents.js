@@ -1166,7 +1166,9 @@
     const source = normaliserRechercheSite(doc?.Source);
     const auteur = normaliserRechercheSite(doc?.Auteur);
     return source === normaliserRechercheSite('Aurore — Content Factory') ||
-      source.startsWith(normaliserRechercheSite('Hesed — Dépôt administrateur')) || auteur === 'aurore';
+      source.startsWith(normaliserRechercheSite('Hesed — Dépôt administrateur')) ||
+      source.startsWith(normaliserRechercheSite('Hesed — Association')) ||
+      auteur === 'aurore';
   }
 
   function typeRessourceAurore(doc) {
