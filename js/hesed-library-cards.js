@@ -672,6 +672,18 @@
     let rememberedPage = 'library';
     try { rememberedPage = sessionStorage.getItem('hesed:library-inner-page') === 'cards' ? 'cards' : 'library'; } catch (_) {}
     root.querySelectorAll('[data-hesed-library-tab]').forEach(tab => tab.addEventListener('click', () => switchLibraryPage(tab.dataset.hesedLibraryTab)));
+    document.querySelectorAll('[data-hesed-home-library-tab]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const page = tab.dataset.hesedHomeLibraryTab === 'cards' ? 'cards' : 'library';
+        document.getElementById('btnLivres')?.click();
+        switchLibraryPage(page);
+        document.querySelectorAll('[data-hesed-home-library-tab]').forEach(button => {
+          const selected = button.dataset.hesedHomeLibraryTab === page;
+          button.classList.toggle('is-active', selected);
+          button.setAttribute('aria-selected', String(selected));
+        });
+      });
+    });
     initSwipe();
     if (rememberedPage === 'cards') switchLibraryPage('cards');
     document.addEventListener('click', event => {
