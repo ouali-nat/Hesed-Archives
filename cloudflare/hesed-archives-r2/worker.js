@@ -46,6 +46,50 @@ async function updatePersonalReservation(request,key,userId,patch){
   const query="user_id=eq."+encodeURIComponent(userId)+"&r2_object_key=eq."+encodeURIComponent(key);
   return await fetch(SUPABASE_AUTH_URL+"/rest/v1/documents_personnels_prives?"+query,{method:"PATCH",headers:{apikey,Authorization:authorization,"Content-Type":"application/json",Prefer:"return=representation",Accept:"application/json"},body:JSON.stringify(patch),cache:"no-store"});
 }
+async function associationAdminProfile(request,userId){
+  const authorization=request.headers.get("Authorization")||"",apikey=request.headers.get("apikey")||"";
+  if(!authorization||!apikey||!userId)return false;
+  const query="select=id,role,banni&id=eq."+encodeURIComponent(userId)+"&limit=1";
+  const response=await fetch(SUPABASE_AUTH_URL+"/rest/v1/Profils?"+query,{
+    headers:{apikey,Authorization:authorization,Accept:"application/json"},
+    cache:"no-store"
+  });
+  if(!response.ok)throw new Error("ASSOCIATION_PROFILE_HTTP_"+response.status);
+  const rows=await response.json();
+  const profile=Array.isArray(rows)?rows[0]:null;
+  const role=String(profile?.role||"").trim().toLowerCase();
+  return Boolean(profile&&!profile.banni&&(role==="admin"||role==="administrateur"));
+}
+async function associationQueueRecord(request,key){
+  const authorization=request.headers.get("Authorization")||"",apikey=request.headers.get("apikey")||"";
+  if(!authorization||!apikey)return null;
+  const fileUrl=new URL(request.url).origin+"/"+key;
+  const query="select=id,file_url,filename,status,created_by&file_url=eq."+encodeURIComponent(fileUrl)+"&limit=1";
+  const response=await fetch(SUPABASE_AUTH_URL+"/rest/v1/hesed_association_queue?"+query,{
+    headers:{apikey,Authorization:authorization,Accept:"application/json"},
+    cache:"no-store"
+  });
+  if(!response.ok)throw new Error("ASSOCIATION_QUEUE_LOOKUP_HTTP_"+response.status);
+  const rows=await response.json();
+  const row=Array.isArray(rows)?rows[0]:null;
+  if(!row||String(row.file_url||"")!==fileUrl)return null;
+  const keyOwner=String(key.match(/^perso_([0-9a-f-]{36})_association_/i)?.[1]||"").toLowerCase();
+  if(!keyOwner||String(row.created_by||"").toLowerCase()!==keyOwner)return null;
+  return row;
+}
+async function deleteAssociationQueueRecord(request,itemId,fileUrl){
+  const authorization=request.headers.get("Authorization")||"",apikey=request.headers.get("apikey")||"";
+  const response=await fetch(SUPABASE_AUTH_URL+"/rest/v1/rpc/aurora_delete_association_queue_item",{
+    method:"POST",
+    headers:{apikey,Authorization:authorization,"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({p_item_id:itemId,p_expected_file_url:fileUrl}),
+    cache:"no-store"
+  });
+  const raw=await response.text();
+  if(!response.ok)throw new Error("ASSOCIATION_QUEUE_DELETE_HTTP_"+response.status+": "+raw.slice(0,180));
+  return raw?JSON.parse(raw):{deleted:true};
+}
+
 export default {
 async fetch(request, env) {
 const cors = {
@@ -100,6 +144,8 @@ headers: cors
 }
 
 const isPersonalKey=key.startsWith("perso_");
+const associationKeyMatch=key.match(/^perso_([0-9a-f-]{36})_association_([A-Za-z0-9._-]{1,200})$/i);
+const isAssociationKey=Boolean(associationKeyMatch&&/\.pdf$/i.test(key));
 const isAdKey=key.startsWith("hesed_ad_");
 const requestedDownload=url.searchParams.get("download")==="1"||url.searchParams.get("download")==="true";
 const downloadDocumentId=String(url.searchParams.get("document_id")||"");
@@ -115,14 +161,32 @@ if((request.method!=="GET"&&request.method!=="HEAD")||isPersonalKey||enforcedDow
   identity=await authenticateR2(request);
   if(!identity)return new Response(JSON.stringify({ok:false,error:"Authentification Supabase requise."}),{status:401,headers:jsonHeaders});
 }
-if(isPersonalKey&&!identity?.serviceRole&&!key.startsWith("perso_"+identity?.userId+"_")){
+let associationAdmin=false,associationItem=null;
+if(isAssociationKey&&!identity?.serviceRole){
+  try{associationAdmin=await associationAdminProfile(request,identity?.userId);}
+  catch(error){console.error("[R2] association profile lookup failed",String(error));return new Response(JSON.stringify({ok:false,error:"ASSOCIATION_PROFILE_LOOKUP_FAILED"}),{status:502,headers:jsonHeaders});}
+  if(!associationAdmin)return new Response(JSON.stringify({ok:false,error:"Accès administrateur Association requis."}),{status:403,headers:jsonHeaders});
+  const isOwnerKey=key.startsWith("perso_"+identity.userId+"_association_");
+  if(request.method==="GET"||request.method==="HEAD"||request.method==="DELETE"){
+    try{associationItem=await associationQueueRecord(request,key);}
+    catch(error){console.error("[R2] association queue lookup failed",String(error));return new Response(JSON.stringify({ok:false,error:"ASSOCIATION_QUEUE_LOOKUP_FAILED"}),{status:502,headers:jsonHeaders});}
+  }
+  if((request.method==="GET"||request.method==="HEAD"||request.method==="DELETE")&&!associationItem
+     &&!(request.method==="DELETE"&&isOwnerKey)){
+    return new Response(JSON.stringify({ok:false,error:"Fichier du réservoir Association introuvable."}),{status:404,headers:jsonHeaders});
+  }
+  if((request.method==="PUT"||request.method==="POST")&&!isOwnerKey){
+    return new Response(JSON.stringify({ok:false,error:"Un administrateur ne peut déposer que dans son propre espace Association."}),{status:403,headers:jsonHeaders});
+  }
+}
+if(isPersonalKey&&!identity?.serviceRole&&!key.startsWith("perso_"+identity?.userId+"_")&&!associationItem){
   return new Response(JSON.stringify({ok:false,error:"Chemin personnel R2 non autorisé pour ce compte."}),{status:403,headers:jsonHeaders});
 }
 if(isAdKey&&!identity?.serviceRole&&!key.startsWith("hesed_ad_"+identity?.userId+"_")){
   return new Response(JSON.stringify({ok:false,error:"Chemin publicitaire R2 non autorisé pour ce compte."}),{status:403,headers:jsonHeaders});
 }
 let privateReservation=null;
-if(isPersonalKey&&!identity?.serviceRole){
+if(isPersonalKey&&!isAssociationKey&&!identity?.serviceRole){
   try{privateReservation=await personalReservation(request,key,identity.userId);}
   catch(error){console.error("[R2] personal reservation lookup failed",String(error));return new Response(JSON.stringify({ok:false,error:"RESERVATION_LOOKUP_FAILED"}),{status:502,headers:jsonHeaders});}
   if(!privateReservation)return new Response(JSON.stringify({ok:false,error:"Fichier personnel introuvable."}),{status:404,headers:jsonHeaders});
@@ -130,8 +194,12 @@ if(isPersonalKey&&!identity?.serviceRole){
     return new Response(JSON.stringify({ok:false,error:"Fichier personnel encore en cours de dépôt."}),{status:409,headers:jsonHeaders});
   }
 }
-if(request.method==="DELETE"&&!identity?.serviceRole&&!(isPersonalKey&&key.startsWith("perso_"+identity?.userId+"_"))){
-  return new Response(JSON.stringify({ok:false,error:"Suppression R2 non autorisée."}),{status:403,headers:jsonHeaders});
+if(request.method==="DELETE"&&!identity?.serviceRole){
+  const ownPersonalKey=isPersonalKey&&key.startsWith("perso_"+identity?.userId+"_")&&!isAssociationKey;
+  const authorizedAssociationDelete=isAssociationKey&&associationAdmin&&(Boolean(associationItem)||key.startsWith("perso_"+identity?.userId+"_association_"));
+  if(!ownPersonalKey&&!authorizedAssociationDelete){
+    return new Response(JSON.stringify({ok:false,error:"Suppression R2 non autorisée."}),{status:403,headers:jsonHeaders});
+  }
 }
 const bucket=isPersonalKey?env.PRIVATE_BUCKET:env.PDFS_BUCKET;
 if(!bucket){
@@ -620,6 +688,24 @@ if(request.method==="PUT"){
   if(!request.body)return new Response("Corps du fichier manquant",{status:400,headers:cors});
   const contentType=(request.headers.get("Content-Type")||"application/octet-stream").split(";")[0].trim().toLowerCase();
 
+  if(isAssociationKey&&!identity?.serviceRole){
+    const length=Number(request.headers.get("Content-Length")||0);
+    if(!associationAdmin||!key.startsWith("perso_"+identity.userId+"_association_")
+       ||contentType!=="application/pdf"||(length>0&&length>200*1024*1024)){
+      return new Response(JSON.stringify({ok:false,error:"ASSOCIATION_PDF_NOT_ALLOWED"}),{status:415,headers:jsonHeaders});
+    }
+    const object=await bucket.put(key,request.body,{httpMetadata:{
+      contentType:"application/pdf",
+      cacheControl:"private, no-store",
+      contentDisposition:`inline; filename="${nettoyerNomFichier(key.split("/").pop()||"document.pdf")}"`
+    }});
+    if(Number(object?.size)>200*1024*1024){
+      try{await bucket.delete(key);}catch(_){}
+      return new Response(JSON.stringify({ok:false,error:"ASSOCIATION_PDF_TOO_LARGE"}),{status:413,headers:jsonHeaders});
+    }
+    return new Response(JSON.stringify({ok:true,key,size:object?.size||null,etag:object?.httpEtag||null}),{status:200,headers:jsonHeaders});
+  }
+
   if(isPersonalKey&&!identity?.serviceRole){
     const allowed=new Set(["application/pdf","image/jpeg","image/png","image/webp"]);
     if(!privateReservation||!allowed.has(contentType)||contentType!==String(privateReservation.type_fichier||"").toLowerCase()){
@@ -661,11 +747,22 @@ if(request.method==="PUT"){
 */
 if (request.method === "DELETE") {
 await bucket.delete(key);
+let queueResult=null;
+if(isAssociationKey&&!identity?.serviceRole&&associationItem){
+  try{
+    queueResult=await deleteAssociationQueueRecord(request,associationItem.id,associationItem.file_url);
+  }catch(error){
+    console.error("[R2] association queue record deletion failed",String(error));
+    return new Response(JSON.stringify({ok:false,error:"ASSOCIATION_FILE_REMOVED_BUT_QUEUE_DELETE_FAILED"}),{status:502,headers:jsonHeaders});
+  }
+}
 
 return new Response(
 JSON.stringify({
 ok: true,
-deleted: key
+deleted: key,
+queue_item_deleted: Boolean(queueResult?.deleted),
+published_document_preserved: Boolean(queueResult?.published_document_preserved)
 }),
 {
 status: 200,
