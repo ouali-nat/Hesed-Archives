@@ -32,5 +32,29 @@ test('l’enrôlement différé reste lié à la session ayant validé le code',
 });
 
 test('le script de navigation utilise la version de cache du correctif', () => {
-  assert.match(html, /js\/aurore-navigation\.js\?v=20261229-dynamic-subject-catalog-v1/);
+  assert.match(html, /js\/aurore-navigation\.js\?v=20261230-catalogue-restored-leaf-key-v2/);
+});
+
+test('la restauration du catalogue compare la feuille par identifiant stable, pas par référence', () => {
+  assert.ok(navigation.includes("const dernierNoeudId = String(nodes[nodes.length - 1]?.id || nodes[nodes.length - 1]?.nom || '').trim();"));
+  assert.ok(navigation.includes("const feuilleArbreId = String(etat.feuilleArbre?.id || etat.feuilleArbre?.nom || '').trim();"));
+  assert.ok(navigation.includes("if(dernierNoeudId !== feuilleArbreId) nodes.push(etat.feuilleArbre);"));
+  assert.ok(!navigation.includes("nodes[nodes.length-1]!==etat.feuilleArbre"));
+});
+
+test('la simulation d’un snapshot restauré conserve une seule occurrence du semestre', () => {
+  const etatOriginal = {
+    niveau: {id:'superieur'},
+    sousNiveau: {id:'licence'},
+    cheminArbre: [{id:'lic-sciences'},{id:'lic-maths'},{id:'lic-maths-1'},{id:'s1'}],
+    feuilleArbre: {id:'s1'}
+  };
+  const snapshot = JSON.parse(JSON.stringify(etatOriginal));
+  const nodes = [snapshot.niveau, snapshot.sousNiveau, ...snapshot.cheminArbre];
+  const stableId = node => String(node?.id || node?.nom || '').trim();
+  if (stableId(nodes[nodes.length - 1]) !== stableId(snapshot.feuilleArbre)) {
+    nodes.push(snapshot.feuilleArbre);
+  }
+  assert.deepEqual(nodes.map(stableId), ['superieur','licence','lic-sciences','lic-maths','lic-maths-1','s1']);
+  assert.equal(nodes.filter(node => stableId(node) === 's1').length, 1);
 });

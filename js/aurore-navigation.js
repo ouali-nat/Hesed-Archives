@@ -1095,7 +1095,11 @@
         (Array.isArray(etat.cheminArbre)?etat.cheminArbre:[]).forEach(node=>{
           if(node && nodes[nodes.length-1]!==node) nodes.push(node);
         });
-        if(nodes[nodes.length-1]!==etat.feuilleArbre) nodes.push(etat.feuilleArbre);
+        // Les snapshots JSON recréent les objets : comparer les identifiants stables,
+        // pas les références mémoire, sinon la feuille (ex. s1) est ajoutée deux fois.
+        const dernierNoeudId = String(nodes[nodes.length - 1]?.id || nodes[nodes.length - 1]?.nom || '').trim();
+        const feuilleArbreId = String(etat.feuilleArbre?.id || etat.feuilleArbre?.nom || '').trim();
+        if(dernierNoeudId !== feuilleArbreId) nodes.push(etat.feuilleArbre);
       }
       ids=nodes.map(node=>String(node?.id||node?.nom||'').trim()).filter(Boolean);
       if(ids.length && String(ids[ids.length-1])!==String(target.id||target.nom||'')) ids=[];
