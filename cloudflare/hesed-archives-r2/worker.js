@@ -73,6 +73,8 @@ async function associationQueueRecord(request,key){
   const rows=await response.json();
   const row=Array.isArray(rows)?rows[0]:null;
   if(!row||String(row.file_url||"")!==fileUrl)return null;
+  const keyOwner=String(key.match(/^perso_([0-9a-f-]{36})_association_/i)?.[1]||"").toLowerCase();
+  if(!keyOwner||String(row.created_by||"").toLowerCase()!==keyOwner)return null;
   return row;
 }
 async function deleteAssociationQueueRecord(request,itemId,fileUrl){
@@ -165,7 +167,7 @@ if(isAssociationKey&&!identity?.serviceRole){
   catch(error){console.error("[R2] association profile lookup failed",String(error));return new Response(JSON.stringify({ok:false,error:"ASSOCIATION_PROFILE_LOOKUP_FAILED"}),{status:502,headers:jsonHeaders});}
   if(!associationAdmin)return new Response(JSON.stringify({ok:false,error:"Accès administrateur Association requis."}),{status:403,headers:jsonHeaders});
   const isOwnerKey=key.startsWith("perso_"+identity.userId+"_association_");
-  if(request.method==="GET"||request.method==="HEAD"||(request.method==="DELETE"&&!isOwnerKey)){
+  if(request.method==="GET"||request.method==="HEAD"||request.method==="DELETE"){
     try{associationItem=await associationQueueRecord(request,key);}
     catch(error){console.error("[R2] association queue lookup failed",String(error));return new Response(JSON.stringify({ok:false,error:"ASSOCIATION_QUEUE_LOOKUP_FAILED"}),{status:502,headers:jsonHeaders});}
   }
