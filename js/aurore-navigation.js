@@ -67,6 +67,15 @@
     } catch(e) {}
   }
 
+  function activerEcran(cible) {
+    if (!cible) return;
+    document.querySelectorAll('.screen').forEach(screen => {
+      const active = screen === cible;
+      screen.classList.toggle('active', active);
+      screen.setAttribute('aria-hidden', active ? 'false' : 'true');
+    });
+  }
+
   function afficherEcran(id, options={}) {
     // Une URL de section partagée est une route publique autonome : aucune autre
     // navigation interne (accueil, recherche, publicité, profil, etc.) ne doit
@@ -86,8 +95,7 @@
     if(!cible) return;
     if(!navigationParPopState) enregistrerPositionNavigation();
     // Navigation classique entre écrans : aucun écran fixé au-dessus des autres.
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    cible.classList.add('active');
+    activerEcran(cible);
     // Le bandeau de proposition doit être présent dès l'ouverture du parcours ou de la liste des matières.
     if(id === 'screen-level' || id === 'screen-matieres') requestAnimationFrame(() => window.HesedEnsureSubjectProposalBanner?.());
     // La section de résultats Wikipédia n'a de sens que pendant une recherche
@@ -119,8 +127,7 @@
   async function restaurerVueHistorique(ecran) {
     if (ecran === 'screen-home') {
       rendreAccueil();
-      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-      document.getElementById('screen-home')?.classList.add('active');
+      activerEcran(document.getElementById('screen-home'));
       return;
     }
     if (ecran === 'screen-level') {
@@ -947,7 +954,8 @@
     grid.style.display='grid'; grid.innerHTML='';
     catGrid.style.display='none';
 
-    (noeud.enfants||[]).forEach(enfant=>{
+    const enfants=Array.isArray(noeud.enfants)?noeud.enfants:[];
+    enfants.forEach(enfant=>{
       const card=document.createElement('button');
       card.className='sublevel-card';
       const sousTexte = enfant.matieres ? 'Ressources, devoirs et documents' : 'Explorer';
@@ -955,6 +963,17 @@
       card.onclick=()=>choisirNoeudArbre(enfant);
       grid.appendChild(card);
     });
+    if(!enfants.length && !Array.isArray(noeud.matieres)){
+      const empty=document.createElement('div');
+      empty.className='doc-empty friendly-empty';
+      empty.style.gridColumn='1 / -1';
+      const heading=document.createElement('h3');
+      heading.textContent='Parcours en cours de structuration';
+      const description=document.createElement('p');
+      description.textContent='Cette formation est bien répertoriée, mais ses années, semestres et matières ne sont pas encore enregistrés dans le catalogue.';
+      empty.append(heading,description);
+      grid.appendChild(empty);
+    }
     majFilAriane(); afficherEcran('screen-level');
   }
 
@@ -1052,10 +1071,18 @@
       }
       return null;
     }
-    // Les branches ajoutées depuis l'administration portent déjà leur node_key.
-    // Les branches historiques utilisent le chemin legacy complet.
+    // Les objets issus du catalogue Supabase peuvent porter la clé canonique
+    // directement, notamment les nouvelles branches hesed:pedagogical:*.
+    const explicitKey=String(target.node_key||target.nodeKey||'').trim();
+    if(explicitKey) return {nodeKey:explicitKey,target,nodeName:String(target.nom||'')};
+
+    // Les branches ajoutées depuis l'administration et les nouveaux parcours
+    // Hesed portent déjà leur clé canonique dans id. Les branches historiques
+    // utilisent encore le chemin legacy complet.
     const targetId=String(target.id||'');
-    if(targetId.startsWith('admin:')) return {nodeKey:targetId,target,nodeName:String(target.nom||'')};
+    if(targetId.startsWith('admin:') || targetId.startsWith('hesed:')) {
+      return {nodeKey:targetId,target,nodeName:String(target.nom||'')};
+    }
     let ids=findPath(NIVEAUX,target,[]);
     // Repli sur l'état de navigation : certains parcours reconstruits depuis
     // l'administration ne conservent pas la même identité d'objet que NIVEAUX.
