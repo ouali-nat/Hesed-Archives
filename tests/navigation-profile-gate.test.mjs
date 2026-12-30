@@ -36,10 +36,10 @@ test('le script de navigation utilise la version de cache du correctif', () => {
 });
 
 test('la restauration du catalogue compare la feuille par identifiant stable, pas par référence', () => {
-  assert.match(navigation, /const dernierNoeudId = String\\(nodes\\[nodes\\.length - 1\\]\\?\\.id \\|\\| nodes\\[nodes\\.length - 1\\]\\?\\.nom \\|\\| ''\\)\\.trim\\(\\)/);
-  assert.match(navigation, /const feuilleArbreId = String\\(etat\\.feuilleArbre\\?\\.id \\|\\| etat\\.feuilleArbre\\?\\.nom \\|\\| ''\\)\\.trim\\(\\)/);
-  assert.match(navigation, /if\\(dernierNoeudId !== feuilleArbreId\\) nodes\\.push\\(etat\\.feuilleArbre\\)/);
-  assert.doesNotMatch(navigation, /nodes\\[nodes\\.length-1\\]!==etat\\.feuilleArbre/);
+  assert.ok(navigation.includes("const dernierNoeudId = String(nodes[nodes.length - 1]?.id || nodes[nodes.length - 1]?.nom || '').trim();"));
+  assert.ok(navigation.includes("const feuilleArbreId = String(etat.feuilleArbre?.id || etat.feuilleArbre?.nom || '').trim();"));
+  assert.ok(navigation.includes("if(dernierNoeudId !== feuilleArbreId) nodes.push(etat.feuilleArbre);"));
+  assert.ok(!navigation.includes("nodes[nodes.length-1]!==etat.feuilleArbre"));
 });
 
 test('la simulation d’un snapshot restauré conserve une seule occurrence du semestre', () => {
