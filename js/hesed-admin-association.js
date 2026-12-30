@@ -219,8 +219,8 @@
       const raw = await response.text();
       let data = null;
       try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
-      if (!response.ok || data?.ok === false) {
-        throw new Error(data?.error || raw || ('Suppression refusée (HTTP ' + response.status + ').'));
+      if (!response.ok || data?.ok === false || data?.queue_item_deleted !== true) {
+        throw new Error(data?.error || raw || ('Suppression non confirmée (HTTP ' + response.status + '). Actualise la file puis réessaie.'));
       }
       state.items = state.items.filter(row => String(row.id) !== String(item.id));
       renderStats(state.items);
