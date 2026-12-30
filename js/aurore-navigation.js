@@ -207,8 +207,7 @@
       return;
     }
     const cible=document.getElementById(ecran);
-    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-    cible?.classList.add('active');
+    activerEcran(cible);
   }
 
   // ---------- LIEN DIRECT DE DOCUMENT PARTAGÉ ----------
@@ -491,8 +490,7 @@
       // données doit attendre une requête réseau lente ou impossible.
       const ecranCibleImmediat=document.getElementById(state.ecranAuraster);
       if(ecranCibleImmediat){
-        document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-        ecranCibleImmediat.classList.add('active');
+        activerEcran(ecranCibleImmediat);
         window.scrollTo({top:Number(state.scrollY)||0,behavior:'auto'});
       }
       await restaurerVueHistorique(state.ecranAuraster);
