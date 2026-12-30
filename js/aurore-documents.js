@@ -1557,7 +1557,7 @@
           body: JSON.stringify({
             p_node_key: placementContext.nodeKey,
             p_subject_name: matiere.nom,
-            p_category: etat.categorie.nom
+            p_category: normaliserRechercheSite(etat.categorie?.nom) === 'documents' ? null : etat.categorie.nom
           }),
           cache: 'no-store'
         });
