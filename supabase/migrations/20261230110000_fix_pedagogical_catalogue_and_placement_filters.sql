@@ -14,11 +14,10 @@ AS $function$
       AND (
         (left(coalesce(p_node_key,''),6) = 'admin:' AND n.id::text = substr(p_node_key,7))
         OR (left(coalesce(p_node_key,''),7) = 'legacy:' AND n.legacy_path = substr(p_node_key,8))
-        OR n.node_key = p_node_key
         OR (
           left(coalesce(p_node_key,''),6) <> 'admin:'
           AND left(coalesce(p_node_key,''),7) <> 'legacy:'
-          AND (n.id::text = p_node_key OR n.legacy_path = p_node_key)
+          AND (n.node_key = p_node_key OR n.id::text = p_node_key OR n.legacy_path = p_node_key)
         )
       )
   )
@@ -46,11 +45,10 @@ AS $function$
       AND (
         (left(coalesce(p_node_key,''),6) = 'admin:' AND n.id::text = substr(p_node_key,7))
         OR (left(coalesce(p_node_key,''),7) = 'legacy:' AND n.legacy_path = substr(p_node_key,8))
-        OR n.node_key = p_node_key
         OR (
           left(coalesce(p_node_key,''),6) <> 'admin:'
           AND left(coalesce(p_node_key,''),7) <> 'legacy:'
-          AND (n.id::text = p_node_key OR n.legacy_path = p_node_key)
+          AND (n.node_key = p_node_key OR n.id::text = p_node_key OR n.legacy_path = p_node_key)
         )
       )
   )
@@ -113,11 +111,10 @@ AS $function$
       AND (
         (left(coalesce(p_node_key,''),6) = 'admin:' AND n.id::text = substr(p_node_key,7))
         OR (left(coalesce(p_node_key,''),7) = 'legacy:' AND n.legacy_path = substr(p_node_key,8))
-        OR n.node_key = p_node_key
         OR (
           left(coalesce(p_node_key,''),6) <> 'admin:'
           AND left(coalesce(p_node_key,''),7) <> 'legacy:'
-          AND (n.id::text = p_node_key OR n.legacy_path = p_node_key)
+          AND (n.node_key = p_node_key OR n.id::text = p_node_key OR n.legacy_path = p_node_key)
         )
       )
   ),
