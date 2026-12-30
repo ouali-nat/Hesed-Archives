@@ -194,9 +194,12 @@ if(isPersonalKey&&!isAssociationKey&&!identity?.serviceRole){
     return new Response(JSON.stringify({ok:false,error:"Fichier personnel encore en cours de dépôt."}),{status:409,headers:jsonHeaders});
   }
 }
-if(request.method==="DELETE"&&!identity?.serviceRole
-   &&!(isPersonalKey&&key.startsWith("perso_"+identity?.userId+"_")&&(!isAssociationKey||associationAdmin))){
-  return new Response(JSON.stringify({ok:false,error:"Suppression R2 non autorisée."}),{status:403,headers:jsonHeaders});
+if(request.method==="DELETE"&&!identity?.serviceRole){
+  const ownPersonalKey=isPersonalKey&&key.startsWith("perso_"+identity?.userId+"_")&&!isAssociationKey;
+  const authorizedAssociationDelete=isAssociationKey&&associationAdmin&&(Boolean(associationItem)||key.startsWith("perso_"+identity?.userId+"_association_"));
+  if(!ownPersonalKey&&!authorizedAssociationDelete){
+    return new Response(JSON.stringify({ok:false,error:"Suppression R2 non autorisée."}),{status:403,headers:jsonHeaders});
+  }
 }
 const bucket=isPersonalKey?env.PRIVATE_BUCKET:env.PDFS_BUCKET;
 if(!bucket){
