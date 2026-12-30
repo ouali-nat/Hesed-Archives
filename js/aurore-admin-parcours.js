@@ -559,7 +559,7 @@
     });
     const objects=new Map();
     activeNodes.forEach(n=>{
-      const compat=compatOf(n),obj={id:compat.legacy_id||n.node_key,nom:n.name};
+      const compat=compatOf(n),obj={id:compat.legacy_id||n.node_key,node_key:n.node_key,nom:n.name};
       if(compat.type)obj.type=compat.type;
       if(compat.sigle)obj.sigle=compat.sigle;
       if(compat.accent)obj.accent=compat.accent;
@@ -603,7 +603,9 @@
       const admin=isAdmin();
       let nodesPath='/rest/v1/'+NODE_TABLE+'?select=*&order=sort_order.asc,created_at.asc';
       let subjectsPath='/rest/v1/'+SUBJECT_TABLE+'?select=*&order=sort_order.asc,name.asc';
-      const linksPath='/rest/v1/'+LINK_TABLE+'?select=*';
+      // Une pagination offset sans ordre déterministe peut omettre des associations
+    // différentes d'un chargement à l'autre et reconstruire un arbre incomplet.
+    const linksPath='/rest/v1/'+LINK_TABLE+'?select=*&order=node_id.asc,subject_id.asc,sort_order.asc';
       if(!admin){nodesPath+='&active=eq.true';subjectsPath+='&active=eq.true';}
       let [nodes,subjects,links]=await Promise.all([
         apiAll(nodesPath,admin),apiAll(subjectsPath,admin),apiAll(linksPath,admin)
