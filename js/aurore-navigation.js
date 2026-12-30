@@ -154,8 +154,15 @@
       }
       if (sn.type==='arbre') {
         const dernier=(etat.cheminArbre||[]).at(-1);
-        if(dernier?.matieres) { afficherCategoriesPourSousNiveau(); }
-        else { afficherNoeudArbre(dernier || sn); }
+        if(Array.isArray(dernier?.matieres)) {
+          // La restauration doit rétablir la feuille active : sinon le RPC reçoit
+          // la clé du parent (Licence/Sciences) au lieu de celle du semestre.
+          etat.feuilleArbre=dernier;
+          afficherCategoriesPourSousNiveau();
+        } else {
+          etat.feuilleArbre=null;
+          afficherNoeudArbre(dernier || sn);
+        }
         return;
       }
       if (sn.type==='groupe' && !etat.serieChoisie) {
@@ -978,7 +985,9 @@
   function choisirNoeudArbre(enfant) {
     etat.cheminArbre.push(enfant);
     etat.categorie=null; etat.matiere=null;
-    if (enfant.matieres) {
+    // Ne jamais conserver une ancienne feuille quand on ouvre une branche.
+    etat.feuilleArbre=null;
+    if (Array.isArray(enfant.matieres)) {
       // Feuille : ce noeud propose directement des matières.
       etat.feuilleArbre = enfant;
       const racineLabel = etat.sousNiveau ? etat.sousNiveau.nom : null;
@@ -997,8 +1006,10 @@
     const noeud = etat.cheminArbre[index];
     if (!noeud) return;
     etat.cheminArbre = etat.cheminArbre.slice(0, index+1);
-    etat.feuilleArbre = null; etat.categorie = null; etat.matiere = null;
-    afficherNoeudArbre(noeud);
+    etat.feuilleArbre = Array.isArray(noeud.matieres) ? noeud : null;
+    etat.categorie = null; etat.matiere = null;
+    if (etat.feuilleArbre) afficherCategoriesPourSousNiveau();
+    else afficherNoeudArbre(noeud);
   }
 
   function afficherCategoriesPourSousNiveau() {
@@ -1053,7 +1064,11 @@
   // Expose le contexte exact de la feuille actuellement explorée.
   // Le node_key reprend le chemin legacy complet utilisé lors de l'import initial.
   window.HesedGetCurrentSubjectContext = function(){
-    const target = etat.classe || etat.feuilleArbre || etat.sousNiveau || etat.niveau;
+    // Le dernier nœud du chemin est la source de vérité après un retour arrière
+    // ou une restauration d'historique, même si feuilleArbre n'a pas été réhydratée.
+    const pathLeaf=(Array.isArray(etat.cheminArbre)?etat.cheminArbre:[]).at(-1);
+    const activeTreeLeaf=Array.isArray(pathLeaf?.matieres)?pathLeaf:null;
+    const target = etat.classe || activeTreeLeaf || etat.feuilleArbre || etat.sousNiveau || etat.niveau;
     if(!target || !Array.isArray(NIVEAUX)) return null;
     const buckets = ['sousNiveaux','troncCommuns','series','classes','enfants'];
     function findPath(items,wanted,path){
@@ -1091,11 +1106,12 @@
       if(etat.classe){
         if(etat.serieChoisie) nodes.push(etat.serieChoisie);
         nodes.push(etat.classe);
-      }else if(etat.feuilleArbre){
+      }else if(etat.feuilleArbre || (Array.isArray(etat.cheminArbre) && etat.cheminArbre.length)){
         (Array.isArray(etat.cheminArbre)?etat.cheminArbre:[]).forEach(node=>{
           if(node && nodes[nodes.length-1]!==node) nodes.push(node);
         });
-        if(nodes[nodes.length-1]!==etat.feuilleArbre) nodes.push(etat.feuilleArbre);
+        const leaf=activeTreeLeaf || etat.feuilleArbre;
+        if(leaf && nodes[nodes.length-1]!==leaf) nodes.push(leaf);
       }
       ids=nodes.map(node=>String(node?.id||node?.nom||'').trim()).filter(Boolean);
       if(ids.length && String(ids[ids.length-1])!==String(target.id||target.nom||'')) ids=[];
