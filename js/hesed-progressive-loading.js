@@ -2,7 +2,7 @@
   'use strict';
   let sequence=0;
   const finishStates=new WeakMap();
-  const MINIMUM_VISIBLE_MS=5000;
+  const MINIMUM_VISIBLE_MS=420;
   function makeSkeleton(variant,count){
     const n=Math.max(1,Math.min(12,Number(count)||4));
     const item=variant==='rows'

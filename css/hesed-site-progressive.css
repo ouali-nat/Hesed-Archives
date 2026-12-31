@@ -1,78 +1,82 @@
-/* Hesed — squelette d'accueil sans modification des dimensions ni du positionnement existant. */
-/* Chaque bloc sort de son masque indépendamment, sans déplacer sa boîte. */
-.hesed-skeleton-host{
-  color:transparent!important;
-  -webkit-text-fill-color:transparent!important;
+/* Hesed Motion System — animations indépendantes et non bloquantes.
+   Les contenus restent visibles et scrollables pendant tout chargement réseau. */
+.hesed-reveal-pending{opacity:1}
+.hesed-reveal-ready{
+  animation:hesed-element-enter .48s cubic-bezier(.2,.72,.24,1) var(--hesed-item-delay,0ms) both;
+  will-change:opacity,transform;
 }
-.hesed-skeleton-host>*{visibility:hidden!important}
-.hesed-reveal-enter{
-  animation:hesed-block-reveal .34s ease-out var(--hesed-reveal-delay,0ms) both;
+@keyframes hesed-element-enter{
+  from{opacity:0;transform:translate3d(0,13px,0) scale(.988);filter:blur(2px)}
+  72%{filter:blur(0)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
 }
-@keyframes hesed-block-reveal{
-  from{opacity:0}
-  to{opacity:1}
+/* Micro-interactions harmonisées sans modifier les dimensions des cartes. */
+#screen-home .home-five-level,
+#screen-home .home-promise,
+#screen-home .home-secondary-choice,
+#screen-home .livres-banner,
+#screen-recents .doc-row,
+#screen-docs .doc-row,
+#screen-home .ad-slot-card,
+.hesed-library-card{
+  transition:transform .22s cubic-bezier(.2,.7,.25,1),box-shadow .22s ease,border-color .22s ease;
 }
-@media(prefers-reduced-motion:reduce){
-  .hesed-reveal-enter{animation:none!important;opacity:1;filter:none}
+#screen-home .home-five-level:active,
+#screen-recents .doc-row:active,
+#screen-docs .doc-row:active,
+.hesed-library-card:active{transform:scale(.985)}
+/* Chaque couverture PDF a son propre shimmer, sans attendre les voisines. */
+.doc-row .icon-wrap.is-cover-loading{
+  position:relative!important;
+  overflow:hidden!important;
+  isolation:isolate;
+  background:linear-gradient(110deg,
+    color-mix(in srgb,var(--papier,#fff) 92%,var(--theme-primary,#8b5cf6) 8%),
+    color-mix(in srgb,var(--gris,#999) 15%,var(--papier,#fff)))!important;
 }
-
-html.aurore-boot-pending::before,html.aurore-boot-pending::after{display:none!important;content:none!important}
-.screen{overflow-anchor:auto}
-
-/* Seuls les blocs d'accueil reçoivent le masque. On ne force ni overflow,
-   ni isolation, ni position : fixed/sticky/absolute restent intacts. */
-.hesed-skeleton-host{--hesed-skeleton-radius:inherit}
-.hesed-skeleton-host::before{
-  content:"";position:absolute;inset:0;z-index:20;display:block;
-  border-radius:var(--hesed-skeleton-radius);
-  pointer-events:none;
-  background-color:color-mix(in srgb,var(--papier,#fff) 92%,var(--theme-primary,#8b5cf6) 8%);
-  background-image:
-    linear-gradient(color-mix(in srgb,var(--gris,#999) 18%,transparent) 0 0),
-    linear-gradient(color-mix(in srgb,var(--gris,#999) 14%,transparent) 0 0),
-    linear-gradient(color-mix(in srgb,var(--gris,#999) 14%,transparent) 0 0),
-    linear-gradient(color-mix(in srgb,var(--gris,#999) 11%,transparent) 0 0);
-  background-repeat:no-repeat;
-  background-size:min(42%,220px) 10px,min(82%,560px) 8px,min(66%,440px) 8px,min(88%,620px) 8px;
-  background-position:18px 18px,18px 40px,18px 62px,18px 84px;
-}
-.hesed-skeleton-host::after{
-  content:"";position:absolute;inset:0;z-index:21;display:block;
-  border-radius:var(--hesed-skeleton-radius);pointer-events:none;
+.doc-row .icon-wrap.is-cover-loading::after{
+  content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
   transform:translateX(-110%);
-  background:linear-gradient(105deg,transparent 28%,color-mix(in srgb,var(--papier,#fff) 55%,transparent) 48%,transparent 68%);
-  animation:hesed-site-skeleton-shimmer 1.15s ease-in-out infinite;
+  background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.52) 48%,transparent 70%);
+  animation:hesed-cover-shimmer 1.25s ease-in-out infinite;
 }
-body>header.hesed-organic-site-header.hesed-skeleton-host::before{
-  background-size:90px 9px,34% 8px,22% 8px,70% 8px;
-  background-position:18px 18px,130px 18px,130px 38px,18px 65px;
+.doc-row .icon-wrap.is-cover-loading::before{
+  content:"";position:absolute;inset:12% 12%;z-index:1;pointer-events:none;
+  border-radius:8px;
+  background:
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 18%,transparent) 0 0) 0 0/72% 8px no-repeat,
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 13%,transparent) 0 0) 0 18px/90% 6px no-repeat,
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 13%,transparent) 0 0) 0 32px/82% 6px no-repeat,
+    linear-gradient(color-mix(in srgb,var(--gris,#999) 13%,transparent) 0 0) 0 46px/64% 6px no-repeat;
+  opacity:.85;
 }
-#screen-home .hero.hesed-skeleton-host::before,#hesedHomeHero.hesed-skeleton-host::before{
-  background-size:80px 8px,min(64%,480px) 20px,min(42%,330px) 12px,min(70%,520px) 38px;
-  background-position:28px 28px,28px 58px,28px 91px,28px 125px;
+@keyframes hesed-cover-shimmer{to{transform:translateX(110%)}}
+.doc-row .icon-wrap.a-couverture:not(.is-cover-loading)::after{display:none}
+/* Publicités : le slot garde sa place, chaque visuel arrive sans bloquer la page. */
+.ad-slot{min-width:0;contain:layout style}
+.ad-slot-card{animation:hesed-ad-card-enter .42s cubic-bezier(.2,.72,.24,1) both}
+@keyframes hesed-ad-card-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.ad-slot .ad-media img,.ad-slot .ad-slot-img,.ad-slot .ad-slot-image{
+  display:block;max-width:100%;height:auto;
 }
-#screen-home .hesed-hero-controls.hesed-skeleton-host::before{background-size:36px 28px;background-position:right center}
-.hesed-skeleton-host>*{pointer-events:none!important}
-.hesed-skeleton-grid{gap:12px}
-.hesed-skeleton-card,.hesed-skeleton-tile,.hesed-skeleton-row{
-  position:relative;overflow:hidden;background:color-mix(in srgb,var(--papier,#fff) 92%,var(--theme-primary,#8b5cf6) 8%);
+.ad-slot .hesed-ad-loader{pointer-events:none}
+/* Lecteur PDF : les commandes apparaissent séparément, pas le lecteur entier. */
+#pdfViewerOverlay .pdf-reader-topbar>*,
+#pdfViewerOverlay .pdf-reader-bottombar>*,
+#pdfViewerOverlay .pdf-reader-menu-panel>*{
+  transform-origin:center;
 }
-.hesed-skeleton-card::after,.hesed-skeleton-tile::after,.hesed-skeleton-row::after{
-  content:"";position:absolute;inset:0;pointer-events:none;transform:translateX(-110%);
-  background:linear-gradient(105deg,transparent 28%,color-mix(in srgb,var(--papier,#fff) 55%,transparent) 48%,transparent 68%);
-  animation:hesed-site-skeleton-shimmer 1.15s ease-in-out infinite;
+#pdfViewerOverlay .pdf-reader-menu-panel.open>*{
+  animation:hesed-pdf-item-enter .26s ease both;
 }
-.hesed-skeleton-line,.hesed-skeleton-block{background:color-mix(in srgb,var(--gris,#999) 17%,transparent)}
-.hesed-skeleton-line{height:9px;border-radius:8px}
-.hesed-skeleton-block::after,.hesed-skeleton-line::after{display:none}
-@keyframes hesed-site-skeleton-shimmer{to{transform:translateX(110%)}}
+#pdfViewerOverlay .pdf-reader-menu-panel.open>*:nth-child(2){animation-delay:24ms}
+#pdfViewerOverlay .pdf-reader-menu-panel.open>*:nth-child(3){animation-delay:48ms}
+#pdfViewerOverlay .pdf-reader-menu-panel.open>*:nth-child(4){animation-delay:72ms}
+@keyframes hesed-pdf-item-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.pdf-reader-page{scroll-margin-block:12px}
 @media(prefers-reduced-motion:reduce){
-  .hesed-skeleton-host::after,.hesed-skeleton-card::after,.hesed-skeleton-tile::after,.hesed-skeleton-row::after{animation:none;transform:none;opacity:.22}
+  .hesed-reveal-ready,.ad-slot-card,#pdfViewerOverlay .pdf-reader-menu-panel.open>*{animation:none!important;will-change:auto}
+  .doc-row .icon-wrap.is-cover-loading::after{animation:none;transform:none;opacity:.2}
+  #screen-home .home-five-level,#screen-home .home-promise,#screen-home .home-secondary-choice,
+  #screen-home .livres-banner,#screen-recents .doc-row,#screen-docs .doc-row,.hesed-library-card{transition:none!important}
 }
-#hesedPullRefresh .hesed-pull-mascot{display:none!important}
-#hesedPullRefresh::before{
-  inset:8px!important;border:0!important;border-radius:50%!important;opacity:1!important;
-  background:var(--aurore-spinner-face)!important;animation:aurore-spinner-rotation .9s linear infinite!important;
-}
-#hesedPullRefresh::after{display:none!important}
-@media(prefers-reduced-motion:reduce){#hesedPullRefresh::before{animation:none!important}}

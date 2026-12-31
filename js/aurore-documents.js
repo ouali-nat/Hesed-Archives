@@ -441,7 +441,6 @@
     const chargement = 'eager';
     const img = document.createElement('img');
     img.className = 'doc-cover-img';
-    img.src = String(url);
     img.alt = alt;
     img.loading = chargement;
     img.decoding = 'async';
@@ -449,13 +448,24 @@
 
     // Une erreur réseau ne doit jamais laisser la vignette invisible
     // (l'ancien CSS mettait l'image à opacity:0 pendant son apparition).
-    img.addEventListener('load', () => { img.style.opacity = '1'; }, {once:true});
+    img.addEventListener('load', () => {
+      img.style.opacity = '1';
+      wrap.classList.remove('is-cover-loading');
+    }, {once:true});
     img.addEventListener('error', () => {
-      wrap.classList.remove('a-couverture');
+      wrap.classList.remove('a-couverture','is-cover-loading');
       wrap.innerHTML = ICONS.file;
     }, {once:true});
 
     wrap.replaceChildren(img);
+    img.src = String(url);
+    if (img.complete) {
+      if (img.naturalWidth > 0) wrap.classList.remove('is-cover-loading');
+      else {
+        wrap.classList.remove('a-couverture','is-cover-loading');
+        wrap.innerHTML = ICONS.file;
+      }
+    }
   }
 
   // Affichage prioritaire de la première page : aucune recherche Google,
@@ -515,8 +525,11 @@
       genererCouverturePremierePagePDF(item.doc)
         .then(url => {
           if (url) appliquerImageCouverture(item.row, item.doc, url);
+          else item.row.querySelector('.icon-wrap, .admin-card-icon, .personal-doc-cover')?.classList.remove('is-cover-loading');
         })
-        .catch(() => {})
+        .catch(() => {
+          item.row.querySelector('.icon-wrap, .admin-card-icon, .personal-doc-cover')?.classList.remove('is-cover-loading');
+        })
         .finally(() => {
           COUVERTURES_EN_COURS.delete(clef);
           COUVERTURES_ACTIVES--;
@@ -537,22 +550,23 @@
     // par une éventuelle image de couverture externe : le rendu reste
     // identique au document réellement consulté.
     row.__auroreDocumentCouverture = doc;
+    const wrap = row.querySelector('.icon-wrap, .admin-card-icon, .personal-doc-cover');
+    if (wrap) wrap.classList.add('is-cover-loading');
 
-    // Google Drive présente les aperçus dès que les tuiles entrent dans la
-    // vue. Ici on va un cran plus loin : toutes les tuiles de la page courante
-    // sont mises en file immédiatement après leur insertion dans le DOM.
-    // Cela évite le délai perceptible d'IntersectionObserver et conserve le
-    // cache IndexedDB comme chemin instantané pour les visites suivantes.
+    // Le cache est consulté immédiatement. Sans cache, chaque carte attend
+    // son entrée dans la zone proche de l'écran avant de lancer PDF.js.
     const dejaConnue = couverturePremierePagePersistanteImmediate(doc);
     if (dejaConnue) {
       appliquerImageCouverture(row, doc, dejaConnue);
       return;
     }
 
-    if (!COUVERTURES_FILE.some(x => x.row === row)) {
+    if (COUVERTURES_OBSERVER) {
+      COUVERTURES_OBSERVER.observe(row);
+    } else if (!COUVERTURES_FILE.some(x => x.row === row)) {
       COUVERTURES_FILE.push({row, doc});
+      traiterFileCouvertures();
     }
-    traiterFileCouvertures();
   }
 
   // Les couvertures de première page sont activées pour toutes les listes de
