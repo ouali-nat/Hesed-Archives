@@ -459,7 +459,7 @@
     if(!session?.access_token||!session?.id)throw new Error('SESSION_ABSENTE');
     const response=await fetchPersonnelAvecTimeout(`${SUPABASE_URL}/functions/v1/hesed-personal-access-code`,{
       method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
-      body:JSON.stringify({action,code,nouveau_code:nouveauCode||undefined})
+      body:JSON.stringify({action,code:action==='set'?undefined:code,nouveau_code:nouveauCode||(action==='set'?code:undefined)})
     },12000);
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data?.error||'Vérification du code personnel indisponible.');
@@ -728,7 +728,7 @@
         }
         afficherMessageCode('Nouveau code enregistré. Votre espace va s’ouvrir.','ok');
         setTimeout(()=>{closeCode();codePersonnelPromptOpen=false;ouvrirEspaceInterne(options);marquerEspaceDeverrouille();},300);
-      }catch(e){afficherMessageCode('Impossible d’enregistrer le code sur cet appareil.','err');}
+      }catch(e){console.error('[Espace personnel] enregistrement du code:',e?.message||e);const messages={CODE_FORMAT:'Le code doit contenir entre 6 et 8 chiffres.',AUTH_REQUIRED:'Votre session a expiré. Reconnectez-vous puis réessayez.',CODE_ALREADY_EXISTS:'Un code existe déjà pour ce compte. Utilisez la vérification de votre code actuel.',CODE_OPERATION_FAILED:'Le serveur n’a pas pu enregistrer le code. Réessayez dans un instant.',CODE_SERVICE_UNAVAILABLE:'Le service de code est momentanément indisponible.'};afficherMessageCode(messages[e?.message]||'Impossible d’enregistrer le code. Vérifiez votre connexion et réessayez.','err');}
       return;
     }
     try{
