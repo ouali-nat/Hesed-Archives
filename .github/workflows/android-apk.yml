@@ -252,7 +252,7 @@ jobs:
           PY
 
           test -s "$RES/drawable-nodpi/ic_splash.png"
-          test -s "$RES/drawable/ic_launcher_fg.xml"
+          test -s "$RES/drawable-nodpi/ic_launcher_fg.png"
           test -s "$RES/drawable/ic_launcher_mono.xml"
           test -s "$RES/values/hesed_colors.xml"
           echo "Logo PNG Hesed appliqué à l’écran de démarrage et ressources vérifiées."
