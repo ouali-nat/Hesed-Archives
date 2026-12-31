@@ -5,12 +5,12 @@ import { readFile } from 'node:fs/promises';
 const billing = await readFile(new URL('../js/hesed-cloud-billing.js', import.meta.url), 'utf8');
 const draftFunction = await readFile(new URL('../supabase/functions/hesed-store-order-draft/index.ts', import.meta.url), 'utf8');
 
-test('la boutique présente les 14 offres et les relie au catalogue Supabase', () => {
+test('la boutique présente les 12 offres et les relie au catalogue Supabase', () => {
   assert.match(billing, /Boutique Hesed/);
   assert.match(billing, /hesedCloudShopPanel/);
   assert.match(billing, /aria-expanded/);
   assert.match(billing, /data-hc-title/);
-  assert.equal([...billing.matchAll(/data-hc-code=/g)].length, 14);
+  assert.equal([...billing.matchAll(/data-hc-code=/g)].length, 12);
   assert.match(billing, /hesed_store_offers/);
   assert.match(billing, /is_active=eq\.true/);
   assert.match(billing, /validation_status=eq\.validated/);

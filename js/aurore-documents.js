@@ -822,6 +822,9 @@
     const rect = moreBtn.getBoundingClientRect();
     const margin = 12;
     const width = Math.min(260, window.innerWidth - margin * 2);
+    // Le menu est déplacé dans document.body : conserver explicitement
+    // le document source sur le panneau pour les actions déléguées (hors ligne).
+    actions._auroreDocument = row._auroreDocument || null;
     actions.classList.add('aurore-actions-portaled');
     auroreCarteActionsPortailActif = actions;
     auroreCarteActionsPortailRow = row;
