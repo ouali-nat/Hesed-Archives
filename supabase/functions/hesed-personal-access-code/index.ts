@@ -9,9 +9,9 @@ Deno.serve(async req=>{
   const userClient=createClient(url,anon,{global:{headers:{Authorization:auth}},auth:{persistSession:false,autoRefreshToken:false}});
   const {data:{user},error:userError}=await userClient.auth.getUser();if(userError||!user)return new Response(JSON.stringify({error:"AUTH_REQUIRED"}),{status:401,headers:cors});
   const body=await req.json();const action=String(body?.action||"");const code=body?.code==null?null:String(body.code);const next=body?.nouveau_code==null?null:String(body.nouveau_code);
-  if(!["set","verify","change"].includes(action))return new Response(JSON.stringify({error:"INVALID_ACTION"}),{status:400,headers:cors});
+  if(!["status","set","verify","change"].includes(action))return new Response(JSON.stringify({error:"INVALID_ACTION"}),{status:400,headers:cors});
   if(action==="verify"&&(!code||!/^\d{6,8}$/.test(code)))return new Response(JSON.stringify({error:"CODE_FORMAT"}),{status:400,headers:cors});
-  if(action!=="verify"&&(!next||!/^\d{6,8}$/.test(next)))return new Response(JSON.stringify({error:"CODE_FORMAT"}),{status:400,headers:cors});
+  if((action==="set"||action==="change")&&(!next||!/^\d{6,8}$/.test(next)))return new Response(JSON.stringify({error:"CODE_FORMAT"}),{status:400,headers:cors});
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data,error}=await admin.rpc("hesed_personal_access_code_action",{p_user_id:user.id,p_action:action,p_code:code,p_new_code:next});
   if(error){const conflict=error.message?.includes("CODE_ALREADY_EXISTS");return new Response(JSON.stringify({error:conflict?"CODE_ALREADY_EXISTS":"CODE_OPERATION_FAILED"}),{status:conflict?409:400,headers:cors});}

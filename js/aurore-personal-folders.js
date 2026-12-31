@@ -214,7 +214,39 @@ async function supprimerObjetR2Personnel(fichierUrl){
   return true;
 }
 
+async function synchroniserSessionAvantDepotPrive(){
+  // Le client Supabase Auth est la source de vérité après un changement de compte Google.
+  // La variable globale `session` peut encore contenir le compte précédent pendant
+  // que le client OAuth a déjà restauré le nouveau JWT.
+  let client=window.AURORE_SUPABASE_AUTH||null;
+  if(!client&&window.__AURORE_AUTH_GOOGLE_READY_PROMISE){
+    try{client=await window.__AURORE_AUTH_GOOGLE_READY_PROMISE;}catch(_){client=null;}
+  }
+  const authState=await client?.auth?.getSession?.();
+  const authSession=authState?.data?.session;
+  if(authState?.error)throw new Error('AUTH_SESSION_UNAVAILABLE');
+  if(!authSession?.access_token||!authSession?.user?.id)throw new Error('SESSION_ABSENTE');
+  const currentId=String(authSession.user.id);
+  if(!session||String(session.id||'')!==currentId){
+    const infos=typeof recupererUtilisateur==='function'?await recupererUtilisateur(authSession.access_token):null;
+    if(!infos||String(infos.id)!==currentId)throw new Error('COMPTE_SESSION_DESYNCHRONISE');
+    const role=typeof assurerProfilEtObtenirRole==='function'
+      ? await assurerProfilEtObtenirRole(authSession.access_token,infos)
+      : (session?.role||'eleve');
+    session={...(session||{}),access_token:authSession.access_token,refresh_token:authSession.refresh_token||'',expires_at:(authSession.expires_at||0)*1000,id:currentId,email:infos.email,nom:infos.nom,avatar:infos.avatar,prenom:infos.prenom||'',lycee:infos.lycee||'',niveau:infos.niveau||'',classe:infos.classe||'',filiere:infos.filiere||'',discipline:infos.discipline||'',fonction:infos.fonction||'',enfant_informations:infos.enfant_informations||'',banni:infos.banni===true,provider:infos.provider||'Google',role};
+    if(typeof sauvegarderSession==='function')sauvegarderSession();
+    if(typeof afficherUtilisateurConnecte==='function')afficherUtilisateurConnecte();
+    storageUsageCache=null;storageUsageAt=0;storageUsageUserId=currentId;privateDocs=[];folderAssignments=[];folders=[];
+  }else{
+    // Même compte : renouveler quand même le JWT avant de parler au Worker R2.
+    session={...session,access_token:authSession.access_token,refresh_token:authSession.refresh_token||session.refresh_token||'',expires_at:(authSession.expires_at||0)*1000||session.expires_at};
+    if(typeof sauvegarderSession==='function')sauvegarderSession();
+  }
+  return session;
+}
+
 async function uploaderDocumentPrive(fichier,titre,caseId){
+  await synchroniserSessionAvantDepotPrive();
   if(!session?.id||!session?.access_token)throw new Error('SESSION_ABSENTE');
   if(!fichier)throw new Error('FICHIER_MANQUANT');
   const extension=String(fichier.name||'').split('.').pop().toLowerCase();
@@ -313,7 +345,7 @@ function toggleUploadPanel(p,f){
     }catch(e){
       console.error('[Cases] dépôt personnel',e);
       msg.className='personal-folder-message err';
-      msg.textContent=e&&e.message==='FICHIER_TROP_LOURD'?'Ce fichier dépasse la taille maximale de 100 Mo.':e&&e.message==='FORMAT_INVALIDE'?'Format non autorisé. Utilisez PDF, JPEG, PNG ou WebP.':String(e?.message||'').includes('QUOTA_STOCKAGE_DEPASSE')?'Votre quota de stockage serait dépassé. Supprimez un fichier personnel ou choisissez un fichier plus léger.':String(e?.message||'').includes('PERSONAL_FILE_SIZE_MISMATCH')?'La taille réelle du fichier ne correspond pas à la réservation. Le fichier a été refusé.':'Impossible de déposer ce fichier pour le moment. Réessayez.';
+      msg.textContent=e&&e.message==='FICHIER_TROP_LOURD'?'Ce fichier dépasse la taille maximale de 100 Mo.':e&&e.message==='FORMAT_INVALIDE'?'Format non autorisé. Utilisez PDF, JPEG, PNG ou WebP.':e&&e.message==='COMPTE_SESSION_DESYNCHRONISE'?'Votre compte vient de changer. Actualisez Hesed pour synchroniser votre nouvel espace, puis recommencez le dépôt.':e&&e.message==='AUTH_SESSION_UNAVAILABLE'?'La session Supabase est momentanément indisponible. Actualisez Hesed puis réessayez.':String(e?.message||'').includes('QUOTA_STOCKAGE_DEPASSE')?'Votre quota de stockage serait dépassé. Supprimez un fichier personnel ou choisissez un fichier plus léger.':String(e?.message||'').includes('PERSONAL_FILE_SIZE_MISMATCH')?'La taille réelle du fichier ne correspond pas à la réservation. Le fichier a été refusé.':'Impossible de déposer ce fichier pour le moment. Réessayez.';
       btn.disabled=false;btn.textContent='Déposer';
     }
   };
