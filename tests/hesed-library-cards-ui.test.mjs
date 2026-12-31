@@ -62,6 +62,10 @@ test('la galerie masonry affiche les images en continu et conserve le téléchar
   assert.match(script, /hesed-card-carousel-dots/);
   assert.match(script, /created_at/);
   assert.match(script, /is-image-unavailable/);
+  assert.match(script, /hesed-card-loading/);
+  assert.match(script, /media\.setAttribute\('aria-busy', 'true'\)/);
+  assert.match(script, /loading\.remove\(\)/);
+  assert.match(script, /image\.loading = absoluteIndex < 4 \? 'eager' : 'lazy'/);
   assert.match(script, /Image indisponible/);
   assert.doesNotMatch(script, /CARDS_PER_PAGE|setPage|hesedCardsPrevious|hesedCardsNext/);
   assert.doesNotMatch(html, /hesed-cards-navigation|hesedCardsPrevious|hesedCardsNext|hesedCardsDots/);
@@ -108,5 +112,9 @@ test('le design conserve les visuels entiers et propose une navigation tactile',
   assert.match(css, /touch-action:pan-y pinch-zoom/);
   assert.match(css, /object-fit:contain/);
   assert.match(css, /hesedCardDownloadSpin/);
+  assert.match(css, /hesedCardShimmer/);
+  assert.match(css, /hesed-card-loading-shimmer/);
+  assert.match(css, /hesedCardReveal/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /html\[data-theme=\"dark\"\]/);
 });

@@ -95,10 +95,17 @@
     collections.forEach((collection, absoluteIndex) => {
       const article = document.createElement('article');
       article.className = 'hesed-library-card ad-slot-card';
+      article.style.setProperty('--hesed-card-index', String(absoluteIndex));
       article.setAttribute('aria-roledescription', collection.slides.length > 1 ? 'carrousel d’images' : 'image de la galerie');
       const media = document.createElement('div');
-      media.className = 'hesed-library-card-media ad-media hesed-card-carousel-stage';
+      media.className = 'hesed-library-card-media ad-media hesed-card-carousel-stage is-loading';
+      media.setAttribute('aria-busy', 'true');
+      const loading = document.createElement('div');
+      loading.className = 'hesed-card-loading';
+      loading.setAttribute('aria-hidden', 'true');
+      loading.innerHTML = '<span class="hesed-card-loading-shimmer"></span><span class="hesed-card-loading-label">Chargement de la carte…</span>';
       const image = document.createElement('img');
+      image.hidden = true;
       image.className = 'hesed-library-card-cover ad-slot-image';
       image.alt = collection.title || 'Image de la bibliothèque Hesed';
       image.loading = absoluteIndex < 4 ? 'eager' : 'lazy';
@@ -135,7 +142,7 @@
         menuButton.setAttribute('aria-expanded', String(opening));
       });
       menuWrap.append(menuButton, menu);
-      media.append(image, menuWrap);
+      media.append(loading, image, menuWrap);
 
       const dots = document.createElement('div');
       dots.className = 'hesed-card-carousel-dots';
@@ -155,6 +162,9 @@
 
       function showFallback() {
         image.hidden = true;
+        media.classList.remove('is-loading');
+        media.setAttribute('aria-busy', 'false');
+        loading.remove();
         media.classList.add('is-image-unavailable');
         let fallback = media.querySelector('.hesed-card-image-fallback');
         if (!fallback) {
@@ -168,7 +178,9 @@
       image.addEventListener('error', showFallback);
       image.addEventListener('load', () => {
         image.hidden = false;
-        media.classList.remove('is-image-unavailable');
+        media.classList.remove('is-loading', 'is-image-unavailable');
+        media.setAttribute('aria-busy', 'false');
+        loading.remove();
         media.querySelector('.hesed-card-image-fallback')?.remove();
       });
 

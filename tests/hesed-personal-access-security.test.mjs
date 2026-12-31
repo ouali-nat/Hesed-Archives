@@ -11,3 +11,8 @@ test('l’espace se verrouille après cinq minutes et au retour de l’arrière-
 test('les anciennes empreintes locales sont migrées puis supprimées',()=>{assert.match(ui,/await appelerCodePersonnel\('set',value\)/);assert.match(ui,/localStorage\.removeItem\(KEY_CODE\+userKey\(\)\)/);});
 
 test('les nouveaux codes utilisent six à huit chiffres et les modifications vérifient l’ancien code',()=>{assert.match(ui,/\^\[0-9\]\{6,8\}\$/);assert.match(ui,/appelerCodePersonnel\('change',normalizedCurrent,value\)/);});
+
+test('la création transmet le nouveau code dans le champ attendu par Supabase',()=>{
+  assert.match(ui,/code:action==='set'\?undefined:code/);
+  assert.match(ui,/nouveau_code:nouveauCode\|\|\(action==='set'\?code:undefined\)/);
+});

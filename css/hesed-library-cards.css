@@ -144,3 +144,16 @@ html[data-theme="dark"] .hesed-cards-masonry .hesed-library-card-description{col
 html[data-theme="light"] .hesed-card-carousel-dots button:not(.is-active){background:#777!important;}
 html[data-theme="dark"] .hesed-card-carousel-dots button:not(.is-active){background:#c8c2d4!important;}
 @media(prefers-reduced-motion:reduce){.hesed-card-carousel-dots button{transition:none;}}
+
+/* Chargement progressif indépendant : chaque carte possède son propre squelette. */
+.hesed-cards-masonry>.hesed-library-card.ad-slot-card{animation:hesedCardReveal .28s ease both;animation-delay:calc(var(--hesed-card-index,0)*35ms)}
+@keyframes hesedCardReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.hesed-cards-masonry .hesed-library-card-media.ad-media.is-loading{position:relative!important;display:grid!important;place-items:center!important;min-height:150px!important;aspect-ratio:4/3!important;background:color-mix(in srgb,var(--theme-primary,#7c3aed) 7%,var(--surface,#f5f3f8))!important;overflow:hidden!important}
+.hesed-cards-masonry .hesed-library-card-cover[hidden]{display:none!important}
+.hesed-card-loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:9px;overflow:hidden;color:var(--gris,var(--muted,#777));font-size:.67rem;font-weight:650;letter-spacing:.01em;background:color-mix(in srgb,var(--theme-primary,#7c3aed) 6%,var(--surface,#f5f3f8))}
+.hesed-card-loading-shimmer{position:absolute;inset:0;display:block;background:linear-gradient(105deg,transparent 20%,color-mix(in srgb,var(--theme-primary,#7c3aed) 13%,transparent) 42%,color-mix(in srgb,var(--theme-primary,#7c3aed) 5%,transparent) 54%,transparent 76%);background-size:220% 100%;animation:hesedCardShimmer 1.25s ease-in-out infinite}
+.hesed-card-loading-label{position:relative;z-index:1;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface,#fff) 82%,transparent);backdrop-filter:blur(5px)}
+@keyframes hesedCardShimmer{from{background-position:100% 0}to{background-position:-100% 0}}
+html[data-theme="dark"] .hesed-card-loading{background:#211e2d;color:#c9c2d7}
+html[data-theme="dark"] .hesed-card-loading-label{background:rgba(25,22,36,.72)}
+@media(prefers-reduced-motion:reduce){.hesed-cards-masonry>.hesed-library-card.ad-slot-card{animation:none}.hesed-card-loading-shimmer{animation:none;background:color-mix(in srgb,var(--theme-primary,#7c3aed) 7%,transparent)}}
