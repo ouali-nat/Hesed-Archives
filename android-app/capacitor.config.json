@@ -3,7 +3,7 @@
   "appName": "Hesed",
   "webDir": "www",
   "server": {
-    "url": "https://hesed-archives.vercel.app",
+    "url": "https://hesed-archives-kjb89hchl-ouali1.vercel.app",
     "cleartext": false,
     "allowNavigation": [
       "*.supabase.co",
@@ -14,7 +14,8 @@
       "hesed-archives.vercel.app",
       "eneles-archives-ouali1.vercel.app",
       "aurore-section-archives.com",
-      "aurore-section-archivescom.vercel.app"
+      "aurore-section-archivescom.vercel.app",
+      "hesed-archives-kjb89hchl-ouali1.vercel.app"
     ]
   },
   "android": {
