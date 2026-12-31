@@ -242,7 +242,7 @@
       </div>
       <div class="hc-shop">
         <button class="hc-shop-toggle" id="hesedCloudShopToggle" type="button" aria-expanded="false" aria-controls="hesedCloudShopPanel">
-          <span class="hc-shop-mark" aria-hidden="true"><img src="android-app/icon.png" alt="" width="42" height="42"></span>
+          <span class="hc-shop-mark" aria-hidden="true" data-logo-state="loading"><span class="hc-logo-fallback hc-logo-fallback-hesed">H</span><img class="hc-logo-image hc-brand-logo-image" src="/assets/payment/hesed-logo.png" alt="" width="42" height="42" decoding="async" loading="eager" fetchpriority="high"></span>
           <span class="hc-shop-copy"><strong>Boutique Hesed</strong><small>Stockage, téléchargements et visibilité</small></span>
           <span class="hc-shop-count" id="hcShopCount">14 offres à valider</span><span class="hc-shop-chevron" aria-hidden="true">⌄</span>
         </button>
@@ -276,7 +276,7 @@
       <dialog class="hc-dialog" id="hesedCloudOfferDialog" aria-labelledby="hcDialogTitle">
         <div class="hc-modal-hero">
           <div class="hc-modal-top">
-            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true" data-logo-state="loading"><span class="hc-logo-fallback hc-logo-fallback-hesed">H</span><img class="hc-logo-image" src="/assets/payment/hesed-logo.png" alt="" width="42" height="42" decoding="async" loading="eager" fetchpriority="high"></span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
+            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true" data-logo-state="loading"><span class="hc-logo-fallback hc-logo-fallback-hesed">H</span><img class="hc-logo-image hc-brand-logo-image" src="/assets/payment/hesed-logo.png" alt="" width="42" height="42" decoding="async" loading="eager" fetchpriority="high"></span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
             <button class="hc-dialog-close" type="button" aria-label="Fermer" data-hc-close>×</button>
           </div>
           <span class="hc-kicker">Offre sélectionnée</span>
@@ -322,13 +322,31 @@
       </dialog>
     `;
     anchor.insertAdjacentElement('afterend', section);
+    function appliquerLogoMarqueCloud(url) {
+      if (!url || typeof url !== 'string') return;
+      section.querySelectorAll('.hc-brand-logo-image').forEach(img => {
+        const host = img.closest('[data-logo-state]');
+        if (host) host.dataset.logoState = 'loading';
+        img.src = url;
+        if (img.complete && host) host.dataset.logoState = img.naturalWidth > 0 ? 'loaded' : 'error';
+      });
+    }
+    function obtenirLogoMarqueCloud() {
+      try {
+        if (typeof window.AURORE_LOGO_URL === 'function') return window.AURORE_LOGO_URL();
+        return localStorage.getItem('aurore_logo_url') || sessionStorage.getItem('aurore_logo_url') || '/assets/payment/hesed-logo.png';
+      } catch (_) { return '/assets/payment/hesed-logo.png'; }
+    }
+    window.addEventListener('eneles:logo-updated', event => appliquerLogoMarqueCloud(event.detail?.url || obtenirLogoMarqueCloud()));
+
     section.querySelectorAll('.hc-logo-image').forEach(img => {
       const host = img.closest('[data-logo-state]');
       const settle = state => { if (host) host.dataset.logoState = state; };
-      img.addEventListener('load', () => settle('loaded'), { once: true });
-      img.addEventListener('error', () => settle('error'), { once: true });
+      img.addEventListener('load', () => settle('loaded'));
+      img.addEventListener('error', () => settle('error'));
       if (img.complete) settle(img.naturalWidth > 0 ? 'loaded' : 'error');
     });
+    appliquerLogoMarqueCloud(obtenirLogoMarqueCloud());
     card = section;
     section.querySelector('#hesedCloudRefresh')?.addEventListener('click', () => refresh(true));
     const shopToggle = section.querySelector('#hesedCloudShopToggle');

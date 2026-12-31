@@ -148,3 +148,13 @@ test('les moyens de paiement ont des marques compactes, un code USSD copiable et
   assert.match(billing, /id="hcSoftpayFees"/);
   assert.match(billing, /id="hcSoftpayAmount"/);
 });
+
+test('tous les logos de marque Hesed Cloud reprennent le logo administrateur actif', () => {
+  assert.match(billing, /hc-brand-logo-image/);
+  assert.match(billing, /AURORE_LOGO_URL\(\)/);
+  assert.match(billing, /aurore_logo_url/);
+  assert.match(billing, /eneles:logo-updated/);
+  assert.match(billing, /appliquerLogoMarqueCloud\(obtenirLogoMarqueCloud\(\)\)/);
+  assert.match(billing, /hc-shop-mark[^]*hc-brand-logo-image/);
+  assert.match(billing, /hc-modal-mark[^]*hc-brand-logo-image/);
+});
