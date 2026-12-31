@@ -23,10 +23,10 @@ function progress(title,received,total,state,message){
 }
 async function readStream(response,onProgress){var total=Number(response.headers.get('content-length')||0);if(!response.body||!response.body.getReader){var b=await response.blob();onProgress(b.size,total);return b;}var reader=response.body.getReader(),parts=[],n=0;while(true){var p=await reader.read();if(p.done)break;parts.push(p.value);n+=p.value.byteLength;onProgress(n,total);}return new Blob(parts,{type:response.headers.get('content-type')||'application/pdf'});}
 async function save(doc,btn){
- var url=urlOf(doc);if(!url)throw Error('Fichier introuvable.');if(!('caches'in window))throw Error('Stockage hors ligne non pris en charge.');if(!navigator.onLine)throw Error('Reconnectez-vous pour sauvegarder ce document.');
+ var url=urlOf(doc);if(!url)throw Error('Fichier introuvable.');if(!('indexedDB'in window))throw Error('Stockage local indisponible sur cet appareil.');if(!navigator.onLine)throw Error('Reconnectez-vous pour sauvegarder ce document.');
  if(active)throw Error('Une autre sauvegarde est déjà en cours. Attendez sa fin.');buttonState(btn,'loading');active=url;progress(doc.Titre||'Document',0,0,'loading','Connexion au fichier…');
  try{
-  var old=await get(url),cache=await caches.open(CACHE);if(old&&await cache.match(url)){buttonState(btn,'saved');progress('',1,1,'done','Déjà conservé sur cet appareil.');setTimeout(()=>progress('',0,0,'hide'),1800);return old;}
+  var old=await get(url),cache=null;if('caches'in window){try{cache=await caches.open(CACHE);}catch(cacheError){console.warn('[Hesed hors ligne] Cache secondaire indisponible ; IndexedDB sera utilisé.',cacheError);}}if(old&&old.blob){buttonState(btn,'saved');progress('',1,1,'done','Déjà conservé sur cet appareil.');setTimeout(()=>progress('',0,0,'hide'),1800);return old;}if(old&&cache&&await cache.match(url)){buttonState(btn,'saved');progress('',1,1,'done','Déjà conservé sur cet appareil.');setTimeout(()=>progress('',0,0,'hide'),1800);return old;}
   if(navigator.storage&&navigator.storage.estimate){var q=await navigator.storage.estimate();if(q.quota&&(q.quota-q.usage)<5*1024*1024)throw Error('Espace insuffisant sur cet appareil. Libérez du stockage.');}
   if(navigator.storage&&navigator.storage.persist){try{await navigator.storage.persist();}catch(e){}}
   var res=await fetch(url,{method:'GET',cache:'no-store'});if(!res.ok)throw Error('Le serveur a refusé le fichier (HTTP '+res.status+').');
@@ -34,15 +34,17 @@ async function save(doc,btn){
   var blob=await readStream(res,(n,t)=>progress(doc.Titre||'Document',n,t,'loading',t>0?size(n)+' sur '+size(t):size(n)+' reçus'));
   if(!blob.size)throw Error('Le fichier reçu est vide.');
   if(navigator.storage&&navigator.storage.estimate){var q2=await navigator.storage.estimate();if(q2.quota&&(q2.quota-q2.usage)<blob.size+1024*1024)throw Error('Espace insuffisant pour conserver ce PDF.');}
-  await cache.put(url,new Response(blob,{status:200,headers:{'Content-Type':type||'application/pdf','Content-Length':String(blob.size),'Cache-Control':'no-store','X-Hesed-Offline':'1'}}));
-  var rec={url:url,id:String(doc.id||''),title:String(doc.Titre||doc.title||'Document sans titre'),author:String(doc.Auteur||''),category:String(doc['Catégorie']||doc.Genre||''),size:blob.size,savedAt:Date.now(),document:docData(doc)};
-  try{await tx('readwrite',s=>s.put(rec));}catch(e){await cache.delete(url);throw e;}
+  var rec={url:url,id:String(doc.id||''),title:String(doc.Titre||doc.title||'Document sans titre'),author:String(doc.Auteur||''),category:String(doc['Catégorie']||doc.Genre||''),size:blob.size,savedAt:Date.now(),document:docData(doc),blob:blob};
+  await tx('readwrite',s=>s.put(rec));
+  // Cache API is a secondary acceleration layer only: IndexedDB stores the
+  // actual Blob so offline reading still works if CacheStorage is unavailable.
+  if(cache){try{await cache.put(url,new Response(blob,{status:200,headers:{'Content-Type':type||'application/pdf','Content-Length':String(blob.size),'Cache-Control':'no-store','X-Hesed-Offline':'1'}}));}catch(cacheError){console.warn('[Hesed hors ligne] Cache secondaire indisponible ; copie IndexedDB conservée.',cacheError);}}
   buttonState(btn,'saved');progress('',blob.size,blob.size,'done','Disponible hors ligne · '+size(blob.size));setTimeout(()=>{if(active===url){progress('',0,0,'hide');active=null;}},2200);return rec;
  }catch(e){buttonState(btn,'ready');progress('',0,0,'error',e.message||'La sauvegarde a échoué.');setTimeout(()=>{if(active===url){progress('',0,0,'hide');active=null;}},5000);throw e;}
 }
-async function localUrl(url){url=new URL(String(url||''),location.href).href;if(urls.has(url))return urls.get(url);var c=await caches.open(CACHE),r=await c.match(url);if(!r)return null;var u=URL.createObjectURL(await r.blob());urls.set(url,u);return u;}
+async function localUrl(url){url=new URL(String(url||''),location.href).href;if(urls.has(url))return urls.get(url);var rec=null;try{rec=await get(url);}catch(e){console.warn('[Hesed hors ligne] IndexedDB indisponible à la lecture.',e);}var blob=rec&&rec.blob instanceof Blob?rec.blob:null;if(!blob&&('caches'in window)){try{var c=await caches.open(CACHE),r=await c.match(url);if(r)blob=await r.blob();}catch(e){console.warn('[Hesed hors ligne] Cache secondaire indisponible.',e);}}if(!blob)return null;var u=URL.createObjectURL(blob);urls.set(url,u);return u;}
 async function openDoc(doc){var original=doc&&doc._hesedOriginalFichierUrl||urlOf(doc),u=await localUrl(original);if(!u)throw Error('La copie locale de ce document est introuvable sur cet appareil.');if(typeof window.ouvrirLecteurPDF!=='function')throw Error('Lecteur PDF indisponible.');window.ouvrirLecteurPDF(Object.assign({},doc,{Fichier_url:u,_hesedOriginalFichierUrl:original,_hesedOffline:true}));}
-async function remove(url){url=new URL(String(url||''),location.href).href;var c=await caches.open(CACHE);await c.delete(url);await tx('readwrite',s=>s.delete(url));if(urls.has(url)){URL.revokeObjectURL(urls.get(url));urls.delete(url);}}
+async function remove(url){url=new URL(String(url||''),location.href).href;if('caches'in window){try{var c=await caches.open(CACHE);await c.delete(url);}catch(e){console.warn('[Hesed hors ligne] Suppression du cache secondaire impossible.',e);}}await tx('readwrite',s=>s.delete(url));if(urls.has(url)){URL.revokeObjectURL(urls.get(url));urls.delete(url);}}
 function createOfflineCard(record,blobUrl){
  var m=record,meta=m.document||{},original=m.url;
  var doc=Object.assign({},meta,{id:m.id,Titre:m.title||meta.Titre||'Document sans titre',Auteur:m.author||meta.Auteur||'', 'Catégorie':m.category||meta['Catégorie']||meta.Genre||'',Fichier_url:blobUrl||original,_hesedOriginalFichierUrl:original,_hesedOffline:true,_hesedLocalAvailable:!!blobUrl});
@@ -78,7 +80,8 @@ async function refresh(options){
   for(var i=0;i<records.length;i++){
    var m=records[i],blobUrl=null;
    totalBytes+=Number(m.size)||0;
-   if(cache){
+   if(m.blob instanceof Blob){blobUrl=await localUrl(m.url);}
+   else if(cache){
     try{if(await cache.match(m.url)){blobUrl=await localUrl(m.url);}}catch(cacheError){console.warn('[Hesed hors ligne] Lecture locale impossible:',cacheError);}
    }
    if(blobUrl)available++;
@@ -104,7 +107,7 @@ async function refresh(options){
   if(options.preserveView)throw e;
  }
 }
-async function isSaved(url){try{var c=await caches.open(CACHE);return !!(await c.match(new URL(String(url||''),location.href).href));}catch(e){return false;}}
+async function isSaved(url){try{var key=new URL(String(url||''),location.href).href,rec=await get(key);if(rec&&rec.blob instanceof Blob)return true;if('caches'in window){var c=await caches.open(CACHE);return !!(await c.match(key));}return false;}catch(e){return false;}}
 document.addEventListener('click',async function(e){
  var saveBtn=e.target.closest&&e.target.closest('[data-save-offline]');
  if(saveBtn){e.preventDefault();e.stopPropagation();var saveRow=saveBtn.closest('.doc-row,.aurore-personal-document-row'),saveDoc=saveRow&&(saveRow._auroreDocument||saveRow.__auroreDocumentCouverture);if(!saveDoc){toast('Impossible d’identifier ce document.');return;}try{await save(saveDoc,saveBtn);toast('Document disponible hors ligne sur cet appareil.');await refresh();}catch(err){buttonState(saveBtn,'ready');toast(err.message||'La sauvegarde a échoué.');}return;}

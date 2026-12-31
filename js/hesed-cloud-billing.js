@@ -249,12 +249,12 @@
         <div class="hc-shop-panel" id="hesedCloudShopPanel" hidden>
           <p class="hc-shop-intro">Consultez le catalogue et enregistrez une demande en brouillon. Les tarifs et conditions ne deviennent applicables qu’après validation.</p>
           <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Stockage Cloud</span><small>+40 quotas avec chaque offre</small></div>
-            <button class="hc-offer" data-hc-code="storage-4gb-monthly" data-hc-title="Stockage · 4 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 4 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>4 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
-            <button class="hc-offer" data-hc-code="storage-8gb-monthly" data-hc-title="Stockage · 8 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 8 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>8 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
-            <button class="hc-offer hc-offer-featured" data-hc-code="storage-16gb-monthly" data-hc-title="Stockage · 16 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 16 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>16 Go supplémentaires</strong><small>Offre mise en avant · +40 quotas</small></span><b>À confirmer</b><i>›</i></button>
-            <button class="hc-offer" data-hc-code="storage-32gb-monthly" data-hc-title="Stockage · 32 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 32 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>32 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
-            <button class="hc-offer" data-hc-code="storage-64gb-monthly" data-hc-title="Stockage · 64 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 64 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>64 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
-            <button class="hc-offer" data-hc-code="storage-128gb-monthly" data-hc-title="Stockage · 128 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 128 Go à votre espace personnel, avec 40 quotas de téléchargement supplémentaires."><span><strong>128 Go supplémentaires</strong><small>+40 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-4gb-monthly" data-hc-title="Stockage · 4 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 4 Go à votre espace personnel, avec 50 quotas de téléchargement inclus par mois."><span><strong>4 Go supplémentaires</strong><small>+50 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-8gb-monthly" data-hc-title="Stockage · 8 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 8 Go à votre espace personnel, avec 75 quotas de téléchargement inclus par mois."><span><strong>8 Go supplémentaires</strong><small>+75 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer hc-offer-featured" data-hc-code="storage-16gb-monthly" data-hc-title="Stockage · 16 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 16 Go à votre espace personnel, avec 100 quotas de téléchargement inclus par mois."><span><strong>16 Go supplémentaires</strong><small>+100 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-32gb-monthly" data-hc-title="Stockage · 32 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 32 Go à votre espace personnel, avec 150 quotas de téléchargement inclus par mois."><span><strong>32 Go supplémentaires</strong><small>+150 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-64gb-monthly" data-hc-title="Stockage · 64 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 64 Go à votre espace personnel, avec 250 quotas de téléchargement inclus par mois."><span><strong>64 Go supplémentaires</strong><small>+250 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
+            <button class="hc-offer" data-hc-code="storage-128gb-monthly" data-hc-title="Stockage · 128 Go" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 128 Go à votre espace personnel, avec 400 quotas de téléchargement inclus par mois."><span><strong>128 Go supplémentaires</strong><small>+400 quotas de téléchargement</small></span><b>À confirmer</b><i>›</i></button>
           </div>
           <div class="hc-shop-group"><div class="hc-shop-group-title"><span>Quotas de téléchargement</span><small>1 téléchargement réussi = 1 quota</small></div>
             <button class="hc-offer" data-hc-code="downloads-40" data-hc-title="Quotas · 40 téléchargements" data-hc-price="Prix à confirmer" data-hc-detail="Ajout de 40 quotas de téléchargement. Les quotas sont cumulables."><span><strong>40 téléchargements</strong><small>Quotas supplémentaires</small></span><b>À confirmer</b><i>›</i></button>
@@ -372,7 +372,7 @@
       const category = title.split(' · ')[0];
       const value = title.split(' · ').slice(1).join(' · ') || title;
       const bonus = category === 'Stockage'
-        ? '+40 quotas de téléchargement'
+        ? (activeStoreOffers.get(offer.dataset.hcCode||'')?.download_credits || 50) + ' quotas de téléchargement inclus'
         : category === 'Quotas'
           ? 'Téléchargements supplémentaires'
           : 'Visibilité dans le carrousel Hesed';
@@ -479,6 +479,12 @@
       const offer = activeOffers.get(button.dataset.hcCode);
       const cadence = offer && offer.billing_interval === 'month' ? ' / mois' : offer && offer.billing_interval === 'day' ? ' / jour' : '';
       const priceText = offer ? formatCatalogPrice(offer.price_minor, offer.currency) + cadence : 'À confirmer';
+      if (offer && button.dataset.hcCode.startsWith('storage-')) {
+        const credits = Number(offer.download_credits) || 0;
+        const small = button.querySelector('small');
+        if (small) small.textContent = '+' + credits + ' quotas de téléchargement inclus / mois';
+        button.dataset.hcDetail = 'Ajout de ' + (Number(offer.storage_bytes || 0) / 1073741824) + ' Go à votre espace personnel, avec ' + credits + ' quotas de téléchargement inclus par mois.';
+      }
       button.dataset.hcPrice = priceText;
       const price = button.querySelector('b');
       if (price) price.textContent = priceText === 'À confirmer' ? priceText : priceText.replace(' F CFA', ' F');
