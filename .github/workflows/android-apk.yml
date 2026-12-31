@@ -168,16 +168,17 @@ jobs:
           </resources>
           XML
 
-          # L'écran de démarrage Android 12+ utilise désormais exactement le
-          # logo blanc fourni dans android-app/icon.png, et non l'ancien pictogramme violet.
-          cp "$ICON" "$RES/drawable-nodpi/ic_splash.png"
-          test -s "$RES/drawable-nodpi/ic_splash.png"
-          echo "Logo blanc du dépôt appliqué à l'écran de démarrage Android."
-
-          # L’icône adaptative Android utilise le PNG officiel du dépôt, pas l’ancien vecteur violet.
-          cp "$ICON" "$RES/drawable-nodpi/ic_launcher_fg.png"
-          test -s "$RES/drawable-nodpi/ic_launcher_fg.png"
-          echo "Icône adaptative Hesed remplacée par android-app/icon.png."
+          # Le PNG source est un symbole blanc sur fond noir et remplit presque
+          # toute la toile. On retire le fond noir et on réserve une marge de
+          # sécurité de 18 % pour éviter le rognage par le masque Android.
+          IM=$(command -v magick || command -v convert)
+          for target in ic_splash ic_launcher_fg; do
+            "$IM" "$ICON" -alpha off -fuzz 8% -transparent black -trim +repage \
+              -resize '64%x64%' -gravity center -background none -extent 1024x1024 \
+              "$RES/drawable-nodpi/$target.png"
+            test -s "$RES/drawable-nodpi/$target.png"
+          done
+          echo "Logo blanc détouré et centré avec marge de sécurité pour le splash et l’icône adaptative."
 
           cat > "$RES/drawable/ic_launcher_mono.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
