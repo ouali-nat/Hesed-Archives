@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     // Un seul flux de recherche pour les deux champs globaux.
-    ['headerSearchInput','homeSearchInput'].forEach(id=>{
+    ['headerSearchInput'].forEach(id=>{
       const input=document.getElementById(id);
       if(!input) return;
       input.addEventListener('input',e=>programmer(e.target.value,id));
@@ -128,25 +128,6 @@ document.addEventListener('DOMContentLoaded', function(){
         }
       },true);
     });
-
-    // Toute saisie/effacement dans les recherches internes doit rester fiable.
-    // Elles sont déjà locales, donc aucun appel réseau supplémentaire n'est créé.
-    document.getElementById('docsSearch')?.addEventListener('input',()=>{
-      if(typeof docsPageCourante!=='undefined') docsPageCourante=1;
-      if(typeof afficherDocumentsPublicsAvecOutils==='function') afficherDocumentsPublicsAvecOutils();
-    },true);
-    document.getElementById('recentsSearch')?.addEventListener('input',()=>{
-      if(typeof recentsPageCourante!=='undefined') recentsPageCourante=1;
-      if(typeof rendreRecentsAvecOutils==='function') rendreRecentsAvecOutils();
-    },true);
-
-    // Le bouton d'effacement/retour doit aussi invalider une recherche réseau.
-    document.addEventListener('input',e=>{
-      if(e.target?.id==='headerSearchInput'||e.target?.id==='homeSearchInput') return;
-      if(e.target?.matches?.('input[type="search"]') && !e.target.value.trim()){
-        // Les recherches internes sont locales ; leur gestionnaire existant suffit.
-      }
-    },true);
 
     window.auroreRechercheRobuste=executer;
   })();

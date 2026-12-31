@@ -31,5 +31,12 @@ test('le champ de saisie est lisible sur mobile et conserve son auto-agrandissem
 });
 
 test('la feuille de style IA est chargée dans la page', () => {
-  assert.match(html, /hesed-ai-chat-polish\.css\?v=20261229-pastel-answer-capsule-v2/);
+  assert.match(html, /hesed-ai-chat-polish\.css\?v=20261231-compact-message-actions-v3/);
+});
+
+test('la capsule des actions et ses icônes sont compactes sur mobile', () => {
+  assert.match(css, /min-height:32px!important;[\s\S]*?padding:2px 4px!important;[\s\S]*?border-radius:12px!important/);
+  assert.match(css, /flex:0 0 28px!important;[\s\S]*?height:28px!important;[\s\S]*?min-height:28px!important/);
+  assert.match(css, /copy-action span:first-child\{font-size:15px!important/);
+  assert.match(css, /chat-action svg\{width:15px!important;height:15px!important/);
 });

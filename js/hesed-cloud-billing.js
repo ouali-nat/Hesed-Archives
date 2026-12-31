@@ -197,6 +197,18 @@
       html[data-color-theme="blanc-pur"] #hesedCloudBillingCard :is(.hc-dialog .hc-modal-lead,.hc-dialog .hc-modal-detail,.hc-dialog .hc-payment-card p,.hc-dialog .hc-payment-foot,.hc-dialog .hc-support-card p){
         color:#555!important;-webkit-text-fill-color:#555!important;
       }
+      #hesedCloudBillingCard .hc-modal-mark{position:relative;}
+      #hesedCloudBillingCard .hc-logo-fallback{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.8rem;font-weight:950;letter-spacing:.01em;line-height:1;}
+      #hesedCloudBillingCard .hc-logo-fallback-hesed{color:#5b21b6;font-size:1rem;}
+      #hesedCloudBillingCard .hc-softpay-logo{position:relative;isolation:isolate;flex:0 0 44px;width:44px;height:44px;}
+      #hesedCloudBillingCard .hc-logo-image{position:relative;z-index:1;display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;}
+      #hesedCloudBillingCard [data-logo-state="loaded"] .hc-logo-fallback{opacity:0;visibility:hidden;}
+      #hesedCloudBillingCard [data-logo-state="error"] .hc-logo-image{display:none;}
+      #hesedCloudBillingCard .hc-payment-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;width:100%;min-width:0;margin-top:12px;}
+      #hesedCloudBillingCard .hc-payment-actions>[hidden]{display:none!important;}
+      #hesedCloudBillingCard .hc-payment-actions>.hc-order-button,#hesedCloudBillingCard .hc-payment-actions>.hc-cancel-order{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:49px;margin:0;border-radius:13px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;}
+      #hesedCloudBillingCard .hc-payment-foot{margin-top:10px;line-height:1.55;}
+      @media(max-width:420px){#hesedCloudBillingCard .hc-softpay-methods{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#hesedCloudBillingCard .hc-softpay-method{min-height:58px;padding:7px 8px;gap:7px;font-size:.68rem}#hesedCloudBillingCard .hc-softpay-logo{width:40px;height:40px;flex-basis:40px}}
       @media(prefers-reduced-motion:reduce){#hesedCloudBillingCard .hc-dialog[open]{animation:none}}
       @media(max-width:520px){#hesedCloudBillingCard .hc-shop-group-title{align-items:flex-start;flex-direction:column;gap:3px}#hesedCloudBillingCard .hc-shop-group-title small{text-align:left}}
 
@@ -264,7 +276,7 @@
       <dialog class="hc-dialog" id="hesedCloudOfferDialog" aria-labelledby="hcDialogTitle">
         <div class="hc-modal-hero">
           <div class="hc-modal-top">
-            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true"><img src="android-app/icon.png" alt="" width="42" height="42"></span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
+            <span class="hc-modal-brand"><span class="hc-modal-mark" aria-hidden="true" data-logo-state="loading"><span class="hc-logo-fallback hc-logo-fallback-hesed">H</span><img class="hc-logo-image" src="/assets/payment/hesed-logo.png" alt="" width="42" height="42" decoding="async" loading="eager" fetchpriority="high"></span><span>HESED CLOUD<small>VOTRE ESPACE, VOTRE LIBERTÉ</small></span></span>
             <button class="hc-dialog-close" type="button" aria-label="Fermer" data-hc-close>×</button>
           </div>
           <span class="hc-kicker">Offre sélectionnée</span>
@@ -287,8 +299,8 @@
             <p id="hcOrderHint">Vous pouvez enregistrer une demande en brouillon. Cela ne réserve pas l’offre et ne déclenche aucun paiement.</p>
             <div class="hc-softpay" id="hcSoftpay" hidden>
               <div class="hc-softpay-methods" role="group" aria-label="Réseau de paiement">
-                <button class="hc-softpay-method hc-softpay-orange" id="hcMethodOrange" type="button" aria-pressed="false"><span class="hc-softpay-logo hc-softpay-logo-orange"><img src="assets/payment/orange-money-logo.webp" alt="Logo Orange Money" width="112" height="112"></span><span>Orange Money</span></button>
-                <button class="hc-softpay-method hc-softpay-moov" id="hcMethodMoov" type="button" aria-pressed="true"><span class="hc-softpay-logo hc-softpay-logo-moov"><img src="assets/payment/moov-money-logo.webp" alt="Logo Moov Money" width="112" height="75"></span><span>Moov Money</span></button>
+                <button class="hc-softpay-method hc-softpay-orange" id="hcMethodOrange" type="button" aria-pressed="false"><span class="hc-softpay-logo hc-softpay-logo-orange" data-logo-state="loading"><span class="hc-logo-fallback">OM</span><img class="hc-logo-image" src="/assets/payment/orange-money-logo.webp" alt="" width="72" height="72" decoding="async" loading="eager" fetchpriority="high"></span><span>Orange Money</span></button>
+                <button class="hc-softpay-method hc-softpay-moov" id="hcMethodMoov" type="button" aria-pressed="true"><span class="hc-softpay-logo hc-softpay-logo-moov" data-logo-state="loading"><span class="hc-logo-fallback">M</span><img class="hc-logo-image" src="/assets/payment/moov-money-logo.webp" alt="" width="72" height="48" decoding="async" loading="eager" fetchpriority="high"></span><span>Moov Money</span></button>
               </div>
               <div class="hc-softpay-grid">
                 <label class="hc-field-wide">Numéro Mobile Money<input id="hcPayPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 70 00 00 00" maxlength="18"></label>
@@ -298,9 +310,11 @@
               </div>
               <div class="hc-softpay-breakdown"><div><span>Montant de l’offre</span><strong id="hcSoftpayBase">—</strong></div><div><span>Frais de paiement estimés</span><strong id="hcSoftpayFees">—</strong></div><div class="hc-softpay-total"><span>Total à payer</span><strong id="hcSoftpayAmount">—</strong></div></div>
             </div>
-            <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
-            <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
-            <button class="hc-cancel-order" id="hcCancelOrder" type="button" hidden>Annuler cette demande</button>
+            <div class="hc-payment-actions">
+              <button class="hc-order-button" id="hcDraftOrder" type="button">Enregistrer ma demande</button>
+              <button class="hc-order-button" id="hcPayOrder" type="button" hidden>Payer maintenant</button>
+              <button class="hc-cancel-order" id="hcCancelOrder" type="button" hidden>Annuler cette demande</button>
+            </div>
             <small class="hc-payment-foot">La demande reste en brouillon jusqu’à validation des conditions. Aucun paiement ni quota n’est activé ici.</small>
           </section>
           <div class="hc-modal-footer"><button class="hc-button" type="button" data-hc-close>Fermer</button></div>
@@ -308,6 +322,13 @@
       </dialog>
     `;
     anchor.insertAdjacentElement('afterend', section);
+    section.querySelectorAll('.hc-logo-image').forEach(img => {
+      const host = img.closest('[data-logo-state]');
+      const settle = state => { if (host) host.dataset.logoState = state; };
+      img.addEventListener('load', () => settle('loaded'), { once: true });
+      img.addEventListener('error', () => settle('error'), { once: true });
+      if (img.complete) settle(img.naturalWidth > 0 ? 'loaded' : 'error');
+    });
     card = section;
     section.querySelector('#hesedCloudRefresh')?.addEventListener('click', () => refresh(true));
     const shopToggle = section.querySelector('#hesedCloudShopToggle');

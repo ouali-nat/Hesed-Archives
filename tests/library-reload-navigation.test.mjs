@@ -45,7 +45,7 @@ test('les vues de documents scolaires et ressources effacent le contexte de genr
 test('les scripts modifiés reçoivent une nouvelle version de cache', () => {
   assert.match(html, /aurore-documents\.js\?v=20261230-library-dedicated-screen-v1/);
   assert.match(html, /aurore-pdf-grids\.css\?v=20261229-menu-portal-mobile-v2/);
-  assert.match(html, /aurore-navigation\.js\?v=20261229-library-reload-preserve-v1/);
+  assert.match(html, /aurore-navigation\.js\?v=20261231-card-carousel-swipe-guard-v4/);
 });
 
 test('le menu PDF est déplacé dans body et reste intégralement visible sur mobile', () => {

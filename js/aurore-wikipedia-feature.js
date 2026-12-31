@@ -231,21 +231,25 @@
       section.innerHTML=head+'<p class="hesed-search-empty">'+(horsLigne?'Aucun document correspondant dans les documents déjà consultés sur cet appareil.':'Aucun document Hesed correspondant pour le moment.')+'</p>';
       return;
     }
-    const list=document.createElement('div');list.className='hesed-search-document-list';
-    rows.forEach(doc=>{
-      let card;
-      if(typeof window.auroreCreerCarteDocumentBibliotheque==='function'){
-        card=window.auroreCreerCarteDocumentBibliotheque(doc,{context:'Résultat de recherche Hesed'});
-      }else{
-        card=document.createElement('article');card.className='doc-row';
-        const title=document.createElement('strong');title.textContent=doc.Titre||'Document sans titre';card.append(title);
-      }
-      if(horsLigne){
-        const note=document.createElement('div');note.className='hesed-offline-doc-status';
-        note.innerHTML='<span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Connexion indisponible : résultats issus du cache local. Actualisation en attente.</span>';
-        card.appendChild(note);
-      }
-      list.appendChild(card);
+    const groups=new Map();
+    const categoryOf=doc=>String(doc['Catégorie']||doc.Categorie||doc['Matière']||doc.Genre||'Autres ressources').trim()||'Autres ressources';
+    rows.forEach(doc=>{const key=categoryOf(doc);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(doc);});
+    const list=document.createElement('div');list.className='hesed-search-groups';
+    [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'fr')).forEach(([category,docs],groupIndex)=>{
+      const group=document.createElement('section');group.className='hesed-search-category';group.style.setProperty('--search-group-index',String(groupIndex));
+      const heading=document.createElement('div');heading.className='hesed-search-category-heading';
+      const name=document.createElement('strong');name.textContent=category;
+      const count=document.createElement('small');count.textContent=docs.length+' document'+(docs.length>1?'s':'');
+      heading.append(name,count);group.append(heading);
+      const cards=document.createElement('div');cards.className='hesed-search-document-list';
+      docs.forEach(doc=>{
+        let card;
+        if(typeof window.auroreCreerCarteDocumentBibliotheque==='function')card=window.auroreCreerCarteDocumentBibliotheque(doc,{context:'Résultat de recherche Hesed'});
+        else{card=document.createElement('article');card.className='doc-row';const title=document.createElement('strong');title.textContent=doc.Titre||'Document sans titre';card.append(title);}
+        if(horsLigne){const note=document.createElement('div');note.className='hesed-offline-doc-status';note.innerHTML='<span class="hesed-offline-doc-spinner" aria-hidden="true"></span><span>Connexion indisponible : résultat issu du cache local.</span>';card.appendChild(note);}
+        cards.appendChild(card);
+      });
+      group.append(cards);list.append(group);
     });
     section.replaceChildren();
     const wrapper=document.createElement('div');wrapper.innerHTML=head;

@@ -241,7 +241,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" rel="icon" sizes="192x192" type="image/png"/>
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" rel="icon" sizes="512x512" type="image/png"/>
 <link href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" rel="shortcut icon"/>
-<meta content="#FFFFFF" name="theme-color"/>
+<meta content="#000000" name="theme-color"/>
 <meta content="light" name="color-scheme"/>
 <meta content="yes" name="mobile-web-app-capable"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
@@ -316,6 +316,9 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
     .catch(e=>{console.error('[KaTeX] jsdelivr et unpkg ont tous les deux échoué :',e);window.__AURORE_KATEX_FAILED=true;return false;});
 </script>
 <link as="image" href="https://pub-0433751d08eb49fcafb7355ef0bf42ab.r2.dev/site-logo-1797084437124-5cxx8j.png" rel="preload"/>
+<link rel="preload" as="image" href="/assets/payment/orange-money-logo.webp" type="image/webp" fetchpriority="high" />
+<link rel="preload" as="image" href="/assets/payment/moov-money-logo.webp" type="image/webp" fetchpriority="high" />
+<link rel="preload" as="image" href="/assets/payment/hesed-logo.png" type="image/png" fetchpriority="high" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -415,7 +418,7 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 (function(){try{if(new URLSearchParams(location.search).has('sectionShare')||/^\/s\/[a-f0-9]+$/i.test(location.pathname))document.documentElement.classList.add('aurore-shared-route');}catch(_){}})();
 </script>
 <link rel="stylesheet" href="./css/aurora-ia.css?v=20261213-hesed-line-reveal-share1" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="./css/hesed-ai-chat-polish.css?v=20261229-pastel-answer-capsule-v2">
+<link rel="stylesheet" href="./css/hesed-ai-chat-polish.css?v=20261231-compact-message-actions-v3">
 <link rel="stylesheet" href="./css/aurora-attachments.css?v=20261213-hesed-attachments-editor1" media="print" onload="this.media='all'">
 
 <link rel="stylesheet" href="./css/aurora-content-factory-create.css?aurore_release=20261010-temporary-no-cache1" media="print" onload="this.media='all'">
@@ -472,9 +475,10 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 @media(prefers-reduced-motion:no-preference){.cf-studio-box{animation:cfStudioIn .25s ease-out}.cf-studio-section{scroll-margin-top:20px}@keyframes cfStudioIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
 </style>
 <style id="cf-admin-production-unified">#adminToolbarContentFactory,#adminContentFactoryList{display:none!important}</style>
-<link rel="stylesheet" href="./css/aurore-access-lock.css?aurore_release=20261010-temporary-no-cache1">
+<link rel="stylesheet" href="./css/aurore-access-lock.css?v=20261229-gemini-auth-local-v1&aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/aurore-shape-system.css?v=20260929-shape-v1&aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/aurore-folder-navigation-final.css?v=20261225-ad-card-height-flow-v17">
+<link rel="stylesheet" href="./css/hesed-auth-gemini-local.css?v=20261231-screen-theme-text-v3">
 <style id="aurore-admin-modern-v1">
 /* Administration — modernisation progressive, sans modifier les fonctions métier. */
 .admin-detail{padding-top:10px}
@@ -724,7 +728,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <div class="access-card access-card-redesign">
 <div class="access-card-body">
 <div class="access-institution">
-<div aria-hidden="true" class="access-logo" id="accessBrandLogo"></div>
+<div aria-hidden="true" class="access-logo" id="accessBrandLogo"><img src="/assets/payment/hesed-logo.png" alt="" width="72" height="72" decoding="async" fetchpriority="high"></div>
 <div class="access-brand-wrap">
 <div class="access-brand">Hesed Archives</div>
 <div class="access-tagline">Bibliothèque numérique d'Hesed</div>
@@ -855,8 +859,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <header class="hesed-organic-site-header">
 <div class="wrap header-inner">
 <div class="brand">
-<div aria-hidden="true" class="brand-logo" id="brandLogo">
-</div><div class="brand-text">
+<div aria-hidden="true" class="brand-logo" id="brandLogo"><img src="/assets/payment/hesed-logo.png" alt="" width="64" height="64" decoding="async" fetchpriority="high"></div><div class="brand-text">
 <div class="site-name">Hesed Archives</div>
 <div class="site-tag">Bibliothèque numérique d'Hesed</div>
 </div>
@@ -949,8 +952,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 </div>
 <!-- Accès direct aux deux espaces depuis l’accueil. Le contenu reste chargé dans l’écran Bibliothèque. -->
 <div class="hesed-library-switch hesed-home-library-switch" id="hesedHomeLibrarySwitch" role="tablist" aria-label="Choisir un espace Hesed">
-  <button type="button" class="is-active" data-hesed-home-library-tab="library" role="tab" aria-selected="true"><span aria-hidden="true">▤</span> Bibliothèque</button>
-  <button type="button" data-hesed-home-library-tab="cards" role="tab" aria-selected="false"><span aria-hidden="true">▧</span> Cartes</button>
+  <button type="button" class="is-active" data-hesed-home-library-tab="library" role="tab" aria-selected="true">Bibliothèque</button>
+  <button type="button" data-hesed-home-tab="home" aria-label="Aller à la page d’accueil">Accueil</button>
+  <button type="button" data-hesed-home-library-tab="cards" role="tab" aria-selected="false">Cartes</button>
 </div>
 <!-- Bloc d'annonce administrable — masqué par défaut, n'apparaît que si un
          message est actif côté Supabase (voir chargerAnnonceAccueil()). Aucune
@@ -1034,8 +1038,9 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <!-- Rayons et cartes : contenu de l’écran Bibliothèque, pas de l’accueil. -->
 <div id="hesedLibraryExperience" data-page="library" class="hesed-home-library" aria-label="Bibliothèque et cartes Hesed">
   <div class="hesed-library-switch" role="tablist" aria-label="Espaces de la bibliothèque">
-    <button type="button" class="is-active" data-hesed-library-tab="library" role="tab" aria-selected="true"><span aria-hidden="true">▤</span> Bibliothèque</button>
-    <button type="button" data-hesed-library-tab="cards" role="tab" aria-selected="false"><span aria-hidden="true">▧</span> Cartes</button>
+    <button type="button" class="is-active" data-hesed-library-tab="library" role="tab" aria-selected="true">Bibliothèque</button>
+    <button type="button" data-hesed-library-home aria-label="Aller à la page d’accueil">Accueil</button>
+    <button type="button" data-hesed-library-tab="cards" role="tab" aria-selected="false">Cartes</button>
   </div>
   <div class="hesed-library-pages" id="hesedLibraryPages">
     <section class="hesed-library-page" id="hesedLibraryPage" data-hesed-library-page="library" role="tabpanel" aria-hidden="false">
@@ -3435,10 +3440,24 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
   document.getElementById('gSignInBtn').innerHTML =
     '<button type="button" id="btnGoogleConnexion" disabled aria-busy="true" title="Préparation de la connexion sécurisée…" style="display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--bordure); border-radius:100px; padding:8px 16px; font-size:0.82rem; font-weight:600; color:#1F1B2E; opacity:.58; cursor:wait;">' +
-    '<svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l6-6C34.5 5.5 29.5 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.2-.1-2.4-.3-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l6-6C34.5 6.5 29.5 4.5 24 4.5c-8 0-14.8 4.6-18 11.2l0.3-1z"/><path fill="#4CAF50" d="M24 44.5c5.4 0 10.3-1.9 14-5.4l-6.5-5.5c-2 1.4-4.6 2.4-7.5 2.4-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.2 39.8 16 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.6l6.5 5.5C41.5 36 44.5 30.5 44.5 24c0-1.2-.1-2.4-.3-3.5z"/></svg>' +
-    'Se connecter avec Google</button>';
+    '<svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l6-6C34.5 5.5 29.5 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.2-.1-2.4-.3-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l6-6C34.5 6.5 29.5 4.5 24 4.5c-8 0-14.8 4.6-18 11.2l0.3-1z"/><path fill="#4CAF50" d="M24 44.5c5.4 0 10.3-1.9 14-5.4l-6.5-5.5c-2 1.4-4.6 2.4-7.5 2.4-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.2 39.8 16 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.6l6.5 5.5C41.5 36 44.5 30.5 44.5 24c0-1.2-.1-2.4-.3-3.5z"/></svg>' +
+    '<span>Google</span></button>';
 
+  const authProviderHost = document.getElementById('gSignInBtn');
   const btnGoogleConnexion = document.getElementById('btnGoogleConnexion');
+  if(authProviderHost && btnGoogleConnexion){
+    const providers = document.createElement('div');
+    providers.className = 'hesed-auth-provider-actions';
+    const emailButton = document.createElement('button');
+    emailButton.type = 'button';
+    emailButton.id = 'btnEmailConnexion';
+    emailButton.className = 'hesed-auth-provider-email';
+    emailButton.setAttribute('aria-label','Se connecter avec une adresse e-mail');
+    emailButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>E-mail</span>';
+    authProviderHost.replaceChildren(providers);
+    providers.append(btnGoogleConnexion,emailButton);
+    emailButton.addEventListener('click',()=>window.auroreOuvrirConnexionEmail?.());
+  }
   function activerBoutonGooglePret(){
     if(!btnGoogleConnexion) return;
     btnGoogleConnexion.disabled=false;
@@ -4110,18 +4129,20 @@ body:not(.site-locked) #accessLock{display:none!important;}
     const form=document.getElementById('homeSearchForm');
     if(!input||!form||input.dataset.manualSearchReady==='1')return;
     input.dataset.manualSearchReady='1';
-    let autoriser=false;
-    input.addEventListener('input',e=>{
-      if(!autoriser){e.stopImmediatePropagation();}
-      autoriser=false;
-    },true);
     const lancer=()=>{
       const value=input.value.trim();
-      if(!value)return;
-      autoriser=true;
-      input.dispatchEvent(new Event('input',{bubbles:true}));
+      if(value.length<2)return;
+      if(typeof window.auroreRechercherAvecPrioriteHesed==='function'){
+        window.auroreRechercherAvecPrioriteHesed(value);
+      }else if(typeof window.auroreRechercheRobuste==='function'){
+        window.auroreRechercheRobuste(value);
+      }
     };
     form.addEventListener('submit',e=>{e.preventDefault();lancer();});
+    input.addEventListener('keydown',e=>{
+      if(e.key!=='Enter')return;
+      e.preventDefault();e.stopImmediatePropagation();lancer();
+    },true);
   })();
 
   document.getElementById('uploadIconHost').innerHTML = ICONS.upload;
@@ -5498,13 +5519,13 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="js/aurore-publicites.js?v=20261213-r2-auth1"></script>
 <script defer src="js/aurore-pdf-reader.js?v=20261229-reader-render-v11"></script>
 <script defer src="js/hesed-pdf-enhancements.js?v=20261222-bookmarks-compact-recent-hide3"></script>
-<script defer src="js/aurore-navigation.js?v=20261230-catalogue-subject-context-v2"></script>
+<script defer src="js/aurore-navigation.js?v=20261231-card-carousel-swipe-guard-v4"></script>
 <script defer src="js/hesed-contests-community.js?v=20261229-contest-catalog-v3"></script>
 <script defer src="js/hesed-community-subjects.js?v=20261211-community-subjects2"></script>
 <script defer src="./js/aurore-theme-logic.js?aurore_release=20261229-statusbar-sync-v3"></script>
 <script defer src="js/site-config.js?v=20261222-logo-offline-v3"></script>
 <script defer src="js/hesed-ad-crossfade.js?v=20261229-preload-all-variants-v1"></script>
-<script defer src="js/hesed-library-cards.js?v=20261230-home-library-switch-v2"></script>
+<script defer src="js/hesed-library-cards.js?v=20261231-home-nav-v3"></script>
 <script defer src="js/aurore-personal-documents.js?v=20261110-personal-works1"></script>
 <div aria-hidden="true" class="welcome-modal" hidden="" id="welcomeModal">
 <div class="welcome-modal-backdrop" data-welcome-close=""></div>
@@ -5584,7 +5605,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <script defer src="./js/aurore-download-navigation-guard.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="./js/aurore-pdf-navigation-guard.js?aurore_fresh=20261010-temporary-no-cache1"></script>
 <script defer src="js/aurore-personal-folders.js?v=20261113-storage-quota-works1"></script>
-<script defer src="js/hesed-cloud-billing.js?v=20261229-softpay-inline-v4"></script>
+<script defer src="js/hesed-cloud-billing.js?v=20261231-payment-logo-assets-v5"></script>
 <script defer src="js/hesed-paid-ad-campaigns.js?v=20261227-paid-ad-entitlements1"></script>
 <script defer src="js/hesed-profile-refresh.js?v=20261229-independent-blocks-v1"></script>
 <!-- Menu principal style ChatGPT : accès rapide à l'historique Hesed et à sa réduction. -->
@@ -5642,7 +5663,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
 
 
-<script defer src="js/aurore-personal-end-runtime.js?v=20261223-section-short-links-v2"></script>
+<script defer src="js/aurore-personal-end-runtime.js?v=20261231-search-engine-unified-v3"></script>
 
 
 
@@ -5656,7 +5677,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
      ICONS, echapperHtmlPub, creerSnapshotNavigation, navigationParPopState,
      history) et ses propres écouteurs "input" sur les champs de recherche
      existants, sans modifier la recherche interne aux documents Hesed. -->
-<script defer src="js/aurore-wikipedia-feature.js?v=20261225-hesed-first-four-wiki-v2"></script>
+<script defer src="js/aurore-wikipedia-feature.js?v=20261231-search-categories-animation-v3"></script>
 <!-- =============================================================
      AURORE IA — ÉTAPE 2 : connexion sécurisée au modèle IA
      La clé API reste côté serveur dans Supabase Edge Functions. Le navigateur appelle uniquement la fonction sécurisée « aurore-ia ».

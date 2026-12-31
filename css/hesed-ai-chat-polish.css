@@ -172,3 +172,22 @@
 }
 [data-theme="light"] #screen-aurore-ia .aurore-ia-message.assistant>.aurore-ia-message-actions .aurore-ia-copy-action,
 [data-theme="light"] #screen-aurore-ia .aurore-ia-message.assistant>.aurore-ia-message-actions .aurore-ia-chat-action{color:#684B85!important}
+
+/* Actions des réponses IA : capsule plus discrète et icônes compactes sur mobile. */
+#screen-aurore-ia .aurore-ia-message.assistant>.aurore-ia-message-actions{
+  min-height:32px!important;
+  padding:2px 4px!important;
+  gap:3px!important;
+  border-radius:12px!important;
+}
+#screen-aurore-ia .aurore-ia-message.assistant>.aurore-ia-message-actions .aurore-ia-copy-action,
+#screen-aurore-ia .aurore-ia-message.assistant>.aurore-ia-message-actions .aurore-ia-chat-action{
+  flex:0 0 28px!important;
+  width:28px!important;
+  min-width:28px!important;
+  height:28px!important;
+  min-height:28px!important;
+  border-radius:8px!important;
+}
+#screen-aurore-ia .aurore-ia-message.assistant>.aurore-ia-message-actions .aurore-ia-copy-action span:first-child{font-size:15px!important;}
+#screen-aurore-ia .aurore-ia-message.assistant>.aurore-ia-message-actions .aurore-ia-chat-action svg{width:15px!important;height:15px!important;}

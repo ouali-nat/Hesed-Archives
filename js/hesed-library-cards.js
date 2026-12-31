@@ -367,9 +367,12 @@
     // Aucun geste de la page d’accueil ne détourne le contenu vers la bibliothèque.
     document.addEventListener('pointerdown', event => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.ad-slot,[data-no-library-swipe]')) return;
+      if (event.target.closest('button,a,input,textarea,select,[contenteditable="true"],.ad-slot,.hesed-card-carousel-stage,.hesed-cards-masonry,#hesedCardsCarousel,[data-no-library-swipe]')) return;
       const activeScreen = document.querySelector('.screen.active');
-      if (activeScreen?.id !== 'screen-livres' || !viewport?.contains(event.target)) return;
+      const libraryExperience = $('hesedLibraryExperience');
+      // Le balayage entre les onglets ne fonctionne que depuis la page Rayons.
+      // Les cartes gardent ainsi la priorité absolue sur leur propre carrousel tactile.
+      if (activeScreen?.id !== 'screen-livres' || libraryExperience?.dataset.page !== 'library' || !viewport?.contains(event.target)) return;
       pointerStart = { x: event.clientX, y: event.clientY, id: event.pointerId, screen: activeScreen.id };
     }, { passive: true });
     document.addEventListener('pointerup', event => {
@@ -382,8 +385,8 @@
       // Le geste horizontal commute les deux espaces dans l’écran Bibliothèque.
       if (activeScreen?.id !== 'screen-livres' || !viewport?.contains(event.target)) return;
       const current = $('hesedLibraryExperience')?.dataset.page || 'library';
-      if (current === 'library' && dx < 0) switchLibraryPage('cards');
-      else if (current === 'cards' && dx > 0) switchLibraryPage('library');
+      if (current !== 'library') return;
+      if (dx < 0) switchLibraryPage('cards');
     }, { passive: true });
     document.addEventListener('pointercancel', () => { pointerStart = null; }, { passive: true });
   }
@@ -672,6 +675,13 @@
     let rememberedPage = 'library';
     try { rememberedPage = sessionStorage.getItem('hesed:library-inner-page') === 'cards' ? 'cards' : 'library'; } catch (_) {}
     root.querySelectorAll('[data-hesed-library-tab]').forEach(tab => tab.addEventListener('click', () => switchLibraryPage(tab.dataset.hesedLibraryTab)));
+    document.querySelectorAll('[data-hesed-home-tab="home"], [data-hesed-library-home]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (typeof window.afficherEcran === 'function') window.afficherEcran('screen-home');
+        else document.getElementById('screen-home')?.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
     document.querySelectorAll('[data-hesed-home-library-tab]').forEach(tab => {
       tab.addEventListener('click', () => {
         const page = tab.dataset.hesedHomeLibraryTab === 'cards' ? 'cards' : 'library';

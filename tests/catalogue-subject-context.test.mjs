@@ -33,6 +33,6 @@ test('les associations pédagogiques sont paginées avec un ordre déterministe'
 });
 
 test('les deux scripts modifiés utilisent une nouvelle clé de cache', () => {
-  assert.match(html, /aurore-navigation\.js\?v=20261230-catalogue-subject-context-v2/);
+  assert.match(html, /aurore-navigation\.js\?v=20261231-card-carousel-swipe-guard-v4/);
   assert.match(html, /aurore-admin-parcours\.js\?v=20261230-catalogue-subject-context-v2/);
 });

@@ -46,8 +46,10 @@ test('les deux espaces gardent leurs onglets et panneaux accessibles', () => {
 test('la galerie masonry affiche les images en continu et conserve le téléchargement individuel', () => {
   assert.match(script, /pointerup/);
   assert.match(script, /activeScreen\?\.id !== 'screen-livres'/);
-  assert.match(script, /current === 'library' && dx < 0/);
-  assert.match(script, /current === 'cards' && dx > 0/);
+  assert.match(script, /libraryExperience\?\.dataset\.page !== 'library'/);
+  assert.match(script, /if \(current !== 'library'\) return;/);
+  assert.match(script, /\.hesed-card-carousel-stage,\.hesed-cards-masonry,#hesedCardsCarousel/);
+  assert.doesNotMatch(script, /current === 'cards' && dx > 0/);
   assert.match(script, /Les rayons sont chargés uniquement lorsque l’utilisateur ouvre Bibliothèque/);
   assert.doesNotMatch(script, /void allerLivres\(\)/);
   assert.match(script, /hesed:library-inner-page/);
