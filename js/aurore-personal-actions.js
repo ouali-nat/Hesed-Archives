@@ -449,6 +449,57 @@
   const KEY_BIOMETRIE='aurore_biometrie_credential_';
   const KEY_BIOMETRIE_PROMPTED='aurore_biometrie_prompted_';
   function codeStocke(){return userKey()?localStorage.getItem(KEY_CODE+userKey()):null;}
+  const CODE_PERSONNEL_IDLE_MS=5*60*1000;
+  const CODE_PERSONNEL_LOCK_KEY='hesed_personal_lock_required';
+  const CODE_PERSONNEL_HIDDEN_AT='hesed_personal_hidden_at';
+  let codePersonnelTimer=null;
+  let codePersonnelUnlockedAt=0;
+  let codePersonnelPromptOpen=false;
+  async function appelerCodePersonnel(action,code,nouveauCode){
+    if(!session?.access_token||!session?.id)throw new Error('SESSION_ABSENTE');
+    const response=await fetchPersonnelAvecTimeout(`${SUPABASE_URL}/functions/v1/hesed-personal-access-code`,{
+      method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+session.access_token},
+      body:JSON.stringify({action,code,nouveau_code:nouveauCode||undefined})
+    },12000);
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data?.error||'Vérification du code personnel indisponible.');
+    return data;
+  }
+  function marquerEspaceDeverrouille(){
+    codePersonnelUnlockedAt=Date.now();
+    try{sessionStorage.removeItem(CODE_PERSONNEL_LOCK_KEY);sessionStorage.removeItem(CODE_PERSONNEL_HIDDEN_AT);}catch(_){}
+    programmerVerrouillageInactivite();
+  }
+  function verrouillerEspacePersonnel(raison='inactivity'){
+    if(!session?.id||document.getElementById('screen-profil')?.classList.contains('active')!==true)return;
+    if(codePersonnelPromptOpen)return;
+    codePersonnelPromptOpen=true;
+    if(codePersonnelTimer){clearTimeout(codePersonnelTimer);codePersonnelTimer=null;}
+    try{sessionStorage.setItem(CODE_PERSONNEL_LOCK_KEY,'1');}catch(_){}
+    showCode('verify',{securityRelock:true,reason:raison});
+  }
+  function programmerVerrouillageInactivite(){
+    if(codePersonnelTimer)clearTimeout(codePersonnelTimer);
+    if(!session?.id||document.getElementById('screen-profil')?.classList.contains('active')!==true)return;
+    codePersonnelTimer=setTimeout(()=>verrouillerEspacePersonnel('inactivity'),CODE_PERSONNEL_IDLE_MS);
+  }
+  function installerVerrouillageAutomatique(){
+    const activity=()=>{if(!codePersonnelPromptOpen)programmerVerrouillageInactivite();};
+    ['pointerdown','keydown','touchstart','scroll'].forEach(type=>document.addEventListener(type,activity,{passive:true,capture:true}));
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){try{sessionStorage.setItem(CODE_PERSONNEL_HIDDEN_AT,String(Date.now()));sessionStorage.setItem(CODE_PERSONNEL_LOCK_KEY,'1');}catch(_){};return;}
+      let hiddenAt=0;try{hiddenAt=Number(sessionStorage.getItem(CODE_PERSONNEL_HIDDEN_AT)||0);}catch(_){}
+      if(hiddenAt&&Date.now()-hiddenAt>=CODE_PERSONNEL_IDLE_MS)verrouillerEspacePersonnel('background');
+      else programmerVerrouillageInactivite();
+    });
+    window.addEventListener('pagehide',()=>{try{sessionStorage.setItem(CODE_PERSONNEL_LOCK_KEY,'1');sessionStorage.setItem(CODE_PERSONNEL_HIDDEN_AT,String(Date.now()));}catch(_){}});
+    window.addEventListener('pageshow',()=>{
+      let mustLock=false;try{mustLock=sessionStorage.getItem(CODE_PERSONNEL_LOCK_KEY)==='1';}catch(_){}
+      if(mustLock&&document.getElementById('screen-profil')?.classList.contains('active'))verrouillerEspacePersonnel('resume');
+      else programmerVerrouillageInactivite();
+    });
+  }
+  installerVerrouillageAutomatique();
   const cleBiometrie=()=>userKey()?KEY_BIOMETRIE+userKey():'';
   function credentialBiometrique(){try{return cleBiometrie()?localStorage.getItem(cleBiometrie()):null;}catch(_){return null;}}
   const CLE_BIOMETRIE_NATIVE='aurore_biometrie_native_';
@@ -591,8 +642,8 @@
     if(mode==='setup'){
       codeTitle.textContent='Créer votre code d’accès';
       codeIntro.textContent=espaceOptions.afterSetupBiometric
-        ? 'Créez votre code de 4 à 8 chiffres. Hesed proposera ensuite d’activer l’empreinte sur cette installation.'
-        : 'Choisissez un code personnel de 4 à 8 chiffres. Il sera demandé avant l’ouverture de votre espace sur cet appareil.';
+        ? 'Créez votre code personnel de 6 à 8 chiffres. Il sera synchronisé avec votre compte Hesed.'
+        : 'Choisissez un code personnel de 6 à 8 chiffres. Il sera synchronisé avec votre compte Hesed.';
       if(confirmBtn)confirmBtn.textContent='Enregistrer le code';
     } else if(espaceOptions.biometricEnroll){
       codeTitle.textContent='Activer l’empreinte digitale';
@@ -608,6 +659,8 @@
       if(confirmBtn)confirmBtn.textContent='Continuer';
     }
     actualiserBoutonsBiometrie();
+    const cancelButton=document.getElementById('accessCodeCancel');
+    if(cancelButton)cancelButton.hidden=!!espaceOptions.securityRelock;
     codeModal.style.display='flex';codeModal.setAttribute('aria-hidden','false');
     if(mode==='verify'&&!espaceOptions.biometricEnroll&&!espaceOptions.biometricDisable&&(credentialBiometrique()||biometrieNativeConfiguree())){
       // Sur une installation qui a déjà enregistré l’empreinte, lancer le système biométrique sans bouton intermédiaire.
@@ -626,8 +679,7 @@
   }
   async function confirmerReinitialisationCode(){
     if(!session||!userKey()){afficherMessageCode('Reconnectez-vous à votre compte pour réinitialiser ce verrou.','err');return;}
-    if(!window.confirm('Réinitialiser le code local de cet appareil ? Vous devrez créer un nouveau code. Votre mot de passe de compte ne sera pas modifié.'))return;
-    showCode('setup',{...espaceOptions,resetCode:true});
+    afficherMessageCode('Pour réinitialiser un code oublié, reconnectez-vous à votre compte Hesed puis utilisez la procédure de récupération sécurisée. Cette fonction sera activée après validation du parcours e-mail.','err');
   }
   // L'enrôlement est différé après l'ouverture. On le lie explicitement
   // à la session qui a validé le code afin qu'un changement de compte entre
@@ -647,11 +699,21 @@
 
   async function confirmCode(){
     const value=normaliserCodeAcces(codeInput.value);
-    if(!/^[0-9]{4,8}$/.test(value)){afficherMessageCode('Le code doit contenir entre 4 et 8 chiffres. Vérifiez que vous avez saisi uniquement des chiffres, puis réessayez.','err');return;}
+    if(!/^[0-9]{6,8}$/.test(value)){afficherMessageCode('Le code doit contenir entre 6 et 8 chiffres. Vérifiez que vous avez saisi uniquement des chiffres, puis réessayez.','err');return;}
     if(codeMode==='setup'){
       try{
         const options={...espaceOptions};
-        localStorage.setItem(KEY_CODE+userKey(),await hashCode(value));
+        try{
+          await appelerCodePersonnel('set',value);
+        }catch(setError){
+          if(!String(setError?.message||'').includes('CODE_ALREADY_EXISTS'))throw setError;
+          const current=window.prompt('Pour modifier votre code synchronisé, saisissez votre code actuel :');
+          if(current===null)return;
+          const normalizedCurrent=normaliserCodeAcces(current);
+          if(!/^[0-9]{6,8}$/.test(normalizedCurrent))throw new Error('Le code actuel doit contenir entre 6 et 8 chiffres.');
+          await appelerCodePersonnel('change',normalizedCurrent,value);
+        }
+        try{localStorage.removeItem(KEY_CODE+userKey());}catch(_){}
         codeInput.value='';
         if(options.afterSetupBiometric){
           options.afterSetupBiometric=false;
@@ -665,14 +727,29 @@
           return;
         }
         afficherMessageCode('Nouveau code enregistré. Votre espace va s’ouvrir.','ok');
-        setTimeout(()=>{closeCode();ouvrirEspaceInterne(options);},300);
+        setTimeout(()=>{closeCode();codePersonnelPromptOpen=false;ouvrirEspaceInterne(options);marquerEspaceDeverrouille();},300);
       }catch(e){afficherMessageCode('Impossible d’enregistrer le code sur cet appareil.','err');}
       return;
     }
     try{
-      const ok=(await hashCode(value))===codeStocke();
-      if(!ok){afficherMessageCode('Code incorrect. Vous pouvez réessayer ou utiliser « Code oublié ? Réinitialiser ».','err');return;}
-      const options={...espaceOptions};closeCode();
+      let verified=false;
+      let result=null;
+      try{result=await appelerCodePersonnel('verify',value);verified=result?.valid===true;}catch(remoteError){
+        if(!codeStocke())throw remoteError;
+        throw remoteError;
+      }
+      // Si aucun code serveur n'existe encore, migrer l'ancien hash local après
+      // vérification sur l'appareil. Les codes historiques de 4-5 chiffres sont
+      // refusés pour migration et l'utilisateur doit choisir un nouveau code fort.
+      if(result?.setup_required===true){
+        const legacy=codeStocke();
+        if(legacy&&(await hashCode(value))===legacy){
+          if(!/^[0-9]{6,8}$/.test(value))throw new Error('Votre ancien code est trop court. Créez un nouveau code de 6 à 8 chiffres depuis votre espace personnel.');
+          await appelerCodePersonnel('set',value);try{localStorage.removeItem(KEY_CODE+userKey());}catch(_){}verified=true;
+        }
+      }
+      if(!verified){afficherMessageCode('Code incorrect. Réessayez.','err');return;}
+      const options={...espaceOptions};closeCode();codePersonnelPromptOpen=false;
       if(options.biometricEnroll){await enregistrerBiometrie();return;}
       if(options.biometricDisable){try{localStorage.removeItem(cleBiometrie());localStorage.removeItem(CLE_BIOMETRIE_NATIVE+userKey());marquerBiometrieProposee();}catch(_){}actualiserBoutonsBiometrie();actualiserGestionBiometrieProfil();alert('Déverrouillage biométrique désactivé.');return;}
       if(options.afterVerifyBiometric){
@@ -686,7 +763,8 @@
         return;
       }
       ouvrirEspaceInterne(options);
-    }catch(e){afficherMessageCode('Impossible de vérifier le code.','err');}
+      marquerEspaceDeverrouille();
+    }catch(e){afficherMessageCode(e?.message||'Impossible de vérifier le code.','err');}
   }
   const codeActions=document.querySelector('#accessCodeModal .access-code-actions');
   let codePrimaryActions=codeActions?.querySelector('.access-code-primary-actions');
@@ -739,7 +817,7 @@
     const screen=document.getElementById('screen-profil');
     if(screen && options.forceComplete && !screen.querySelector('.profile-completion-banner')){const banner=document.createElement('div');banner.className='profile-completion-banner';banner.textContent='Bienvenue dans votre espace personnel. Avant de commencer, renseignez au minimum votre établissement, votre niveau et votre classe. Ces informations permettent à Hesed de personnaliser et organiser votre expérience.';screen.insertBefore(banner,screen.querySelector('.profile-card'));}
     auroreMasquerInvitationEspacePersonnel(false);
-     afficherEcran('screen-profil');setTimeout(()=>chargerDonneesEspacePersonnel?.(),0);
+     afficherEcran('screen-profil');marquerEspaceDeverrouille();setTimeout(()=>chargerDonneesEspacePersonnel?.(),0);
   }
   function ouvrirEspaceAvecCode(options={}){
     if(!session)return;
@@ -756,9 +834,9 @@
   }
   window.ouvrirEspaceAvecCode=ouvrirEspaceAvecCode;
   document.getElementById('accessCodeConfirm')?.addEventListener('click',confirmCode);
-  document.getElementById('accessCodeCancel')?.addEventListener('click',closeCode);
-  codeModal?.addEventListener('click',e=>{if(e.target===codeModal)closeCode();});
-  codeInput?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmCode();if(e.key==='Escape')closeCode();});
+  document.getElementById('accessCodeCancel')?.addEventListener('click',()=>{if(!espaceOptions.securityRelock)closeCode();});
+  codeModal?.addEventListener('click',e=>{if(e.target===codeModal&&!espaceOptions.securityRelock)closeCode();});
+  codeInput?.addEventListener('keydown',e=>{if(e.key==='Enter')confirmCode();if(e.key==='Escape'&&!espaceOptions.securityRelock)closeCode();});
 
   // Gestion du code et du raccourci biométrique depuis le profil.
   const meta=document.querySelector('#screen-profil .profile-meta');

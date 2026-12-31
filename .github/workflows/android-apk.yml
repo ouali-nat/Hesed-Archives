@@ -95,6 +95,12 @@ jobs:
               <category android:name="android.intent.category.BROWSABLE" />
               <data android:scheme="app.vercel.aurore-section-archivescom.twa" android:host="auth" />
           </intent-filter>
+          <intent-filter android:autoVerify="true">
+              <action android:name="android.intent.action.VIEW" />
+              <category android:name="android.intent.category.DEFAULT" />
+              <category android:name="android.intent.category.BROWSABLE" />
+              <data android:scheme="https" android:host="hesed-archives.vercel.app" />
+          </intent-filter>
           '''
           i = s.index('</activity>')
           open(p, 'w', encoding='utf-8').write(s[:i] + f + s[i:])
