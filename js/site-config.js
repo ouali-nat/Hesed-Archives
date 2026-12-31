@@ -380,8 +380,25 @@
       finally { logoLoadPromise = null; }
     }
 
-    async function detecterTypeImage(fichier) {
-      const head = new Uint8Array(await fichier.slice(0, 4096).arrayBuffer());
+    // Android WebView peut perdre l'accès au content:// du sélecteur après
+    // une première lecture de tranche. On lit donc le fichier une seule fois
+    // dès sa sélection, puis on réutilise les mêmes octets pour tous les envois.
+    function lireOctetsLogo(fichier) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const value = reader.result;
+          if (value instanceof ArrayBuffer && value.byteLength === fichier.size && value.byteLength > 0) resolve(value);
+          else reject(new Error('Le téléphone a fourni un fichier incomplet. Sélectionne à nouveau l’image puis réessaie.'));
+        };
+        reader.onerror = () => reject(new Error('Android ne parvient pas à lire ce fichier. Rouvre le sélecteur et choisis de nouveau l’image depuis la mémoire du téléphone.'));
+        reader.onabort = () => reject(new Error('La lecture du fichier a été interrompue. Réessaie.'));
+        reader.readAsArrayBuffer(fichier);
+      });
+    }
+
+    async function detecterTypeImage(fichier, octets) {
+      const head = new Uint8Array(octets.slice(0, 4096));
       const ascii = (debut, fin) => Array.from(head.slice(debut, fin), b => String.fromCharCode(b)).join('');
       const commencePar = (...octets) => octets.every((b, i) => head[i] === b);
 
@@ -461,8 +478,10 @@
         return;
       }
       let typeFichier;
+      let octets;
       try {
-        typeFichier = await detecterTypeImage(fichier);
+        octets = await lireOctetsLogo(fichier);
+        typeFichier = await detecterTypeImage(fichier, octets);
       } catch (erreurFormat) {
         if (msg) { msg.textContent = erreurFormat.message; msg.className = 'form-msg err'; }
         return;
@@ -492,16 +511,17 @@
       try {
         const nomFichier = 'site-logo-' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.' + extension;
         const url = R2_PUBLIC_URL + '/' + nomFichier;
-        // Lire le fichier une seule fois et envoyer explicitement ses octets.
-        const octets = await fichier.arrayBuffer();
+        // Réutiliser les octets lus immédiatement après la sélection : Android
+        // WebView peut invalider ensuite la permission du content:// original.
         if (!octets || octets.byteLength !== fichier.size || octets.byteLength === 0) {
-          throw new Error('Le fichier sélectionné est vide ou n’a pas pu être lu correctement sur cet appareil.');
+          throw new Error('Le fichier sélectionné est vide ou incomplet. Sélectionne à nouveau l’image.');
         }
+        const fichierStable = new Blob([octets], { type: typeFichier });
         etape = 'envoi vers Cloudflare R2';
         const upload = await fetch(R2_WORKER_URL + '/' + nomFichier, {
           method: 'PUT',
-          headers: { 'Content-Type': typeFichier },
-          body: octets,
+          headers: { ...headersAdmin(), 'Content-Type': typeFichier },
+          body: fichierStable,
           cache: 'no-store'
         });
         const uploadBody = await upload.text().catch(() => '');
@@ -511,12 +531,12 @@
         await verifierImage(url);
 
         etape = 'préparation du logo pour les documents PDF';
-        const pdfBlob = await creerLogoPdfPng(fichier);
+        const pdfBlob = await creerLogoPdfPng(fichierStable);
         const pdfNom = nomFichier.replace(/\.[^.]+$/, '') + '-pdf.png';
         const pdfUrl = R2_PUBLIC_URL + '/' + pdfNom;
         etape = 'envoi de la version PDF vers Cloudflare R2';
         const pdfUpload = await fetch(R2_WORKER_URL + '/' + pdfNom, {
-          method: 'PUT', headers: { 'Content-Type': 'image/png' }, body: pdfBlob, cache: 'no-store'
+          method: 'PUT', headers: { ...headersAdmin(), 'Content-Type': 'image/png' }, body: pdfBlob, cache: 'no-store'
         });
         const pdfUploadBody = await pdfUpload.text().catch(() => '');
         if (!pdfUpload.ok) throw new Error('La version PDF du logo n’a pas pu être stockée (HTTP ' + pdfUpload.status + '). ' + pdfUploadBody);
