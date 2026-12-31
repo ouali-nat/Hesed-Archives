@@ -819,18 +819,26 @@
     auroreMasquerInvitationEspacePersonnel(false);
      afficherEcran('screen-profil');marquerEspaceDeverrouille();setTimeout(()=>chargerDonneesEspacePersonnel?.(),0);
   }
-  function ouvrirEspaceAvecCode(options={}){
+  async function ouvrirEspaceAvecCode(options={}){
     if(!session)return;
-    if(!codeStocke()){
-      // Premier passage : mémoriser le code sur cet appareil puis proposer
-      // l'activation biométrique. Aux passages suivants, l'empreinte se lance
-      // automatiquement depuis showCode(); le code reste le secours durable.
-      showCode('setup',{...options,afterSetupBiometric:true});
-      return;
+    try{
+      // La source de vérité est le code synchronisé du compte Supabase,
+      // jamais un indicateur local qui disparaît au changement d'appareil.
+      const status=await appelerCodePersonnel('status');
+      const configured=status?.configured===true;
+      if(!configured){
+        showCode('setup',{...options,afterSetupBiometric:true});
+        return;
+      }
+      const biometrieDejaActive=!!credentialBiometrique()||biometrieNativeConfiguree();
+      const propositionDejaFaite=!plateformeNative()&&biometrieDejaProposee();
+      showCode('verify',biometrieDejaActive||propositionDejaFaite?options:{...options,afterVerifyBiometric:true});
+    }catch(error){
+      console.warn('[Espace personnel] statut du code indisponible:',error);
+      // En cas de panne réseau, ne jamais proposer de créer un second code.
+      showCode('verify',options);
+      afficherMessageCode('Vérification du code synchronisé impossible. Vérifiez votre connexion puis réessayez.','err');
     }
-    const biometrieDejaActive=!!credentialBiometrique()||biometrieNativeConfiguree();
-    const propositionDejaFaite=!plateformeNative()&&biometrieDejaProposee();
-    showCode('verify',biometrieDejaActive||propositionDejaFaite?options:{...options,afterVerifyBiometric:true});
   }
   window.ouvrirEspaceAvecCode=ouvrirEspaceAvecCode;
   document.getElementById('accessCodeConfirm')?.addEventListener('click',confirmCode);

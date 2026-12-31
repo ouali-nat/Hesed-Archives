@@ -164,7 +164,7 @@ jobs:
           cat > "$RES/values/hesed_colors.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="hesed_fond">#EDE4F7</color>
+              <color name="hesed_fond">#000000</color>
           </resources>
           XML
 
