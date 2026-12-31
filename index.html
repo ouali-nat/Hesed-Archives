@@ -472,9 +472,10 @@ html.aurore-pull-refreshing #hesedPullRefresh .hesed-pull-icon{
 @media(prefers-reduced-motion:no-preference){.cf-studio-box{animation:cfStudioIn .25s ease-out}.cf-studio-section{scroll-margin-top:20px}@keyframes cfStudioIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
 </style>
 <style id="cf-admin-production-unified">#adminToolbarContentFactory,#adminContentFactoryList{display:none!important}</style>
-<link rel="stylesheet" href="./css/aurore-access-lock.css?aurore_release=20261010-temporary-no-cache1">
+<link rel="stylesheet" href="./css/aurore-access-lock.css?v=20261229-gemini-auth-local-v1&aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/aurore-shape-system.css?v=20260929-shape-v1&aurore_release=20261010-temporary-no-cache1">
 <link rel="stylesheet" href="./css/aurore-folder-navigation-final.css?v=20261225-ad-card-height-flow-v17">
+<link rel="stylesheet" href="./css/hesed-auth-gemini-local.css?v=20261229-gemini-auth-local-v1">
 <style id="aurore-admin-modern-v1">
 /* Administration — modernisation progressive, sans modifier les fonctions métier. */
 .admin-detail{padding-top:10px}
@@ -717,6 +718,7 @@ body:not(.site-locked) #accessLock{display:none!important;}
 <link rel="stylesheet" href="./css/hesed-ad-image-rebuild.css?v=20261226-ad-natural-ratio-v1">
 <link rel="stylesheet" href="./css/hesed-editorial-cleanup.css?v=20261229-sitewide-editorial-v1">
 <link rel="stylesheet" href="./css/hesed-contrast-integrity.css?v=20261229-contrast-audit-v1"/>
+<link rel="stylesheet" href="./css/hesed-home-layout-fix.css?v=20261231-home-layout-fix1">
 </head>
 <body class="site-locked">
 <!-- ===== PORTAIL D'ACCÈS ===== -->
@@ -3427,10 +3429,24 @@ body:not(.site-locked) #accessLock{display:none!important;}
 
   document.getElementById('gSignInBtn').innerHTML =
     '<button type="button" id="btnGoogleConnexion" disabled aria-busy="true" title="Préparation de la connexion sécurisée…" style="display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--bordure); border-radius:100px; padding:8px 16px; font-size:0.82rem; font-weight:600; color:#1F1B2E; opacity:.58; cursor:wait;">' +
-    '<svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l6-6C34.5 5.5 29.5 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.2-.1-2.4-.3-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l6-6C34.5 6.5 29.5 4.5 24 4.5c-8 0-14.8 4.6-18 11.2l0.3-1z"/><path fill="#4CAF50" d="M24 44.5c5.4 0 10.3-1.9 14-5.4l-6.5-5.5c-2 1.4-4.6 2.4-7.5 2.4-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.2 39.8 16 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.6l6.5 5.5C41.5 36 44.5 30.5 44.5 24c0-1.2-.1-2.4-.3-3.5z"/></svg>' +
-    'Se connecter avec Google</button>';
+    '<svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l6-6C34.5 5.5 29.5 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.2-.1-2.4-.3-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l6-6C34.5 6.5 29.5 4.5 24 4.5c-8 0-14.8 4.6-18 11.2l0.3-1z"/><path fill="#4CAF50" d="M24 44.5c5.4 0 10.3-1.9 14-5.4l-6.5-5.5c-2 1.4-4.6 2.4-7.5 2.4-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.2 39.8 16 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.6l6.5 5.5C41.5 36 44.5 30.5 44.5 24c0-1.2-.1-2.4-.3-3.5z"/></svg>' +
+    '<span>Google</span></button>';
 
+  const authProviderHost = document.getElementById('gSignInBtn');
   const btnGoogleConnexion = document.getElementById('btnGoogleConnexion');
+  if(authProviderHost && btnGoogleConnexion){
+    const providers = document.createElement('div');
+    providers.className = 'hesed-auth-provider-actions';
+    const emailButton = document.createElement('button');
+    emailButton.type = 'button';
+    emailButton.id = 'btnEmailConnexion';
+    emailButton.className = 'hesed-auth-provider-email';
+    emailButton.setAttribute('aria-label','Se connecter avec une adresse e-mail');
+    emailButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span>E-mail</span>';
+    authProviderHost.replaceChildren(providers);
+    providers.append(btnGoogleConnexion,emailButton);
+    emailButton.addEventListener('click',()=>window.auroreOuvrirConnexionEmail?.());
+  }
   function activerBoutonGooglePret(){
     if(!btnGoogleConnexion) return;
     btnGoogleConnexion.disabled=false;

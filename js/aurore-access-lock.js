@@ -124,7 +124,17 @@
     if(resendCountdown){ resendCountdown.style.display='block'; resendCountdown.textContent='Vous pouvez demander un nouvel e-mail de confirmation.'; }
   }
 
-  function afficherModeConnexionEmail(){ form.style.display='none'; loginForm.style.display='grid'; loginSwitch.style.display='none'; setTimeout(()=>document.getElementById('loginEmail')?.focus(),50); }
+  function afficherModeConnexionEmail(){
+    if(!modal) return;
+    modal.style.display='flex';
+    modal.setAttribute('aria-hidden','false');
+    form.style.display='none';
+    loginForm.style.display='grid';
+    loginSwitch.style.display='none';
+    if(loginMsg) loginMsg.style.display='none';
+    setTimeout(()=>document.getElementById('loginEmail')?.focus(),80);
+  }
+  window.auroreOuvrirConnexionEmail = afficherModeConnexionEmail;
   function afficherModeInscription(){ form.style.display='grid'; loginForm.style.display='none'; loginSwitch.style.display='flex'; if(resendWrap) resendWrap.style.display=dernierEmailInscription?'grid':'none'; }
   function getVisitorId(){
     try{let id=localStorage.getItem('aurore_visitor_id');if(!id){id=(crypto?.randomUUID?crypto.randomUUID():('v-'+Date.now()+'-'+Math.random().toString(36).slice(2)));localStorage.setItem('aurore_visitor_id',id);}return id;}catch(e){return 'v-'+Date.now();}
