@@ -229,11 +229,16 @@ jobs:
               <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
                   <item name="android:windowSplashScreenBackground">@color/hesed_fond</item>
                   <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
-                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="android:statusBarColor">#000000</item>
+                  <item name="android:windowLightStatusBar">false</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>
           </resources>
           XML
+
+          # Le thème normal et le thème de lancement gardent tous deux
+          # un fond système noir avec des icônes claires par défaut.
+          python3 "$GITHUB_WORKSPACE/.github/scripts/fix_android_statusbar_theme.py" "$RES"
 
           # Vérifie explicitement l'icône déclarée par l'application.
           python3 - android/app/src/main/AndroidManifest.xml <<'PY'
@@ -312,6 +317,7 @@ jobs:
           retention-days: 14
 
       - name: Publication (lien de telechargement direct)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest

@@ -1,51 +1,63 @@
-/* Aurore — synchronisation des barres système mobile avec le thème du site. */
+/* Hesed — synchronisation des barres système Android/iOS avec le thème réel. */
 (function(){
   'use strict';
-  function meta(name){
-    return document.querySelector('meta[name="'+name+'"]');
+  function meta(name){return document.querySelector('meta[name="'+name+'"]');}
+  function hexColor(value,fallback){
+    var v=String(value||'').trim();
+    var short=v.match(/^#([0-9a-f]{3})$/i);
+    if(short)return '#'+short[1].split('').map(x=>x+x).join('').toUpperCase();
+    var full=v.match(/^#([0-9a-f]{6})$/i);
+    if(full)return full[0].toUpperCase();
+    var rgb=v.match(/^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i);
+    if(rgb)return '#'+rgb.slice(1,4).map(x=>Math.max(0,Math.min(255,Number(x))).toString(16).padStart(2,'0')).join('').toUpperCase();
+    return fallback;
   }
   function couleurTheme(){
-    const root=document.documentElement;
-    const css=getComputedStyle(root);
-    const sombre=root.getAttribute('data-theme')==='dark';
-    const forte=(css.getPropertyValue('--theme-strong')||'').trim();
-    const primaire=(css.getPropertyValue('--theme-primary')||'').trim();
-    const fond=(css.getPropertyValue('--fond')||'').trim();
-    const fallback=document.querySelector('meta[name="theme-color"]')?.getAttribute('content')||'#090812';
-    return {sombre,forte:forte||primaire||fallback,primaire:primaire||forte||fallback,fond:fond||fallback};
+    var root=document.documentElement,css=getComputedStyle(root);
+    var sombre=root.getAttribute('data-theme')==='dark';
+    var fallback=sombre?'#000000':'#FFFFFF';
+    var fond=hexColor(css.getPropertyValue('--fond'),fallback);
+    // La barre système doit prolonger le fond du site, pas reprendre sa couleur d'accentuation.
+    if(sombre&&/^#(?:FFFFFF|F[0-9A-F]{5})$/i.test(fond))fond='#000000';
+    return {sombre:sombre,fond:fond};
   }
-  // Application Android (Capacitor) : la barre d'état native suit la couleur du thème.
-  // Sans effet dans le navigateur ou si le plugin StatusBar n'est pas installé.
   function barreEtatNative(c){
     try{
-      const cap=window.Capacitor;
+      var cap=window.Capacitor;
       if(!cap||!cap.isNativePlatform||!cap.isNativePlatform())return;
-      const sb=(cap.Plugins&&cap.Plugins.StatusBar)||null;
+      var sb=(cap.Plugins&&cap.Plugins.StatusBar)||(window.CapacitorPlugins&&window.CapacitorPlugins.StatusBar)||null;
       if(!sb)return;
-      if(sb.setBackgroundColor&&/^#[0-9a-f]{6}$/i.test(c.forte))sb.setBackgroundColor({color:c.forte});
-      if(sb.setStyle)sb.setStyle({style:'DARK'});
-    }catch(_){}
+      // overlaysWebView=false garde une vraie zone système dédiée au-dessus de la WebView.
+      if(sb.setOverlaysWebView)sb.setOverlaysWebView({overlay:false});
+      if(sb.setBackgroundColor)sb.setBackgroundColor({color:c.fond});
+      // Capacitor v6 : DARK = caractères clairs ; LIGHT = caractères sombres.
+      if(sb.setStyle)sb.setStyle({style:c.sombre?'DARK':'LIGHT'});
+    }catch(e){console.warn('[Hesed] Synchronisation de la barre système indisponible.',e);}
   }
   function synchroniser(){
     try{
-      const c=couleurTheme();
-      const theme=meta('theme-color');
-      if(theme)theme.setAttribute('content',c.forte);
-      const scheme=meta('color-scheme');
-      if(scheme)scheme.setAttribute('content',c.sombre?'dark light':'light dark');
-      const apple=meta('apple-mobile-web-app-status-bar-style');
+      var c=couleurTheme(),theme=meta('theme-color');
+      if(theme)theme.setAttribute('content',c.fond);
+      var scheme=meta('color-scheme');
+      if(scheme)scheme.setAttribute('content',c.sombre?'dark':'light');
+      var apple=meta('apple-mobile-web-app-status-bar-style');
       if(apple)apple.setAttribute('content',c.sombre?'black-translucent':'default');
       document.documentElement.style.setProperty('color-scheme',c.sombre?'dark':'light');
       barreEtatNative(c);
-    }catch(_){}
+    }catch(e){console.warn('[Hesed] Mise à jour du thème système impossible.',e);}
   }
-  const observer=new MutationObserver((mutations)=>{
-    if(mutations.some(m=>m.type==='attributes'&&(m.attributeName==='data-theme'||m.attributeName==='data-color-theme'))){
-      requestAnimationFrame(synchroniser);
-    }
+  var pending=false;
+  function schedule(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(function(){pending=false;synchroniser();});
+  }
+  var observer=new MutationObserver(function(mutations){
+    if(mutations.some(function(m){return m.type==='attributes'&&(m.attributeName==='data-theme'||m.attributeName==='data-color-theme');}))schedule();
   });
   observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-color-theme']});
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',synchroniser,{once:true});
   else synchroniser();
   window.addEventListener('pageshow',synchroniser,{passive:true});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)synchroniser();});
 })();
