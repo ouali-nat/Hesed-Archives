@@ -20,41 +20,85 @@
     if (typeof headersAdmin !== 'function') throw new Error('Session Hesed indisponible.');
     return { ...headersAdmin(), ...extra };
   }
+  async function attendreAuthReady() {
+    if (window.__hesedAuthReady === true) return;
+    await new Promise((resolve, reject) => {
+      let settled = false;
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        window.removeEventListener('aurore:auth-ready', onReady);
+        if (error) reject(error); else resolve();
+      };
+      const onReady = () => finish();
+      const timer = setTimeout(() => finish(new Error('La restauration de la session Hesed prend trop de temps. Actualise la page puis réessaie.')), 15000);
+      window.addEventListener('aurore:auth-ready', onReady, { once:true });
+      if (window.__hesedAuthReady === true) finish();
+    });
+  }
+
   async function assertReady() {
     if (typeof SUPABASE_URL === 'undefined' || !SUPABASE_URL || typeof R2_WORKER_URL === 'undefined' || !R2_WORKER_URL) throw new Error('La configuration du dépôt Hesed n’est pas disponible.');
-    if (!session || !session.access_token || !session.id) throw new Error('La session Hesed n’est pas encore prête. Actualise la page après la connexion.');
+    await attendreAuthReady();
+    if (!session || !session.access_token || !session.id) throw new Error('Aucune session Hesed active n’a été restaurée. Reconnecte-toi puis réessaie.');
     if (typeof creerUploadR2AvecProgress !== 'function') throw new Error('Le moteur de transfert R2 Hesed est indisponible.');
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    let response;
-    try {
-      response = await fetch(
-        SUPABASE_URL + '/rest/v1/Profils?select=id,role,banni&id=eq.' + encodeURIComponent(session.id) + '&limit=1',
-        { headers:adminHeaders(), cache:'no-store', signal:controller.signal }
-      );
-    } catch (error) {
-      if (error?.name === 'AbortError') throw new Error('La vérification de ton rôle administrateur prend trop de temps. Vérifie la connexion puis réessaie.');
-      throw new Error('Impossible de vérifier ton rôle administrateur auprès de Hesed.');
-    } finally {
-      clearTimeout(timeout);
+    // Le rôle stocké dans localStorage n'est jamais une preuve d'autorisation.
+    // Si le jeton arrive à expiration, demander d'abord le renouvellement partagé
+    // de la session, puis relire le profil canonique dans Supabase.
+    const expiresAt = Number(session.expires_at || 0);
+    if (expiresAt && expiresAt <= Date.now() + 60000 && typeof rafraichirSession === 'function') {
+      const renewed = await rafraichirSession();
+      if (!renewed?.ok && (renewed?.invalid || Date.now() >= expiresAt)) {
+        throw new Error('La session Hesed a expiré et son renouvellement a échoué. Reconnecte-toi puis réessaie.');
+      }
     }
 
-    if (!response.ok) {
-      const detail = (await response.text().catch(() => '')).slice(0, 140);
-      throw new Error('La vérification du profil administrateur a échoué (HTTP ' + response.status + '). ' + detail);
+    const profileUrl = SUPABASE_URL + '/rest/v1/Profils?select=id,role,banni&id=eq.' + encodeURIComponent(session.id) + '&limit=1';
+    let response = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      try {
+        response = await fetch(profileUrl, { headers:adminHeaders(), cache:'no-store', signal:controller.signal });
+      } catch (error) {
+        if (error?.name === 'AbortError') throw new Error('La vérification de ton rôle administrateur prend trop de temps. Vérifie la connexion puis réessaie.');
+        if (attempt === 1) throw new Error('Impossible de vérifier ton rôle administrateur auprès de Hesed.');
+        continue;
+      } finally {
+        clearTimeout(timeout);
+      }
+      if (response?.status === 401 && attempt === 0 && typeof rafraichirSession === 'function') {
+        const renewed = await rafraichirSession();
+        if (renewed?.ok) continue;
+      }
+      if (response?.ok) break;
+      if (response && response.status >= 500 && attempt === 0) {
+        await new Promise(resolve => setTimeout(resolve, 350));
+        continue;
+      }
+      break;
+    }
+
+    if (!response?.ok) {
+      const detail = response ? (await response.text().catch(() => '')).slice(0, 140) : '';
+      throw new Error('La vérification du profil administrateur a échoué' + (response ? ' (HTTP ' + response.status + '). ' : '. ') + detail);
     }
     const profiles = await response.json().catch(() => []);
     const profile = Array.isArray(profiles) ? profiles[0] : null;
     if (!profile) throw new Error('Le profil Hesed associé à cette session est introuvable. Déconnecte-toi puis reconnecte-toi.');
+
     const role = String(profile.role || '').trim().toLowerCase();
     if (profile.banni === true) throw new Error('Ce compte est suspendu et ne peut pas accéder à l’association documentaire.');
-    if (!['admin','administrateur'].includes(role)) throw new Error('Le profil connecté ne possède pas le rôle administrateur complet requis pour traiter les documents.');
+    if (!['admin','administrateur'].includes(role)) {
+      throw new Error('Le profil connecté ne possède pas le rôle administrateur complet requis pour traiter les documents.');
+    }
+
     session.role = role;
     session.banni = false;
     try { localStorage.setItem('lsnb_session', JSON.stringify(session)); } catch (_) {}
   }
-
   function statusMarkup(status) {
     const tone = status === 'failed' ? 'error' : status === 'reviewing' ? 'working' : status === 'published' ? 'done' : 'waiting';
     return '<span class="hesed-association-status is-' + tone + '">' + escapeHtml(statusLabel(status)) + '</span>';
@@ -146,7 +190,7 @@
     const pending = state.items.filter(item => item.status !== 'published').sort(newestFirst);
     const treated = state.items.filter(item => item.status === 'published').sort(newestFirst);
     list.replaceChildren();
-    renderSection(list,'À traiter','Documents qui attendent une association ou une reprise.',pending,'is-pending');
+    renderSection(list,'En attente','Documents qui attendent une association ou une reprise.',pending,'is-pending');
     renderSection(list,'Traités','Documents déjà publiés et conservés dans l’historique.',treated,'is-treated');
   }
 
@@ -370,21 +414,21 @@
       '.hesed-association-section-head h4{margin:0;font-size:.97rem;color:var(--text,inherit)}' +
       '.hesed-association-section-head p{margin:3px 0 0;color:var(--gris,#858b98);font-size:.75rem;line-height:1.4;overflow-wrap:anywhere}' +
       '.hesed-association-section-count{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:27px;height:27px;padding:0 8px;border:1px solid var(--border,rgba(128,128,128,.2));border-radius:999px;color:var(--gris,#858b98);font-size:.75rem;font-weight:800}' +
-      '.hesed-association-section-items{display:grid;gap:9px;min-width:0}' +
-      '.hesed-association-item.doc-row{display:flex;align-items:center;justify-content:space-between;gap:14px;box-sizing:border-box;min-width:0;width:100%;max-width:100%;margin:0;padding:13px;border:1px solid var(--border,var(--bordure,rgba(128,128,128,.18)));border-radius:15px;background:var(--card-bg,var(--papier,var(--surface,#fff)));box-shadow:0 2px 9px rgba(0,0,0,.045);overflow:hidden}' +
-      '.hesed-association-item .info{display:flex;align-items:center;gap:11px;flex:1 1 auto;min-width:0;width:auto}' +
+      '.hesed-association-section-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px;min-width:0}' +
+      '.hesed-association-item.doc-row{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:11px;box-sizing:border-box;min-width:0;width:100%;max-width:100%;height:100%;margin:0;padding:12px;border:1px solid var(--border,var(--bordure,rgba(128,128,128,.18)));border-radius:15px;background:var(--card-bg,var(--papier,var(--surface,#fff)));box-shadow:0 2px 9px rgba(0,0,0,.045);overflow:hidden}' +
+      '.hesed-association-item .info{display:flex;align-items:flex-start;gap:9px;flex:1 1 auto;min-width:0;width:100%}' +
       '.hesed-association-item .icon-wrap{display:grid;place-items:center;flex:0 0 45px;width:45px;height:45px;margin:0;border-radius:12px;background:var(--surface-2,rgba(128,128,128,.1));color:var(--theme-primary,var(--accent,#6d28d9))}' +
       '.hesed-association-item .doc-main-info{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}' +
       '.hesed-association-item .titre{display:block;min-width:0;max-width:100%;font-size:.9rem;line-height:1.35;font-weight:750;overflow-wrap:anywhere;word-break:break-word}' +
       '.hesed-association-item .meta,.hesed-association-item .doc-context{color:var(--gris,#858b98);font-size:.72rem;line-height:1.35;overflow-wrap:anywhere}' +
-      '.hesed-association-item-side{display:flex;align-items:flex-end;flex:0 0 auto;flex-direction:column;gap:9px;min-width:0}' +
+      '.hesed-association-item-side{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;flex-direction:column;gap:9px;min-width:0;width:100%}' +
       '.hesed-association-status{display:inline-flex;align-items:center;max-width:100%;padding:5px 9px;border-radius:999px;font-size:.7rem;line-height:1.2;font-weight:750;background:rgba(128,128,128,.12);white-space:nowrap}' +
       '.hesed-association-status.is-working{color:#a36a12;background:rgba(184,135,50,.13)}' +
       '.hesed-association-status.is-error{color:#c24b42;background:rgba(217,119,87,.13)}' +
       '.hesed-association-status.is-done{color:#278153;background:rgba(39,129,83,.12)}' +
       '.hesed-association-status.is-waiting{color:var(--gris,#858b98)}' +
-      '.hesed-association-item-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}' +
-      '.hesed-association-item-actions .admin-btn{min-height:34px;padding:7px 10px;border-radius:10px;font-size:.72rem;white-space:nowrap}' +
+      '.hesed-association-item-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-content:stretch;gap:6px;width:100%;min-width:0}' +
+      '.hesed-association-item-actions .admin-btn{min-width:0;min-height:34px;width:100%;padding:7px 6px;border-radius:10px;font-size:.7rem;white-space:normal;overflow-wrap:anywhere}' +
       '.hesed-association-item-actions .hesed-association-delete{color:#b42332;border-color:rgba(180,35,50,.24)}' +
       '.hesed-association-item-actions .hesed-association-read{color:var(--theme-primary,var(--accent,#6d28d9))}' +
       '.hesed-association-error{margin:4px 0 0;color:#c24b42;font-size:.74rem;line-height:1.45;overflow-wrap:anywhere}' +
@@ -393,8 +437,8 @@
       '.hesed-association-empty.is-error{color:#c24b42}' +
       '.hesed-association-section.is-treated .hesed-association-item{background:var(--surface,rgba(128,128,128,.035))}' +
       '@media(max-width:760px){.hesed-association-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
-      '@media(max-width:560px){.hesed-association-uploader-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.hesed-association-uploader input[type=file]{width:100%;min-width:0}.hesed-association-uploader-row .admin-btn{width:100%;min-height:42px}.hesed-association-item.doc-row{align-items:flex-start;flex-direction:column;gap:11px;padding:12px}.hesed-association-item .info{width:100%}.hesed-association-item-side{align-items:flex-start;flex-direction:row;justify-content:space-between;width:100%}.hesed-association-item-actions{justify-content:flex-end;flex:1 1 auto}.hesed-association-item-actions .admin-btn{flex:0 1 auto}.hesed-association-section-head{align-items:flex-start}}' +
-      '@media(max-width:360px){.hesed-association-stats{gap:7px}.hesed-association-stat{padding:11px}.hesed-association-item-side{align-items:flex-start;flex-direction:column}.hesed-association-item-actions{width:100%;justify-content:flex-start}.hesed-association-item-actions .admin-btn{flex:1 1 120px}}';
+      '@media(max-width:560px){.hesed-association-uploader-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.hesed-association-uploader input[type=file]{width:100%;min-width:0}.hesed-association-uploader-row .admin-btn{width:100%;min-height:42px}.hesed-association-item.doc-row{padding:10px;gap:9px}.hesed-association-item .icon-wrap{flex-basis:32px;width:32px;height:32px}.hesed-association-item .icon-wrap svg{width:20px;height:20px}.hesed-association-item .titre{font-size:.8rem}.hesed-association-item .meta,.hesed-association-item .doc-context{font-size:.67rem}.hesed-association-item-side{align-items:stretch;flex-direction:column;width:100%}.hesed-association-item-actions{grid-template-columns:minmax(0,1fr);gap:5px}.hesed-association-item-actions .admin-btn{min-height:31px;font-size:.68rem}.hesed-association-section-head{align-items:flex-start}}' +
+      '@media(max-width:360px){.hesed-association-stats{gap:7px}.hesed-association-stat{padding:11px}.hesed-association-item.doc-row{padding:8px}.hesed-association-item-actions{grid-template-columns:minmax(0,1fr)}}';
     document.head.appendChild(style);
   }
 
@@ -415,6 +459,18 @@
     $('associationRefresh')?.addEventListener('click', refresh);
     uploadButton?.addEventListener('click', uploadSelectedFiles);
     input?.addEventListener('change', updateSelectedFiles);
+
+    // Une connexion peut être effectuée après le premier chargement de la page.
+    // Revalider l'identité à chaque ouverture de l'onglet Association évite de
+    // conserver l'état d'une session anonyme ou ancienne.
+    document.addEventListener('click', (event) => {
+      if (!event.target?.closest?.('.admin-tab[data-tab="association"]')) return;
+      setTimeout(() => refresh(), 0);
+    });
+    window.addEventListener('focus', () => {
+      const associationPanel = document.querySelector('.admin-tab-panel[data-panel="association"]');
+      if (associationPanel?.classList.contains('active') && !associationPanel.hidden) refresh();
+    });
 
     if (window.__hesedAuthReady === true) {
       refresh();
